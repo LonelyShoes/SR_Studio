@@ -16,6 +16,7 @@ import { createId, paths } from './keys.js';
 import { Outbox, replayOutbox } from './outbox.js';
 import { SyncChannel, UNKNOWN_BASE } from './syncChannel.js';
 import { WorkspaceClient } from './workspace.js';
+import { AccessClient } from './access.js';
 import {
   importLegacyProjects,
   isLocalMigrationDone,
@@ -67,8 +68,8 @@ const INITIAL_SNAPSHOT = Object.freeze({
   trash: [],
   presence: [],
   activity: [],
-  otp: undefined, // undefined = belum dimuat dari cloud; null = belum ada kode
-  otpKeys: undefined, // kode aktif beserta isinya (hanya terbaca Master); undefined = belum dimuat
+  projectAccess: {}, // { [projectId]: { [uid]: 'editor' | 'viewer' } } — pengecualian peran per proyek
+  projectAccessReady: false,
   docId: null,
   docLoading: false,
   migration: null,
@@ -272,7 +273,7 @@ export class SyncEngine {
 
       // Migrasi data lama menulis ke banyak cabang sekaligus dan membaca cadangan versi 2 yang
       // hanya terbuka untuk Master (Security Rules) → dijalankan di perangkat Master saja.
-      // Library lokal versi lama di perangkat Klien tetap disimpan sampai dibuka oleh Master.
+      // Library lokal versi lama di perangkat lain tetap disimpan sampai dibuka oleh Master.
       const role = this.getIdentity().role;
       const isMaster = role === 'master';
       const lastCheck = Number(this.store.getRaw(STORAGE_KEYS.legacyCheckAt)) || 0;
@@ -288,6 +289,12 @@ export class SyncEngine {
         }
         this.store.setRaw(STORAGE_KEYS.legacyCheckAt, String(Date.now()));
         if (!result.skipped) migration = { cloud: result.report };
+      }
+      if (isMaster) {
+        // Model OTP 4.0 → peran per proyek: anggota 'client' menjadi Peninjau, sisa OTP dibersihkan.
+        await new AccessClient({ driver: this.driver, root: this.root })
+          .migrateLegacyAccess()
+          .catch((error) => console.warn('[SR Studio] Migrasi model akses gagal (dicoba lagi nanti):', error));
       }
       if (isMaster && !isLocalMigrationDone(this.store.raw)) {
         const result = await migrateLocalLibrary(this.workspace, { storage: this.store.raw });
@@ -335,12 +342,12 @@ export class SyncEngine {
       }, onError),
       this.workspace.watchPresence((presence) => this.#emit({ presence }), onError),
       this.workspace.watchActivity((activity) => this.#emit({ activity }), onError),
-      this.workspace.watchOtp((otp) => this.#emit({ otp }), onError)
+      this.workspace.watchProjectAccess((projectAccess) => this.#emit({ projectAccess, projectAccessReady: true }), onError)
     );
     this.syncRoleWatchers();
   }
 
-  /** Pemantau khusus Master (sampah & kode OTP aktif). Dipanggil ulang saat peran berubah. */
+  /** Pemantau khusus Master (sampah). Dipanggil ulang saat peran berubah. */
   syncRoleWatchers() {
     if (!this.workspace || !this.started) return;
     const isMaster = this.getIdentity().role === 'master';
@@ -353,15 +360,11 @@ export class SyncEngine {
           this.workspace.sweepTrash(trash).catch(() => {});
         }
       });
-      const stopKeys = this.workspace.watchOtpKeys((otpKeys) => this.#emit({ otpKeys }));
-      this.trashUnsubscribe = () => {
-        stopTrash();
-        stopKeys();
-      };
+      this.trashUnsubscribe = stopTrash;
     } else if (!isMaster && this.trashUnsubscribe) {
       this.trashUnsubscribe();
       this.trashUnsubscribe = null;
-      this.#emit({ trash: [], otpKeys: undefined });
+      this.#emit({ trash: [] });
     }
   }
 
@@ -1191,25 +1194,11 @@ export class SyncEngine {
     return report;
   }
 
-  /* ================================================================ OTP */
+  /* ================================================================ Izin per proyek */
 
-  issueOtp() {
+  /** Master: menetapkan pengecualian peran ('editor' | 'viewer') atau menghapusnya (null). */
+  async setProjectAccess(projectId, uid, role) {
     this.#requireReady();
-    return this.workspace.issueOtp();
-  }
-
-  async redeemOtp(code, purpose) {
-    if (!this.ready || !this.workspace) {
-      return { success: false, message: 'Verifikasi OTP membutuhkan koneksi internet.' };
-    }
-    const result = await this.workspace.redeemOtp(code, purpose);
-    if (result.success) this.workspace.logActivity({ type: 'otp.redeem', detail: purpose || null });
-    return result;
-  }
-
-  /** Mencabut izin tulis Klien di server (dipanggil saat keluar). Gagal diam-diam bila offline. */
-  revokeGrant() {
-    if (!this.workspace) return Promise.resolve();
-    return this.workspace.revokeOwnGrant().catch(() => {});
+    await this.workspace.setProjectAccess(projectId, uid, role);
   }
 }

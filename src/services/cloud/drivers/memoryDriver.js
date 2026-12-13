@@ -19,6 +19,9 @@ const valueAt = (tree, path) => {
   return node;
 };
 
+/** Penanda internal: paksa listener menerima ulang nilai saat ini (setelah tulisan ditolak). */
+const REPLAY = Symbol('replay');
+
 const isServerTimestamp = (value) => isPlainObject(value) && value['.sv'] === 'timestamp';
 
 function resolveServerValues(value, now) {
@@ -139,6 +142,18 @@ class MemoryClient {
     }
   }
 
+  #replayListeners(paths) {
+    const overlaps = (a, b) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+    let touched = false;
+    for (const listener of this.listeners) {
+      if (paths.some((path) => overlaps(path, listener.path))) {
+        listener.last = REPLAY;
+        touched = true;
+      }
+    }
+    if (touched) queueMicrotask(() => this.notify());
+  }
+
   listen(path, onValue, onError, options = {}) {
     if (this.online && !this.server.canRead(path, this.auth)) {
       // Seperti SDK asli: listener yang ditolak dibatalkan lewat callback galat.
@@ -175,6 +190,9 @@ class MemoryClient {
         this.server.apply(patch, this.auth);
         return Promise.resolve();
       } catch (error) {
+        // Seperti SDK asli: tulisan yang ditolak server membatalkan tampilan optimistis, sehingga
+        // listener pada path terkait menerima kembali data server.
+        this.#replayListeners(Object.keys(patch));
         return Promise.reject(error);
       }
     }

@@ -10,9 +10,34 @@ import { STORAGE_KEYS } from './config.js';
 import { randomHex } from './crypto.js';
 import { localStore } from '../storage/localStore.js';
 
-export const ROLES = Object.freeze({ master: 'master', client: 'client' });
+/** Peran workspace. 'client' (versi 4.0) setara Peninjau dan dinormalkan oleh `normalizeRole`. */
+export const ROLES = Object.freeze({ master: 'master', editor: 'editor', viewer: 'viewer' });
 
-export const isRole = (role) => role === ROLES.master || role === ROLES.client;
+export const ROLE_LABELS = Object.freeze({ master: 'Master', editor: 'Editor', viewer: 'Peninjau' });
+
+export function normalizeRole(role) {
+  if (role === ROLES.master || role === ROLES.editor || role === ROLES.viewer) return role;
+  if (role === 'client') return ROLES.viewer;
+  return null;
+}
+
+export const isRole = (role) => normalizeRole(role) !== null;
+
+export const isProjectRole = (role) => role === ROLES.editor || role === ROLES.viewer;
+
+/**
+ * Peran efektif sebuah akun pada satu proyek.
+ * @param {string|null} workspaceRole  peran default (`members/<uid>/role`)
+ * @param {string|undefined} override  pengecualian `projectAccess/<proyek>/<uid>`
+ */
+export function effectiveProjectRole(workspaceRole, override) {
+  const role = normalizeRole(workspaceRole);
+  if (!role) return null;
+  if (role === ROLES.master) return ROLES.master;
+  return isProjectRole(override) ? override : role;
+}
+
+export const canEditRole = (role) => role === ROLES.master || role === ROLES.editor;
 
 let cachedClientId = null;
 const sessionSuffix = randomHex(3);
@@ -34,7 +59,7 @@ export const getSessionId = (store = localStore) => `${getClientId(store)}-${ses
 
 export function defaultDisplayName(role, clientId = getClientId()) {
   const tag = clientId.slice(-4).toUpperCase();
-  return role === ROLES.master ? `Master ${tag}` : `Klien ${tag}`;
+  return `${ROLE_LABELS[normalizeRole(role)] || 'Pengguna'} ${tag}`;
 }
 
 export const cleanDisplayName = (name) => String(name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -59,17 +84,18 @@ export function clearLegacyRole(store = localStore) {
   store.remove(STORAGE_KEYS.legacyActiveOtp);
   store.remove(STORAGE_KEYS.legacyUsedOtps);
   store.remove('sr_studio_master_otp_v3');
+  store.remove('sr_studio_master_otp_v4');
 }
 
 /** Peran terakhir yang diketahui untuk akun ini (agar aplikasi tetap bisa dibuka saat offline). */
 export function getCachedMembership(uid, store = localStore) {
   const cached = store.get(STORAGE_KEYS.membership);
-  return cached && cached.uid === uid && isRole(cached.role) ? cached : null;
+  return cached && cached.uid === uid && isRole(cached.role) ? { ...cached, role: normalizeRole(cached.role) } : null;
 }
 
 export function setCachedMembership(membership, store = localStore) {
   if (membership && membership.uid && isRole(membership.role)) {
-    store.set(STORAGE_KEYS.membership, { uid: membership.uid, role: membership.role });
+    store.set(STORAGE_KEYS.membership, { uid: membership.uid, role: normalizeRole(membership.role) });
   } else {
     store.remove(STORAGE_KEYS.membership);
   }

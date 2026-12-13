@@ -60,7 +60,7 @@ describe('konfigurasi deploy', () => {
         if (entry.isDirectory()) walk(full);
         else if (/\.(js|jsx)$/.test(entry.name) && !/\.test\./.test(entry.name)) {
           const withoutComments = readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-          if (/import\.meta\.env(?!\.[A-Z_]+\b)/.test(withoutComments)) offenders.push(entry.name);
+          if (/import\.meta\.env(?!\.[A-Z][A-Z0-9_]*\b)/.test(withoutComments)) offenders.push(entry.name);
         }
       }
     };

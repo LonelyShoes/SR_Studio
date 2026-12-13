@@ -50,8 +50,7 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
 | `tombstones/<id>` | Penanda agar proyek terhapus tidak muncul lagi dari data lama |
 | `presence/<sesi>` · `activity/<id>` | Pengguna online · log aktivitas |
 | `members/<uid>` · `requests/<uid>` | Anggota workspace & perannya · permintaan akses akun baru |
-| `security/otp` · `security/otpKeys` | Status kode OTP (terbaca anggota) · kode aktif (hanya terbaca Master) |
-| `security/otpAttempts/<uid>` · `grants/<uid>` | Percobaan OTP terakhir (dibatasi lajunya) · izin edit Klien (12 jam) |
+| `projectAccess/<id>/<uid>` | Pengecualian peran per proyek: `editor` atau `viewer` (ditulis Master) |
 
 Data versi 2 (`sr_studio_library/<workspaceId>`) **tidak pernah diubah** — tetap utuh sebagai cadangan dan dimigrasikan
 otomatis (idempoten) saat aplikasi pertama kali tersambung.
@@ -62,11 +61,19 @@ Setiap pengguna masuk dengan **akun Firebase Authentication** (email + kata sand
 Akun baru mengirim permintaan akses; Master menyetujuinya di *Pusat Sinkronisasi → Anggota workspace*. Email pemilik
 (`VITE_MASTER_EMAIL`, sama dengan yang tertanam di aturan) dapat mengaktifkan dirinya sebagai Master pertama.
 
+Setiap anggota punya **peran default** (`members/<uid>/role`). Master dapat menimpanya **per proyek**
+(`projectAccess/<proyek>/<uid>`) dari Library → tombol *Akses* pada kartu proyek. Peran efektif di sebuah proyek =
+Master → Master; selain itu pengecualian proyek bila ada, kalau tidak peran default.
+
 | Peran | Hak (ditegakkan server) |
 | --- | --- |
-| **Master** | Akses penuh: kelola anggota & peran, hapus/pulihkan proyek, Sampah, harga standar, terbitkan Kode OTP |
-| **Klien** | Membaca Dashboard, Kurva S, Library & proyek secara realtime. Menyunting (BoQ, kalkulator, jadwal, simpan) memerlukan **Kode OTP 6 digit** dari Master → izin tulis 12 jam untuk akun itu. Tidak bisa menghapus proyek tersimpan |
+| **Master** | Akses penuh: kelola anggota, peran default & akses per proyek, hapus/pulihkan proyek, Sampah, harga standar |
+| **Editor** | Menyunting proyek tempat ia Editor: BoQ, kalkulator, jadwal, revisi, simpan, buang draf. Membuat proyek baru / duplikat / impor butuh peran *default* Editor. Tidak bisa menghapus proyek tersimpan atau mengatur akses |
+| **Peninjau** | Melihat Dashboard, Kurva S, Library, riwayat versi & ekspor. Tab BoQ & kalkulator terkunci; tidak menulis apa pun selain status online & log aktivitasnya |
 | Belum login / bukan anggota | Tidak bisa membaca maupun menulis apa pun |
+
+Kode OTP (versi 4.0) dihapus sejak 4.1.0: izin edit kini berasal dari peran. Anggota lama berperan "Klien"
+otomatis menjadi Peninjau.
 
 ## Keamanan
 
@@ -76,9 +83,10 @@ Hak akses di atas **ditegakkan oleh Firebase Security Rules**, bukan hanya oleh 
   dengan `npm run rules:build`, lalu dipublikasikan manual di Firebase Console (lihat urutan aktivasi di
   [`DEPLOY.md`](./DEPLOY.md)). Uji `rules.test.js` gagal bila JSON tidak sinkron dengan sumbernya.
 - Aturan diuji otomatis dengan simulator Security Rules (`src/services/cloud/testing/rulesSimulator.js`):
-  penyerang tanpa login, akun asing, Klien tanpa/dengan izin OTP, kedaluwarsa, dan engine sinkronisasi lengkap.
+  penyerang tanpa login, akun asing, Peninjau, Editor, pengecualian per proyek, migrasi, dan engine sinkronisasi lengkap.
   Simulator meniru semantik Firebase tetapi bukan server asli — tetap coba di *Rules Playground* sebelum publish.
-- Kode OTP tidak pernah terbaca Klien; penukaran, sekali pakai, kedaluwarsa, dan batas laju percobaan diperiksa server.
+- Uji browser UI per peran memakai harness e2e (`VITE_E2E_HARNESS=1`, server memori + simulator aturan; tidak ikut
+  bundle produksi).
 - Header keamanan (CSP, `X-Frame-Options`, `nosniff`, dsb.) dikirim lewat `vercel.json` / `public/_headers`.
 
 ## Pengembangan

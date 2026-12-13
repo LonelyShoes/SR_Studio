@@ -1,15 +1,29 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Loader2, ShieldCheck, Smartphone, Trash2, UserCheck, UserPlus, Users, X } from 'lucide-react';
+import { Check, Eye, Loader2, PenLine, ShieldCheck, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { getAccess } from '../../context/cloudStore';
 import { describeAuthError } from '../../services/cloud/auth';
+import { ROLE_LABELS } from '../../services/cloud/identity';
 import { formatRelativeTime } from '../../utils/activity';
 
-const roleLabel = (role) => (role === 'master' ? 'Master' : 'Klien');
+const ROLE_HELP = {
+  master: 'akses penuh & kelola anggota',
+  editor: 'menyunting semua proyek (kecuali dibatasi per proyek)',
+  viewer: 'hanya melihat (kecuali diberi akses Editor per proyek)',
+};
 
-/** Pengelolaan anggota workspace (khusus Master). Semua perubahan ditegakkan Security Rules. */
+const ROLE_STYLE = {
+  master: { Icon: ShieldCheck, className: 'bg-amber-500 text-slate-950' },
+  editor: { Icon: PenLine, className: 'bg-sky-600 text-white' },
+  viewer: { Icon: Eye, className: 'bg-emerald-600 text-white' },
+};
+
+/**
+ * Pengelolaan anggota workspace (khusus Master). Peran di sini adalah peran DEFAULT; pengecualian
+ * per proyek diatur dari kartu proyek di Library. Semua perubahan ditegakkan Security Rules.
+ */
 export function MembersPanel({ now }) {
-  const { authUser, displayName, showToast } = useBoQ();
+  const { authUser, displayName, showToast, projectAccess } = useBoQ();
   const [members, setMembers] = useState(null);
   const [requests, setRequests] = useState([]);
   const [busyUid, setBusyUid] = useState(null);
@@ -43,21 +57,26 @@ export function MembersPanel({ now }) {
     }
   };
 
+  const nameOf = (person) => person.name || person.email;
+  const overridesOf = (uid) => Object.keys(projectAccess || {}).filter((projectId) => projectAccess[projectId]?.[uid]);
+
   const approve = (request, role) =>
-    act(request.uid, (access) => access.approve(request, role, displayName), `${request.name || request.email} disetujui sebagai ${roleLabel(role)}.`);
+    act(request.uid, (access) => access.approve(request, role, displayName), `${nameOf(request)} disetujui sebagai ${ROLE_LABELS[role]}.`);
   const reject = (request) => {
     if (!window.confirm(`Tolak permintaan akses dari ${request.email}?`)) return;
     act(request.uid, (access) => access.reject(request.uid), 'Permintaan ditolak.');
   };
-  const toggleRole = (member) => {
-    const next = member.role === 'master' ? 'client' : 'master';
-    if (!window.confirm(`Ubah peran ${member.name || member.email} menjadi ${roleLabel(next)}?`)) return;
-    act(member.uid, (access) => access.setRole(member.uid, next), `Peran ${member.name || member.email} kini ${roleLabel(next)}.`);
+  const changeRole = (member, role) => {
+    if (role === member.role) return;
+    if (!window.confirm(`Ubah peran default ${nameOf(member)} menjadi ${ROLE_LABELS[role]} (${ROLE_HELP[role]})?`)) return;
+    act(member.uid, (access) => access.setRole(member.uid, role), `Peran ${nameOf(member)} kini ${ROLE_LABELS[role]}.`);
   };
   const remove = (member) => {
-    if (!window.confirm(`Cabut akses ${member.name || member.email}? Akun ini tidak akan bisa membuka data workspace lagi.`)) return;
-    act(member.uid, (access) => access.removeMember(member.uid), 'Akses anggota dicabut.');
+    if (!window.confirm(`Cabut akses ${nameOf(member)}? Akun ini tidak akan bisa membuka data workspace lagi.`)) return;
+    act(member.uid, (access) => access.removeMember(member.uid, overridesOf(member.uid)), 'Akses anggota dicabut.');
   };
+
+  const button = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 disabled:opacity-50';
 
   return (
     <section className="rounded-2xl border border-paper-300 bg-paper-50 p-4 space-y-3">
@@ -75,48 +94,40 @@ export function MembersPanel({ now }) {
 
       {requests.length > 0 && (
         <ul className="space-y-1.5">
-          {requests.map((request) => (
-            <li key={request.uid} className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
-              <div className="flex items-center gap-2">
-                <UserPlus className="w-4 h-4 text-amber-700 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-paper-900 truncate">{request.name || request.email}</p>
-                  <p className="text-[10px] text-paper-600 truncate">
-                    {request.email} • meminta akses {formatRelativeTime(request.at, now)}
-                  </p>
+          {requests.map((request) => {
+            const busy = busyUid === request.uid;
+            return (
+              <li key={request.uid} className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                <div className="flex items-center gap-2">
+                  <UserPlus className="w-4 h-4 text-amber-700 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-paper-900 truncate">{nameOf(request)}</p>
+                    <p className="text-[10px] text-paper-600 truncate">
+                      {request.email} • meminta akses {formatRelativeTime(request.at, now)}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  disabled={busyUid === request.uid}
-                  onClick={() => approve(request, 'client')}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold flex items-center gap-1 disabled:opacity-50"
-                >
-                  {busyUid === request.uid ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  Setujui sebagai Klien
-                </button>
-                <button
-                  type="button"
-                  disabled={busyUid === request.uid}
-                  onClick={() => approve(request, 'master')}
-                  className="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-[11px] font-semibold flex items-center gap-1 disabled:opacity-50"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Sebagai Master
-                </button>
-                <button
-                  type="button"
-                  disabled={busyUid === request.uid}
-                  onClick={() => reject(request)}
-                  className="px-2.5 py-1 rounded-lg bg-white border border-paper-300 hover:bg-rose-50 text-rose-700 text-[11px] font-semibold flex items-center gap-1 disabled:opacity-50"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  Tolak
-                </button>
-              </div>
-            </li>
-          ))}
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" disabled={busy} onClick={() => approve(request, 'viewer')} className={`${button} bg-emerald-600 hover:bg-emerald-700 text-white`}>
+                    {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                    Setujui sebagai Peninjau
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => approve(request, 'editor')} className={`${button} bg-sky-600 hover:bg-sky-700 text-white`}>
+                    <PenLine className="w-3.5 h-3.5" />
+                    Sebagai Editor
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => approve(request, 'master')} className={`${button} bg-white border border-amber-300 hover:bg-amber-100 text-amber-900`}>
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Sebagai Master
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => reject(request)} className={`${button} bg-white border border-paper-300 hover:bg-rose-50 text-rose-700`}>
+                    <X className="w-3.5 h-3.5" />
+                    Tolak
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -129,36 +140,41 @@ export function MembersPanel({ now }) {
         <ul className="space-y-1.5">
           {members.map((member) => {
             const self = member.uid === authUser?.uid;
+            const style = ROLE_STYLE[member.role] || ROLE_STYLE.viewer;
+            const overrides = overridesOf(member.uid).length;
             return (
               <li key={member.uid} className="flex items-center gap-2.5 p-2 rounded-xl bg-white border border-paper-200">
-                <span
-                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-                    member.role === 'master' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white'
-                  }`}
-                >
-                  {member.role === 'master' ? <ShieldCheck className="w-3.5 h-3.5" /> : <Smartphone className="w-3.5 h-3.5" />}
+                <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${style.className}`}>
+                  <style.Icon className="w-3.5 h-3.5" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-paper-900 truncate">
-                    {member.name || member.email}
+                    {nameOf(member)}
                     {self && <span className="text-paper-500 font-normal"> (Anda)</span>}
                   </p>
                   <p className="text-[10px] text-paper-500 truncate">
-                    {roleLabel(member.role)} • {member.email}
+                    {member.email}
+                    {overrides > 0 && ` • ${overrides} pengecualian proyek`}
                   </p>
                 </div>
-                {!self && (
+                {self ? (
+                  <span className="text-[10px] font-semibold text-paper-600 shrink-0">{ROLE_LABELS[member.role]}</span>
+                ) : (
                   <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
+                    <label className="sr-only" htmlFor={`role-${member.uid}`}>
+                      Peran default {nameOf(member)}
+                    </label>
+                    <select
+                      id={`role-${member.uid}`}
+                      value={member.role}
                       disabled={busyUid === member.uid}
-                      onClick={() => toggleRole(member)}
-                      title={member.role === 'master' ? 'Jadikan Klien' : 'Jadikan Master'}
-                      className="p-1.5 rounded-lg border border-paper-300 hover:bg-paper-100 text-paper-700 disabled:opacity-50"
+                      onChange={(event) => changeRole(member, event.target.value)}
+                      className="text-[11px] rounded-lg border border-paper-300 bg-white py-1 px-1.5 text-paper-800 disabled:opacity-50"
                     >
-                      <UserCheck className="w-3.5 h-3.5" />
-                      <span className="sr-only">{member.role === 'master' ? 'Jadikan Klien' : 'Jadikan Master'}</span>
-                    </button>
+                      <option value="viewer">Peninjau</option>
+                      <option value="editor">Editor</option>
+                      <option value="master">Master</option>
+                    </select>
                     <button
                       type="button"
                       disabled={busyUid === member.uid}
@@ -177,7 +193,9 @@ export function MembersPanel({ now }) {
         </ul>
       )}
       <p className="text-[10px] text-paper-500 leading-relaxed">
-        Pengguna baru mendaftar sendiri di halaman masuk (email wajib terverifikasi), lalu muncul di sini sebagai permintaan.
+        Peran di sini adalah peran <strong>default</strong> untuk semua proyek. Untuk memberi/membatasi akses pada satu
+        proyek saja, buka Library → tombol <strong>Akses</strong> pada kartu proyek. Pengguna baru mendaftar sendiri di
+        halaman masuk lalu muncul di sini sebagai permintaan.
       </p>
     </section>
   );

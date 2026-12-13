@@ -325,7 +325,7 @@ export function BoQView() {
   return (
     <div className="pb-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
 
-      {/* Client Mode Status Alert Banner */}
+      {/* Banner peran Editor (Peninjau tidak bisa membuka BoQ) */}
       {!isMaster && (
         <div className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 border border-emerald-700/60 shadow-lg text-white flex flex-wrap items-center justify-between gap-4 animate-fadeIn">
           <div className="flex items-center gap-3.5">
@@ -335,17 +335,14 @@ export function BoQView() {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-heading font-bold text-sm text-white">
-                  📱 Mode Klien & Tim Lapangan
+                  ✏️ Mode Editor
                 </span>
                 <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase font-bold">
                   Database Harga Terkunci
                 </span>
-                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase font-bold">
-                  Simpan Wajib OTP
-                </span>
               </div>
               <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                Harga satuan standar diproteksi oleh <strong>Master Studio</strong>. Anda bebas mengisi volume, memakai seluruh 7+ Kalkulator, export Excel, dan menyimpan RAB baru dengan izin OTP 1x pakai.
+                Harga satuan standar diproteksi oleh <strong>Master Studio</strong>. Anda bebas mengisi volume, memakai seluruh 7+ Kalkulator, export Excel, dan menyimpan versi proyek — semua tersinkron realtime.
               </p>
             </div>
           </div>

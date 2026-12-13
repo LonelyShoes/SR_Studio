@@ -8,7 +8,7 @@
  *  crypto.js      SHA-256 / PBKDF2 (WebCrypto + fallback)
  *  outbox.js      write-ahead log persisten
  *  syncChannel.js pengikat realtime satu pohon ⇄ satu path
- *  workspace.js   operasi proyek, revisi, sampah, presence, aktivitas, OTP & izin tulis
+ *  workspace.js   operasi proyek, revisi, sampah, presence, aktivitas, izin per proyek
  *  access.js      keanggotaan workspace (anggota, peran, permintaan akses)
  *  auth.js        sesi login Firebase Authentication → status gerbang aplikasi
  *  rulesSpec.js   sumber Security Rules (→ database.rules.json)

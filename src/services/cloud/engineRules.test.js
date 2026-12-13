@@ -87,7 +87,7 @@ describe('SyncEngine di bawah Security Rules', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('Master: bootstrap & migrasi data lama berjalan; Klien: membaca tanpa galat dan tanpa menulis', async () => {
+  it('Master: bootstrap, migrasi data lama & model akses; anggota lama "client": membaca tanpa galat dan tanpa menulis', async () => {
     const server = seededServer({
       [abs('members/u-owner')]: { role: 'master', email: DEFAULT_OWNER_EMAIL, name: 'Rafi' },
       [abs('members/u-client')]: { role: 'client', email: 'budi@contoh.com', name: 'Budi' },
@@ -98,6 +98,8 @@ describe('SyncEngine di bawah Security Rules', () => {
     await tick(3000);
     expect(master.engine.getSnapshot()).toMatchObject({ phase: 'synced', error: null });
     expect(master.engine.getSnapshot().library.map((entry) => entry.id)).toEqual(['proj_lama']);
+    // Anggota berperan lama 'client' dimigrasikan Master menjadi Peninjau.
+    expect(server.tree.sr_studio_v3[WORKSPACE_ROOT.split('/')[1]].members['u-client'].role).toBe('viewer');
 
     const client = createDevice(server, { auth: CLIENT, role: 'client', name: 'Budi' });
     await tick(3000);
@@ -113,24 +115,55 @@ describe('SyncEngine di bawah Security Rules', () => {
     expect(master.engine.getSnapshot().library).toHaveLength(1);
   });
 
-  it('Klien menukar OTP lewat engine lalu suntingannya tersinkron ke Master', async () => {
+  it('Peninjau yang diberi akses Editor di satu proyek bisa menyunting proyek itu lewat engine', async () => {
     const server = seededServer({
       [abs('members/u-owner')]: { role: 'master', email: DEFAULT_OWNER_EMAIL, name: 'Rafi' },
-      [abs('members/u-client')]: { role: 'client', email: 'budi@contoh.com', name: 'Budi' },
+      [abs('members/u-client')]: { role: 'viewer', email: 'budi@contoh.com', name: 'Budi' },
     });
     const master = createDevice(server, { auth: OWNER, role: 'master', name: 'Rafi' });
-    const client = createDevice(server, { auth: CLIENT, role: 'client', name: 'Budi' });
+    const viewer = createDevice(server, { auth: CLIENT, role: 'viewer', name: 'Budi' });
     await tick(3000);
 
-    const otp = await master.engine.issueOtp();
-    const redeemed = await client.engine.redeemOtp(otp.code, 'membuka BoQ');
-    expect(redeemed).toMatchObject({ success: true });
-    client.engine.setCanWrite(true);
-
-    client.edit((prev) => ({ ...prev, project: { ...prev.project, name: 'Rumah Budi' } }));
+    master.edit((prev) => ({ ...prev, project: { ...prev.project, name: 'Rumah Pak Hadi' } }));
     await tick(3000);
-    expect(master.engine.getSnapshot().library).toMatchObject([{ name: 'Rumah Budi', status: 'draft' }]);
-    expect(client.ui.toasts.filter((toast) => toast.type === 'error')).toEqual([]);
-    expect(master.engine.getSnapshot().otp).toMatchObject({ id: otp.id, used: { uid: CLIENT.uid } });
+    const projectId = master.ui.docId;
+    expect(projectId).toMatch(/^proj_/);
+
+    await master.engine.setProjectAccess(projectId, CLIENT.uid, 'editor');
+    await tick(500);
+    expect(viewer.engine.getSnapshot().projectAccess).toEqual({ [projectId]: { [CLIENT.uid]: 'editor' } });
+
+    viewer.engine.openProject(projectId);
+    viewer.engine.setCanWrite(true); // UI menghitung peran efektif = Editor untuk proyek ini
+    await tick(2000);
+    viewer.edit((prev) => ({ ...prev, project: { ...prev.project, location: 'Semarang' } }));
+    await tick(3000);
+    expect(master.ui.state.project.location).toBe('Semarang');
+    expect(viewer.ui.toasts.filter((toast) => toast.type === 'error')).toEqual([]);
+  });
+
+  it('bila UI keliru mengizinkan tulis, server menolak dan perubahan dikembalikan ke data cloud', async () => {
+    const server = seededServer({
+      [abs('members/u-owner')]: { role: 'master', email: DEFAULT_OWNER_EMAIL, name: 'Rafi' },
+      [abs('members/u-client')]: { role: 'editor', email: 'budi@contoh.com', name: 'Budi' },
+    });
+    const master = createDevice(server, { auth: OWNER, role: 'master', name: 'Rafi' });
+    const editor = createDevice(server, { auth: CLIENT, role: 'editor', name: 'Budi' });
+    await tick(3000);
+
+    master.edit((prev) => ({ ...prev, project: { ...prev.project, name: 'Proyek Terbatas' } }));
+    await tick(3000);
+    const projectId = master.ui.docId;
+    await master.engine.setProjectAccess(projectId, CLIENT.uid, 'viewer');
+    await tick(500);
+
+    editor.engine.openProject(projectId);
+    editor.engine.setCanWrite(true); // sengaja salah: peran efektif di proyek ini Peninjau
+    await tick(2000);
+    editor.edit((prev) => ({ ...prev, project: { ...prev.project, location: 'Ditolak' } }));
+    await tick(3000);
+    expect(master.ui.state.project.location).not.toBe('Ditolak');
+    expect(editor.ui.toasts.some((toast) => toast.type === 'error' && /ditolak server/.test(toast.text))).toBe(true);
+    expect(editor.ui.state.project.location).not.toBe('Ditolak');
   });
 });

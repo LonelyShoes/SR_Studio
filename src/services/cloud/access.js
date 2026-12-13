@@ -1,7 +1,8 @@
 /**
  * AccessClient — keanggotaan workspace di atas driver RTDB.
  *
- *   members/<uid>   { role: 'master' | 'client', email, name, addedAt, addedBy }  (ditulis Master)
+ *   members/<uid>   { role: 'master' | 'editor' | 'viewer', email, name, addedAt, addedBy }  (ditulis Master)
+ *                   peran default workspace; pengecualian per proyek ada di projectAccess (workspace.js)
  *   requests/<uid>  { email, name, at }   permintaan akses dari akun ber-email terverifikasi
  *
  * Semua batasan (siapa boleh menulis apa) ditegakkan oleh Security Rules (`rulesSpec.js`);
@@ -11,7 +12,7 @@
 import { WORKSPACE_ROOT } from './config.js';
 import { decodeKey, paths } from './keys.js';
 import { isPlainObject, sanitizeTree } from './tree.js';
-import { isRole } from './identity.js';
+import { isRole, normalizeRole } from './identity.js';
 
 const text = (value, max = 80) => String(value ?? '').trim().slice(0, max);
 
@@ -19,7 +20,8 @@ function toMember(uid, value) {
   if (!isPlainObject(value) || !isRole(value.role)) return null;
   return {
     uid,
-    role: value.role,
+    role: normalizeRole(value.role),
+    legacyRole: value.role === 'client',
     email: text(value.email, 120),
     name: text(value.name, 60),
     addedAt: Number(value.addedAt) || 0,
@@ -90,7 +92,8 @@ export class AccessClient {
             if (member) list.push(member);
           }
         }
-        list.sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === 'master' ? -1 : 1));
+        const order = { master: 0, editor: 1, viewer: 2 };
+        list.sort((a, b) => order[a.role] - order[b.role] || a.name.localeCompare(b.name));
         callback(list);
       },
       onError
@@ -116,7 +119,7 @@ export class AccessClient {
   }
 
   approve(request, role, approvedBy) {
-    if (!isRole(role)) throw new Error('Peran tidak dikenal.');
+    if (!isRole(role) || role === 'client') throw new Error('Peran tidak dikenal.');
     return this.driver.write({
       [this.abs(paths.member(request.uid))]: sanitizeTree({
         role,
@@ -133,19 +136,44 @@ export class AccessClient {
     return this.driver.write({ [this.abs(paths.request(uid))]: null });
   }
 
-  /** Mengubah peran; turun ke Klien juga mencabut izin OTP yang mungkin masih aktif. */
+  /** Mengubah peran default workspace ('master' | 'editor' | 'viewer'). */
   setRole(uid, role) {
-    if (!isRole(role)) throw new Error('Peran tidak dikenal.');
-    return this.driver.write({
-      [`${this.abs(paths.member(uid))}/role`]: role,
-      [this.abs(paths.grant(uid))]: null,
-    });
+    if (!isRole(role) || role === 'client') throw new Error('Peran tidak dikenal.');
+    return this.driver.write({ [`${this.abs(paths.member(uid))}/role`]: role });
   }
 
-  removeMember(uid) {
-    return this.driver.write({
-      [this.abs(paths.member(uid))]: null,
-      [this.abs(paths.grant(uid))]: null,
-    });
+  /** Mencabut keanggotaan beserta seluruh pengecualian aksesnya di tiap proyek. */
+  removeMember(uid, projectIds = []) {
+    const patch = { [this.abs(paths.member(uid))]: null };
+    for (const id of projectIds) patch[this.abs(paths.projectAccessOf(id, uid))] = null;
+    return this.driver.write(patch);
+  }
+
+  /**
+   * Migrasi model OTP (4.0) → peran per proyek (dijalankan perangkat Master, idempoten):
+   * anggota 'client' menjadi Peninjau ('viewer'); sisa kode OTP & izin tulis dihapus.
+   * @returns {Promise<{ converted: number, cleaned: boolean }>}
+   */
+  async migrateLegacyAccess() {
+    const [members, security, grants] = await Promise.all([
+      this.driver.read(this.abs(paths.members)),
+      this.driver.read(this.abs(paths.legacySecurity)),
+      this.driver.read(this.abs(paths.legacyGrants)),
+    ]);
+    const patch = {};
+    let converted = 0;
+    if (isPlainObject(members)) {
+      for (const key of Object.keys(members)) {
+        if (members[key]?.role === 'client') {
+          patch[`${this.abs(paths.members)}/${key}/role`] = 'viewer';
+          converted += 1;
+        }
+      }
+    }
+    const cleaned = security != null || grants != null;
+    if (security != null) patch[this.abs(paths.legacySecurity)] = null;
+    if (grants != null) patch[this.abs(paths.legacyGrants)] = null;
+    if (Object.keys(patch).length) await this.driver.write(patch);
+    return { converted, cleaned };
   }
 }

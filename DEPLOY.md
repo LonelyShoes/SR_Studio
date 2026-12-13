@@ -72,6 +72,20 @@ hanya sementara):
   "sr_studio_library": { ".read": true, ".write": false } } }
 ```
 
+## Rilis 4.1.0 (peran per proyek) — urutan
+
+1. `npm run check` lalu `npm run rules:build` (pastikan `database.rules.json` terbaru).
+2. Publish aturan: Firebase Console → Realtime Database → Rules (atau `firebase deploy --only database` dari folder
+   berisi `firebase.json` `{"database":{"rules":"database.rules.json"}}`).
+3. Segera deploy aplikasi (`vercel --prod`). Aturan lama tidak mengenal peran Editor/Peninjau, aplikasi lama tidak
+   mengenal `projectAccess` — jeda di antara keduanya sebaiknya sesingkat mungkin.
+4. Buka aplikasi dengan akun Master sekali: anggota "Klien" lama dimigrasikan menjadi Peninjau, sisa OTP dibersihkan.
+5. Atur peran default di *Pusat Sinkronisasi → Anggota workspace* dan akses per proyek di Library → *Akses*.
+
+**Rollback 4.1.0:** publish kembali `database.rules.json` versi 4.0.2 (`git show 339dadf:database.rules.json`) dan
+deploy ulang commit `339dadf`. Anggota yang sudah dimigrasikan menjadi `viewer`/`editor` tidak dikenali aturan 4.0 —
+ubah kembali perannya ke `client` di Console bila rollback.
+
 ## Opsi A — Vercel (direkomendasikan)
 
 **Lewat CLI** (proyek sudah tertaut ke `sr-studio`):

@@ -1,26 +1,23 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertCircle,
-  Check,
   Cloud,
   CloudOff,
-  Copy,
-  KeyRound,
   Loader2,
   LogOut,
   PencilLine,
   QrCode,
-  RefreshCw,
   ShieldCheck,
-  Smartphone,
+  Eye,
+  PenLine,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { describeSyncPhase, engine, useCloud } from '../../context/cloudStore';
-import { MASTER_EMAIL, STORAGE_KEYS, resolveDatabaseUrl } from '../../services/cloud';
+import { MASTER_EMAIL, ROLE_LABELS, resolveDatabaseUrl } from '../../services/cloud';
 import { MembersPanel } from './MembersPanel';
 import { localStore } from '../../services/storage/localStore';
 import { activityKind, describeActivity, formatRelativeTime, initialsOf } from '../../utils/activity';
@@ -36,10 +33,10 @@ const ACTIVITY_STYLES = {
   edit: { Icon: PencilLine, className: 'bg-sky-50 text-sky-700 border-sky-200' },
   project: { Icon: Cloud, className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   delete: { Icon: Trash2, className: 'bg-rose-50 text-rose-700 border-rose-200' },
-  security: { Icon: KeyRound, className: 'bg-amber-50 text-amber-700 border-amber-200' },
+  security: { Icon: ShieldCheck, className: 'bg-amber-50 text-amber-700 border-amber-200' },
 };
 
-/** Jam yang berdetak tiap `intervalMs` — untuk waktu relatif & kedaluwarsa OTP. */
+/** Jam yang berdetak tiap `intervalMs` — untuk waktu relatif. */
 function useNow(intervalMs, enabled) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -63,125 +60,6 @@ function Section({ icon: Icon, title, aside, children }) {
       </header>
       {children}
     </section>
-  );
-}
-
-/* ------------------------------------------------------------------ Panel OTP (Master) */
-
-function OtpPanel({ ready, online }) {
-  const { showToast } = useBoQ();
-  const record = useCloud((snapshot) => snapshot.otp);
-  const keys = useCloud((snapshot) => snapshot.otpKeys);
-  const [issued, setIssued] = useState(() => localStore.get(STORAGE_KEYS.masterOtp));
-  const [issuing, setIssuing] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const failedOnce = useRef(false);
-  const now = useNow(5000, true);
-
-  // Kode aktif terbaca dari cloud (Master boleh membaca otpKeys), atau dari perangkat ini.
-  const activeCode = useMemo(() => {
-    if (!record?.id) return null;
-    const fromCloud = keys?.find((key) => key.id === record.id)?.code;
-    if (fromCloud) return fromCloud;
-    return issued && issued.id === record.id ? issued.code : null;
-  }, [record, keys, issued]);
-
-  const status = useMemo(() => {
-    if (record === undefined || keys === undefined) return 'loading';
-    if (!record || !record.id) return 'none';
-    if (record.used) return 'used';
-    if (now >= Number(record.expiresAt)) return 'expired';
-    // Kode sudah ditukar (terhapus dari cloud) walau penanda "terpakai" gagal ditulis.
-    if (!keys.some((key) => key.id === record.id)) return 'used';
-    return 'active';
-  }, [record, keys, now]);
-
-  const issue = useCallback(async () => {
-    setIssuing(true);
-    try {
-      const otp = await engine.issueOtp();
-      const next = { code: otp.code, id: otp.id, expiresAt: otp.expiresAt };
-      localStore.set(STORAGE_KEYS.masterOtp, next);
-      setIssued(next);
-      failedOnce.current = false;
-    } catch (error) {
-      failedOnce.current = true;
-      showToast(`Gagal membuat Kode OTP: ${error?.message || error}`, 'error');
-    } finally {
-      setIssuing(false);
-    }
-  }, [showToast]);
-
-  // Kode baru dibuat otomatis bila belum ada / sudah terpakai / kedaluwarsa.
-  useEffect(() => {
-    if (!ready || !online || issuing || failedOnce.current) return;
-    if (status === 'none' || status === 'used' || status === 'expired') issue();
-  }, [ready, online, issuing, status, issue]);
-
-  const copy = async () => {
-    if (!activeCode) return;
-    try {
-      await navigator.clipboard.writeText(activeCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      showToast('Tidak dapat menyalin otomatis. Salin kode secara manual.', 'warning');
-    }
-  };
-
-  const minutesLeft = record ? Math.max(0, Math.ceil((Number(record.expiresAt) - now) / 60000)) : 0;
-  const showCode = status === 'active' && activeCode;
-
-  return (
-    <div className="p-5 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-3 shadow-lg">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5">
-          <KeyRound className="w-4 h-4" />
-          Kode OTP 1x Pakai (izin edit Klien)
-        </span>
-        <button
-          type="button"
-          onClick={issue}
-          disabled={issuing || !ready || !online}
-          className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-40"
-          title="Buat Kode OTP baru (kode lama langsung tidak berlaku)"
-          aria-label="Buat Kode OTP baru"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${issuing ? 'animate-spin' : ''}`} />
-        </button>
-      </div>
-
-      {!ready || !online ? (
-        <p className="text-[11px] text-slate-300 bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
-          Kode OTP dibuat & diverifikasi oleh server. Sambungkan internet untuk menerbitkan kode.
-        </p>
-      ) : (
-        <div className="flex items-center justify-between gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
-          <div>
-            <span className="font-mono text-3xl font-black tracking-widest text-amber-300 block" aria-live="polite">
-              {showCode ? activeCode : '······'}
-            </span>
-            <span className="text-[10px] text-slate-400 font-mono">
-              {showCode ? `Berlaku ${minutesLeft} menit lagi • hangus setelah 1x pakai` : 'Menyiapkan kode baru…'}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={copy}
-            disabled={!showCode}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-all shadow-md disabled:opacity-40"
-          >
-            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? 'Tersalin' : 'Salin'}</span>
-          </button>
-        </div>
-      )}
-
-      <p className="text-[11px] text-slate-400 leading-relaxed">
-        Berikan kode ini kepada anggota Klien yang perlu menyunting. Kode memberi izin edit selama 12 jam ke akun yang
-        menukarnya, lalu langsung hangus; kode baru dibuat otomatis. Percobaan kode dibatasi oleh server.
-      </p>
-    </div>
   );
 }
 
@@ -247,7 +125,7 @@ function QrPanel() {
 /* ------------------------------------------------------------------ Modal */
 
 export function CloudSyncModal() {
-  const { cloudModalOpen, setCloudModalOpen, isMaster, authUser, displayName, setDisplayName, signOut, showToast, library } = useBoQ();
+  const { cloudModalOpen, setCloudModalOpen, isMaster, sessionRole, authUser, displayName, setDisplayName, signOut, showToast, library } = useBoQ();
   const cloud = useCloud();
   const now = useNow(30000, cloudModalOpen);
 
@@ -339,15 +217,15 @@ export function CloudSyncModal() {
 
           {/* Identitas & peran */}
           <Section
-            icon={isMaster ? ShieldCheck : Smartphone}
-            title={isMaster ? 'Akun Anda: Master' : 'Akun Anda: Klien'}
+            icon={isMaster ? ShieldCheck : sessionRole === 'editor' ? PenLine : Eye}
+            title={`Akun Anda: ${ROLE_LABELS[sessionRole] || 'Anggota'}`}
             aside={
               <span
                 className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded font-bold border ${
                   isMaster ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-emerald-100 text-emerald-900 border-emerald-300'
                 }`}
               >
-                {isMaster ? 'Akses penuh' : 'Lihat realtime • edit dengan OTP'}
+                {isMaster ? 'Akses penuh' : sessionRole === 'editor' ? 'Menyunting proyek' : 'Hanya melihat'}
               </span>
             }
           >
@@ -381,8 +259,6 @@ export function CloudSyncModal() {
             </p>
           </Section>
 
-          {isMaster && <OtpPanel ready={cloud.ready} online={cloud.online} />}
-
           {isMaster && <MembersPanel now={now} />}
 
           {/* Pengguna online */}
@@ -406,7 +282,7 @@ export function CloudSyncModal() {
                         {session.sessionId === engine.getIdentity().sessionId && <span className="text-paper-500 font-normal"> (Anda)</span>}
                       </p>
                       <p className="text-[10px] text-paper-500 truncate">
-                        {session.role === 'master' ? 'Master' : 'Klien'}
+                        {ROLE_LABELS[session.role] || 'Anggota'}
                         {session.docId ? ` • membuka ${projectNames.get(session.docId) || 'sebuah proyek'}` : ' • belum membuka proyek'}
                       </p>
                     </div>

@@ -1,7 +1,7 @@
 /**
  * Instans tunggal SyncEngine untuk aplikasi + hook pembacanya.
  *
- * Status cloud (koneksi, pengguna online, log aktivitas, OTP) sengaja TIDAK dimasukkan ke
+ * Status cloud (koneksi, pengguna online, log aktivitas, izin proyek) sengaja TIDAK dimasukkan ke
  * BoQContext: nilainya berubah sangat sering, dan memasukkannya ke context akan me-render
  * ulang seluruh kalkulator pada setiap perubahan. Komponen yang membutuhkannya berlangganan
  * langsung ke engine lewat `useCloud(selector)`.
@@ -32,9 +32,19 @@ export const engineBridge = {
 
 const firebase = () => loadFirebase(resolveDatabaseUrl(localStore.raw));
 
+/**
+ * Build uji browser (VITE_E2E_HARNESS=1): server memori + simulator aturan + akun tiruan.
+ * Pada build biasa cabang ini dihapus Vite (nilai env diganti statis), jadi harness tidak ikut bundle.
+ */
+const harness =
+  import.meta.env.VITE_E2E_HARNESS === '1'
+    ? import('../services/cloud/testing/e2eHarness.js').then((module) => module.createHarness())
+    : null;
+
 /** Satu driver database untuk seluruh aplikasi (engine + pemeriksaan keanggotaan). */
 let driverPromise = null;
 export function getDriver() {
+  if (harness) return harness.then((h) => h.driver);
   if (!driverPromise) {
     driverPromise = firebase()
       .then(createFirebaseDriver)
@@ -53,8 +63,8 @@ export async function getAccess() {
 }
 
 export const authService = new AuthService({
-  configured: isAuthConfigured(),
-  loadApi: () => firebase().then(createAuthApi),
+  configured: harness ? true : isAuthConfigured(),
+  loadApi: harness ? () => harness.then((h) => h.authApi) : () => firebase().then(createAuthApi),
   getAccess,
   ownerEmail: MASTER_EMAIL,
   store: localStore,

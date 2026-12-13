@@ -26,6 +26,7 @@ export function SaveToLibraryModal() {
     grandTotal,
     filledItemsCount,
     isMaster,
+    canCreate,
   } = useBoQ();
 
   const [projectName, setProjectName] = useState('');
@@ -203,9 +204,10 @@ export function SaveToLibraryModal() {
               </p>
             </div>
 
-            {!isMaster && (
+            {!isMaster && !canCreate && (
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] leading-snug">
-                <strong>Mode Klien:</strong> setelah menekan tombol simpan Anda akan diminta Kode OTP 6-digit dari Master.
+                <strong>Peran default Anda Peninjau:</strong> Anda dapat menyimpan versi proyek yang Anda sunting, tetapi
+                membuat proyek baru atau salinan memerlukan peran Editor dari Master.
               </div>
             )}
           </div>

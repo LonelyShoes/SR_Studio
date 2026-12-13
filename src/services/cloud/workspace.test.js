@@ -202,34 +202,30 @@ describe('WorkspaceClient: presence & aktivitas', () => {
   });
 });
 
-describe('WorkspaceClient: OTP (sisi klien)', () => {
-  // Penegakan sekali pakai, batas laju & kedaluwarsa diuji terhadap Security Rules di rules.test.js.
-  it('kode hanya disimpan di cabang khusus Master; status yang terbaca anggota tidak memuat kode', async () => {
+describe('WorkspaceClient: izin per proyek', () => {
+  it('pengecualian peran disiarkan ke semua perangkat, dihapus bila null, dan ikut bersih saat purge', async () => {
     const server = new MemoryServer();
     const master = connect(server, { uid: 'u-master' });
-    const { code, id } = await master.workspace.issueOtp();
-    expect(code).toMatch(/^\d{6}$/);
-    const security = server.tree.sr_studio_v3[WORKSPACE_ROOT.split('/')[1]].security;
-    expect(JSON.stringify(security.otp)).not.toContain(code);
-    expect(security.otp).toMatchObject({ id });
-    expect(Object.keys(security.otpKeys)).toEqual([`c${code}`]);
+    const other = connect(server, { role: 'viewer', name: 'B', id: 'b', uid: 'u-b' });
+    let seen = null;
+    other.workspace.watchProjectAccess((map) => { seen = map; });
+    const created = master.workspace.createProject({ state: sampleState('Proyek Akses') });
+    await created.done;
 
-    // Kode baru menggantikan kode lama sepenuhnya.
-    const next = await master.workspace.issueOtp();
-    expect(Object.keys(server.tree.sr_studio_v3[WORKSPACE_ROOT.split('/')[1]].security.otpKeys)).toEqual([`c${next.code}`]);
-  });
+    await master.workspace.setProjectAccess(created.id, 'u-b', 'editor');
+    await settle();
+    expect(seen).toEqual({ [created.id]: { 'u-b': 'editor' } });
 
-  it('format salah, tanpa akun, atau tanpa koneksi ditolak dengan pesan jelas', async () => {
-    const server = new MemoryServer();
-    const master = connect(server, { uid: 'u-master' });
-    const klien = connect(server, { role: 'client', name: 'A', id: 'a', uid: 'u-a' });
-    const anon = connect(server, { role: 'client', name: 'B', id: 'b' });
-    const { code } = await master.workspace.issueOtp();
+    await master.workspace.setProjectAccess(created.id, 'u-b', null);
+    await settle();
+    expect(seen).toEqual({});
+    expect(() => master.workspace.setProjectAccess(created.id, 'u-b', 'master')).toThrow(/Peran proyek/);
 
-    expect((await klien.workspace.redeemOtp('12ab')).message).toMatch(/6 digit/);
-    expect((await anon.workspace.redeemOtp(code)).message).toMatch(/Masuk/);
-    klien.driver.setOnline(false);
-    expect((await klien.workspace.redeemOtp(code)).message).toMatch(/koneksi/);
+    await master.workspace.setProjectAccess(created.id, 'u-b', 'viewer');
+    await master.workspace.deleteProject(created.id);
+    await master.workspace.purgeTrash(created.id);
+    await settle();
+    expect(seen).toEqual({});
   });
 });
 

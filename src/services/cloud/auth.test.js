@@ -141,10 +141,15 @@ describe('AuthService: gerbang login & keanggotaan', () => {
     const masterAccess = new AccessClient({
       driver: server.connect({ auth: { uid: 'u-master', token: { email: DEFAULT_OWNER_EMAIL, email_verified: true } } }),
     });
-    await masterAccess.approve(service.getSnapshot().request, 'client', 'Rafi');
+    await masterAccess.approve(service.getSnapshot().request, 'viewer', 'Rafi');
     await settle();
-    expect(service.getSnapshot()).toMatchObject({ status: 'member', member: { role: 'client' } });
-    expect(store.get(STORAGE_KEYS.membership)).toMatchObject({ role: 'client' });
+    expect(service.getSnapshot()).toMatchObject({ status: 'member', member: { role: 'viewer' } });
+    expect(store.get(STORAGE_KEYS.membership)).toMatchObject({ role: 'viewer' });
+
+    // Master menaikkan peran → status sesi ikut berubah seketika.
+    await masterAccess.setRole(service.getSnapshot().user.uid, 'editor');
+    await settle();
+    expect(service.getSnapshot().member.role).toBe('editor');
 
     // Akses dicabut → kembali ke noAccess, cache peran dihapus.
     await masterAccess.removeMember(service.getSnapshot().user.uid);
@@ -170,7 +175,7 @@ describe('AuthService: gerbang login & keanggotaan', () => {
   it('peran tersimpan membuat aplikasi tetap terbuka saat database belum terjangkau', async () => {
     const { api, store } = setup();
     api.accounts.set('budi@contoh.com', { password: 'x', user: { uid: 'u9', email: 'budi@contoh.com', emailVerified: true, displayName: 'Budi' } });
-    store.set(STORAGE_KEYS.membership, { uid: 'u9', role: 'client' });
+    store.set(STORAGE_KEYS.membership, { uid: 'u9', role: 'client' }); // cache versi 4.0
     const offline = new AuthService({
       configured: true,
       loadApi: async () => api,
@@ -182,7 +187,7 @@ describe('AuthService: gerbang login & keanggotaan', () => {
     await settle();
     await api.signIn('budi@contoh.com', 'x');
     await settle();
-    expect(offline.getSnapshot()).toMatchObject({ status: 'member', member: { role: 'client' }, offlineMember: true });
+    expect(offline.getSnapshot()).toMatchObject({ status: 'member', member: { role: 'viewer' }, offlineMember: true });
 
     await offline.signOut();
     await settle();

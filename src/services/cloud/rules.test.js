@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MemoryServer } from './drivers/memoryDriver.js';
 import { createRulesEngine } from './testing/rulesSimulator.js';
-import { buildRules, DEFAULT_OWNER_EMAIL, GRANT_TTL_MS, rulesJson } from './rulesSpec.js';
+import { buildRules, DEFAULT_OWNER_EMAIL, rulesJson } from './rulesSpec.js';
 import { Outbox } from './outbox.js';
 import { WorkspaceClient } from './workspace.js';
 import { AccessClient } from './access.js';
@@ -18,8 +18,9 @@ const abs = (relative) => `${WORKSPACE_ROOT}/${relative}`;
 
 const authOf = (uid, email, verified = true) => ({ uid, token: { email, email_verified: verified } });
 const OWNER = authOf('u-owner', DEFAULT_OWNER_EMAIL);
-const CLIENT = authOf('u-client', 'budi@contoh.com');
-const CLIENT2 = authOf('u-client2', 'sari@contoh.com');
+const EDITOR = authOf('u-editor', 'edi@contoh.com');
+const VIEWER = authOf('u-viewer', 'vina@contoh.com');
+const LEGACY = authOf('u-legacy', 'lama@contoh.com');
 const STRANGER = authOf('u-stranger', 'orang@lain.com');
 
 function sampleState(name) {
@@ -39,7 +40,7 @@ function setup(seed = {}) {
   return server;
 }
 
-function device(server, auth, { role = 'client', name = 'Pengguna' } = {}) {
+function device(server, auth, { role = 'viewer', name = 'Pengguna' } = {}) {
   const driver = server.connect({ auth });
   const workspace = new WorkspaceClient({
     driver,
@@ -52,18 +53,20 @@ function device(server, auth, { role = 'client', name = 'Pengguna' } = {}) {
 
 const members = {
   [abs('members/u-owner')]: { role: 'master', email: DEFAULT_OWNER_EMAIL, name: 'Rafi' },
-  [abs('members/u-client')]: { role: 'client', email: 'budi@contoh.com', name: 'Budi' },
-  [abs('members/u-client2')]: { role: 'client', email: 'sari@contoh.com', name: 'Sari' },
+  [abs('members/u-editor')]: { role: 'editor', email: 'edi@contoh.com', name: 'Edi' },
+  [abs('members/u-viewer')]: { role: 'viewer', email: 'vina@contoh.com', name: 'Vina' },
+  [abs('members/u-legacy')]: { role: 'client', email: 'lama@contoh.com', name: 'Klien lama' },
 };
 
-async function withProject(server) {
+async function withProject(server, name = 'Rumah A', status = 'saved') {
   const master = device(server, OWNER, { role: 'master', name: 'Rafi' });
-  const created = master.workspace.createProject({ state: sampleState('Rumah A') });
+  const created = master.workspace.createProject({ state: sampleState(name), status });
   await created.done;
   return { master, id: created.id };
 }
 
 const denied = (promise) => expect(promise).rejects.toThrow(/PERMISSION_DENIED/);
+const editName = (dev, id, name) => dev.driver.write({ [abs(`${paths.boq(id)}/project/name`)]: name });
 
 describe('database.rules.json', () => {
   it('sama persis dengan keluaran rulesSpec.buildRules() (jalankan npm run rules:build)', () => {
@@ -71,11 +74,13 @@ describe('database.rules.json', () => {
     expect(onDisk).toBe(rulesJson());
   });
 
-  it('menutup seluruh database secara bawaan', () => {
+  it('menutup seluruh database secara bawaan & tidak lagi memuat cabang OTP', () => {
     const { rules } = buildRules();
     expect(rules['.read']).toBe(false);
     expect(rules['.write']).toBe(false);
     expect(rules.sr_studio_library.$ws['.write']).toBe(false);
+    expect(rules.sr_studio_v3.$ws.grants).toBeUndefined();
+    expect(rules.sr_studio_v3.$ws.security).toBeUndefined();
   });
 });
 
@@ -87,6 +92,7 @@ describe('Security Rules: pihak luar', () => {
 
     await denied(anon.driver.read(abs(paths.projects)));
     await denied(anon.driver.read(abs(paths.doc(id))));
+    await denied(anon.driver.read(abs(paths.projectAccessAll)));
     await denied(anon.driver.write({ [abs(`${paths.project(id)}/name`)]: 'Dirusak' }));
     await denied(anon.driver.write({ [abs(paths.member('u-anon'))]: { role: 'master' } }));
     await denied(anon.driver.write({ [`${WORKSPACE_ROOT}`]: null }));
@@ -100,11 +106,12 @@ describe('Security Rules: pihak luar', () => {
 
     await denied(stranger.driver.read(abs(paths.projects)));
     await denied(stranger.driver.read(abs(paths.members)));
-    await denied(stranger.driver.write({ [abs(`${paths.doc(id)}/boq/project/name`)]: 'X' }));
-    await denied(stranger.driver.write({ [abs(paths.member(STRANGER.uid))]: { role: 'client' } }));
-    await denied(stranger.driver.write({ [abs(paths.member(STRANGER.uid))]: { role: 'master' } }));
-    // Tidak bisa memalsukan permintaan atas nama orang lain atau email lain.
-    await denied(stranger.driver.write({ [abs(paths.request(CLIENT.uid))]: { email: 'budi@contoh.com', name: 'B', at: server.clock } }));
+    await denied(editName(stranger, id, 'X'));
+    for (const role of ['viewer', 'editor', 'master']) {
+      await denied(stranger.driver.write({ [abs(paths.member(STRANGER.uid))]: { role } }));
+    }
+    await denied(stranger.driver.write({ [abs(paths.projectAccessOf(id, STRANGER.uid))]: 'editor' }));
+    await denied(stranger.driver.write({ [abs(paths.request(EDITOR.uid))]: { email: 'edi@contoh.com', name: 'E', at: server.clock } }));
     await denied(stranger.access.requestAccess({ uid: STRANGER.uid, email: 'bos@contoh.com', name: 'Bos' }));
   });
 
@@ -117,8 +124,7 @@ describe('Security Rules: pihak luar', () => {
     await stranger.access.requestAccess({ uid: STRANGER.uid, email: STRANGER.token.email, name: 'Orang' });
     expect(await stranger.driver.read(abs(paths.request(STRANGER.uid)))).toMatchObject({ name: 'Orang' });
 
-    const client = device(server, CLIENT);
-    await denied(client.driver.read(abs(paths.requests)));
+    await denied(device(server, EDITOR).driver.read(abs(paths.requests)));
     const master = device(server, OWNER, { role: 'master' });
     let requests = [];
     master.access.watchRequests((list) => { requests = list; });
@@ -141,148 +147,145 @@ describe('Security Rules: pemilik & Master', () => {
     expect(me).toMatchObject({ role: 'master', name: 'Rafi' });
   });
 
-  it('Master menyetujui, mengubah peran, dan mencabut anggota', async () => {
+  it('Master menyetujui (Peninjau/Editor), mengubah peran, mengatur akses proyek, dan mencabut anggota', async () => {
     const server = setup({ [abs('members/u-owner')]: { role: 'master', email: DEFAULT_OWNER_EMAIL } });
-    const master = device(server, OWNER, { role: 'master', name: 'Rafi' });
+    const { master, id } = await withProject(server);
     const stranger = device(server, STRANGER);
     await stranger.access.requestAccess({ uid: STRANGER.uid, email: STRANGER.token.email, name: 'Orang' });
 
-    await master.access.approve({ uid: STRANGER.uid, email: STRANGER.token.email, name: 'Orang' }, 'client', 'Rafi');
-    expect(await stranger.driver.read(abs(paths.member(STRANGER.uid)))).toMatchObject({ role: 'client' });
+    await master.access.approve({ uid: STRANGER.uid, email: STRANGER.token.email, name: 'Orang' }, 'viewer', 'Rafi');
+    expect(await stranger.driver.read(abs(paths.member(STRANGER.uid)))).toMatchObject({ role: 'viewer' });
     expect(await stranger.driver.read(abs(paths.request(STRANGER.uid)))).toBeNull();
-    expect(await stranger.driver.read(abs(paths.projects))).toBeNull(); // kini boleh membaca
+    expect(await stranger.driver.read(abs(paths.projects))).not.toBeNull();
+    await denied(editName(stranger, id, 'Peninjau mencoba'));
 
-    await master.access.setRole(STRANGER.uid, 'master');
+    await master.workspace.setProjectAccess(id, STRANGER.uid, 'editor');
+    await editName(stranger, id, 'Kini Editor proyek ini');
+
     // Peran di luar daftar ditolak aturan validasi, bahkan bila ditulis Master.
     await denied(master.driver.write({ [abs(`${paths.member(STRANGER.uid)}/role`)]: 'root' }));
-    expect(() => master.access.setRole(STRANGER.uid, 'root')).toThrow(/Peran/);
-    await master.access.removeMember(STRANGER.uid);
+    await denied(master.driver.write({ [abs(paths.projectAccessOf(id, STRANGER.uid))]: 'master' }));
+    expect(() => master.access.setRole(STRANGER.uid, 'client')).toThrow(/Peran/);
+
+    await master.access.setRole(STRANGER.uid, 'editor');
+    await master.access.removeMember(STRANGER.uid, [id]);
     await denied(stranger.driver.read(abs(paths.projects)));
+    expect(await master.driver.read(abs(paths.projectAccess(id)))).toBeNull();
   });
 
   it('data versi lama hanya terbaca Master dan tidak bisa ditulis siapa pun', async () => {
     const server = setup({ ...members, [`${LEGACY_LIBRARY_PATH}/updatedAt`]: 123 });
     const master = device(server, OWNER, { role: 'master' });
-    const client = device(server, CLIENT);
     expect(await master.driver.read(`${LEGACY_LIBRARY_PATH}/updatedAt`)).toBe(123);
-    await denied(client.driver.read(LEGACY_LIBRARY_PATH));
+    await denied(device(server, EDITOR).driver.read(LEGACY_LIBRARY_PATH));
     await denied(master.driver.write({ [`${LEGACY_LIBRARY_PATH}/updatedAt`]: 1 }));
   });
 });
 
-describe('Security Rules: Klien', () => {
-  it('Klien tanpa izin hanya membaca; tidak bisa menyunting, mengangkat diri, atau memalsukan izin', async () => {
+describe('Security Rules: Editor & Peninjau', () => {
+  it('Peninjau (termasuk peran lama "client") hanya membaca; tidak bisa menyunting atau menaikkan peran', async () => {
     const server = setup(members);
     const { id } = await withProject(server);
-    const client = device(server, CLIENT, { name: 'Budi' });
 
-    expect(await client.workspace.readProjectSnapshot(id)).not.toBeNull();
-    await denied(client.driver.write({ [abs(`${paths.boq(id)}/project/name`)]: 'Diubah' }));
-    await denied(client.workspace.createProject({ state: sampleState('Baru') }).done);
-    await denied(client.driver.write({ [abs(`${paths.member(CLIENT.uid)}/role`)]: 'master' }));
-    await denied(client.driver.write({ [abs(paths.grant(CLIENT.uid))]: { code: '000000', otpId: '', at: server.clock, expiresAt: server.clock + 1000 } }));
-    await denied(client.driver.read(abs(paths.otpKeys)));
-    await denied(client.driver.read(abs('trash')));
-    await denied(client.workspace.issueOtp());
+    for (const [auth, label] of [[VIEWER, 'viewer'], [LEGACY, 'client']]) {
+      const viewer = device(server, auth, { role: label });
+      expect(await viewer.workspace.readProjectSnapshot(id)).not.toBeNull();
+      expect(await viewer.driver.read(abs(paths.projectAccessAll))).toBeNull();
+      await denied(editName(viewer, id, 'Diubah'));
+      await denied(viewer.workspace.createProject({ state: sampleState('Baru') }).done);
+      await denied(viewer.workspace.addRevision(id, { timestamp: 1, note: 'x', stateSnapshot: sampleState('x') }));
+      await denied(viewer.driver.write({ [abs(`${paths.member(auth.uid)}/role`)]: 'editor' }));
+      await denied(viewer.driver.write({ [abs(paths.projectAccessOf(id, auth.uid))]: 'editor' }));
+      await denied(viewer.driver.read(abs('trash')));
+      // Sisa cabang OTP lama tidak lagi memberi jalan masuk.
+      await denied(viewer.driver.write({ [abs(`grants/${auth.uid}`)]: { code: '000000', otpId: '', at: server.clock, expiresAt: server.clock + 1000 } }));
+    }
   });
 
-  it('presence & log aktivitas: hanya milik sendiri', async () => {
-    const server = setup(members);
-    const client = device(server, CLIENT, { name: 'Budi' });
-    const other = device(server, CLIENT2, { name: 'Sari' });
-
-    await client.driver.write({ [abs(paths.presenceOf('s-budi'))]: { id: 'dev', uid: CLIENT.uid, name: 'Budi' } });
-    await denied(other.driver.write({ [abs(paths.presenceOf('s-budi'))]: null }));
-    await denied(other.driver.write({ [abs(paths.presenceOf('s-palsu'))]: { uid: CLIENT.uid, name: 'Budi palsu' } }));
-
-    const entry = client.workspace.logActivity({ type: 'otp.redeem' });
-    await settle();
-    expect(await other.driver.read(abs(paths.activityEntry(entry)))).toMatchObject({ by: { uid: CLIENT.uid } });
-    await denied(other.driver.write({ [abs(`${paths.activityEntry(entry)}/count`)]: 99 }));
-    await denied(other.driver.write({ [abs(paths.activityEntry('palsu'))]: { type: 'x', by: { uid: CLIENT.uid } } }));
-  });
-
-  it('OTP: salah → ditolak, terlalu cepat → dibatasi, benar → izin; kode hangus setelah dipakai', async () => {
+  it('Editor menyunting & membuat proyek, tetapi tidak menghapus proyek tersimpan, memulihkan, atau mengatur akses', async () => {
     const server = setup(members);
     const { master, id } = await withProject(server);
-    const client = device(server, CLIENT, { name: 'Budi' });
-    const other = device(server, CLIENT2, { name: 'Sari' });
+    const editor = device(server, EDITOR, { role: 'editor', name: 'Edi' });
 
-    const otp = await master.workspace.issueOtp();
-    const wrong = otp.code === '123456' ? '654321' : '123456';
-
-    const bad = await client.workspace.redeemOtp(wrong, 'uji');
-    expect(bad).toMatchObject({ success: false });
-    expect(bad.message).toMatch(/salah/);
-
-    const tooFast = await client.workspace.redeemOtp(otp.code, 'uji');
-    expect(tooFast.message).toMatch(/Terlalu cepat/);
-
-    server.advance(3500);
-    const ok = await client.workspace.redeemOtp(otp.code, 'uji');
-    expect(ok).toMatchObject({ success: true });
-    expect(await master.driver.read(abs(paths.otpKeys))).toBeNull();
-    expect(await client.driver.read(abs(paths.otp))).toMatchObject({ id: otp.id, used: { uid: CLIENT.uid } });
-
-    // Klien lain tidak bisa memakai kode yang sama.
-    const reused = await other.workspace.redeemOtp(otp.code, 'uji');
-    expect(reused).toMatchObject({ success: false });
-    expect(reused.message).toMatch(/hangus/);
-
-    // Dengan izin: menyunting & membuat proyek boleh.
-    await client.driver.write({ [abs(`${paths.boq(id)}/project/name`)]: 'Diubah Klien' });
-    const draft = client.workspace.createProject({ state: sampleState('Draf Budi'), status: 'draft' });
+    await editName(editor, id, 'Disunting Editor');
+    await editor.workspace.addRevision(id, { timestamp: 1, note: 'cek', stateSnapshot: sampleState('cek') });
+    const draft = editor.workspace.createProject({ state: sampleState('Draf Edi'), status: 'draft' });
     await draft.done;
-    // ...tetapi menghapus proyek tersimpan & mengosongkan Sampah tetap hak Master.
-    await denied(client.workspace.deleteProject(id));
-    await client.workspace.deleteProject(draft.id); // draf boleh dibuang (masuk Sampah)
-    await denied(client.workspace.purgeTrash(draft.id));
-    await denied(client.workspace.restoreFromTrash(draft.id));
+    const saved = editor.workspace.createProject({ state: sampleState('Proyek Edi') });
+    await saved.done;
+
+    await denied(editor.workspace.deleteProject(id));
+    await editor.workspace.deleteProject(draft.id); // draf boleh dibuang (masuk Sampah)
+    await denied(editor.workspace.purgeTrash(draft.id));
+    await denied(editor.workspace.restoreFromTrash(draft.id));
+    await denied(editor.workspace.setProjectAccess(id, VIEWER.uid, 'editor'));
+    await denied(editor.access.setRole(VIEWER.uid, 'editor'));
     await master.workspace.restoreFromTrash(draft.id);
-
-    // Izin kedaluwarsa → tulisan ditolak lagi.
-    server.advance(GRANT_TTL_MS);
-    await denied(client.driver.write({ [abs(`${paths.boq(id)}/project/name`)]: 'Lewat batas' }));
   });
 
-  it('OTP kedaluwarsa atau sudah diganti Master tidak bisa ditukar', async () => {
+  it('pengecualian per proyek: Peninjau jadi Editor di satu proyek, Editor dibatasi jadi Peninjau di proyek lain', async () => {
     const server = setup(members);
-    const master = device(server, OWNER, { role: 'master', name: 'Rafi' });
-    const client = device(server, CLIENT, { name: 'Budi' });
+    const { master, id: projectA } = await withProject(server, 'Proyek A');
+    const created = master.workspace.createProject({ state: sampleState('Proyek B') });
+    await created.done;
+    const projectB = created.id;
 
-    const old = await master.workspace.issueOtp();
-    const fresh = await master.workspace.issueOtp();
-    if (old.code !== fresh.code) {
-      const replaced = await client.workspace.redeemOtp(old.code, 'uji');
-      expect(replaced.success).toBe(false);
-      server.advance(3500);
-    }
+    const viewer = device(server, VIEWER, { role: 'viewer' });
+    const editor = device(server, EDITOR, { role: 'editor' });
 
-    server.advance(31 * 60 * 1000);
-    const expired = await client.workspace.redeemOtp(fresh.code, 'uji');
-    expect(expired.success).toBe(false);
-    expect(expired.message).toMatch(/kedaluwarsa/);
+    await master.workspace.setProjectAccess(projectA, VIEWER.uid, 'editor');
+    await master.workspace.setProjectAccess(projectB, EDITOR.uid, 'viewer');
+
+    await editName(viewer, projectA, 'Vina menyunting A');
+    await denied(editName(viewer, projectB, 'Vina mencoba B'));
+    await editName(editor, projectA, 'Edi menyunting A');
+    await denied(editName(editor, projectB, 'Edi dibatasi di B'));
+    await denied(editor.workspace.addRevision(projectB, { timestamp: 1, note: 'x', stateSnapshot: sampleState('x') }));
+
+    // Pengecualian dihapus → kembali ke peran default.
+    await master.workspace.setProjectAccess(projectA, VIEWER.uid, null);
+    await master.workspace.setProjectAccess(projectB, EDITOR.uid, null);
+    await denied(editName(viewer, projectA, 'Vina lagi'));
+    await editName(editor, projectB, 'Edi lagi di B');
+
+    // Pengecualian Editor tidak memberi hak membuat proyek baru.
+    await master.workspace.setProjectAccess(projectA, VIEWER.uid, 'editor');
+    await denied(viewer.workspace.createProject({ state: sampleState('Baru Vina') }).done);
   });
 
-  it('izin tidak bisa diperpanjang melebihi batas atau dibuat tanpa menghapus kode', async () => {
+  it('presence & log aktivitas: hanya milik sendiri, berlaku untuk semua peran', async () => {
     const server = setup(members);
+    const viewer = device(server, VIEWER, { name: 'Vina' });
+    const editor = device(server, EDITOR, { role: 'editor', name: 'Edi' });
+
+    await viewer.driver.write({ [abs(paths.presenceOf('s-vina'))]: { id: 'dev', uid: VIEWER.uid, name: 'Vina' } });
+    await denied(editor.driver.write({ [abs(paths.presenceOf('s-vina'))]: null }));
+    await denied(editor.driver.write({ [abs(paths.presenceOf('s-palsu'))]: { uid: VIEWER.uid, name: 'Vina palsu' } }));
+
+    const entry = viewer.workspace.logActivity({ type: 'project.open' });
+    await settle();
+    expect(await editor.driver.read(abs(paths.activityEntry(entry)))).toMatchObject({ by: { uid: VIEWER.uid } });
+    await denied(editor.driver.write({ [abs(`${paths.activityEntry(entry)}/count`)]: 99 }));
+    await denied(editor.driver.write({ [abs(paths.activityEntry('palsu'))]: { type: 'x', by: { uid: VIEWER.uid } } }));
+  });
+});
+
+describe('Migrasi model OTP → peran per proyek', () => {
+  it('Master mengubah anggota "client" menjadi Peninjau dan membersihkan sisa OTP; idempoten', async () => {
+    const server = setup({
+      ...members,
+      [abs('security/otp')]: { id: 'x', createdAt: 1, expiresAt: 2 },
+      [abs('security/otpKeys/c123456')]: { id: 'x' },
+      [abs('grants/u-legacy')]: { code: '123456', expiresAt: 2 },
+    });
     const master = device(server, OWNER, { role: 'master' });
-    const client = device(server, CLIENT);
-    const otp = await master.workspace.issueOtp();
-    await client.driver.write({ [abs(paths.otpAttempt(CLIENT.uid))]: { at: client.driver.timestamp, code: otp.code } });
+    expect(await master.access.migrateLegacyAccess()).toEqual({ converted: 1, cleaned: true });
+    expect(await master.driver.read(abs(paths.member('u-legacy')))).toMatchObject({ role: 'viewer' });
+    expect(await master.driver.read(abs('security'))).toBeNull();
+    expect(await master.driver.read(abs('grants'))).toBeNull();
+    expect(await master.access.migrateLegacyAccess()).toEqual({ converted: 0, cleaned: false });
 
-    const grant = (expiresAt) => ({ code: otp.code, otpId: otp.id, at: client.driver.timestamp, expiresAt });
-    // Tanpa menghapus kode (bisa dipakai ulang) → ditolak.
-    await denied(client.driver.write({ [abs(paths.grant(CLIENT.uid))]: grant(server.clock + 1000) }));
-    // Masa berlaku terlalu panjang → ditolak.
-    await denied(
-      client.driver.write({
-        [abs(paths.grant(CLIENT.uid))]: grant(server.clock + GRANT_TTL_MS * 10),
-        [abs(paths.otpKey(`c${otp.code}`))]: null,
-      })
-    );
-    // Klien lain tidak bisa menghapus kode milik orang lain begitu saja.
-    const other = device(server, CLIENT2);
-    await denied(other.driver.write({ [abs(paths.otpKey(`c${otp.code}`))]: null }));
+    // Selain Master tidak bisa menjalankan migrasi.
+    await denied(device(server, EDITOR).access.migrateLegacyAccess());
   });
 });

@@ -45,6 +45,21 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.1.0 — 2026-12-13 · Peran per proyek (Master / Editor / Peninjau)
+- Peran default anggota: **Master**, **Editor**, **Peninjau**; Master dapat memberi/membatasi akses **per proyek**
+  (Library → tombol *Akses* di kartu proyek). Library menampilkan lencana peran Anda di tiap proyek.
+- **Kode OTP & izin per tab dihapus.** Editor langsung menyunting proyeknya; Peninjau hanya melihat (tab BoQ &
+  kalkulator terkunci, jadwal hanya-baca). Panel Anggota punya pilihan peran default; permintaan akses bisa disetujui
+  sebagai Peninjau, Editor, atau Master.
+- Security Rules baru: izin tulis per proyek (`projectAccess`), cabang OTP (`security`, `grants`) ditutup untuk
+  selain Master. Perangkat Master memigrasikan otomatis anggota "Klien" → Peninjau dan membersihkan sisa OTP.
+- Tulisan yang ditolak server kini terbukti dikembalikan ke data cloud (uji engine), dan UI mengalihkan ke Dashboard
+  bila peran di proyek aktif diturunkan.
+- Uji: 137 unit test (aturan, engine di bawah aturan, peran efektif) + uji browser peran 20/20 lewat harness e2e.
+
+**Urutan rilis 4.1.0:** publish `database.rules.json` lalu deploy aplikasi (berurutan, tanpa jeda panjang) — aturan lama
+tidak mengenal peran Editor/Peninjau.
+
 ### 4.0.2 — 2026-12-13 · Tempel tautan email
 - Firebase menolak pengubahan URL aksi template email untuk proyek ini (API: `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`;
   Console: "An error occurred updating action URL"), sehingga tautan di email tetap menuju halaman bawaan yang gagal.

@@ -413,8 +413,8 @@ function NoAccess({ user, request, isOwner }) {
       </h2>
       <p className="text-xs text-slate-300 leading-relaxed">
         Akun <strong className="text-white">{user.email}</strong> belum terdaftar sebagai anggota.
-        Kirim permintaan; Master akan menyetujui Anda sebagai Klien (lihat realtime, edit dengan
-        OTP) atau Master.
+        Kirim permintaan; Master akan menyetujui Anda sebagai Peninjau (melihat), Editor
+        (menyunting), atau Master.
       </p>
       <div>
         <label
@@ -557,15 +557,15 @@ export function LandingPage() {
           <div className="flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              <strong className="text-slate-200">Master</strong>: akses penuh, kelola anggota & Kode
-              OTP.
+              <strong className="text-slate-200">Master</strong>: akses penuh, kelola anggota & akses
+              proyek. <strong className="text-slate-200">Editor</strong>: menyunting proyek.
             </span>
           </div>
           <div className="flex items-start gap-2">
             <UserRound className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
-              <strong className="text-slate-200">Klien</strong>: lihat realtime; menyunting dengan
-              Kode OTP.
+              <strong className="text-slate-200">Peninjau</strong>: melihat realtime; akses Editor
+              per proyek dari Master.
             </span>
           </div>
         </div>

@@ -19,7 +19,10 @@ import {
   getClientId,
   getSessionId,
   getStoredDisplayName,
-  isRole,
+  canEditRole,
+  effectiveProjectRole,
+  normalizeRole,
+  ROLE_LABELS,
   ROLES,
   setStoredDisplayName,
 } from '../services/cloud/identity';
@@ -30,9 +33,10 @@ const BoQContext = createContext(null);
 // Re-export agar import lama (`from '../context/BoQContext'`) tetap berfungsi.
 export { getDefaultCategorySchedules, normalizeState, normalizeLibraryProject, normalizeLibrary };
 
-/** Tab yang boleh dibuka Klien tanpa izin OTP. */
-export const CLIENT_FREE_TABS = Object.freeze(['dashboard', 'schedule', 'library']);
-const SCHEDULE_EDIT_GRANT = 'schedule:edit';
+/** Tab yang selalu bisa dibuka Peninjau (hanya melihat). Tab lain butuh peran Editor/Master. */
+export const VIEWER_TABS = Object.freeze(['dashboard', 'schedule', 'library']);
+/** @deprecated nama lama, dipertahankan untuk komponen yang belum diperbarui. */
+export const CLIENT_FREE_TABS = VIEWER_TABS;
 
 const TAB_LABELS = {
   boq: 'BoQ (Rencana Anggaran Biaya)',
@@ -103,10 +107,8 @@ export function BoQProvider({ children }) {
   // Sesi pengguna: akun Firebase Auth + peran dari `members/<uid>` (ditegakkan Security Rules).
   const auth = useAuth();
   const authUser = auth.user;
-  const sessionRole = auth.status === 'member' && isRole(auth.member?.role) ? auth.member.role : null;
+  const sessionRole = auth.status === 'member' ? normalizeRole(auth.member?.role) : null;
   const [displayName, setDisplayNameState] = useState(getStoredDisplayName);
-  const [unlockedTabs, setUnlockedTabs] = useState([]);
-  const [grantExpiresAt, setGrantExpiresAt] = useState(null);
 
   // UI
   const [activeTab, setActiveTabState] = useState('dashboard');
@@ -116,16 +118,26 @@ export function BoQProvider({ children }) {
   const [materialTakeoffModalOpen, setMaterialTakeoffModalOpen] = useState(false);
   const [cloudModalOpen, setCloudModalOpen] = useState(false);
   const [modalPendingData, setModalPendingData] = useState(null); // { isOpen, items, resetFn }
-  const [otpModalData, setOtpModalData] = useState({ isOpen: false, onSuccess: null, actionName: '' });
   const [toastMessage, setToastMessage] = useState(null); // { text, type }
 
   const cloudLibrary = useCloud((snapshot) => snapshot.library);
   const cloudReady = useCloud((snapshot) => snapshot.ready);
   const isDocLoading = useCloud((snapshot) => snapshot.docLoading);
+  const projectAccess = useCloud((snapshot) => snapshot.projectAccess);
 
   const isMaster = sessionRole === ROLES.master;
-  const canEdit = isMaster || unlockedTabs.length > 0;
-  const effectiveName = displayName || authUser?.displayName || defaultDisplayName(sessionRole || ROLES.client);
+  const uid = authUser?.uid || null;
+  /** Peran efektif akun ini pada sebuah proyek (tanpa proyek → peran default workspace). */
+  const roleFor = useCallback(
+    (docId) => (docId ? effectiveProjectRole(sessionRole, projectAccess?.[docId]?.[uid]) : sessionRole),
+    [sessionRole, projectAccess, uid]
+  );
+  const activeRole = roleFor(activeDocId);
+  /** Boleh menyunting dokumen yang sedang terbuka (atau area kerja baru bila belum ada dokumen). */
+  const canEdit = canEditRole(activeRole);
+  /** Boleh membuat proyek baru, menduplikasi, dan mengimpor (butuh peran default Editor/Master). */
+  const canCreate = canEditRole(sessionRole);
+  const effectiveName = displayName || authUser?.displayName || defaultDisplayName(sessionRole || ROLES.viewer);
 
   /* ---------------------------------------------------------------- Toast */
 
@@ -249,22 +261,6 @@ export function BoQProvider({ children }) {
     }
   }, [sessionRole, auth.status]);
 
-  // Izin edit Klien (hasil OTP) berakhir sesuai masa berlaku di server.
-  useEffect(() => {
-    if (!grantExpiresAt) return undefined;
-    const timer = setTimeout(() => {
-      setUnlockedTabs([]);
-      setGrantExpiresAt(null);
-      showToast('Izin edit dari OTP telah berakhir. Minta kode baru dari Master untuk menyunting lagi.', 'info');
-    }, Math.max(0, grantExpiresAt - Date.now()));
-    return () => clearTimeout(timer);
-  }, [grantExpiresAt, showToast]);
-
-  // Peran berubah (mis. Master menurunkan menjadi Klien) → izin sesi lama tidak dibawa.
-  useEffect(() => {
-    setUnlockedTabs([]);
-    setGrantExpiresAt(null);
-  }, [sessionRole]);
 
   useEffect(() => {
     engine.setLocalBoq(state, activeDocId);
@@ -277,6 +273,14 @@ export function BoQProvider({ children }) {
   useEffect(() => {
     engine.setCanWrite(Boolean(sessionRole) && canEdit);
   }, [sessionRole, canEdit]);
+
+  // Proyek aktif ternyata hanya boleh ditinjau (berpindah proyek / peran diturunkan Master) →
+  // keluar dari tab yang menyunting agar tidak ada input yang tertahan di perangkat.
+  useEffect(() => {
+    if (!sessionRole || canEdit || VIEWER_TABS.includes(activeTab)) return;
+    setActiveTabState('dashboard');
+    showToast(`Peran Anda di proyek ini: ${ROLE_LABELS[activeRole] || 'Peninjau'} (hanya melihat).`, 'info');
+  }, [sessionRole, canEdit, activeTab, activeRole, showToast]);
 
   useEffect(() => {
     engine.identityChanged();
@@ -317,13 +321,12 @@ export function BoQProvider({ children }) {
     }
     setCloudModalOpen(false);
     engine.commit();
-    if (!isMaster) await engine.revokeGrant();
     try {
       await authService.signOut();
     } finally {
       window.location.reload();
     }
-  }, [isMaster]);
+  }, []);
 
   const setDisplayName = useCallback((name) => {
     const clean = setStoredDisplayName(name);
@@ -331,45 +334,47 @@ export function BoQProvider({ children }) {
     if (clean) authService.updateDisplayName(clean);
   }, []);
 
-  const closeOtpModal = useCallback(() => setOtpModalData({ isOpen: false, onSuccess: null, actionName: '' }), []);
-
-  /** Master langsung jalan; Klien harus memasukkan Kode OTP sekali pakai dari Master. */
-  const requireAuthorization = useCallback(
-    (actionCallback, actionName = 'menyimpan') => {
-      if (isMaster) {
-        actionCallback();
-        return;
+  /**
+   * Menjalankan aksi bila peran mengizinkan; selain itu menjelaskan alasannya.
+   * Server (Security Rules) tetap menjadi penentu akhir — ini hanya mencegah percobaan yang pasti ditolak.
+   * @param {() => void} action
+   * @param {{ docId?: string|null, create?: boolean, label?: string }} [scope]
+   */
+  const requireEditAccess = useCallback(
+    (action, { docId = activeDocId, create = false, label = 'melakukan tindakan ini' } = {}) => {
+      const allowed = create ? canCreate : canEditRole(roleFor(docId));
+      if (allowed) {
+        action();
+        return true;
       }
-      setOtpModalData({ isOpen: true, onSuccess: actionCallback, actionName });
+      showToast(
+        create
+          ? `Peran Anda (${ROLE_LABELS[sessionRole] || 'Peninjau'}) tidak dapat ${label}. Minta Master menjadikan Anda Editor.`
+          : `Anda Peninjau di proyek ini sehingga tidak dapat ${label}. Minta Master memberi akses Editor.`,
+        'error'
+      );
+      return false;
     },
-    [isMaster]
+    [activeDocId, canCreate, roleFor, sessionRole, showToast]
   );
 
-  const redeemOtp = useCallback(async (code, purpose) => {
-    const result = await engine.redeemOtp(code, purpose);
-    if (result.success && result.expiresAt) setGrantExpiresAt(result.expiresAt);
-    return result;
-  }, []);
-
-  const isTabLockedForClient = useCallback(
-    (tabId) => !isMaster && !CLIENT_FREE_TABS.includes(tabId) && !unlockedTabs.includes(tabId),
-    [isMaster, unlockedTabs]
-  );
+  const isTabLocked = useCallback((tabId) => !canEdit && !VIEWER_TABS.includes(tabId), [canEdit]);
 
   const setActiveTab = useCallback(
     (tabId) => {
-      if (!isTabLockedForClient(tabId)) {
+      if (!isTabLocked(tabId)) {
         setActiveTabState(tabId);
         return;
       }
       const label = TAB_LABELS[tabId] || 'fitur ini';
-      requireAuthorization(() => {
-        setUnlockedTabs((prev) => (prev.includes(tabId) ? prev : [...prev, tabId]));
-        setActiveTabState(tabId);
-        showToast(`Izin OTP berhasil! ${label} terbuka — input Anda tersinkron realtime.`, 'success');
-      }, `mengakses ${label}`);
+      showToast(
+        activeDocId
+          ? `${label} hanya untuk Editor. Peran Anda di proyek ini: Peninjau — minta Master memberi akses Editor.`
+          : `${label} hanya untuk Editor. Buka proyek yang Anda sunting dari Library, atau minta Master menjadikan Anda Editor.`,
+        'info'
+      );
     },
-    [isTabLockedForClient, requireAuthorization, showToast]
+    [isTabLocked, activeDocId, showToast]
   );
 
   /* ---------------------------------------------------------------- Proyek & kategori */
@@ -390,7 +395,7 @@ export function BoQProvider({ children }) {
 
   const updateCategoryName = (catId, newName) => {
     if (!isMaster && isStandardCategory(catId)) {
-      showToast('Nama kategori standar tidak dapat diubah pada Mode Klien.', 'info');
+      showToast('Nama kategori standar hanya dapat diubah oleh Master.', 'info');
       return;
     }
     mutate((prev) => actions.renameCategory(prev, catId, newName));
@@ -398,7 +403,7 @@ export function BoQProvider({ children }) {
 
   const deleteCategory = (catId) => {
     if (!isMaster && isStandardCategory(catId)) {
-      showToast('Kategori standar tidak dapat dihapus pada Mode Klien.', 'error');
+      showToast('Kategori standar hanya dapat dihapus oleh Master.', 'error');
       return;
     }
     mutate((prev) => actions.removeCategory(prev, catId));
@@ -498,20 +503,16 @@ export function BoQProvider({ children }) {
   scheduleRef.current = effectiveSchedule;
 
   /**
-   * Jadwal proyek di Library adalah data bersama: Klien boleh melihat bebas, tetapi
-   * mengubahnya butuh izin OTP sekali per sesi.
+   * Jadwal proyek di Library adalah data bersama: Peninjau boleh melihat, mengubahnya butuh
+   * peran Editor di proyek itu. Area kerja tanpa dokumen cloud tetap bebas (hanya lokal).
    */
   const mutateSchedule = (producer) => {
     const apply = () => setScheduleRaw((prev) => producer(prev || scheduleRef.current));
-    if (isMaster || !activeDocId || unlockedTabs.length > 0) {
+    if (!activeDocId) {
       apply();
       return;
     }
-    requireAuthorization(() => {
-      setUnlockedTabs((prev) => (prev.includes(SCHEDULE_EDIT_GRANT) ? prev : [...prev, SCHEDULE_EDIT_GRANT]));
-      apply();
-      showToast('Izin OTP berhasil! Jadwal & progres dapat diedit dan tersinkron realtime.', 'success');
-    }, 'mengubah jadwal & progres Kurva S');
+    requireEditAccess(apply, { label: 'mengubah jadwal & progres Kurva S' });
   };
 
   const updateScheduleDuration = (weeks) => {
@@ -559,8 +560,10 @@ export function BoQProvider({ children }) {
   /** Daftar Library: entri dokumen aktif selalu mencerminkan isi yang sedang tampil di layar. */
   const library = useMemo(
     () =>
-      cloudLibrary.map((entry) =>
-        entry.id !== activeDocId
+      cloudLibrary.map((cloudEntry) => {
+        // `myRole`: peran efektif akun ini di proyek tersebut (untuk lencana & tombol di Library).
+        const entry = { ...cloudEntry, myRole: roleFor(cloudEntry.id) };
+        return entry.id !== activeDocId
           ? entry
           : {
               ...entry,
@@ -575,9 +578,9 @@ export function BoQProvider({ children }) {
               categoriesCount: state.categories.length,
               stateSnapshot: state,
               scheduleSnapshot: scheduleConfig,
-            }
-      ),
-    [cloudLibrary, activeDocId, state, scheduleConfig, subtotal, ppnAmount, grandTotal, filledItemsCount]
+            };
+      }),
+    [cloudLibrary, activeDocId, state, scheduleConfig, subtotal, ppnAmount, grandTotal, filledItemsCount, roleFor]
   );
 
   const activeProject = useMemo(() => library.find((entry) => entry.id === activeDocId) || null, [library, activeDocId]);
@@ -636,11 +639,12 @@ export function BoQProvider({ children }) {
     );
   };
 
+  // Menyalin / membuat proyek baru butuh peran default Editor; menyimpan versi proyek butuh Editor proyek.
   const saveToLibrary = (customTitle = null, isNewCopy = false, revisionNote = null) =>
-    requireAuthorization(
-      () => executeSaveToLibrary(customTitle, isNewCopy, revisionNote),
-      isNewCopy ? 'menyimpan proyek baru ke Library' : 'menyimpan proyek ke Library'
-    );
+    requireEditAccess(() => executeSaveToLibrary(customTitle, isNewCopy, revisionNote), {
+      create: isNewCopy || !activeDocId,
+      label: isNewCopy ? 'menyimpan proyek baru ke Library' : 'menyimpan proyek ke Library',
+    });
 
   const loadFromLibrary = (projectId) => {
     const entry = library.find((project) => project.id === projectId);
@@ -649,8 +653,14 @@ export function BoQProvider({ children }) {
       return;
     }
     engine.openProject(projectId);
-    setActiveTab('boq');
-    showToast(`Proyek "${entry.name}" dibuka. Semua perubahan tersimpan & tersinkron otomatis.`, 'info');
+    const role = roleFor(projectId);
+    if (canEditRole(role)) {
+      setActiveTabState('boq');
+      showToast(`Proyek "${entry.name}" dibuka. Semua perubahan tersimpan & tersinkron otomatis.`, 'info');
+    } else {
+      setActiveTabState('dashboard');
+      showToast(`Proyek "${entry.name}" dibuka untuk ditinjau (peran Anda: Peninjau).`, 'info');
+    }
   };
 
   const deleteFromLibrary = (projectId) => {
@@ -665,43 +675,43 @@ export function BoQProvider({ children }) {
   };
 
   const duplicateLibraryProject = (projectId) =>
-    requireAuthorization(
+    requireEditAccess(
       () =>
         runCloudTask(() => engine.duplicateProject(projectId), {
           success: (copy) => `Salinan "${copy.name}" ditambahkan ke Library.`,
           failure: 'Gagal menduplikasi proyek',
         }),
-      'menduplikasi proyek di Library'
+      { create: true, label: 'menduplikasi proyek di Library' }
     );
 
   const restoreProjectRevision = (projectId, revisionId) =>
-    requireAuthorization(
+    requireEditAccess(
       () =>
         runCloudTask(() => engine.restoreRevision(projectId, revisionId), {
           success: 'Snapshot revisi dipulihkan (rollback). Versi sebelumnya dicadangkan otomatis.',
           failure: 'Gagal memulihkan revisi',
         }),
-      'memulihkan (rollback) snapshot revisi proyek'
+      { docId: projectId, label: 'memulihkan (rollback) snapshot revisi proyek' }
     );
 
   const createProjectSnapshot = (projectId, customNote = null) =>
-    requireAuthorization(
+    requireEditAccess(
       () =>
         runCloudTask(() => engine.checkpoint(projectId, { note: customNote || undefined }), {
           success: 'Snapshot cadangan berhasil disimpan.',
           failure: 'Gagal membuat snapshot',
         }),
-      'membuat snapshot cadangan manual'
+      { docId: projectId, label: 'membuat snapshot cadangan manual' }
     );
 
   const deleteProjectRevision = (projectId, revisionId) =>
-    requireAuthorization(
+    requireEditAccess(
       () =>
         runCloudTask(() => engine.deleteRevision(projectId, revisionId), {
           success: 'Snapshot revisi dihapus.',
           failure: 'Gagal menghapus snapshot',
         }),
-      'menghapus snapshot revisi proyek'
+      { docId: projectId, label: 'menghapus snapshot revisi proyek' }
     );
 
   const loadProjectRevisions = useCallback((projectId) => engine.loadRevisions(projectId), []);
@@ -743,7 +753,7 @@ export function BoQProvider({ children }) {
   };
 
   const importLibraryFromJson = (jsonData) =>
-    requireAuthorization(async () => {
+    requireEditAccess(async () => {
       let parsed;
       try {
         parsed = typeof jsonData === 'string' ? JSON.parse(jsonData) : jsonData;
@@ -756,7 +766,7 @@ export function BoQProvider({ children }) {
           `Impor selesai: ${report.created.length} proyek baru, ${report.updated.length} diperbarui, ${report.unchanged.length} sudah terbaru.`,
         failure: 'Gagal mengimpor Library',
       });
-    }, 'mengimpor file backup ke Library');
+    }, { create: true, label: 'mengimpor file backup ke Library' });
 
   /* ---------------------------------------------------------------- Nilai context */
 
@@ -841,18 +851,19 @@ export function BoQProvider({ children }) {
     authUser,
     isMaster,
     canEdit,
-    grantExpiresAt,
+    canCreate,
+    activeRole,
+    roleFor,
+    projectAccess,
     displayName: effectiveName,
     setDisplayName,
     signOut,
     logoutToLandingPage: signOut,
-    unlockedTabs,
-    isTabLockedForClient,
+    isTabLocked,
+    isTabLockedForClient: isTabLocked,
+    VIEWER_TABS,
     CLIENT_FREE_TABS,
-    otpModalData,
-    closeOtpModal,
-    requireAuthorization,
-    redeemOtp,
+    requireEditAccess,
     // Kompatibilitas komponen lama
     cloudConfig: { isCloudEnabled: true, masterEmail: MASTER_EMAIL, isMasterDevice: isMaster },
   };

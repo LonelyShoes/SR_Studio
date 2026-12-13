@@ -15,7 +15,6 @@ const MaterialTakeoffModal = lazyNamed(() => import('./components/boq/MaterialTa
 const SendToBoQModal = lazyNamed(() => import('./components/common/SendToBoQModal'), 'SendToBoQModal');
 const SaveToLibraryModal = lazyNamed(() => import('./components/library/SaveToLibraryModal'), 'SaveToLibraryModal');
 const CloudSyncModal = lazyNamed(() => import('./components/library/CloudSyncModal'), 'CloudSyncModal');
-const OtpVerificationModal = lazyNamed(() => import('./components/library/OtpVerificationModal'), 'OtpVerificationModal');
 
 function ModuleFallback() {
   return (
@@ -76,7 +75,6 @@ function AppContent() {
         <SendToBoQModal />
         <SaveToLibraryModal />
         <CloudSyncModal />
-        <OtpVerificationModal />
       </Suspense>
       <ToastNotification />
       {isDocLoading && <DocumentLoadingOverlay />}

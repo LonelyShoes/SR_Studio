@@ -9,7 +9,7 @@
  * lingkungan build (termasuk metadata deployment Vercel) ke dalam bundle publik.
  */
 
-import { DEFAULT_OWNER_EMAIL, GRANT_TTL_MS, OTP_ATTEMPT_GAP_MS } from './rulesSpec.js';
+import { DEFAULT_OWNER_EMAIL } from './rulesSpec.js';
 
 const orDefault = (value, fallback) => (typeof value === 'string' && value.trim() ? value.trim() : fallback);
 
@@ -70,7 +70,6 @@ export const STORAGE_KEYS = Object.freeze({
   outbox: 'sr_studio_outbox_v3',
   localMigration: 'sr_studio_local_migration_v3',
   legacyCheckAt: 'sr_studio_legacy_check_at_v3',
-  masterOtp: 'sr_studio_master_otp_v4',
   databaseUrl: 'sr_studio_database_url_v3',
   membership: 'sr_studio_membership_v4',
 });
@@ -84,9 +83,6 @@ export const LIMITS = Object.freeze({
   activityRetention: 400,
   activityCoalesceMs: 2 * 60 * 1000,
   activityWriteThrottleMs: 4000,
-  otpTtlMs: 30 * 60 * 1000,
-  grantTtlMs: GRANT_TTL_MS,
-  otpAttemptGapMs: OTP_ATTEMPT_GAP_MS,
   trashRetentionMs: 30 * 24 * 60 * 60 * 1000,
   legacyRecheckMs: 6 * 60 * 60 * 1000,
   flushDebounceMs: 350,

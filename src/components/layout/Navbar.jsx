@@ -92,6 +92,7 @@ export function Navbar() {
     setMaterialTakeoffModalOpen,
     scheduleConfig,
     cloudConfig,
+    sessionRole,
     setCloudModalOpen,
     logoutToLandingPage,
     isTabLockedForClient,
@@ -508,7 +509,7 @@ export function Navbar() {
                 {cloudConfig.isMasterDevice ? (
                   <span className="hidden lg:inline text-amber-400 font-semibold">👑 Master</span>
                 ) : (
-                  <span className="hidden lg:inline text-emerald-400 font-semibold">📱 Klien</span>
+                  <span className="hidden lg:inline text-emerald-400 font-semibold">{sessionRole === 'editor' ? '✏️ Editor' : '👁️ Peninjau'}</span>
                 )}
                 <MoreVertical className="w-4 h-4" />
               </button>
@@ -529,13 +530,15 @@ export function Navbar() {
                         {cloudConfig.isMasterDevice ? (
                           <span className="text-amber-400 font-mono flex items-center gap-1">👑 Master</span>
                         ) : (
-                          <span className="text-emerald-400 font-mono flex items-center gap-1">📱 Klien</span>
+                          <span className="text-emerald-400 font-mono flex items-center gap-1">{sessionRole === 'editor' ? '✏️ Editor' : '👁️ Peninjau'}</span>
                         )}
                       </div>
                       <p className="text-[10px] text-slate-400 mt-1">
                         {cloudConfig.isMasterDevice
                           ? 'Akses penuh. Setiap input tersinkron realtime ke semua pengguna.'
-                          : 'Melihat data secara realtime. Mengubah data memerlukan Kode OTP Master.'}
+                          : sessionRole === 'editor'
+                            ? 'Menyunting proyek (kecuali proyek yang dibatasi Master). Tersinkron realtime.'
+                            : 'Melihat data secara realtime. Akses Editor per proyek diberikan oleh Master.'}
                       </p>
                     </div>
 
@@ -575,7 +578,7 @@ export function Navbar() {
                       className="w-full flex items-center gap-2.5 p-2 rounded-xl text-slate-200 hover:bg-slate-800 transition-colors"
                     >
                       <Cloud className="w-4 h-4 text-amber-400" />
-                      <span>{cloudConfig.isMasterDevice ? 'Sinkronisasi, Anggota & Kode OTP' : 'Pusat Sinkronisasi & Aktivitas'}</span>
+                      <span>{cloudConfig.isMasterDevice ? 'Sinkronisasi & Anggota' : 'Pusat Sinkronisasi & Aktivitas'}</span>
                     </button>
 
                     {/* Keluar akun */}
@@ -642,7 +645,7 @@ export function Navbar() {
                   <Icon className="w-3.5 h-3.5" />
                   <span>{item.label}</span>
                   {isLocked && (
-                    <Lock className="w-3 h-3 text-amber-400 shrink-0" title="Wajib OTP dari Master" />
+                    <Lock className="w-3 h-3 text-amber-400 shrink-0" title="Khusus Editor — minta akses dari Master" />
                   )}
                   {item.badge && !isLocked && (
                     <span className="px-1.5 py-0.2 rounded-full text-[9.5px] font-mono bg-emerald-500 text-white font-bold">
@@ -672,7 +675,7 @@ export function Navbar() {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectTab(item.id)}
-                    title={`${item.label} — ${item.desc}${isLocked ? ' (Wajib OTP dari Master)' : ''}`}
+                    title={`${item.label} — ${item.desc}${isLocked ? ' (khusus Editor)' : ''}`}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold font-display transition-all ${
                       isActive
                         ? item.activeColor
@@ -774,7 +777,7 @@ export function Navbar() {
                                     </p>
                                   </div>
                                 </div>
-                                {isCurrent ? <Check className="w-3.5 h-3.5 shrink-0" /> : isLocked ? <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">OTP</span> : null}
+                                {isCurrent ? <Check className="w-3.5 h-3.5 shrink-0" /> : isLocked ? <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">Editor</span> : null}
                               </button>
                             );
                           })}
@@ -805,7 +808,7 @@ export function Navbar() {
                     <Icon className="w-3.5 h-3.5" />
                     <span>{item.label}</span>
                     {isLocked && (
-                      <Lock className="w-3 h-3 text-amber-400 shrink-0" title="Wajib OTP dari Master" />
+                      <Lock className="w-3 h-3 text-amber-400 shrink-0" title="Khusus Editor — minta akses dari Master" />
                     )}
                     {item.badge && !isLocked && (
                       <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500 text-white font-bold">

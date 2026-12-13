@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryServer } from './drivers/memoryDriver.js';
 import { Outbox } from './outbox.js';
-import { OTP_ATTEMPT_LIMIT, WorkspaceClient } from './workspace.js';
+import { WorkspaceClient } from './workspace.js';
 import { importLegacyProjects, migrateLegacyCloud, migrateLocalLibrary, readCloudIndex } from './migration.js';
 import { LEGACY_LIBRARY_PATH, STORAGE_KEYS, WORKSPACE_ROOT } from './config.js';
 import { blankState, calcTotals, ensureOrder } from '../../utils/normalize.js';
@@ -10,12 +10,12 @@ const settle = async () => {
   for (let i = 0; i < 6; i++) await Promise.resolve();
 };
 
-function connect(server, { role = 'master', name = 'Master', id = 'dev-1' } = {}) {
+function connect(server, { role = 'master', name = 'Master', id = 'dev-1', uid } = {}) {
   const driver = server.connect();
   const workspace = new WorkspaceClient({
     driver,
     outbox: new Outbox({ prefix: 'outbox' }),
-    getIdentity: () => ({ id, sessionId: `${id}-s1`, name, role }),
+    getIdentity: () => ({ id, uid, sessionId: `${id}-s1`, name, role }),
     readTimeoutMs: 200,
   });
   return { driver, workspace };
@@ -202,50 +202,34 @@ describe('WorkspaceClient: presence & aktivitas', () => {
   });
 });
 
-describe('WorkspaceClient: OTP sekali pakai', () => {
-  it('kode benar diterima satu kali, lalu hangus', async () => {
+describe('WorkspaceClient: OTP (sisi klien)', () => {
+  // Penegakan sekali pakai, batas laju & kedaluwarsa diuji terhadap Security Rules di rules.test.js.
+  it('kode hanya disimpan di cabang khusus Master; status yang terbaca anggota tidak memuat kode', async () => {
     const server = new MemoryServer();
-    const master = connect(server);
-    const klienA = connect(server, { role: 'client', name: 'A', id: 'a' });
-    const klienB = connect(server, { role: 'client', name: 'B', id: 'b' });
-    const { code, hash } = await master.workspace.issueOtp();
+    const master = connect(server, { uid: 'u-master' });
+    const { code, id } = await master.workspace.issueOtp();
     expect(code).toMatch(/^\d{6}$/);
-    expect(JSON.stringify(server.tree)).not.toContain(`"${code}"`);
-    expect(JSON.stringify(server.tree)).toContain(hash);
+    const security = server.tree.sr_studio_v3[WORKSPACE_ROOT.split('/')[1]].security;
+    expect(JSON.stringify(security.otp)).not.toContain(code);
+    expect(security.otp).toMatchObject({ id });
+    expect(Object.keys(security.otpKeys)).toEqual([`c${code}`]);
 
-    const first = await klienA.workspace.redeemOtp(code, 'membuka BoQ');
-    const second = await klienB.workspace.redeemOtp(code, 'membuka BoQ');
-    expect(first.success).toBe(true);
-    expect(second.success).toBe(false);
-    expect(second.message).toMatch(/hangus/);
+    // Kode baru menggantikan kode lama sepenuhnya.
+    const next = await master.workspace.issueOtp();
+    expect(Object.keys(server.tree.sr_studio_v3[WORKSPACE_ROOT.split('/')[1]].security.otpKeys)).toEqual([`c${next.code}`]);
   });
 
-  it('kode salah ditolak dan percobaan berulang mengunci kode', async () => {
+  it('format salah, tanpa akun, atau tanpa koneksi ditolak dengan pesan jelas', async () => {
     const server = new MemoryServer();
-    const master = connect(server);
-    const klien = connect(server, { role: 'client', name: 'A', id: 'a' });
+    const master = connect(server, { uid: 'u-master' });
+    const klien = connect(server, { role: 'client', name: 'A', id: 'a', uid: 'u-a' });
+    const anon = connect(server, { role: 'client', name: 'B', id: 'b' });
     const { code } = await master.workspace.issueOtp();
-    const wrong = code === '000000' ? '111111' : '000000';
-    for (let i = 0; i < OTP_ATTEMPT_LIMIT; i++) {
-      expect((await klien.workspace.redeemOtp(wrong)).success).toBe(false);
-    }
-    const locked = await klien.workspace.redeemOtp(code);
-    expect(locked.success).toBe(false);
-    expect(locked.message).toMatch(/diblokir/);
+
     expect((await klien.workspace.redeemOtp('12ab')).message).toMatch(/6 digit/);
-  });
-
-  it('kode kedaluwarsa & tanpa koneksi ditolak dengan pesan jelas', async () => {
-    const server = new MemoryServer();
-    const master = connect(server);
-    const klien = connect(server, { role: 'client', name: 'A', id: 'a' });
-    const { code } = await master.workspace.issueOtp();
-    server.clock += 31 * 60 * 1000;
-    expect((await klien.workspace.redeemOtp(code)).message).toMatch(/kedaluwarsa/);
-
-    const fresh = await master.workspace.issueOtp();
+    expect((await anon.workspace.redeemOtp(code)).message).toMatch(/Masuk/);
     klien.driver.setOnline(false);
-    expect((await klien.workspace.redeemOtp(fresh.code)).message).toMatch(/koneksi/);
+    expect((await klien.workspace.redeemOtp(code)).message).toMatch(/koneksi/);
   });
 });
 

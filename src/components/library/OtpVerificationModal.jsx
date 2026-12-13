@@ -114,7 +114,7 @@ export function OtpVerificationModal() {
             Izin Diperlukan (Kode OTP)
           </h3>
           <p className="text-xs text-amber-100 mt-1 max-w-xs mx-auto leading-relaxed">
-            Perangkat ini berada dalam mode <strong>Klien</strong>. Masukkan Kode OTP dari Master untuk{' '}
+            Akun Anda berperan <strong>Klien</strong>. Masukkan Kode OTP dari Master untuk{' '}
             {otpModalData?.actionName || 'melanjutkan aksi ini'}.
           </p>
         </div>
@@ -164,7 +164,7 @@ export function OtpVerificationModal() {
             </div>
             <p className="text-[10px] leading-relaxed">
               Di perangkat <strong>Master</strong>, klik indikator <strong>Realtime</strong> di bar atas (Pusat
-              Sinkronisasi). Kode 6-digit tampil di sana, berlaku 30 menit dan hangus setelah satu kali dipakai.
+              Sinkronisasi). Kode 6-digit tampil di sana, berlaku 30 menit dan hangus setelah satu kali dipakai. Izin edit yang diberikan berlaku 12 jam untuk akun Anda.
             </p>
           </div>
 

@@ -68,11 +68,26 @@ describe('konfigurasi deploy', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('aturan database hanya membuka akar milik aplikasi & membekukan data lama', () => {
+  it('aturan database tidak pernah membuka akses publik (wajib login & keanggotaan)', () => {
     const { rules } = JSON.parse(read('database.rules.json'));
     expect(rules['.read']).toBe(false);
     expect(rules['.write']).toBe(false);
-    expect(rules.sr_studio_v3).toEqual({ '.read': true, '.write': true });
-    expect(rules.sr_studio_library).toEqual({ '.read': true, '.write': false });
+    // Tidak ada satu pun aturan baca/tulis yang bernilai true tanpa syarat.
+    const unconditional = [];
+    const walk = (node, path) => {
+      for (const [key, value] of Object.entries(node)) {
+        if ((key === '.read' || key === '.write') && (value === true || value === 'true')) unconditional.push(`${path}/${key}`);
+        else if (value && typeof value === 'object') walk(value, `${path}/${key}`);
+        else if ((key === '.read' || key === '.write') && typeof value === 'string' && !value.includes('auth')) unconditional.push(`${path}/${key}`);
+      }
+    };
+    walk(rules, '');
+    expect(unconditional).toEqual([]);
+    expect(rules.sr_studio_library.$ws['.write']).toBe(false);
+  });
+
+  it('CSP mengizinkan endpoint Firebase Authentication (email & kata sandi)', () => {
+    expect(csp).toContain('https://identitytoolkit.googleapis.com');
+    expect(csp).toContain('https://securetoken.googleapis.com');
   });
 });

@@ -37,11 +37,17 @@ function lastKeys(value, limit) {
 }
 
 export class MemoryServer {
-  constructor(initialTree) {
+  /**
+   * @param {object} [initialTree]
+   * @param {{ rules?: ReturnType<import('../testing/rulesSimulator.js').createRulesEngine> }} [options]
+   *   `rules` mengaktifkan penegakan Security Rules (simulator) untuk semua baca/tulis.
+   */
+  constructor(initialTree, { rules = null } = {}) {
     this.tree = sanitizeTree(initialTree);
     this.clients = new Set();
     this.clock = 1_700_000_000_000;
     this.idCounter = 0;
+    this.rules = rules;
     /** Bila diisi, `write` yang menyentuh path berawalan ini ditolak (simulasi rules). */
     this.denyPrefix = null;
   }
@@ -51,7 +57,16 @@ export class MemoryServer {
     return this.clock;
   }
 
-  apply(patch) {
+  /** Memajukan jam server (untuk menguji kedaluwarsa & pembatasan laju). */
+  advance(ms) {
+    this.clock += ms;
+  }
+
+  canRead(path, auth) {
+    return !this.rules || this.rules.canRead(this.tree, path, { auth, now: this.clock });
+  }
+
+  apply(patch, auth = null) {
     if (this.denyPrefix && Object.keys(patch).some((path) => path.startsWith(this.denyPrefix))) {
       throw new Error('PERMISSION_DENIED');
     }
@@ -61,21 +76,28 @@ export class MemoryServer {
       const value = resolveServerValues(patch[path], now);
       resolved[path] = value === null || value === undefined ? null : sanitizeTree(value) ?? null;
     }
-    this.tree = applyPatch(this.tree, resolved);
+    const next = applyPatch(this.tree, resolved);
+    if (this.rules) {
+      const verdict = this.rules.canWrite(this.tree, next, Object.keys(resolved), { auth, now });
+      if (!verdict.allowed) throw new Error(`PERMISSION_DENIED: ${verdict.path} (${verdict.reason})`);
+    }
+    this.tree = next;
     for (const client of this.clients) client.notify();
   }
 
-  connect() {
-    const client = new MemoryClient(this);
+  /** @param {{ auth?: { uid: string, token?: object } | null }} [options] identitas login perangkat */
+  connect({ auth = null } = {}) {
+    const client = new MemoryClient(this, auth);
     this.clients.add(client);
     return client;
   }
 }
 
 class MemoryClient {
-  constructor(server) {
+  constructor(server, auth = null) {
     this.kind = 'memory';
     this.server = server;
+    this.auth = auth;
     this.online = true;
     this.snapshot = undefined;
     this.queue = [];
@@ -117,7 +139,12 @@ class MemoryClient {
     }
   }
 
-  listen(path, onValue, _onError, options = {}) {
+  listen(path, onValue, onError, options = {}) {
+    if (this.online && !this.server.canRead(path, this.auth)) {
+      // Seperti SDK asli: listener yang ditolak dibatalkan lewat callback galat.
+      queueMicrotask(() => onError?.(new Error(`PERMISSION_DENIED: ${path}`)));
+      return () => {};
+    }
     const listener = { path, onValue, limit: options.limitToLast || 0, synced: false, last: undefined };
     this.listeners.add(listener);
     queueMicrotask(() => {
@@ -128,6 +155,7 @@ class MemoryClient {
 
   async read(path) {
     if (!this.online) throw new Error('Client is offline');
+    if (!this.server.canRead(path, this.auth)) throw new Error(`PERMISSION_DENIED: ${path}`);
     const value = valueAt(this.view(), path);
     return value === undefined ? null : value;
   }
@@ -144,7 +172,7 @@ class MemoryClient {
     this.writes.push(patch);
     if (this.online) {
       try {
-        this.server.apply(patch);
+        this.server.apply(patch, this.auth);
         return Promise.resolve();
       } catch (error) {
         return Promise.reject(error);
@@ -164,10 +192,11 @@ class MemoryClient {
 
   async transact(path, updateFn) {
     if (!this.online) throw new Error('Client is offline');
+    if (!this.server.canRead(path, this.auth)) throw new Error(`PERMISSION_DENIED: ${path}`);
     const current = valueAt(this.server.tree, path);
     const next = updateFn(current === undefined ? null : current);
     if (next === undefined) return { committed: false, value: current === undefined ? null : current };
-    this.server.apply({ [path]: next });
+    this.server.apply({ [path]: next }, this.auth);
     const value = valueAt(this.server.tree, path);
     return { committed: true, value: value === undefined ? null : value };
   }
@@ -195,7 +224,11 @@ class MemoryClient {
       if (this.disconnectOps.size) {
         const patch = Object.fromEntries(this.disconnectOps);
         this.disconnectOps.clear();
-        this.server.apply(patch);
+        try {
+          this.server.apply(patch, this.auth);
+        } catch {
+          // Operasi onDisconnect yang ditolak aturan diabaikan server.
+        }
       }
     } else {
       this.online = true;
@@ -203,7 +236,7 @@ class MemoryClient {
       this.queue = [];
       for (const pending of queued) {
         try {
-          this.server.apply(pending.patch);
+          this.server.apply(pending.patch, this.auth);
           pending.resolve();
         } catch (error) {
           pending.reject(error);

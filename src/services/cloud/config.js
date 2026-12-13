@@ -9,28 +9,35 @@
  * lingkungan build (termasuk metadata deployment Vercel) ke dalam bundle publik.
  */
 
-import { MASTER_CODE_ITERATIONS, MASTER_CODE_SALT } from './masterCodeParams.js';
+import { DEFAULT_OWNER_EMAIL, GRANT_TTL_MS, OTP_ATTEMPT_GAP_MS } from './rulesSpec.js';
 
 const orDefault = (value, fallback) => (typeof value === 'string' && value.trim() ? value.trim() : fallback);
 
-/** Akun pemilik workspace (hanya ditampilkan sebagai kontak di UI). */
-export const MASTER_EMAIL = orDefault(import.meta.env.VITE_MASTER_EMAIL, 'muhrafi118b@gmail.com');
-
 /**
- * Hash PBKDF2-SHA256 dari Master Code. Kode aslinya TIDAK disimpan di kode sumber.
- * Buat hash baru dengan: `npm run hash:master -- <kode-baru>` lalu set VITE_MASTER_CODE_HASH.
+ * Email pemilik workspace: ditampilkan sebagai kontak, dan akun Firebase Auth dengan email ini
+ * (setelah diverifikasi) boleh mengaktifkan dirinya sebagai Master pertama. Nilai yang sama
+ * tertanam di `database.rules.json` — bila diganti, bangun ulang aturan (`npm run rules:build`).
  */
-export const MASTER_CODE_HASH = orDefault(
-  import.meta.env.VITE_MASTER_CODE_HASH,
-  'cfdd21ed28c90a1a16889c293ea4952edc485be4435f56ef206fafcf10914d9f'
-);
-export { MASTER_CODE_ITERATIONS, MASTER_CODE_SALT };
+export const MASTER_EMAIL = orDefault(import.meta.env.VITE_MASTER_EMAIL, DEFAULT_OWNER_EMAIL);
 
 /** Firebase Realtime Database bawaan proyek. */
 export const DEFAULT_DATABASE_URL = orDefault(
   import.meta.env.VITE_FIREBASE_DATABASE_URL,
   'https://sr-tool-94937-default-rtdb.asia-southeast1.firebasedatabase.app'
 );
+
+/**
+ * Konfigurasi Firebase Authentication. `apiKey` adalah identitas publik proyek (bukan rahasia —
+ * keamanan data ditegakkan oleh Security Rules), tetapi tidak ditanam di kode: isi lewat
+ * VITE_FIREBASE_API_KEY (Firebase Console → Project settings → Your apps → Web app).
+ */
+export const FIREBASE_PROJECT_ID = orDefault(import.meta.env.VITE_FIREBASE_PROJECT_ID, 'sr-tool-94937');
+export const FIREBASE_AUTH_CONFIG = Object.freeze({
+  apiKey: orDefault(import.meta.env.VITE_FIREBASE_API_KEY, ''),
+  authDomain: orDefault(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN, `${FIREBASE_PROJECT_ID}.firebaseapp.com`),
+  projectId: FIREBASE_PROJECT_ID,
+});
+export const isAuthConfigured = () => Boolean(FIREBASE_AUTH_CONFIG.apiKey);
 
 /**
  * ID workspace. Nilai bawaan sama dengan namespace sinkronisasi versi lama
@@ -63,8 +70,9 @@ export const STORAGE_KEYS = Object.freeze({
   outbox: 'sr_studio_outbox_v3',
   localMigration: 'sr_studio_local_migration_v3',
   legacyCheckAt: 'sr_studio_legacy_check_at_v3',
-  masterOtp: 'sr_studio_master_otp_v3',
+  masterOtp: 'sr_studio_master_otp_v4',
   databaseUrl: 'sr_studio_database_url_v3',
+  membership: 'sr_studio_membership_v4',
 });
 
 /** Batas & interval. */
@@ -77,6 +85,8 @@ export const LIMITS = Object.freeze({
   activityCoalesceMs: 2 * 60 * 1000,
   activityWriteThrottleMs: 4000,
   otpTtlMs: 30 * 60 * 1000,
+  grantTtlMs: GRANT_TTL_MS,
+  otpAttemptGapMs: OTP_ATTEMPT_GAP_MS,
   trashRetentionMs: 30 * 24 * 60 * 60 * 1000,
   legacyRecheckMs: 6 * 60 * 60 * 1000,
   flushDebounceMs: 350,

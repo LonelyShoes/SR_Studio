@@ -5,7 +5,7 @@ bantu konstruksi — dengan **kolaborasi realtime**: setiap input langsung tersi
 pengguna tanpa tombol sinkron.
 
 - Produksi: https://sr-studio-alpha.vercel.app
-- Stack: React 18 · Vite 6 · Tailwind CSS 3 · Firebase Realtime Database · PWA (offline)
+- Stack: React 18 · Vite 6 · Tailwind CSS 3 · Firebase Realtime Database + Authentication · PWA (offline)
 
 ## Fitur utama
 
@@ -49,38 +49,37 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
 | `trash/<id>` + `trashData/<id>` | Proyek terhapus (dapat dipulihkan Master) |
 | `tombstones/<id>` | Penanda agar proyek terhapus tidak muncul lagi dari data lama |
 | `presence/<sesi>` · `activity/<id>` | Pengguna online · log aktivitas |
-| `security/otp` | Hash Kode OTP sekali pakai |
+| `members/<uid>` · `requests/<uid>` | Anggota workspace & perannya · permintaan akses akun baru |
+| `security/otp` · `security/otpKeys` | Status kode OTP (terbaca anggota) · kode aktif (hanya terbaca Master) |
+| `security/otpAttempts/<uid>` · `grants/<uid>` | Percobaan OTP terakhir (dibatasi lajunya) · izin edit Klien (12 jam) |
 
 Data versi 2 (`sr_studio_library/<workspaceId>`) **tidak pernah diubah** — tetap utuh sebagai cadangan dan dimigrasikan
 otomatis (idempoten) saat aplikasi pertama kali tersambung.
 
-## Peran & izin
+## Akun, peran & izin
 
-| Peran | Hak |
+Setiap pengguna masuk dengan **akun Firebase Authentication** (email + kata sandi, email wajib terverifikasi).
+Akun baru mengirim permintaan akses; Master menyetujuinya di *Pusat Sinkronisasi → Anggota workspace*. Email pemilik
+(`VITE_MASTER_EMAIL`, sama dengan yang tertanam di aturan) dapat mengaktifkan dirinya sebagai Master pertama.
+
+| Peran | Hak (ditegakkan server) |
 | --- | --- |
-| **Master** | Akses penuh; satu-satunya yang boleh menghapus/memulihkan proyek dan mengubah harga standar; menerbitkan Kode OTP |
-| **Klien** | Melihat Dashboard, Kurva S, dan Library secara realtime. Membuka BoQ/kalkulator, mengubah jadwal, dan menyimpan memerlukan **Kode OTP 6 digit** dari Master (sekali pakai, berlaku 30 menit, terkunci setelah 5 kali salah) |
+| **Master** | Akses penuh: kelola anggota & peran, hapus/pulihkan proyek, Sampah, harga standar, terbitkan Kode OTP |
+| **Klien** | Membaca Dashboard, Kurva S, Library & proyek secara realtime. Menyunting (BoQ, kalkulator, jadwal, simpan) memerlukan **Kode OTP 6 digit** dari Master → izin tulis 12 jam untuk akun itu. Tidak bisa menghapus proyek tersimpan |
+| Belum login / bukan anggota | Tidak bisa membaca maupun menulis apa pun |
 
-Master Code diverifikasi terhadap hash PBKDF2 (kode asli tidak ada di bundle). Untuk menggantinya:
+## Keamanan
 
-```bash
-npm run hash:master -- <kode-baru>     # lalu set VITE_MASTER_CODE_HASH dan deploy ulang
-```
+Hak akses di atas **ditegakkan oleh Firebase Security Rules**, bukan hanya oleh aplikasi:
 
-## Keamanan — baca ini
-
-Pembatasan peran di atas berjalan **di sisi aplikasi**. Perlindungan data sesungguhnya ditentukan oleh
-*Firebase Security Rules*:
-
-1. **Wajib (5 menit):** terapkan [`database.rules.json`](./database.rules.json) di Firebase Console →
-   Realtime Database → Rules. Aturan ini menutup seluruh database kecuali akar milik aplikasi dan membekukan data
-   versi 2 sebagai cadangan read-only.
-2. **Disarankan:** ganti Master Code (kode lama pernah tertulis di riwayat Git publik).
-3. **Tahap berikutnya:** aktifkan Firebase Authentication dan ubah rules agar hanya pengguna terautentikasi yang
-   boleh menulis. Tanpa autentikasi, siapa pun yang mengetahui URL database tetap dapat membaca/menulis data di
-   akar aplikasi.
-
-Header keamanan (CSP, `X-Frame-Options`, `nosniff`, dsb.) dikirim lewat `vercel.json` / `public/_headers`.
+- [`database.rules.json`](./database.rules.json) dihasilkan dari [`src/services/cloud/rulesSpec.js`](./src/services/cloud/rulesSpec.js)
+  dengan `npm run rules:build`, lalu dipublikasikan manual di Firebase Console (lihat urutan aktivasi di
+  [`DEPLOY.md`](./DEPLOY.md)). Uji `rules.test.js` gagal bila JSON tidak sinkron dengan sumbernya.
+- Aturan diuji otomatis dengan simulator Security Rules (`src/services/cloud/testing/rulesSimulator.js`):
+  penyerang tanpa login, akun asing, Klien tanpa/dengan izin OTP, kedaluwarsa, dan engine sinkronisasi lengkap.
+  Simulator meniru semantik Firebase tetapi bukan server asli — tetap coba di *Rules Playground* sebelum publish.
+- Kode OTP tidak pernah terbaca Klien; penukaran, sekali pakai, kedaluwarsa, dan batas laju percobaan diperiksa server.
+- Header keamanan (CSP, `X-Frame-Options`, `nosniff`, dsb.) dikirim lewat `vercel.json` / `public/_headers`.
 
 ## Pengembangan
 
@@ -95,18 +94,19 @@ npm run check      # lint (0 peringatan) + test + build
 | `npm run dev` / `build` / `preview` | Server dev · build produksi ke `dist/` · pratinjau build |
 | `npm run lint` · `npm test` | ESLint (`--max-warnings 0`) · Vitest |
 | `npm run package` | Membuat `sr-studio-vercel-dist.zip` dari `dist/` (deploy drag & drop) |
-| `npm run hash:master -- <kode>` | Membuat hash Master Code baru |
-| `npm run verify:cloud` | Verifikasi **baca-saja**: membandingkan data versi lama dengan dokumen realtime v3 di cloud |
+| `npm run rules:build` | Menghasilkan `database.rules.json` dari `rulesSpec.js` (tidak menghubungi Firebase) |
+| `npm run verify:cloud` | Verifikasi **baca-saja** data versi lama vs realtime v3. Butuh `SR_EMAIL`/`SR_PASSWORD` akun Master setelah aturan baru aktif |
 
-Konfigurasi opsional lewat environment variable — lihat [`.env.example`](./.env.example). Untuk bereksperimen
-tanpa menyentuh data asli, jalankan dengan workspace terpisah: `VITE_WORKSPACE_ID=uji_coba npm run dev`.
+Konfigurasi lewat environment variable — lihat [`.env.example`](./.env.example); `VITE_FIREBASE_API_KEY` wajib
+untuk login. Untuk bereksperimen tanpa menyentuh data asli, jalankan dengan workspace terpisah:
+`VITE_WORKSPACE_ID=uji_coba npm run dev` (akun pemilik lalu mengaktifkan Master di workspace itu).
 
 ### Struktur kode
 
 ```
 src/
   context/        BoQContext (state & aksi UI) · boqActions (transisi murni) · cloudStore (engine + hook)
-  services/cloud/ engine · syncChannel · workspace · migration · codec · tree · outbox · drivers/
+  services/cloud/ engine · syncChannel · workspace · access · auth · rulesSpec · migration · codec · tree · outbox · drivers/ · testing/
   services/storage/ localStore (localStorage aman) · libraryCache (IndexedDB)
   hooks/          usePersistentCalculatorState (store isian kalkulator tersinkron)
   components/     auth · layout · boq · calculators · schedule · library · document · common
@@ -119,4 +119,4 @@ sehingga diuji dengan driver memori yang mensimulasikan banyak perangkat, offlin
 ## Deploy
 
 Lihat [`DEPLOY.md`](./DEPLOY.md) (semua platform) dan [`VERCEL_DEPLOY.md`](./VERCEL_DEPLOY.md) (Vercel + changelog).
-Ringkasnya: `git push` ke `main` → Vercel membangun otomatis, atau `vercel --prod` dari folder proyek.
+Ringkasnya: isi `VITE_FIREBASE_API_KEY`, lalu `vercel --prod` dari folder proyek (atau `git push` bila repositori sudah dihubungkan ke Vercel). Untuk 4.0.0 ikuti urutan aktivasi login di `DEPLOY.md`.

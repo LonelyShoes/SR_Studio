@@ -525,11 +525,11 @@ export function Navbar() {
 
                     <div className="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 mb-1">
                       <div className="flex items-center justify-between text-[11px] font-semibold text-white">
-                        <span>Status Perangkat:</span>
+                        <span>Peran Akun:</span>
                         {cloudConfig.isMasterDevice ? (
-                          <span className="text-amber-400 font-mono flex items-center gap-1">👑 Master PC</span>
+                          <span className="text-amber-400 font-mono flex items-center gap-1">👑 Master</span>
                         ) : (
-                          <span className="text-emerald-400 font-mono flex items-center gap-1">📱 Klien Device</span>
+                          <span className="text-emerald-400 font-mono flex items-center gap-1">📱 Klien</span>
                         )}
                       </div>
                       <p className="text-[10px] text-slate-400 mt-1">
@@ -575,17 +575,17 @@ export function Navbar() {
                       className="w-full flex items-center gap-2.5 p-2 rounded-xl text-slate-200 hover:bg-slate-800 transition-colors"
                     >
                       <Cloud className="w-4 h-4 text-amber-400" />
-                      <span>{cloudConfig.isMasterDevice ? 'Pusat Sinkronisasi & Kode OTP' : 'Pusat Sinkronisasi & Aktivitas'}</span>
+                      <span>{cloudConfig.isMasterDevice ? 'Sinkronisasi, Anggota & Kode OTP' : 'Pusat Sinkronisasi & Aktivitas'}</span>
                     </button>
 
-                    {/* Ganti Peran */}
+                    {/* Keluar akun */}
                     <button
                       type="button"
                       onClick={() => { logoutToLandingPage(); setMoreMenuOpen(false); }}
                       className="w-full flex items-center gap-2.5 p-2 rounded-xl text-slate-200 hover:bg-slate-800 transition-colors"
                     >
                       <LogOut className="w-4 h-4 text-slate-400" />
-                      <span>Ganti Peran / Ke Portal Utama</span>
+                      <span>Keluar dari Akun</span>
                     </button>
 
                     <div className="pt-1 border-t border-slate-800">

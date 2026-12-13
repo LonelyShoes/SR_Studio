@@ -11,18 +11,17 @@ import {
   normalizeState,
 } from '../utils/normalize';
 import * as actions from './boqActions';
-import { engine, engineBridge, useCloud } from './cloudStore';
+import { authService, engine, engineBridge, useAuth, useCloud } from './cloudStore';
 import { MASTER_EMAIL, STORAGE_KEYS } from '../services/cloud/config';
 import {
+  clearLegacyRole,
   defaultDisplayName,
   getClientId,
   getSessionId,
   getStoredDisplayName,
-  getStoredRole,
+  isRole,
   ROLES,
   setStoredDisplayName,
-  setStoredRole,
-  verifyMasterCode,
 } from '../services/cloud/identity';
 import { localStore } from '../services/storage/localStore';
 
@@ -101,10 +100,13 @@ export function BoQProvider({ children }) {
   const [scheduleConfig, setScheduleRaw] = useState(() => loadInitialSchedule(state));
   const [activeDocId, setActiveDocId] = useState(loadInitialDocId);
 
-  // Sesi pengguna
-  const [sessionRole, setSessionRole] = useState(getStoredRole);
+  // Sesi pengguna: akun Firebase Auth + peran dari `members/<uid>` (ditegakkan Security Rules).
+  const auth = useAuth();
+  const authUser = auth.user;
+  const sessionRole = auth.status === 'member' && isRole(auth.member?.role) ? auth.member.role : null;
   const [displayName, setDisplayNameState] = useState(getStoredDisplayName);
   const [unlockedTabs, setUnlockedTabs] = useState([]);
+  const [grantExpiresAt, setGrantExpiresAt] = useState(null);
 
   // UI
   const [activeTab, setActiveTabState] = useState('dashboard');
@@ -123,7 +125,7 @@ export function BoQProvider({ children }) {
 
   const isMaster = sessionRole === ROLES.master;
   const canEdit = isMaster || unlockedTabs.length > 0;
-  const effectiveName = displayName || defaultDisplayName(sessionRole || ROLES.client);
+  const effectiveName = displayName || authUser?.displayName || defaultDisplayName(sessionRole || ROLES.client);
 
   /* ---------------------------------------------------------------- Toast */
 
@@ -215,6 +217,7 @@ export function BoQProvider({ children }) {
   engineBridge.notify = showToast;
   engineBridge.identity = {
     id: getClientId(),
+    uid: authUser?.uid || null,
     sessionId: getSessionId(),
     name: effectiveName,
     role: sessionRole || 'guest',
@@ -224,11 +227,43 @@ export function BoQProvider({ children }) {
   const resumed = useRef(false);
   if (!resumed.current) {
     resumed.current = true;
+    clearLegacyRole();
     engine.resume(activeDocId, { state, schedule: scheduleConfig });
   }
 
   useEffect(() => {
-    if (sessionRole) engine.start();
+    authService.start();
+  }, []);
+
+  // Engine (koneksi data) baru berjalan setelah akun terbukti anggota workspace. Bila akses
+  // dicabut atau akun keluar saat engine berjalan, halaman dimuat ulang agar tidak ada sesi data
+  // yang tertinggal atas nama akun sebelumnya.
+  const engineStarted = useRef(false);
+  useEffect(() => {
+    if (sessionRole) {
+      engineStarted.current = true;
+      engine.start();
+    } else if (engineStarted.current && auth.status !== 'loading' && auth.status !== 'checking') {
+      engine.commit();
+      window.location.reload();
+    }
+  }, [sessionRole, auth.status]);
+
+  // Izin edit Klien (hasil OTP) berakhir sesuai masa berlaku di server.
+  useEffect(() => {
+    if (!grantExpiresAt) return undefined;
+    const timer = setTimeout(() => {
+      setUnlockedTabs([]);
+      setGrantExpiresAt(null);
+      showToast('Izin edit dari OTP telah berakhir. Minta kode baru dari Master untuk menyunting lagi.', 'info');
+    }, Math.max(0, grantExpiresAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [grantExpiresAt, showToast]);
+
+  // Peran berubah (mis. Master menurunkan menjadi Klien) → izin sesi lama tidak dibawa.
+  useEffect(() => {
+    setUnlockedTabs([]);
+    setGrantExpiresAt(null);
   }, [sessionRole]);
 
   useEffect(() => {
@@ -268,29 +303,33 @@ export function BoQProvider({ children }) {
 
   /* ---------------------------------------------------------------- Peran & otorisasi */
 
-  const selectSessionRole = useCallback((role) => {
-    setStoredRole(role);
-    setSessionRole(role === ROLES.master || role === ROLES.client ? role : null);
-    setUnlockedTabs([]);
-  }, []);
-
-  /** @returns {Promise<boolean>} true bila Master Code benar */
-  const loginAsMaster = useCallback(
-    async (code) => {
-      const valid = await verifyMasterCode(code);
-      if (valid) selectSessionRole(ROLES.master);
-      return valid;
-    },
-    [selectSessionRole]
-  );
-
-  const logoutToLandingPage = useCallback(() => {
-    selectSessionRole(null);
+  /** Keluar dari akun. Perubahan yang belum terkirim tetap tersimpan di perangkat (outbox). */
+  const signOut = useCallback(async () => {
+    const pending = engine.getSnapshot().pending;
+    if (
+      pending > 0 &&
+      !window.confirm(
+        `${pending} perubahan belum terkirim ke cloud. Perubahan itu tetap tersimpan di perangkat ini dan dikirim ` +
+          'saat akun anggota masuk lagi. Tetap keluar?'
+      )
+    ) {
+      return;
+    }
     setCloudModalOpen(false);
-    showToast('Anda telah keluar ke Portal Utama.', 'info');
-  }, [selectSessionRole, showToast]);
+    engine.commit();
+    if (!isMaster) await engine.revokeGrant();
+    try {
+      await authService.signOut();
+    } finally {
+      window.location.reload();
+    }
+  }, [isMaster]);
 
-  const setDisplayName = useCallback((name) => setDisplayNameState(setStoredDisplayName(name)), []);
+  const setDisplayName = useCallback((name) => {
+    const clean = setStoredDisplayName(name);
+    setDisplayNameState(clean);
+    if (clean) authService.updateDisplayName(clean);
+  }, []);
 
   const closeOtpModal = useCallback(() => setOtpModalData({ isOpen: false, onSuccess: null, actionName: '' }), []);
 
@@ -306,7 +345,11 @@ export function BoQProvider({ children }) {
     [isMaster]
   );
 
-  const redeemOtp = useCallback((code, purpose) => engine.redeemOtp(code, purpose), []);
+  const redeemOtp = useCallback(async (code, purpose) => {
+    const result = await engine.redeemOtp(code, purpose);
+    if (result.success && result.expiresAt) setGrantExpiresAt(result.expiresAt);
+    return result;
+  }, []);
 
   const isTabLockedForClient = useCallback(
     (tabId) => !isMaster && !CLIENT_FREE_TABS.includes(tabId) && !unlockedTabs.includes(tabId),
@@ -795,13 +838,14 @@ export function BoQProvider({ children }) {
     showToast,
     // Sesi & otorisasi
     sessionRole,
+    authUser,
     isMaster,
     canEdit,
+    grantExpiresAt,
     displayName: effectiveName,
     setDisplayName,
-    selectSessionRole,
-    loginAsMaster,
-    logoutToLandingPage,
+    signOut,
+    logoutToLandingPage: signOut,
     unlockedTabs,
     isTabLockedForClient,
     CLIENT_FREE_TABS,

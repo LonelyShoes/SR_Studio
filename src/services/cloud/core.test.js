@@ -13,7 +13,6 @@ import {
   stateToDoc,
 } from './codec.js';
 import { pbkdf2Hex, pbkdf2Sync, randomDigits, safeEqual, sha256Hex, sha256Sync, toHex } from './crypto.js';
-import { MASTER_CODE_HASH, MASTER_CODE_ITERATIONS, MASTER_CODE_SALT } from './config.js';
 import { blankState, calcTotals, ensureOrder, isMeaningfulState, normalizeState } from '../../utils/normalize.js';
 
 describe('tree: sanitize / diff / patch / merge', () => {
@@ -219,12 +218,6 @@ describe('crypto', () => {
   it('PBKDF2 JS murni cocok dengan WebCrypto', async () => {
     expect(toHex(pbkdf2Sync('password', 'salt', 1))).toBe('120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b');
     expect(toHex(pbkdf2Sync('rahasia', 'garam', 1500))).toBe(await pbkdf2Hex('rahasia', 'garam', 1500));
-  });
-
-  it('hash Master Code bawaan valid untuk 64 hex & menolak kode salah', async () => {
-    expect(MASTER_CODE_HASH).toMatch(/^[0-9a-f]{64}$/);
-    const wrong = await pbkdf2Hex('00000000', MASTER_CODE_SALT, MASTER_CODE_ITERATIONS);
-    expect(safeEqual(wrong, MASTER_CODE_HASH)).toBe(false);
   });
 
   it('randomDigits menghasilkan digit sepanjang permintaan', () => {

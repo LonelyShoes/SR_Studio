@@ -18,14 +18,11 @@
 
 export const SERVER_TIMESTAMP = Object.freeze({ '.sv': 'timestamp' });
 
-export async function createFirebaseDriver(databaseUrl) {
-  const [{ initializeApp, deleteApp }, sdk] = await Promise.all([
-    import('@firebase/app'),
-    import('@firebase/database'),
-  ]);
-
-  const app = initializeApp({ databaseURL: databaseUrl }, `sr-studio-${Date.now().toString(36)}`);
-  const database = sdk.getDatabase(app);
+/**
+ * @param {{ database: object, dbSdk: object, databaseUrl: string }} firebase  hasil `loadFirebase()`
+ *   — app yang sama dengan Firebase Auth, agar setiap permintaan membawa token login.
+ */
+export function createFirebaseDriver({ database, dbSdk: sdk, databaseUrl }) {
   const rootRef = sdk.ref(database);
   const at = (path) => sdk.ref(database, path);
 
@@ -82,9 +79,9 @@ export async function createFirebaseDriver(databaseUrl) {
     },
 
     async close() {
+      // App dipakai bersama Firebase Auth, jadi tidak dihapus — cukup memutus koneksi.
       stopOffset();
       sdk.goOffline(database);
-      await deleteApp(app);
     },
   };
 }

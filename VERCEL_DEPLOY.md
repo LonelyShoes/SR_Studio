@@ -4,6 +4,11 @@ Proyek Vercel: **sr-studio** · Produksi: https://sr-studio-alpha.vercel.app
 
 ## Cara deploy
 
+> **Sejak 4.0.0** build membutuhkan `VITE_FIREBASE_API_KEY` (Vercel → *Settings → Environment Variables*,
+> Production + Preview) dan aktivasi login di Firebase Console. Ikuti urutan
+> [Aktivasi login akun di DEPLOY.md](./DEPLOY.md#aktivasi-login-akun-400--lakukan-berurutan) — aturan database baru
+> dipublikasikan **setelah** aplikasi 4.0.0 live dan akun Master aktif.
+
 ### Opsi 1 — CLI (paling cepat, proyek sudah tertaut)
 
 ```bash
@@ -30,7 +35,8 @@ header keamanan & fallback SPA yang sama.
 ## Yang diatur `vercel.json`
 
 - Build: `npm ci` → `npm run build` → `dist/`
-- Header keamanan: Content-Security-Policy (hanya origin sendiri, Google Fonts, dan Firebase Realtime Database),
+- Header keamanan: Content-Security-Policy (hanya origin sendiri, Google Fonts, Firebase Realtime Database, dan
+  endpoint Firebase Authentication `identitytoolkit`/`securetoken.googleapis.com`),
   `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`
 - Cache: `assets/*` immutable 1 tahun (nama berkas ber-hash); `sw.js` tidak pernah di-cache
 - Fallback SPA untuk path non-berkas (aset yang hilang tetap 404, tidak dialihkan ke `index.html`)
@@ -38,6 +44,32 @@ header keamanan & fallback SPA yang sama.
 ---
 
 ## Changelog
+
+### 4.0.0 — 2026-12-13 · Login akun & Security Rules berbasis peran
+
+**Akun & peran**
+- Masuk dengan akun Firebase Authentication (email + kata sandi, wajib verifikasi email, lupa kata sandi).
+  Pilihan peran "1 klik" dan **Master Code dihapus**: peran kini disimpan di database (`members/<uid>`).
+- Pengguna baru mendaftar sendiri lalu mengirim permintaan akses; Master menyetujui (Klien/Master), mengubah peran,
+  atau mencabut akses dari *Pusat Sinkronisasi → Anggota workspace*. Email pemilik mengaktifkan Master pertama.
+- Peran terakhir disimpan di perangkat sehingga aplikasi tetap terbuka offline.
+
+**Security Rules ditegakkan server** (`database.rules.json`, dihasilkan dari `rulesSpec.js`)
+- Tanpa login / bukan anggota: tidak bisa membaca atau menulis apa pun (sebelumnya siapa pun yang tahu URL bisa).
+- Klien: membaca proyek; menulis hanya presence & log aktivitas miliknya. Menyunting butuh izin OTP.
+- OTP kini ditegakkan server: kode tersimpan di cabang yang hanya terbaca Master, ditukar menjadi izin tulis
+  12 jam (`grants/<uid>`), terhapus pada tulisan yang sama (sekali pakai), percobaan dibatasi 1 per 3 detik per akun.
+  Sebelumnya hash + salt terbaca semua perangkat sehingga 6 digit bisa ditebak offline.
+- Klien berizin tidak bisa menghapus proyek tersimpan, memulihkan, atau mengosongkan Sampah. Data versi 2 hanya
+  terbaca Master. Migrasi data lama hanya dijalankan perangkat Master.
+- Uji otomatis 109 → 131: simulator Security Rules + uji baru (penyerang tanpa login, akun asing, Klien, OTP,
+  kedaluwarsa izin, alur login/verifikasi/persetujuan, engine lengkap untuk Master & Klien).
+
+**Lainnya**
+- `npm run verify:cloud` login sebagai Master lewat `SR_EMAIL`/`SR_PASSWORD` (tetap baca-saja).
+- `npm run hash:master` diganti `npm run rules:build`. Cache service worker dinaikkan ke `sr-studio-v4`.
+
+**Tindakan dari Anda:** ikuti [Aktivasi login akun](./DEPLOY.md#aktivasi-login-akun-400--lakukan-berurutan).
 
 ### 3.0.0 — 2026-11-11 · Kolaborasi realtime & audit menyeluruh
 

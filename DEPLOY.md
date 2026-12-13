@@ -1,7 +1,8 @@
 # Panduan Deployment — SR Studio BoQ & RAB Tools
 
 Aplikasi ini adalah **situs statis** (hasil `npm run build` di folder `dist/`). Tidak ada server backend yang perlu
-dijalankan: data realtime disimpan di Firebase Realtime Database yang diakses langsung dari browser.
+dijalankan: data realtime disimpan di Firebase Realtime Database dan akun di Firebase Authentication, keduanya diakses
+langsung dari browser. Hak akses ditegakkan oleh Security Rules (`database.rules.json`).
 
 ## Berkas deploy
 
@@ -10,8 +11,8 @@ dijalankan: data realtime disimpan di Firebase Realtime Database yang diakses la
 | `vercel.json` | Konfigurasi Vercel dari source: build Vite → `dist`, header keamanan, cache aset, fallback SPA |
 | `public/vercel.json` | Versi tanpa perintah build; ikut tersalin ke `dist/` untuk deploy drag & drop |
 | `netlify.toml`, `public/_headers`, `public/_redirects` | Konfigurasi Netlify (build, header, fallback SPA) |
-| `database.rules.json` | Aturan keamanan Firebase Realtime Database (diterapkan manual di Firebase Console) |
-| `.env.example` | Daftar environment variable opsional |
+| `database.rules.json` | Security Rules Realtime Database — **dihasilkan** dari `src/services/cloud/rulesSpec.js` (`npm run rules:build`), diterapkan manual |
+| `.env.example` | Daftar environment variable (`VITE_FIREBASE_API_KEY` wajib) |
 | `dist/` | Bundle produksi siap unggah (dibuat `npm run build`, tidak masuk Git) |
 | `sr-studio-vercel-dist.zip` | Arsip `dist/` untuk drag & drop (dibuat `npm run package`, tidak masuk Git) |
 
@@ -19,8 +20,51 @@ dijalankan: data realtime disimpan di Firebase Realtime Database yang diakses la
 
 ```bash
 npm ci
-npm run check      # lint + 100+ unit test + build → dist/
+npm run check      # lint + unit test (termasuk uji Security Rules) + build → dist/
 npm run package    # opsional: sr-studio-vercel-dist.zip
+```
+
+`VITE_FIREBASE_API_KEY` harus sudah terisi **saat build** (di `.env.local` untuk build lokal/drag & drop, atau di
+Environment Variables Vercel). Tanpa itu halaman depan menampilkan "Login belum dikonfigurasi".
+
+## Aktivasi login akun (4.0.0) — lakukan BERURUTAN
+
+Urutan ini penting: aplikasi baru tetap berjalan dengan aturan database lama, tetapi aplikasi lama **tidak** bisa
+berjalan dengan aturan baru. Jadi aturan baru dipublikasikan paling akhir.
+
+1. **Aktifkan provider login** — Firebase Console → *Authentication* → *Get started* → *Sign-in method* →
+   **Email/Password** → Enable (opsi "Email link / passwordless" tidak perlu) → Save.
+2. **Ambil Web API key** — *Project settings* → *General* → *Your apps*. Bila belum ada Web app, klik `</>` untuk
+   menambah (hosting tidak perlu dicentang). Salin `apiKey` dari `firebaseConfig`.
+3. **Isi environment variable** `VITE_FIREBASE_API_KEY`:
+   - lokal: `.env.local` (lihat `.env.example`);
+   - Vercel: *Project → Settings → Environment Variables* (Production + Preview).
+4. **(Disarankan)** *Authentication → Settings*: pastikan *Email enumeration protection* aktif; *Templates* →
+   ubah bahasa email ke Bahasa Indonesia.
+5. **Deploy aplikasi** (lihat opsi di bawah). Aturan database lama masih aktif → semua tetap bisa bekerja.
+6. **Aktifkan Master** — buka situs, *Daftar* dengan email pemilik (`muhrafi118b@gmail.com`), klik tautan
+   verifikasi di email, tekan *Saya sudah memverifikasi* → *Aktifkan sebagai Master*.
+7. **Undang tim** — setiap orang mendaftar sendiri & memverifikasi email, lalu muncul sebagai permintaan di
+   *Pusat Sinkronisasi → Anggota workspace*. Setujui sebagai Klien atau Master.
+8. **Periksa daftar anggota** di *Pusat Sinkronisasi* (atau Console → Realtime Database →
+   `sr_studio_v3/sr_boq_78odeb/members`). Selama aturan lama masih aktif siapa pun dapat menulis ke database,
+   jadi hapus entri yang tidak Anda kenal sebelum lanjut.
+9. **Uji aturan baru** di Firebase Console → *Realtime Database* → *Rules*: tempel isi `database.rules.json`, lalu
+   pakai *Rules Playground* (mis. baca `/sr_studio_v3/sr_boq_78odeb/projects` tanpa autentikasi → harus *Denied*;
+   dengan UID Master Anda → *Allowed*).
+10. **Publish** aturan. Periksa: membuka
+   `https://sr-tool-94937-default-rtdb.asia-southeast1.firebasedatabase.app/sr_studio_v3.json` di browser
+   harus menghasilkan `Permission denied`.
+11. **Verifikasi data** (baca-saja, login sebagai Master):
+    `SR_EMAIL=... SR_PASSWORD=... npm run verify:cloud` (PowerShell: `$env:SR_EMAIL='...'; $env:SR_PASSWORD='...'; npm run verify:cloud`).
+
+**Rollback darurat:** tempel aturan lama berikut di Console lalu Publish (membuka kembali akses tanpa login —
+hanya sementara):
+
+```json
+{ "rules": { ".read": false, ".write": false,
+  "sr_studio_v3": { ".read": true, ".write": true },
+  "sr_studio_library": { ".read": true, ".write": false } } }
 ```
 
 ## Opsi A — Vercel (direkomendasikan)
@@ -34,40 +78,45 @@ vercel --prod
 **Lewat Git:** hubungkan repositori di dashboard Vercel (*Add New → Project → Import*). Semua pengaturan build
 dibaca dari `vercel.json`; setelah itu setiap `git push` ke `main` otomatis ter-deploy.
 
-**Drag & drop:** unggah folder `dist/` atau `sr-studio-vercel-dist.zip` di dashboard Vercel.
+**Drag & drop:** `npm run build && npm run package` (dengan `.env.local` berisi `VITE_FIREBASE_API_KEY`), lalu unggah
+folder `dist/` atau `sr-studio-vercel-dist.zip` di dashboard Vercel.
 
 Detail & changelog: [`VERCEL_DEPLOY.md`](./VERCEL_DEPLOY.md).
 
 ## Opsi B — Netlify
 
-- **Git:** import repositori → Netlify membaca `netlify.toml` → Deploy.
+- **Git:** import repositori → Netlify membaca `netlify.toml` → isi `VITE_FIREBASE_API_KEY` di *Site settings →
+  Environment variables* → Deploy.
 - **Drag & drop:** tarik folder `dist/` ke Netlify Drop (`_headers` dan `_redirects` sudah ada di dalamnya).
 
 ## Opsi C — Cloudflare Pages
 
-Build command `npm run build`, output directory `dist`. Berkas `_headers` dan `_redirects` di `dist/` otomatis dipakai.
+Build command `npm run build`, output directory `dist`, environment variable `VITE_FIREBASE_API_KEY`. Berkas
+`_headers` dan `_redirects` di `dist/` otomatis dipakai.
 
 ## Opsi D — Hosting biasa (cPanel / Apache / Nginx)
 
-1. `npm run build`, lalu unggah **isi** folder `dist/` ke `public_html`.
+1. `npm run build` (dengan `.env.local`), lalu unggah **isi** folder `dist/` ke `public_html`.
 2. Nginx: aktifkan `try_files $uri $uri/ /index.html;`.
-3. Situs **wajib HTTPS** — service worker (mode offline) dan verifikasi Master Code membutuhkannya.
+3. Situs **wajib HTTPS** — service worker (mode offline) dan Firebase Authentication membutuhkannya.
 4. Jangan beri cache panjang pada `sw.js` dan `index.html`; folder `assets/` aman di-cache selamanya.
+5. Bila hosting menambahkan CSP sendiri, izinkan `connect-src` ke `https://identitytoolkit.googleapis.com`,
+   `https://securetoken.googleapis.com`, dan domain Firebase Realtime Database (lihat `public/_headers`).
 
 ## Setelah deploy
 
-1. Buka situs → masuk sebagai Master → indikator di bar atas menunjukkan **Realtime**.
-2. Buka situs di perangkat kedua → ubah satu volume → perubahan muncul di perangkat pertama tanpa refresh.
-3. Jalankan `npm run verify:cloud` (baca-saja) untuk memastikan semua proyek versi lama sudah ada di cloud realtime dengan isi yang sama.
-4. **Sekali saja:** terapkan `database.rules.json` di Firebase Console → Realtime Database → Rules → Publish.
+1. Buka situs → masuk dengan akun → indikator di bar atas menunjukkan **Realtime**.
+2. Buka situs di perangkat kedua dengan akun lain → ubah satu volume → perubahan muncul di perangkat pertama tanpa refresh.
+3. Pada akun Klien: buka BoQ → masukkan Kode OTP dari Master → suntingan tersinkron; tanpa OTP, tulisan ditolak server.
 
-## Konfigurasi opsional (environment variable)
+## Environment variable
 
 | Variabel | Kegunaan |
 | --- | --- |
+| `VITE_FIREBASE_API_KEY` | **Wajib.** Web API key Firebase untuk login akun |
+| `VITE_FIREBASE_PROJECT_ID` / `VITE_FIREBASE_AUTH_DOMAIN` | Proyek Firebase lain (bawaan `sr-tool-94937`) |
 | `VITE_FIREBASE_DATABASE_URL` | Memakai database Firebase lain |
 | `VITE_WORKSPACE_ID` | Memisahkan ruang data (mis. staging) |
-| `VITE_MASTER_CODE_HASH` | Mengganti Master Code — buat dengan `npm run hash:master -- <kode-baru>` |
-| `VITE_MASTER_EMAIL` | Email kontak Master yang ditampilkan di aplikasi |
+| `VITE_MASTER_EMAIL` | Email pemilik (kontak + Master pertama). Harus sama dengan email di `database.rules.json` |
 
 Di Vercel: *Project → Settings → Environment Variables*, lalu **Redeploy** (variabel `VITE_*` dibaca saat build).

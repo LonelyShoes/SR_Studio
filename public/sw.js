@@ -13,7 +13,7 @@
  *
  * Naikkan CACHE_VERSION untuk membuang seluruh cache lama.
  */
-const CACHE_VERSION = 'sr-studio-v3';
+const CACHE_VERSION = 'sr-studio-v4';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './pwa-192.png', './pwa-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const NAVIGATION_TIMEOUT_MS = 4000;

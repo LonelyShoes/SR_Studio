@@ -9,7 +9,11 @@
  *   tombstones/<id>          penanda agar proyek terhapus tidak diimpor ulang dari data lama
  *   presence/<session>       siapa yang sedang online & membuka apa
  *   activity/<pushId>        log aktivitas yang terbaca semua pengguna
- *   security/otp             kode izin sekali pakai (hash) untuk perangkat Klien
+ *   security/otp             status kode izin aktif (tanpa kodenya) — terbaca semua anggota
+ *   security/otpKeys/c<kode> kode izin aktif — hanya terbaca Master; dihapus saat ditukar
+ *   security/otpAttempts/<uid>  percobaan terakhir Klien (dibatasi lajunya oleh Security Rules)
+ *   grants/<uid>             izin tulis Klien hasil menukar kode (kedaluwarsa otomatis)
+ *   members/<uid> · requests/<uid>  anggota & permintaan akses (lihat access.js)
  */
 
 import { LIMITS, WORKSPACE_ROOT } from './config.js';
@@ -29,7 +33,7 @@ import {
   scheduleToDoc,
 } from './codec.js';
 import { diffTree, isEmptyPatch, isPlainObject, prefixPatch, sanitizeTree } from './tree.js';
-import { randomDigits, randomHex, sha256Hex } from './crypto.js';
+import { randomDigits, randomHex } from './crypto.js';
 
 export class OfflineError extends Error {
   constructor(message = 'Tindakan ini membutuhkan koneksi internet.') {
@@ -37,8 +41,6 @@ export class OfflineError extends Error {
     this.name = 'OfflineError';
   }
 }
-
-const OTP_MAX_ATTEMPTS = 5;
 
 function withTimeout(promise, ms) {
   let timer;
@@ -48,7 +50,11 @@ function withTimeout(promise, ms) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-export const hashOtp = (salt, code) => sha256Hex(`${salt}:${code}`);
+/** Galat penolakan Security Rules (SDK asli memakai kode/pesan `PERMISSION_DENIED`). */
+export const isPermissionDenied = (error) => /permission[_ ]denied/i.test(`${error?.code || ''} ${error?.message || ''}`);
+
+/** Kunci node kode OTP (awalan huruf agar kode angka tidak dibaca RTDB sebagai indeks array). */
+export const otpKeyOf = (code) => `c${code}`;
 
 export class WorkspaceClient {
   /**
@@ -76,8 +82,8 @@ export class WorkspaceClient {
   }
 
   who() {
-    const { id, name, role } = this.getIdentity();
-    return { id, name, role: role || 'client' };
+    const { id, uid, name, role } = this.getIdentity();
+    return sanitizeTree({ id, uid: uid || undefined, name, role: role || 'client' });
   }
 
   /** Tulis atomik lewat outbox (aman terhadap tab ditutup saat offline). */
@@ -571,22 +577,25 @@ export class WorkspaceClient {
     return Object.keys(patch).length;
   }
 
-  /* ---------------------------------------------------------------- OTP */
+  /* ---------------------------------------------------------------- OTP & izin tulis */
 
   /**
-   * Master menerbitkan kode izin 6 digit. Hanya hash-nya yang disimpan di cloud.
-   * @returns {Promise<{ code: string, hash: string, createdAt: number, expiresAt: number }>}
+   * Master menerbitkan kode izin 6 digit. Kode disimpan di `security/otpKeys` yang hanya
+   * terbaca Master; anggota lain hanya melihat statusnya (`security/otp`, tanpa kode).
+   * Kode lama otomatis tidak berlaku karena seluruh `otpKeys` diganti.
+   * @returns {Promise<{ code: string, id: string, createdAt: number, expiresAt: number }>}
    */
   async issueOtp() {
     const code = randomDigits(6);
-    const salt = randomHex(8);
-    const hash = await hashOtp(salt, code);
+    const id = randomHex(6);
     const createdAt = this.driver.now();
     const expiresAt = createdAt + this.limits.otpTtlMs;
+    const issuedBy = this.who().name;
     await this.driver.write({
-      [this.abs(paths.otp)]: { hash, salt, createdAt, expiresAt, issuedBy: this.who().name, attempts: 0 },
+      [this.abs(paths.otpKeys)]: { [otpKeyOf(code)]: { id, createdAt, expiresAt, issuedBy } },
+      [this.abs(paths.otp)]: { id, createdAt, expiresAt, issuedBy },
     });
-    return { code, hash, createdAt, expiresAt };
+    return { code, id, createdAt, expiresAt };
   }
 
   watchOtp(callback, onError) {
@@ -597,60 +606,89 @@ export class WorkspaceClient {
     );
   }
 
+  /** Kode aktif (khusus Master: dipakai untuk menampilkan kode yang dibuat di perangkat Master lain). */
+  watchOtpKeys(callback, onError) {
+    return this.driver.listen(
+      this.abs(paths.otpKeys),
+      (value) => {
+        const keys = [];
+        if (isPlainObject(value)) {
+          for (const key of Object.keys(value)) {
+            if (/^c\d{6}$/.test(key) && isPlainObject(value[key])) keys.push({ code: key.slice(1), ...value[key] });
+          }
+        }
+        callback(keys);
+      },
+      onError
+    );
+  }
+
   /**
-   * Klien menukarkan kode. Penandaan "terpakai" memakai transaksi sehingga satu kode
-   * benar-benar hanya bisa dipakai satu kali walau dimasukkan di dua perangkat bersamaan.
+   * Klien menukar kode menjadi izin tulis (`grants/<uid>`). Seluruh pemeriksaan ditegakkan oleh
+   * Security Rules: kode harus sama dengan percobaan terakhir (maks. satu percobaan per beberapa
+   * detik), masih berlaku, dan dihapus pada tulisan yang sama sehingga hanya bisa dipakai sekali.
+   * @returns {Promise<{ success: boolean, message: string, expiresAt?: number }>}
    */
   async redeemOtp(code, purpose) {
     const clean = String(code || '').trim();
     if (!/^\d{6}$/.test(clean)) return { success: false, message: 'Kode OTP harus 6 digit angka.' };
-
-    let record;
-    try {
-      record = await this.read(paths.otp);
-    } catch {
-      return { success: false, message: 'Verifikasi OTP membutuhkan koneksi internet.' };
-    }
-    if (!isPlainObject(record) || !record.hash) {
-      return { success: false, message: 'Belum ada Kode OTP aktif. Minta Master membuka menu Cloud & membuat kode.' };
-    }
-
-    const candidate = await hashOtp(record.salt, clean);
-    const now = this.driver.now();
     const who = this.who();
-    const isUsable = (current) =>
-      isPlainObject(current) && !current.usedAt && now < Number(current.expiresAt) && (Number(current.attempts) || 0) < OTP_MAX_ATTEMPTS;
+    if (!who.uid) return { success: false, message: 'Masuk dengan akun terlebih dahulu.' };
 
+    const timed = (promise) => withTimeout(promise, this.readTimeoutMs);
     try {
-      const result = await this.driver.transact(this.abs(paths.otp), (current) => {
-        if (!isUsable(current) || current.hash !== candidate) return undefined;
-        return { ...current, usedAt: now, usedBy: who.name, usedFor: String(purpose || '') };
-      });
-      if (result.committed) {
-        return { success: true, message: 'Verifikasi berhasil. Izin diberikan (kode OTP telah hangus).' };
+      await timed(this.driver.write({ [this.abs(paths.otpAttempt(who.uid))]: { at: this.driver.timestamp, code: clean } }));
+    } catch (error) {
+      if (isPermissionDenied(error)) {
+        return { success: false, message: 'Terlalu cepat. Tunggu beberapa detik lalu masukkan kode lagi.' };
       }
+      return { success: false, message: 'Verifikasi OTP membutuhkan koneksi internet.' };
+    }
 
-      const current = result.value;
-      if (isPlainObject(current) && current.usedAt) {
-        return { success: false, message: 'Kode OTP ini sudah hangus (pernah digunakan). Minta kode baru dari Master.' };
-      }
-      if (isPlainObject(current) && now >= Number(current.expiresAt)) {
-        return { success: false, message: 'Kode OTP sudah kedaluwarsa. Minta kode baru dari Master.' };
-      }
-      if (isPlainObject(current) && (Number(current.attempts) || 0) >= OTP_MAX_ATTEMPTS) {
-        return { success: false, message: 'Terlalu banyak percobaan salah. Kode diblokir — minta kode baru dari Master.' };
-      }
-      // Kode salah: catat percobaan agar tebak-tebakan beruntun mengunci kode.
-      await this.driver
-        .transact(this.abs(paths.otp), (latest) =>
-          isUsable(latest) && latest.hash === record.hash ? { ...latest, attempts: (Number(latest.attempts) || 0) + 1 } : undefined
-        )
-        .catch(() => {});
-      return { success: false, message: 'Kode OTP salah. Periksa kembali kode dari Master.' };
+    let status = null;
+    try {
+      status = await this.read(paths.otp);
     } catch {
       return { success: false, message: 'Verifikasi OTP membutuhkan koneksi internet.' };
     }
+
+    // Sedikit di bawah batas server agar selisih jam perangkat tidak membuat izin ditolak.
+    const expiresAt = this.driver.now() + this.limits.grantTtlMs - 60 * 1000;
+    try {
+      await timed(
+        this.driver.write({
+          [this.abs(paths.grant(who.uid))]: { code: clean, otpId: String(status?.id || ''), at: this.driver.timestamp, expiresAt },
+          [this.abs(paths.otpKey(otpKeyOf(clean)))]: null,
+        })
+      );
+    } catch (error) {
+      if (!isPermissionDenied(error)) return { success: false, message: 'Verifikasi OTP membutuhkan koneksi internet.' };
+      return { success: false, message: otpFailureMessage(status, this.driver.now()) };
+    }
+
+    this.driver
+      .write({
+        [this.abs(paths.otpUsed)]: sanitizeTree({ at: this.driver.timestamp, uid: who.uid, by: who.name, for: String(purpose || '') }),
+      })
+      .catch(() => {});
+    return { success: true, expiresAt, message: 'Verifikasi berhasil. Izin edit diberikan (kode OTP telah hangus).' };
   }
+
+  /** Mencabut izin tulis milik akun ini (mis. saat keluar). */
+  revokeOwnGrant() {
+    const { uid } = this.who();
+    if (!uid) return Promise.resolve();
+    return this.driver.write({ [this.abs(paths.grant(uid))]: null });
+  }
+}
+
+function otpFailureMessage(status, now) {
+  if (!isPlainObject(status) || !status.id) {
+    return 'Belum ada Kode OTP aktif. Minta Master membuka Pusat Sinkronisasi untuk membuat kode.';
+  }
+  if (isPlainObject(status.used)) return 'Kode OTP ini sudah hangus (pernah digunakan). Minta kode baru dari Master.';
+  if (now >= Number(status.expiresAt)) return 'Kode OTP sudah kedaluwarsa. Minta kode baru dari Master.';
+  return 'Kode OTP salah. Periksa kembali kode dari Master.';
 }
 
 export function bundleToSnapshot(bundle) {
@@ -673,4 +711,3 @@ function decodeRevisionList(index, data) {
   return list;
 }
 
-export const OTP_ATTEMPT_LIMIT = OTP_MAX_ATTEMPTS;

@@ -9,8 +9,11 @@
 
 import { useSyncExternalStore } from 'react';
 import { SyncEngine } from '../services/cloud/engine.js';
-import { resolveDatabaseUrl } from '../services/cloud/config.js';
+import { isAuthConfigured, MASTER_EMAIL, resolveDatabaseUrl } from '../services/cloud/config.js';
 import { createFirebaseDriver } from '../services/cloud/drivers/firebaseDriver.js';
+import { createAuthApi, loadFirebase } from '../services/cloud/firebaseApp.js';
+import { AccessClient } from '../services/cloud/access.js';
+import { AuthService } from '../services/cloud/auth.js';
 import { defaultDisplayName, getClientId, getSessionId } from '../services/cloud/identity.js';
 import { createLibraryCache } from '../services/storage/libraryCache.js';
 import { localStore } from '../services/storage/localStore.js';
@@ -20,15 +23,50 @@ const noop = () => {};
 
 /** Jembatan ke provider React: diisi oleh BoQProvider saat mount. */
 export const engineBridge = {
-  identity: { id: getClientId(), sessionId: getSessionId(), name: defaultDisplayName('client'), role: 'guest' },
+  identity: { id: getClientId(), uid: null, sessionId: getSessionId(), name: defaultDisplayName('client'), role: 'guest' },
   applyBoq: noop,
   applySchedule: noop,
   onDocChange: noop,
   notify: noop,
 };
 
+const firebase = () => loadFirebase(resolveDatabaseUrl(localStore.raw));
+
+/** Satu driver database untuk seluruh aplikasi (engine + pemeriksaan keanggotaan). */
+let driverPromise = null;
+export function getDriver() {
+  if (!driverPromise) {
+    driverPromise = firebase()
+      .then(createFirebaseDriver)
+      .catch((error) => {
+        driverPromise = null;
+        throw error;
+      });
+  }
+  return driverPromise;
+}
+
+let accessClient = null;
+export async function getAccess() {
+  if (!accessClient) accessClient = new AccessClient({ driver: await getDriver() });
+  return accessClient;
+}
+
+export const authService = new AuthService({
+  configured: isAuthConfigured(),
+  loadApi: () => firebase().then(createAuthApi),
+  getAccess,
+  ownerEmail: MASTER_EMAIL,
+  store: localStore,
+});
+
+/** Status login & keanggotaan (lihat `AuthService`). */
+export function useAuth() {
+  return useSyncExternalStore(authService.subscribe, authService.getSnapshot, authService.getSnapshot);
+}
+
 export const engine = new SyncEngine({
-  createDriver: () => createFirebaseDriver(resolveDatabaseUrl(localStore.raw)),
+  createDriver: getDriver,
   store: localStore,
   cache: createLibraryCache(),
   calcStore: calculatorStore,

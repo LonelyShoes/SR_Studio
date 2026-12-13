@@ -8,7 +8,6 @@ import {
   Copy,
   KeyRound,
   Loader2,
-  Lock,
   LogOut,
   PencilLine,
   QrCode,
@@ -21,7 +20,8 @@ import {
 } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { describeSyncPhase, engine, useCloud } from '../../context/cloudStore';
-import { MASTER_EMAIL, STORAGE_KEYS, OTP_ATTEMPT_LIMIT, resolveDatabaseUrl } from '../../services/cloud';
+import { MASTER_EMAIL, STORAGE_KEYS, resolveDatabaseUrl } from '../../services/cloud';
+import { MembersPanel } from './MembersPanel';
 import { localStore } from '../../services/storage/localStore';
 import { activityKind, describeActivity, formatRelativeTime, initialsOf } from '../../utils/activity';
 
@@ -71,27 +71,36 @@ function Section({ icon: Icon, title, aside, children }) {
 function OtpPanel({ ready, online }) {
   const { showToast } = useBoQ();
   const record = useCloud((snapshot) => snapshot.otp);
+  const keys = useCloud((snapshot) => snapshot.otpKeys);
   const [issued, setIssued] = useState(() => localStore.get(STORAGE_KEYS.masterOtp));
   const [issuing, setIssuing] = useState(false);
   const [copied, setCopied] = useState(false);
   const failedOnce = useRef(false);
-  const replacedForeign = useRef(false);
   const now = useNow(5000, true);
 
+  // Kode aktif terbaca dari cloud (Master boleh membaca otpKeys), atau dari perangkat ini.
+  const activeCode = useMemo(() => {
+    if (!record?.id) return null;
+    const fromCloud = keys?.find((key) => key.id === record.id)?.code;
+    if (fromCloud) return fromCloud;
+    return issued && issued.id === record.id ? issued.code : null;
+  }, [record, keys, issued]);
+
   const status = useMemo(() => {
-    if (record === undefined) return 'loading';
-    if (!record || !record.hash) return 'none';
-    if (record.usedAt) return 'used';
+    if (record === undefined || keys === undefined) return 'loading';
+    if (!record || !record.id) return 'none';
+    if (record.used) return 'used';
     if (now >= Number(record.expiresAt)) return 'expired';
-    if ((Number(record.attempts) || 0) >= OTP_ATTEMPT_LIMIT) return 'locked';
-    return issued && issued.hash === record.hash ? 'active' : 'foreign';
-  }, [record, issued, now]);
+    // Kode sudah ditukar (terhapus dari cloud) walau penanda "terpakai" gagal ditulis.
+    if (!keys.some((key) => key.id === record.id)) return 'used';
+    return 'active';
+  }, [record, keys, now]);
 
   const issue = useCallback(async () => {
     setIssuing(true);
     try {
       const otp = await engine.issueOtp();
-      const next = { code: otp.code, hash: otp.hash, expiresAt: otp.expiresAt };
+      const next = { code: otp.code, id: otp.id, expiresAt: otp.expiresAt };
       localStore.set(STORAGE_KEYS.masterOtp, next);
       setIssued(next);
       failedOnce.current = false;
@@ -103,24 +112,16 @@ function OtpPanel({ ready, online }) {
     }
   }, [showToast]);
 
-  // Kode baru dibuat otomatis bila belum ada / sudah terpakai / kedaluwarsa / terkunci.
-  // Kode aktif buatan perangkat Master lain (isinya tidak terbaca di sini) diganti otomatis
-  // SATU kali per pembukaan panel — cukup untuk kasus pindah perangkat, tanpa membuat dua
-  // perangkat Master yang sama-sama terbuka saling menimpa kode tanpa henti.
+  // Kode baru dibuat otomatis bila belum ada / sudah terpakai / kedaluwarsa.
   useEffect(() => {
     if (!ready || !online || issuing || failedOnce.current) return;
-    if (status === 'none' || status === 'used' || status === 'expired' || status === 'locked') {
-      issue();
-    } else if (status === 'foreign' && !replacedForeign.current) {
-      replacedForeign.current = true;
-      issue();
-    }
+    if (status === 'none' || status === 'used' || status === 'expired') issue();
   }, [ready, online, issuing, status, issue]);
 
   const copy = async () => {
-    if (!issued?.code) return;
+    if (!activeCode) return;
     try {
-      await navigator.clipboard.writeText(issued.code);
+      await navigator.clipboard.writeText(activeCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -129,13 +130,14 @@ function OtpPanel({ ready, online }) {
   };
 
   const minutesLeft = record ? Math.max(0, Math.ceil((Number(record.expiresAt) - now) / 60000)) : 0;
+  const showCode = status === 'active' && activeCode;
 
   return (
     <div className="p-5 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-3 shadow-lg">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5">
           <KeyRound className="w-4 h-4" />
-          Kode OTP 1x Pakai (izin Klien)
+          Kode OTP 1x Pakai (izin edit Klien)
         </span>
         <button
           type="button"
@@ -151,32 +153,22 @@ function OtpPanel({ ready, online }) {
 
       {!ready || !online ? (
         <p className="text-[11px] text-slate-300 bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
-          Kode OTP dibuat & diverifikasi lewat cloud. Sambungkan internet untuk menerbitkan kode.
+          Kode OTP dibuat & diverifikasi oleh server. Sambungkan internet untuk menerbitkan kode.
         </p>
-      ) : status === 'foreign' ? (
-        <div className="text-[11px] text-slate-300 bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 space-y-2">
-          <p>
-            Ada Kode OTP aktif yang dibuat di perangkat Master lain
-            {record?.issuedBy ? <> (<strong>{record.issuedBy}</strong>)</> : null}. Kode hanya terlihat di perangkat pembuatnya.
-          </p>
-          <button type="button" onClick={issue} className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">
-            Ganti dengan kode baru di perangkat ini
-          </button>
-        </div>
       ) : (
         <div className="flex items-center justify-between gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
           <div>
             <span className="font-mono text-3xl font-black tracking-widest text-amber-300 block" aria-live="polite">
-              {status === 'active' ? issued.code : '······'}
+              {showCode ? activeCode : '······'}
             </span>
             <span className="text-[10px] text-slate-400 font-mono">
-              {status === 'active' ? `Berlaku ${minutesLeft} menit lagi • hangus setelah 1x pakai` : 'Menyiapkan kode baru…'}
+              {showCode ? `Berlaku ${minutesLeft} menit lagi • hangus setelah 1x pakai` : 'Menyiapkan kode baru…'}
             </span>
           </div>
           <button
             type="button"
             onClick={copy}
-            disabled={status !== 'active'}
+            disabled={!showCode}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-all shadow-md disabled:opacity-40"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -186,8 +178,8 @@ function OtpPanel({ ready, online }) {
       )}
 
       <p className="text-[11px] text-slate-400 leading-relaxed">
-        Berikan kode ini saat perangkat Klien meminta izin. Begitu dipakai, kode langsung hangus dan kode baru dibuat
-        otomatis. Lima kali salah memasukkan akan memblokir kode.
+        Berikan kode ini kepada anggota Klien yang perlu menyunting. Kode memberi izin edit selama 12 jam ke akun yang
+        menukarnya, lalu langsung hangus; kode baru dibuat otomatis. Percobaan kode dibatasi oleh server.
       </p>
     </div>
   );
@@ -255,24 +247,17 @@ function QrPanel() {
 /* ------------------------------------------------------------------ Modal */
 
 export function CloudSyncModal() {
-  const { cloudModalOpen, setCloudModalOpen, isMaster, displayName, setDisplayName, selectSessionRole, loginAsMaster, showToast, library } = useBoQ();
+  const { cloudModalOpen, setCloudModalOpen, isMaster, authUser, displayName, setDisplayName, signOut, showToast, library } = useBoQ();
   const cloud = useCloud();
   const now = useNow(30000, cloudModalOpen);
 
   const [nameInput, setNameInput] = useState(displayName);
-  const [showMasterLogin, setShowMasterLogin] = useState(false);
-  const [loginCode, setLoginCode] = useState('');
-  const [loginError, setLoginError] = useState('');
-  const [verifying, setVerifying] = useState(false);
 
   const close = useCallback(() => setCloudModalOpen(false), [setCloudModalOpen]);
 
   useEffect(() => {
     if (!cloudModalOpen) return undefined;
     setNameInput(displayName);
-    setShowMasterLogin(false);
-    setLoginCode('');
-    setLoginError('');
     const onKey = (event) => {
       if (event.key === 'Escape') close();
     };
@@ -288,30 +273,6 @@ export function CloudSyncModal() {
 
   const status = describeSyncPhase(cloud.phase, cloud.pending);
   const databaseHost = resolveDatabaseUrl(localStore.raw).replace(/^https:\/\//, '').split('.')[0];
-
-  const handleUnlockMaster = async (event) => {
-    event.preventDefault();
-    setLoginError('');
-    setVerifying(true);
-    try {
-      if (await loginAsMaster(loginCode)) {
-        setShowMasterLogin(false);
-        setLoginCode('');
-        showToast('Otorisasi Master berhasil. Perangkat ini kini berperan sebagai Master.', 'success');
-      } else {
-        setLoginError('Master Code salah. Akses ditolak.');
-      }
-    } finally {
-      setVerifying(false);
-    }
-  };
-
-  const handleLogoutMaster = () => {
-    if (window.confirm('Keluar dari mode Master di browser ini? Perangkat ini kembali menjadi Klien (lihat saja, edit dengan OTP).')) {
-      selectSessionRole('client');
-      showToast('Perangkat dialihkan ke Mode Klien.', 'info');
-    }
-  };
 
   return (
     <div
@@ -379,7 +340,7 @@ export function CloudSyncModal() {
           {/* Identitas & peran */}
           <Section
             icon={isMaster ? ShieldCheck : Smartphone}
-            title={isMaster ? 'Perangkat ini: Master' : 'Perangkat ini: Klien'}
+            title={isMaster ? 'Akun Anda: Master' : 'Akun Anda: Klien'}
             aside={
               <span
                 className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded font-bold border ${
@@ -415,12 +376,14 @@ export function CloudSyncModal() {
               </button>
             </div>
             <p className="text-[10px] text-paper-500">
-              Database: <span className="font-mono">{databaseHost}</span> • Kontak Master: <span className="font-mono">{MASTER_EMAIL}</span>
+              Akun: <span className="font-mono">{authUser?.email || '-'}</span> • Database: <span className="font-mono">{databaseHost}</span> • Kontak Master: <span className="font-mono">{MASTER_EMAIL}</span>
               {cloud.lastSyncedAt ? <> • Tersinkron {formatRelativeTime(cloud.lastSyncedAt, now)}</> : null}
             </p>
           </Section>
 
           {isMaster && <OtpPanel ready={cloud.ready} online={cloud.online} />}
+
+          {isMaster && <MembersPanel now={now} />}
 
           {/* Pengguna online */}
           <Section icon={Users} title={`Sedang online (${people.length})`}>
@@ -482,63 +445,16 @@ export function CloudSyncModal() {
 
           <QrPanel />
 
-          {/* Ganti peran */}
-          <div className="pt-1">
-            {isMaster ? (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={handleLogoutMaster}
-                  className="text-paper-500 hover:text-red-600 text-[11px] flex items-center gap-1.5 transition-colors"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Keluar dari Mode Master di browser ini</span>
-                </button>
-              </div>
-            ) : !showMasterLogin ? (
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => setShowMasterLogin(true)}
-                  className="text-paper-500 hover:text-blueprint-700 text-[11px] inline-flex items-center gap-1.5 transition-colors underline underline-offset-4"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Masuk sebagai Master</span>
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleUnlockMaster} className="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-3 animate-fadeIn">
-                <label htmlFor="cloud-master-code" className="text-[11px] font-mono uppercase font-bold text-amber-400 flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5" />
-                  Master Code
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="cloud-master-code"
-                    type="password"
-                    required
-                    autoFocus
-                    autoComplete="current-password"
-                    value={loginCode}
-                    onChange={(event) => setLoginCode(event.target.value)}
-                    className="flex-1 p-2.5 text-xs font-mono font-bold rounded-xl border border-slate-700 bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                  <button
-                    type="submit"
-                    disabled={verifying}
-                    className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md disabled:opacity-50"
-                  >
-                    {verifying ? 'Memeriksa…' : 'Masuk'}
-                  </button>
-                </div>
-                {loginError && (
-                  <p className="text-[10px] text-red-300 flex items-center gap-1 bg-red-950/50 p-2 rounded-lg border border-red-800/50" role="alert">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    {loginError}
-                  </p>
-                )}
-              </form>
-            )}
+          {/* Keluar akun */}
+          <div className="pt-1 flex justify-end">
+            <button
+              type="button"
+              onClick={signOut}
+              className="text-paper-500 hover:text-red-600 text-[11px] flex items-center gap-1.5 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Keluar dari akun {authUser?.email || ''}</span>
+            </button>
           </div>
         </div>
       </div>

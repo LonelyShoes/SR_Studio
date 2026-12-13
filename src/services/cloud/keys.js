@@ -50,6 +50,16 @@ export const paths = Object.freeze({
   activity: 'activity',
   activityEntry: (id) => `activity/${id}`,
   otp: 'security/otp',
+  otpUsed: 'security/otp/used',
+  otpKeys: 'security/otpKeys',
+  otpKey: (key) => `security/otpKeys/${encodeKey(key)}`,
+  otpAttempt: (uid) => `security/otpAttempts/${encodeKey(uid)}`,
+  grants: 'grants',
+  grant: (uid) => `grants/${encodeKey(uid)}`,
+  members: 'members',
+  member: (uid) => `members/${encodeKey(uid)}`,
+  requests: 'requests',
+  request: (uid) => `requests/${encodeKey(uid)}`,
 });
 
 /** ID unik yang aman sebagai kunci RTDB dan terurut kasar berdasarkan waktu. */

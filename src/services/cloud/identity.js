@@ -1,19 +1,18 @@
 /**
- * Identitas perangkat & otorisasi peran.
+ * Identitas perangkat & sesi.
  *
- * Aplikasi tidak memakai akun: setiap perangkat punya id acak + nama tampilan yang dipakai di
- * daftar "online" dan log aktivitas. Peran Master dibuka dengan Master Code yang diverifikasi
- * terhadap hash PBKDF2 (kode asli tidak ada di bundle JavaScript).
- *
- * Catatan keamanan: ini adalah pembatas di sisi aplikasi. Perlindungan data yang sesungguhnya
- * berada di Firebase Security Rules (lihat `database.rules.json` & README).
+ * Akun & peran berasal dari Firebase Authentication + `members/<uid>` di database (lihat
+ * `access.js` dan `rulesSpec.js`). Modul ini hanya mengurus id perangkat (dipakai untuk presence,
+ * kepemilikan draf, dan titik sinkron lokal) serta nama tampilan.
  */
 
-import { MASTER_CODE_HASH, MASTER_CODE_ITERATIONS, MASTER_CODE_SALT, STORAGE_KEYS } from './config.js';
-import { pbkdf2Hex, randomHex, safeEqual } from './crypto.js';
+import { STORAGE_KEYS } from './config.js';
+import { randomHex } from './crypto.js';
 import { localStore } from '../storage/localStore.js';
 
 export const ROLES = Object.freeze({ master: 'master', client: 'client' });
+
+export const isRole = (role) => role === ROLES.master || role === ROLES.client;
 
 let cachedClientId = null;
 const sessionSuffix = randomHex(3);
@@ -38,35 +37,40 @@ export function defaultDisplayName(role, clientId = getClientId()) {
   return role === ROLES.master ? `Master ${tag}` : `Klien ${tag}`;
 }
 
+export const cleanDisplayName = (name) => String(name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+
 export function getStoredDisplayName(store = localStore) {
   const name = store.getRaw(STORAGE_KEYS.displayName);
   return typeof name === 'string' ? name.trim().slice(0, 40) : '';
 }
 
 export function setStoredDisplayName(name, store = localStore) {
-  const clean = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  const clean = cleanDisplayName(name);
   if (clean) store.setRaw(STORAGE_KEYS.displayName, clean);
   else store.remove(STORAGE_KEYS.displayName);
   return clean;
 }
 
-export function getStoredRole(store = localStore) {
-  const role = store.getRaw(STORAGE_KEYS.role);
-  return role === ROLES.master || role === ROLES.client ? role : null;
-}
-
-export function setStoredRole(role, store = localStore) {
-  if (role === ROLES.master || role === ROLES.client) store.setRaw(STORAGE_KEYS.role, role);
-  else store.remove(STORAGE_KEYS.role);
-  // Kunci lama dibersihkan agar tidak ada dua sumber kebenaran peran.
+/** Membersihkan sisa peran versi tanpa akun (dipilih di perangkat, tidak lagi berlaku). */
+export function clearLegacyRole(store = localStore) {
+  store.remove(STORAGE_KEYS.role);
   store.remove(STORAGE_KEYS.legacyMasterDevice);
   store.remove(STORAGE_KEYS.legacyCloudConfig);
+  store.remove(STORAGE_KEYS.legacyActiveOtp);
+  store.remove(STORAGE_KEYS.legacyUsedOtps);
+  store.remove('sr_studio_master_otp_v3');
 }
 
-/** @returns {Promise<boolean>} */
-export async function verifyMasterCode(input) {
-  const code = String(input || '').trim();
-  if (!code) return false;
-  const hash = await pbkdf2Hex(code, MASTER_CODE_SALT, MASTER_CODE_ITERATIONS);
-  return safeEqual(hash, MASTER_CODE_HASH);
+/** Peran terakhir yang diketahui untuk akun ini (agar aplikasi tetap bisa dibuka saat offline). */
+export function getCachedMembership(uid, store = localStore) {
+  const cached = store.get(STORAGE_KEYS.membership);
+  return cached && cached.uid === uid && isRole(cached.role) ? cached : null;
+}
+
+export function setCachedMembership(membership, store = localStore) {
+  if (membership && membership.uid && isRole(membership.role)) {
+    store.set(STORAGE_KEYS.membership, { uid: membership.uid, role: membership.role });
+  } else {
+    store.remove(STORAGE_KEYS.membership);
+  }
 }

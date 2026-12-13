@@ -8,7 +8,7 @@
  * dan riwayat versi. Proyek yang sudah diedit di v3 setelah migrasi dilaporkan sebagai
  * "berbeda (diedit setelah migrasi)" — itu wajar, bukan kegagalan.
  */
-import { DEFAULT_DATABASE_URL, LEGACY_LIBRARY_PATH, LIMITS, WORKSPACE_ROOT } from '../src/services/cloud/config.js';
+import { DEFAULT_DATABASE_URL, FIREBASE_AUTH_CONFIG, LEGACY_LIBRARY_PATH, LIMITS, WORKSPACE_ROOT } from '../src/services/cloud/config.js';
 import { decodeRevision, docToState, toMillis } from '../src/services/cloud/codec.js';
 import { decodeKey } from '../src/services/cloud/keys.js';
 import { calcTotals, normalizeLibrary } from '../src/utils/normalize.js';
@@ -16,8 +16,38 @@ import { calcTotals, normalizeLibrary } from '../src/utils/normalize.js';
 const asList = (value) => (Array.isArray(value) ? value : value && typeof value === 'object' ? Object.values(value) : []);
 const rupiah = (value) => `Rp ${Math.round(value).toLocaleString('id-ID')}`;
 
+/**
+ * Sejak Security Rules berbasis akun aktif, membaca data butuh login akun MASTER.
+ * Kredensial diambil dari environment (tidak pernah disimpan):
+ *   SR_EMAIL=... SR_PASSWORD=... npm run verify:cloud
+ * Tanpa kredensial skrip tetap mencoba tanpa login (hanya berhasil selama aturan lama masih aktif).
+ */
+async function signIn() {
+  const email = process.env.SR_EMAIL;
+  const password = process.env.SR_PASSWORD;
+  if (!email || !password) return null;
+  if (!FIREBASE_AUTH_CONFIG.apiKey) throw new Error('VITE_FIREBASE_API_KEY belum diisi (.env.local).');
+  const response = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_AUTH_CONFIG.apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, returnSecureToken: true }),
+    }
+  );
+  const body = await response.json();
+  if (!response.ok) throw new Error(`Login gagal: ${body?.error?.message || response.status}`);
+  return body.idToken;
+}
+
+const idToken = await signIn();
+
 async function readJson(path) {
-  const response = await fetch(`${DEFAULT_DATABASE_URL}/${path}.json`);
+  const auth = idToken ? `?auth=${encodeURIComponent(idToken)}` : '';
+  const response = await fetch(`${DEFAULT_DATABASE_URL}/${path}.json${auth}`);
+  if (response.status === 401) {
+    throw new Error(`Akses ${path} ditolak (401). Jalankan dengan SR_EMAIL & SR_PASSWORD akun Master.`);
+  }
   if (!response.ok) throw new Error(`Gagal membaca ${path}: HTTP ${response.status}`);
   return response.json();
 }

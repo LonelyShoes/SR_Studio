@@ -68,6 +68,7 @@ const INITIAL_SNAPSHOT = Object.freeze({
   presence: [],
   activity: [],
   otp: undefined, // undefined = belum dimuat dari cloud; null = belum ada kode
+  otpKeys: undefined, // kode aktif beserta isinya (hanya terbaca Master); undefined = belum dimuat
   docId: null,
   docLoading: false,
   migration: null,
@@ -269,11 +270,15 @@ export class SyncEngine {
     try {
       const replayed = await replayOutbox(this.driver, this.outbox);
 
+      // Migrasi data lama menulis ke banyak cabang sekaligus dan membaca cadangan versi 2 yang
+      // hanya terbuka untuk Master (Security Rules) → dijalankan di perangkat Master saja.
+      // Library lokal versi lama di perangkat Klien tetap disimpan sampai dibuka oleh Master.
       const role = this.getIdentity().role;
+      const isMaster = role === 'master';
       const lastCheck = Number(this.store.getRaw(STORAGE_KEYS.legacyCheckAt)) || 0;
-      const recheckDue = role === 'master' && Date.now() - lastCheck > this.limits.legacyRecheckMs;
+      const recheckDue = Date.now() - lastCheck > this.limits.legacyRecheckMs;
       let migration = null;
-      if (!lastCheck || recheckDue) {
+      if (isMaster && (!lastCheck || recheckDue)) {
         let result = await migrateLegacyCloud(this.workspace);
         // Perangkat lain sedang memigrasikan: tunggu sampai selesai (atau kuncinya kedaluwarsa)
         // agar proyek yang belum sempat dibuat tidak terbaca sebagai "tidak ada".
@@ -284,7 +289,7 @@ export class SyncEngine {
         this.store.setRaw(STORAGE_KEYS.legacyCheckAt, String(Date.now()));
         if (!result.skipped) migration = { cloud: result.report };
       }
-      if (!isLocalMigrationDone(this.store.raw)) {
+      if (isMaster && !isLocalMigrationDone(this.store.raw)) {
         const result = await migrateLocalLibrary(this.workspace, { storage: this.store.raw });
         if (!result.skipped && result.report) migration = { ...migration, local: result.report };
       }
@@ -303,7 +308,7 @@ export class SyncEngine {
       for (const docId of replayed.docIds) {
         if (docId !== this.session?.docId) this.workspace.recomputeSummary(docId).catch(() => {});
       }
-      if (role === 'master') this.workspace.pruneActivity().catch(() => {});
+      if (isMaster) this.workspace.pruneActivity().catch(() => {});
     } catch (error) {
       console.error('[SR Studio] Bootstrap sinkronisasi gagal:', error);
       this.#emit({ phase: 'error', error: error?.message || String(error) });
@@ -335,23 +340,28 @@ export class SyncEngine {
     this.syncRoleWatchers();
   }
 
-  /** Pemantau khusus Master (sampah). Dipanggil ulang saat peran berubah. */
+  /** Pemantau khusus Master (sampah & kode OTP aktif). Dipanggil ulang saat peran berubah. */
   syncRoleWatchers() {
     if (!this.workspace || !this.started) return;
     const isMaster = this.getIdentity().role === 'master';
     if (isMaster && !this.trashUnsubscribe && (this.ready || this.bootstrapping)) {
       let swept = false;
-      this.trashUnsubscribe = this.workspace.watchTrash((trash) => {
+      const stopTrash = this.workspace.watchTrash((trash) => {
         this.#emit({ trash });
         if (!swept) {
           swept = true;
           this.workspace.sweepTrash(trash).catch(() => {});
         }
       });
+      const stopKeys = this.workspace.watchOtpKeys((otpKeys) => this.#emit({ otpKeys }));
+      this.trashUnsubscribe = () => {
+        stopTrash();
+        stopKeys();
+      };
     } else if (!isMaster && this.trashUnsubscribe) {
       this.trashUnsubscribe();
       this.trashUnsubscribe = null;
-      this.#emit({ trash: [] });
+      this.#emit({ trash: [], otpKeys: undefined });
     }
   }
 
@@ -1195,5 +1205,11 @@ export class SyncEngine {
     const result = await this.workspace.redeemOtp(code, purpose);
     if (result.success) this.workspace.logActivity({ type: 'otp.redeem', detail: purpose || null });
     return result;
+  }
+
+  /** Mencabut izin tulis Klien di server (dipanggil saat keluar). Gagal diam-diam bila offline. */
+  revokeGrant() {
+    if (!this.workspace) return Promise.resolve();
+    return this.workspace.revokeOwnGrant().catch(() => {});
   }
 }

@@ -45,6 +45,13 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.0.2 — 2026-12-13 · Tempel tautan email
+- Firebase menolak pengubahan URL aksi template email untuk proyek ini (API: `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`;
+  Console: "An error occurred updating action URL"), sehingga tautan di email tetap menuju halaman bawaan yang gagal.
+- Layar "Verifikasi email" dan "Atur ulang kata sandi" kini punya kolom **Tempel tautan dari email**: salin
+  tautan (jangan diklik), tempel, tekan Proses → kode diterapkan oleh halaman aksi aplikasi.
+- `sr-studio-alpha.vercel.app` ditambahkan ke *Authorized domains* Firebase Auth.
+
 ### 4.0.1 — 2026-12-13 · Tautan email ditangani aplikasi
 - Tautan verifikasi email & atur ulang kata sandi selalu gagal ("sudah tidak berlaku") karena halaman bawaan
   Firebase memakai `apiKey` dari tautan (`AQ.…`) yang ditolak API (401). Tautan kini diarahkan ke aplikasi

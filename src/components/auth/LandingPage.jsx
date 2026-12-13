@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { authService, useAuth } from '../../context/cloudStore';
+import { parseEmailLink } from '../../services/cloud/auth';
 import { MASTER_EMAIL } from '../../services/cloud/config';
 
 const inputClass =
@@ -38,8 +39,15 @@ function Notice({ tone = 'error', children }) {
         ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300'
         : 'bg-slate-800/70 border-slate-700 text-slate-300';
   return (
-    <div className={`p-2.5 rounded-lg border text-[11px] flex items-start gap-2 ${styles}`} role={tone === 'error' ? 'alert' : 'status'}>
-      {tone === 'ok' ? <Check className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
+    <div
+      className={`p-2.5 rounded-lg border text-[11px] flex items-start gap-2 ${styles}`}
+      role={tone === 'error' ? 'alert' : 'status'}
+    >
+      {tone === 'ok' ? (
+        <Check className="w-4 h-4 shrink-0" />
+      ) : (
+        <AlertCircle className="w-4 h-4 shrink-0" />
+      )}
       <span className="leading-relaxed">{children}</span>
     </div>
   );
@@ -68,12 +76,71 @@ function ResultNotice({ result }) {
   return <Notice tone={result.ok ? 'ok' : 'error'}>{result.message}</Notice>;
 }
 
+/* ------------------------------------------------------------------ Tempel tautan email */
+
+/**
+ * Halaman bawaan Firebase untuk tautan email gagal di proyek ini (apiKey di tautan ditolak API) dan
+ * URL aksi template tidak bisa diubah. Pengguna menyalin tautan dari email ke sini; kodenya lalu
+ * diterapkan oleh halaman aksi aplikasi sendiri (`AuthActionPage`).
+ */
+function PasteEmailLink({ hint }) {
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const submit = (event) => {
+    event.preventDefault();
+    const link = parseEmailLink(text);
+    if (!link) {
+      setError(
+        'Tautan tidak dikenali. Salin seluruh tautan dari email (diawali https://sr-tool-94937.firebaseapp.com/…).'
+      );
+      return;
+    }
+    const query = new URLSearchParams({ mode: link.mode, oobCode: link.code });
+    window.location.assign(`${window.location.origin}/?${query}`);
+  };
+  return (
+    <form
+      onSubmit={submit}
+      className="space-y-2 p-3 rounded-xl border border-amber-500/30 bg-amber-500/5"
+    >
+      <label htmlFor="email-link" className="block text-[11px] font-semibold text-amber-200">
+        Tempel tautan dari email
+      </label>
+      <p className="text-[10px] text-slate-400 leading-relaxed">{hint}</p>
+      <div className="flex gap-2">
+        <input
+          id="email-link"
+          type="text"
+          inputMode="url"
+          autoComplete="off"
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
+            setError('');
+          }}
+          placeholder="https://sr-tool-94937.firebaseapp.com/__/auth/action?mode=…"
+          className={`${inputClass} min-w-0`}
+        />
+        <button
+          type="submit"
+          className="px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0"
+        >
+          Proses
+        </button>
+      </div>
+      {error && <Notice>{error}</Notice>}
+    </form>
+  );
+}
+
 /* ------------------------------------------------------------------ Masuk / daftar */
 
 function SignInForm() {
   const { displayName, setDisplayName } = useBoQ();
   const [mode, setMode] = useState('signin'); // signin | signup | reset
-  const [name, setName] = useState(() => (/^(Master|Klien) [0-9A-F]{4}$/.test(displayName) ? '' : displayName));
+  const [name, setName] = useState(() =>
+    /^(Master|Klien) [0-9A-F]{4}$/.test(displayName) ? '' : displayName
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { busy, result, setResult, run } = useAction();
@@ -93,92 +160,133 @@ function SignInForm() {
     }
   };
 
-  const title = mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Atur ulang kata sandi' : 'Masuk ke SR Studio';
+  const title =
+    mode === 'signup'
+      ? 'Buat akun'
+      : mode === 'reset'
+        ? 'Atur ulang kata sandi'
+        : 'Masuk ke SR Studio';
 
   return (
-    <form onSubmit={submit} className="space-y-3" noValidate>
-      <h2 className="font-heading text-xl font-bold text-white flex items-center gap-2">
-        {mode === 'signup' ? <UserPlus className="w-5 h-5 text-amber-400" /> : <KeyRound className="w-5 h-5 text-amber-400" />}
-        {title}
-      </h2>
+    <div className="space-y-3">
+      <form onSubmit={submit} className="space-y-3" noValidate>
+        <h2 className="font-heading text-xl font-bold text-white flex items-center gap-2">
+          {mode === 'signup' ? (
+            <UserPlus className="w-5 h-5 text-amber-400" />
+          ) : (
+            <KeyRound className="w-5 h-5 text-amber-400" />
+          )}
+          {title}
+        </h2>
 
-      {mode === 'signup' && (
-        <div>
-          <label htmlFor="auth-name" className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">
-            Nama (terlihat oleh pengguna lain)
-          </label>
-          <input
-            id="auth-name"
-            type="text"
-            maxLength={40}
-            autoComplete="name"
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="mis. Budi — Pelaksana Lapangan"
-            className={inputClass}
-          />
-        </div>
-      )}
-
-      <div>
-        <label htmlFor="auth-email" className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">
-          Email
-        </label>
-        <input
-          id="auth-email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="nama@contoh.com"
-          className={inputClass}
-        />
-      </div>
-
-      {mode !== 'reset' && (
-        <div>
-          <label htmlFor="auth-password" className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">
-            Kata sandi{mode === 'signup' ? ' (minimal 8 karakter)' : ''}
-          </label>
-          <input
-            id="auth-password"
-            type="password"
-            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-            required
-            minLength={mode === 'signup' ? 8 : undefined}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className={inputClass}
-          />
-        </div>
-      )}
-
-      <ResultNotice result={result} />
-
-      <button type="submit" disabled={busy} className={primaryButton}>
-        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
-        <span>{mode === 'signup' ? 'Daftar & kirim email verifikasi' : mode === 'reset' ? 'Kirim tautan atur ulang' : 'Masuk'}</span>
-      </button>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
-        {mode === 'signin' ? (
-          <>
-            <button type="button" className="underline underline-offset-4 hover:text-white" onClick={() => switchMode('signup')}>
-              Belum punya akun? Daftar
-            </button>
-            <button type="button" className="underline underline-offset-4 hover:text-white" onClick={() => switchMode('reset')}>
-              Lupa kata sandi?
-            </button>
-          </>
-        ) : (
-          <button type="button" className="underline underline-offset-4 hover:text-white" onClick={() => switchMode('signin')}>
-            Kembali ke halaman masuk
-          </button>
+        {mode === 'signup' && (
+          <div>
+            <label
+              htmlFor="auth-name"
+              className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1"
+            >
+              Nama (terlihat oleh pengguna lain)
+            </label>
+            <input
+              id="auth-name"
+              type="text"
+              maxLength={40}
+              autoComplete="name"
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="mis. Budi — Pelaksana Lapangan"
+              className={inputClass}
+            />
+          </div>
         )}
-      </div>
-    </form>
+
+        <div>
+          <label
+            htmlFor="auth-email"
+            className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1"
+          >
+            Email
+          </label>
+          <input
+            id="auth-email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="nama@contoh.com"
+            className={inputClass}
+          />
+        </div>
+
+        {mode !== 'reset' && (
+          <div>
+            <label
+              htmlFor="auth-password"
+              className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1"
+            >
+              Kata sandi{mode === 'signup' ? ' (minimal 8 karakter)' : ''}
+            </label>
+            <input
+              id="auth-password"
+              type="password"
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              required
+              minLength={mode === 'signup' ? 8 : undefined}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+        )}
+
+        <ResultNotice result={result} />
+
+        <button type="submit" disabled={busy} className={primaryButton}>
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+          <span>
+            {mode === 'signup'
+              ? 'Daftar & kirim email verifikasi'
+              : mode === 'reset'
+                ? 'Kirim tautan atur ulang'
+                : 'Masuk'}
+          </span>
+        </button>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
+          {mode === 'signin' ? (
+            <>
+              <button
+                type="button"
+                className="underline underline-offset-4 hover:text-white"
+                onClick={() => switchMode('signup')}
+              >
+                Belum punya akun? Daftar
+              </button>
+              <button
+                type="button"
+                className="underline underline-offset-4 hover:text-white"
+                onClick={() => switchMode('reset')}
+              >
+                Lupa kata sandi?
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="underline underline-offset-4 hover:text-white"
+              onClick={() => switchMode('signin')}
+            >
+              Kembali ke halaman masuk
+            </button>
+          )}
+        </div>
+      </form>
+      {mode === 'reset' && result?.ok && (
+        <PasteEmailLink hint="Jangan klik tautan di email — salin tautannya (klik kanan → Salin alamat link), tempel di sini, lalu isi kata sandi baru." />
+      )}
+    </div>
   );
 }
 
@@ -193,16 +301,27 @@ function VerifyEmail({ user }) {
         Verifikasi email Anda
       </h2>
       <p className="text-xs text-slate-300 leading-relaxed">
-        Tautan verifikasi sudah dikirim ke <strong className="text-white">{user.email}</strong>. Buka email tersebut, klik
-        tautannya, lalu tekan tombol di bawah. Verifikasi memastikan hanya pemilik email asli yang bisa meminta akses.
+        Tautan verifikasi sudah dikirim ke <strong className="text-white">{user.email}</strong>.
+        Verifikasi memastikan hanya pemilik email asli yang bisa meminta akses.
       </p>
+      <PasteEmailLink hint="Buka email dari noreply@sr-tool-94937.firebaseapp.com, JANGAN klik tautannya — salin tautannya (klik kanan / tekan lama → Salin alamat link), tempel di sini, lalu tekan Proses. Hanya tautan di email terbaru yang berlaku." />
       <ResultNotice result={result} />
-      <button type="button" disabled={busy} className={primaryButton} onClick={() => run(() => authService.refreshVerification())}>
+      <button
+        type="button"
+        disabled={busy}
+        className={primaryButton}
+        onClick={() => run(() => authService.refreshVerification())}
+      >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
         <span>Saya sudah memverifikasi</span>
       </button>
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" disabled={busy} className={secondaryButton} onClick={() => run(() => authService.resendVerification())}>
+        <button
+          type="button"
+          disabled={busy}
+          className={secondaryButton}
+          onClick={() => run(() => authService.resendVerification())}
+        >
           <Mail className="w-4 h-4" />
           Kirim ulang
         </button>
@@ -216,7 +335,9 @@ function VerifyEmail({ user }) {
 
 function NoAccess({ user, request, isOwner }) {
   const { displayName } = useBoQ();
-  const [name, setName] = useState(() => user.displayName || (/^(Master|Klien) [0-9A-F]{4}$/.test(displayName) ? '' : displayName));
+  const [name, setName] = useState(
+    () => user.displayName || (/^(Master|Klien) [0-9A-F]{4}$/.test(displayName) ? '' : displayName)
+  );
   const { busy, result, run } = useAction();
 
   if (isOwner) {
@@ -227,12 +348,23 @@ function NoAccess({ user, request, isOwner }) {
           Aktifkan akun pemilik
         </h2>
         <p className="text-xs text-slate-300 leading-relaxed">
-          <strong className="text-white">{user.email}</strong> adalah email pemilik workspace. Aktifkan akun ini sebagai
-          <strong className="text-amber-300"> Master</strong>, lalu setujui anggota lain dari Pusat Sinkronisasi.
+          <strong className="text-white">{user.email}</strong> adalah email pemilik workspace.
+          Aktifkan akun ini sebagai
+          <strong className="text-amber-300"> Master</strong>, lalu setujui anggota lain dari Pusat
+          Sinkronisasi.
         </p>
         <ResultNotice result={result} />
-        <button type="button" disabled={busy} className={primaryButton} onClick={() => run(() => authService.claimOwnership(name))}>
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+        <button
+          type="button"
+          disabled={busy}
+          className={primaryButton}
+          onClick={() => run(() => authService.claimOwnership(name))}
+        >
+          {busy ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <ShieldCheck className="w-4 h-4" />
+          )}
           <span>Aktifkan sebagai Master</span>
         </button>
         <SignOutButton full />
@@ -248,12 +380,17 @@ function NoAccess({ user, request, isOwner }) {
           Menunggu persetujuan
         </h2>
         <p className="text-xs text-slate-300 leading-relaxed">
-          Permintaan akses untuk <strong className="text-white">{request.email}</strong> sudah terkirim. Halaman ini terbuka
-          otomatis begitu Master ({MASTER_EMAIL}) menyetujuinya.
+          Permintaan akses untuk <strong className="text-white">{request.email}</strong> sudah
+          terkirim. Halaman ini terbuka otomatis begitu Master ({MASTER_EMAIL}) menyetujuinya.
         </p>
         <ResultNotice result={result} />
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" disabled={busy} className={secondaryButton} onClick={() => run(() => authService.cancelRequest())}>
+          <button
+            type="button"
+            disabled={busy}
+            className={secondaryButton}
+            onClick={() => run(() => authService.cancelRequest())}
+          >
             Batalkan permintaan
           </button>
           <SignOutButton />
@@ -275,11 +412,15 @@ function NoAccess({ user, request, isOwner }) {
         Minta akses workspace
       </h2>
       <p className="text-xs text-slate-300 leading-relaxed">
-        Akun <strong className="text-white">{user.email}</strong> belum terdaftar sebagai anggota. Kirim permintaan; Master
-        akan menyetujui Anda sebagai Klien (lihat realtime, edit dengan OTP) atau Master.
+        Akun <strong className="text-white">{user.email}</strong> belum terdaftar sebagai anggota.
+        Kirim permintaan; Master akan menyetujui Anda sebagai Klien (lihat realtime, edit dengan
+        OTP) atau Master.
       </p>
       <div>
-        <label htmlFor="request-name" className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+        <label
+          htmlFor="request-name"
+          className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1"
+        >
           Nama Anda
         </label>
         <input
@@ -333,8 +474,8 @@ function GateBody() {
     case 'unconfigured':
       return (
         <Notice>
-          Login belum dikonfigurasi: isi <code>VITE_FIREBASE_API_KEY</code> (Firebase Console → Project settings → Web app)
-          lalu build ulang aplikasi. Lihat DEPLOY.md.
+          Login belum dikonfigurasi: isi <code>VITE_FIREBASE_API_KEY</code> (Firebase Console →
+          Project settings → Web app) lalu build ulang aplikasi. Lihat DEPLOY.md.
         </Notice>
       );
     case 'signedOut':
@@ -348,7 +489,11 @@ function GateBody() {
         <div className="space-y-3">
           <Notice>{auth.error || 'Terjadi kesalahan.'}</Notice>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" className={secondaryButton} onClick={() => window.location.reload()}>
+            <button
+              type="button"
+              className={secondaryButton}
+              onClick={() => window.location.reload()}
+            >
               <RefreshCw className="w-4 h-4" />
               Muat ulang
             </button>
@@ -358,7 +503,10 @@ function GateBody() {
       );
     default:
       return (
-        <div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-300" role="status">
+        <div
+          className="flex items-center justify-center gap-2 py-8 text-xs text-slate-300"
+          role="status"
+        >
           <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
           {auth.status === 'checking' ? 'Memeriksa akses workspace…' : 'Memuat sesi…'}
         </div>
@@ -372,7 +520,8 @@ export function LandingPage() {
       <div
         className="absolute inset-0 opacity-10 pointer-events-none"
         style={{
-          backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.2) 1px, transparent 0)',
+          backgroundImage:
+            'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.2) 1px, transparent 0)',
           backgroundSize: '32px 32px',
         }}
       />
@@ -390,10 +539,13 @@ export function LandingPage() {
           </div>
           <h1 className="font-heading text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow-sm">
             Portal Estimator &{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500">BoQ Tools</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500">
+              BoQ Tools
+            </span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto font-sans leading-relaxed">
-            Masuk dengan akun Anda. Data proyek hanya terbuka bagi anggota workspace yang disetujui Master.
+            Masuk dengan akun Anda. Data proyek hanya terbuka bagi anggota workspace yang disetujui
+            Master.
           </p>
         </div>
 
@@ -405,23 +557,45 @@ export function LandingPage() {
           <div className="flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              <strong className="text-slate-200">Master</strong>: akses penuh, kelola anggota & Kode OTP.
+              <strong className="text-slate-200">Master</strong>: akses penuh, kelola anggota & Kode
+              OTP.
             </span>
           </div>
           <div className="flex items-start gap-2">
             <UserRound className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
-              <strong className="text-slate-200">Klien</strong>: lihat realtime; menyunting dengan Kode OTP.
+              <strong className="text-slate-200">Klien</strong>: lihat realtime; menyunting dengan
+              Kode OTP.
             </span>
           </div>
         </div>
 
         <div className="mt-10 pt-6 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
           {[
-            { Icon: Calculator, color: 'text-amber-400', title: '11 Kalkulator', text: 'Beton, Besi, MEP, Dinding' },
-            { Icon: Cloud, color: 'text-blue-400', title: 'Cloud Realtime', text: 'Input langsung terlihat semua perangkat' },
-            { Icon: Lock, color: 'text-emerald-400', title: 'Akun & Izin', text: 'Ditegakkan langsung oleh database' },
-            { Icon: FileSpreadsheet, color: 'text-green-400', title: 'Export Excel', text: 'Standar Format Tender' },
+            {
+              Icon: Calculator,
+              color: 'text-amber-400',
+              title: '11 Kalkulator',
+              text: 'Beton, Besi, MEP, Dinding',
+            },
+            {
+              Icon: Cloud,
+              color: 'text-blue-400',
+              title: 'Cloud Realtime',
+              text: 'Input langsung terlihat semua perangkat',
+            },
+            {
+              Icon: Lock,
+              color: 'text-emerald-400',
+              title: 'Akun & Izin',
+              text: 'Ditegakkan langsung oleh database',
+            },
+            {
+              Icon: FileSpreadsheet,
+              color: 'text-green-400',
+              title: 'Export Excel',
+              text: 'Standar Format Tender',
+            },
           ].map(({ Icon, color, title, text }) => (
             <div key={title} className="p-3 rounded-2xl bg-white/5 border border-white/5">
               <Icon className={`w-5 h-5 ${color} mx-auto mb-1.5`} />

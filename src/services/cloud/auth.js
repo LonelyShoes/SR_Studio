@@ -55,6 +55,26 @@ export function describeAuthError(error) {
   return error?.message || String(error || 'Terjadi kesalahan.');
 }
 
+/**
+ * Mengambil `mode` & `oobCode` dari tautan email Firebase yang ditempel pengguna. Halaman bawaan
+ * Firebase gagal di proyek ini (apiKey di tautan ditolak API) dan URL aksi template tidak bisa diubah,
+ * jadi tautan diproses oleh halaman aksi aplikasi sendiri.
+ * @returns {{ mode: string, code: string } | null}
+ */
+export function parseEmailLink(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return null;
+  let params;
+  try {
+    params = new URL(raw).searchParams;
+  } catch {
+    params = new URLSearchParams(raw.includes('?') ? raw.slice(raw.indexOf('?') + 1) : raw);
+  }
+  const mode = params.get('mode');
+  const code = params.get('oobCode');
+  return mode && code ? { mode, code } : null;
+}
+
 /** Pesan untuk kode tautan email yang tidak bisa dipakai. */
 export function describeActionError(error) {
   const code = error?.code || '';

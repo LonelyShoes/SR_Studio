@@ -42,6 +42,8 @@ berjalan dengan aturan baru. Jadi aturan baru dipublikasikan paling akhir.
 4. **URL aksi email** — *Authentication → Templates* → ikon pensil → *Customize action URL* →
    `https://<domain-produksi>/` (akar situs). Halaman bawaan Firebase gagal memverifikasi pada proyek ini
    (lihat changelog 4.0.1); aplikasi sendiri yang menangani tautan `?mode=…&oobCode=…`.
+   Pada proyek `sr-tool-94937` pengubahan ini **ditolak Firebase** (API maupun Console) — pengguna memakai kolom
+   *Tempel tautan dari email* di aplikasi (4.0.2). Bila suatu saat bisa diubah, kolom itu tetap aman dipakai.
 5. **(Disarankan)** *Authentication → Settings*: pastikan *Email enumeration protection* aktif; *Templates* →
    ubah bahasa email ke Bahasa Indonesia.
 6. **Deploy aplikasi** (lihat opsi di bawah). Aturan database lama masih aktif → semua tetap bisa bekerja.

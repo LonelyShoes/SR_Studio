@@ -3,7 +3,7 @@ import { MemoryServer } from './drivers/memoryDriver.js';
 import { createRulesEngine } from './testing/rulesSimulator.js';
 import { buildRules, DEFAULT_OWNER_EMAIL } from './rulesSpec.js';
 import { AccessClient } from './access.js';
-import { AuthService, describeAuthError } from './auth.js';
+import { AuthService, describeAuthError, parseEmailLink } from './auth.js';
 import { createMemoryStorage } from './outbox.js';
 import { createLocalStore } from '../storage/localStore.js';
 import { STORAGE_KEYS, WORKSPACE_ROOT } from './config.js';
@@ -212,6 +212,16 @@ describe('AuthService: gerbang login & keanggotaan', () => {
     expect((await service.confirmPasswordReset('kode-reset', 'pendek')).ok).toBe(false);
     expect((await service.confirmPasswordReset('kode-reset', 'sandi-baru-123')).ok).toBe(true);
     expect(api.accounts.get('budi@contoh.com').password).toBe('sandi-baru-123');
+  });
+
+  it('mengenali tautan email yang ditempel (utuh, tanpa skema, atau dengan spasi)', () => {
+    const link =
+      'https://sr-tool-94937.firebaseapp.com/__/auth/action?mode=verifyEmail&oobCode=AbC_12-x&apiKey=AQ.Ab8&lang=id';
+    expect(parseEmailLink(link)).toEqual({ mode: 'verifyEmail', code: 'AbC_12-x' });
+    expect(parseEmailLink(`  ${link}\n`)).toEqual({ mode: 'verifyEmail', code: 'AbC_12-x' });
+    expect(parseEmailLink('sr-tool-94937.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=Z9')).toEqual({ mode: 'resetPassword', code: 'Z9' });
+    expect(parseEmailLink('https://contoh.com/tanpa-kode')).toBeNull();
+    expect(parseEmailLink('')).toBeNull();
   });
 
   it('menerjemahkan galat Firebase Auth ke pesan yang jelas', () => {

@@ -56,6 +56,22 @@ function fakeAuthApi() {
     verify(email) {
       accounts.get(email).user.emailVerified = true;
     },
+    codes: new Map(),
+    async applyActionCode(code) {
+      const email = this.codes.get(code);
+      if (!email) throw Object.assign(new Error('x'), { code: 'auth/invalid-action-code' });
+      this.codes.delete(code);
+      this.verify(email);
+    },
+    async verifyPasswordResetCode(code) {
+      if (!this.codes.has(code)) throw Object.assign(new Error('x'), { code: 'auth/expired-action-code' });
+      return this.codes.get(code);
+    },
+    async confirmPasswordReset(code, password) {
+      const email = await this.verifyPasswordResetCode(code);
+      accounts.get(email).password = password;
+      this.codes.delete(code);
+    },
   };
 }
 
@@ -172,6 +188,30 @@ describe('AuthService: gerbang login & keanggotaan', () => {
     await settle();
     expect(offline.getSnapshot().status).toBe('signedOut');
     expect(store.get(STORAGE_KEYS.membership)).toBeNull();
+  });
+
+  it('tautan email: verifikasi sekali pakai memperbarui sesi; atur ulang sandi memeriksa kode', async () => {
+    const { service, api } = setup();
+    service.start();
+    await settle();
+    await service.signUp({ name: 'Budi', email: 'budi@contoh.com', password: 'rahasia-123' });
+    await settle();
+    expect(service.getSnapshot().status).toBe('unverified');
+
+    api.codes.set('kode-verifikasi', 'budi@contoh.com');
+    expect((await service.applyEmailVerification('kode-verifikasi')).ok).toBe(true);
+    await settle();
+    expect(service.getSnapshot().status).toBe('noAccess');
+    const reused = await service.applyEmailVerification('kode-verifikasi');
+    expect(reused.ok).toBe(false);
+    expect(reused.message).toMatch(/TERBARU/);
+
+    expect((await service.checkPasswordResetCode('tidak-ada')).message).toMatch(/kedaluwarsa/);
+    api.codes.set('kode-reset', 'budi@contoh.com');
+    expect(await service.checkPasswordResetCode('kode-reset')).toMatchObject({ ok: true, email: 'budi@contoh.com' });
+    expect((await service.confirmPasswordReset('kode-reset', 'pendek')).ok).toBe(false);
+    expect((await service.confirmPasswordReset('kode-reset', 'sandi-baru-123')).ok).toBe(true);
+    expect(api.accounts.get('budi@contoh.com').password).toBe('sandi-baru-123');
   });
 
   it('menerjemahkan galat Firebase Auth ke pesan yang jelas', () => {

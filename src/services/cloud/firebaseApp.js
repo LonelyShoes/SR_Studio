@@ -73,6 +73,11 @@ export function createAuthApi({ auth, authSdk: sdk }) {
       if (auth.currentUser) await sdk.updateProfile(auth.currentUser, { displayName });
     },
     resetPassword: (email) => sdk.sendPasswordResetEmail(auth, email),
+    // Tautan email (verifikasi / atur ulang sandi) ditangani halaman aplikasi sendiri, memakai
+    // API key Web app — halaman bawaan Firebase membawa key dari tautan yang ditolak API.
+    applyActionCode: (code) => sdk.applyActionCode(auth, code),
+    verifyPasswordResetCode: (code) => sdk.verifyPasswordResetCode(auth, code),
+    confirmPasswordReset: (code, password) => sdk.confirmPasswordReset(auth, code, password),
     signOut: () => sdk.signOut(auth),
   };
 }

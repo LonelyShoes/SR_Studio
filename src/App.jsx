@@ -5,6 +5,7 @@ import { Navbar } from './components/layout/Navbar';
 import { TAB_COMPONENTS, TAB_KEYS_FOR } from './config/tabs';
 import { ToastNotification } from './components/common/ToastNotification';
 import { LandingPage } from './components/auth/LandingPage';
+import { AuthActionPage, readAuthAction } from './components/auth/AuthActionPage';
 
 const lazyNamed = (loader, name) => lazy(() => loader().then((module) => ({ default: module[name] })));
 
@@ -89,7 +90,11 @@ function AppContent() {
   );
 }
 
+// Tautan dari email (verifikasi / atur ulang sandi) ditangani tanpa memuat sesi data aplikasi.
+const authAction = readAuthAction();
+
 export default function App() {
+  if (authAction) return <AuthActionPage mode={authAction.mode} code={authAction.code} />;
   return (
     <BoQProvider>
       <AppContent />

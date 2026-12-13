@@ -45,6 +45,13 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.0.1 — 2026-12-13 · Tautan email ditangani aplikasi
+- Tautan verifikasi email & atur ulang kata sandi selalu gagal ("sudah tidak berlaku") karena halaman bawaan
+  Firebase memakai `apiKey` dari tautan (`AQ.…`) yang ditolak API (401). Tautan kini diarahkan ke aplikasi
+  (`https://sr-studio-alpha.vercel.app/?mode=…&oobCode=…`) yang menerapkan kode memakai API key Web app.
+- Pengaturan Firebase: *Authentication → Templates → (ikon pensil) → Customize action URL* =
+  `https://sr-studio-alpha.vercel.app/` (diubah lewat API admin). Bila domain produksi berganti, ubah juga di sini.
+
 ### 4.0.0 — 2026-12-13 · Login akun & Security Rules berbasis peran
 
 **Akun & peran**

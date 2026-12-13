@@ -55,6 +55,16 @@ export function describeAuthError(error) {
   return error?.message || String(error || 'Terjadi kesalahan.');
 }
 
+/** Pesan untuk kode tautan email yang tidak bisa dipakai. */
+export function describeActionError(error) {
+  const code = error?.code || '';
+  if (code === 'auth/invalid-action-code') {
+    return 'Tautan ini sudah tidak berlaku atau sudah pernah dipakai. Minta tautan baru dari aplikasi (hanya tautan di email TERBARU yang berlaku).';
+  }
+  if (code === 'auth/expired-action-code') return 'Tautan ini sudah kedaluwarsa. Minta tautan baru dari aplikasi.';
+  return describeAuthError(error);
+}
+
 const MIN_PASSWORD = 8;
 
 export class AuthService {
@@ -99,15 +109,28 @@ export class AuthService {
       this.#set({ status: 'unconfigured' });
       return;
     }
-    this.loadApi()
+    this.apiPromise = this.loadApi()
       .then((api) => {
         this.api = api;
         api.onUserChanged((user) => this.#onUser(user));
+        return api;
       })
       .catch((error) => {
         this.started = false;
+        this.apiPromise = null;
         this.#set({ status: 'error', error: `Layanan login gagal dimuat: ${describeAuthError(error)}` });
+        throw error;
       });
+    this.apiPromise.catch(() => {});
+  }
+
+  /** Menunggu SDK login siap (dipakai halaman tautan email yang dibuka langsung). */
+  async #ensureApi() {
+    if (this.api) return this.api;
+    if (!this.configured) throw new Error('Login belum dikonfigurasi (VITE_FIREBASE_API_KEY).');
+    this.start();
+    if (!this.apiPromise) throw new Error('Layanan login belum siap. Periksa koneksi internet.');
+    return this.apiPromise;
   }
 
   #stopWatchers() {
@@ -181,12 +204,12 @@ export class AuthService {
 
   /* ---------------------------------------------------------------- Tindakan */
 
-  async #run(task) {
+  async #run(task, describe = describeAuthError) {
     try {
       const message = await task();
       return { ok: true, message: message || '' };
     } catch (error) {
-      return { ok: false, message: describeAuthError(error) };
+      return { ok: false, message: describe(error) };
     }
   }
 
@@ -233,6 +256,38 @@ export class AuthService {
       this.#onUser(user);
       return 'Email terverifikasi.';
     });
+  }
+
+  /* ---------------------------------------------------------------- Tautan dari email */
+
+  /** Menerapkan kode verifikasi email; bila akun yang sama sedang masuk di browser ini, statusnya diperbarui. */
+  applyEmailVerification(code) {
+    return this.#run(async () => {
+      const api = await this.#ensureApi();
+      await api.applyActionCode(String(code || ''));
+      const user = await api.refresh().catch(() => null);
+      if (user) this.#onUser(user);
+      return 'Email berhasil diverifikasi.';
+    }, describeActionError);
+  }
+
+  /** @returns {Promise<{ ok: boolean, message: string, email?: string }>} */
+  async checkPasswordResetCode(code) {
+    try {
+      const api = await this.#ensureApi();
+      const email = await api.verifyPasswordResetCode(String(code || ''));
+      return { ok: true, message: '', email };
+    } catch (error) {
+      return { ok: false, message: describeActionError(error) };
+    }
+  }
+
+  confirmPasswordReset(code, password) {
+    return this.#run(async () => {
+      if (String(password || '').length < MIN_PASSWORD) throw Object.assign(new Error('weak'), { code: 'auth/weak-password' });
+      await (await this.#ensureApi()).confirmPasswordReset(String(code || ''), String(password));
+      return 'Kata sandi baru tersimpan. Silakan masuk dengan kata sandi tersebut.';
+    }, describeActionError);
   }
 
   requestAccess(name) {

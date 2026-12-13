@@ -39,23 +39,26 @@ berjalan dengan aturan baru. Jadi aturan baru dipublikasikan paling akhir.
 3. **Isi environment variable** `VITE_FIREBASE_API_KEY`:
    - lokal: `.env.local` (lihat `.env.example`);
    - Vercel: *Project → Settings → Environment Variables* (Production + Preview).
-4. **(Disarankan)** *Authentication → Settings*: pastikan *Email enumeration protection* aktif; *Templates* →
+4. **URL aksi email** — *Authentication → Templates* → ikon pensil → *Customize action URL* →
+   `https://<domain-produksi>/` (akar situs). Halaman bawaan Firebase gagal memverifikasi pada proyek ini
+   (lihat changelog 4.0.1); aplikasi sendiri yang menangani tautan `?mode=…&oobCode=…`.
+5. **(Disarankan)** *Authentication → Settings*: pastikan *Email enumeration protection* aktif; *Templates* →
    ubah bahasa email ke Bahasa Indonesia.
-5. **Deploy aplikasi** (lihat opsi di bawah). Aturan database lama masih aktif → semua tetap bisa bekerja.
-6. **Aktifkan Master** — buka situs, *Daftar* dengan email pemilik (`muhrafi118b@gmail.com`), klik tautan
+6. **Deploy aplikasi** (lihat opsi di bawah). Aturan database lama masih aktif → semua tetap bisa bekerja.
+7. **Aktifkan Master** — buka situs, *Daftar* dengan email pemilik (`muhrafi118b@gmail.com`), klik tautan
    verifikasi di email, tekan *Saya sudah memverifikasi* → *Aktifkan sebagai Master*.
-7. **Undang tim** — setiap orang mendaftar sendiri & memverifikasi email, lalu muncul sebagai permintaan di
+8. **Undang tim** — setiap orang mendaftar sendiri & memverifikasi email, lalu muncul sebagai permintaan di
    *Pusat Sinkronisasi → Anggota workspace*. Setujui sebagai Klien atau Master.
-8. **Periksa daftar anggota** di *Pusat Sinkronisasi* (atau Console → Realtime Database →
+9. **Periksa daftar anggota** di *Pusat Sinkronisasi* (atau Console → Realtime Database →
    `sr_studio_v3/sr_boq_78odeb/members`). Selama aturan lama masih aktif siapa pun dapat menulis ke database,
    jadi hapus entri yang tidak Anda kenal sebelum lanjut.
-9. **Uji aturan baru** di Firebase Console → *Realtime Database* → *Rules*: tempel isi `database.rules.json`, lalu
+10. **Uji aturan baru** di Firebase Console → *Realtime Database* → *Rules*: tempel isi `database.rules.json`, lalu
    pakai *Rules Playground* (mis. baca `/sr_studio_v3/sr_boq_78odeb/projects` tanpa autentikasi → harus *Denied*;
    dengan UID Master Anda → *Allowed*).
-10. **Publish** aturan. Periksa: membuka
+11. **Publish** aturan. Periksa: membuka
    `https://sr-tool-94937-default-rtdb.asia-southeast1.firebasedatabase.app/sr_studio_v3.json` di browser
    harus menghasilkan `Permission denied`.
-11. **Verifikasi data** (baca-saja, login sebagai Master):
+12. **Verifikasi data** (baca-saja, login sebagai Master):
     `SR_EMAIL=... SR_PASSWORD=... npm run verify:cloud` (PowerShell: `$env:SR_EMAIL='...'; $env:SR_PASSWORD='...'; npm run verify:cloud`).
 
 **Rollback darurat:** tempel aturan lama berikut di Console lalu Publish (membuka kembali akses tanpa login —

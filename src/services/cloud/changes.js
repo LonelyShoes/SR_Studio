@@ -31,6 +31,7 @@ export const FIELD_LABELS = Object.freeze({
   clusterRowUnits: 'Unit per baris',
   buildingAreaPerUnit: 'Luas bangunan per unit',
   ppn: 'PPN',
+  ahsp: 'Analisa harga (AHSP)',
 });
 
 /** Field angka (nilai kosong = 0) dan boolean (kosong = false); selain itu teks (kosong = ''). */
@@ -233,6 +234,7 @@ export function describeRecords(records) {
       case 'item':
         if (record.op === 'add') return `Tambah item ${quote(record.label)}`;
         if (record.op === 'remove') return `Hapus item ${quote(record.label)}`;
+        if (fields.includes('ahsp')) return `Analisa ${quote(record.label)}`;
         return fields.length === 1 ? `${FIELD_LABELS[fields[0]] || fields[0]} ${quote(record.label)}` : `Ubah item ${quote(record.label)}`;
       case 'category':
         if (record.op === 'add') return `Tambah kategori ${quote(record.label)}`;

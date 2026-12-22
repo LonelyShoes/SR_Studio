@@ -7,6 +7,7 @@ import { FIELD_LABELS, MONEY_FIELDS, fieldValue, valueAtPath } from '../../servi
 import { encodeKey } from '../../services/cloud/keys';
 import { formatNumber, formatRp } from '../../utils/formatters';
 import { formatRelativeTime, initialsOf } from '../../utils/activity';
+import { describeAnalysisChange } from '../../utils/ahsp';
 
 const FILTERS = [
   { id: 'all', label: 'Semua' },
@@ -222,6 +223,18 @@ export function ChangeHistoryModal({ docId, itemKey, itemLabel, title, onClose }
                             <ul className="mt-1 space-y-0.5 text-[11px] text-paper-700">
                               {fields.map((field) => {
                                 const change = entry.changes[field];
+                                if (field === 'ahsp') {
+                                  return (
+                                    <li key={field}>
+                                      <span className="text-paper-500">{FIELD_LABELS.ahsp}:</span>
+                                      <ul className="ml-3 list-disc list-inside">
+                                        {describeAnalysisChange(change.from, change.to).map((line) => (
+                                          <li key={line}>{line}</li>
+                                        ))}
+                                      </ul>
+                                    </li>
+                                  );
+                                }
                                 const now = current ? fieldValue(field, valueAtPath(current, currentPath(entry, field))) : change.to;
                                 const moved = now !== change.to;
                                 return (

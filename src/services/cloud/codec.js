@@ -13,6 +13,7 @@
 import { encodeKey, decodeKey } from './keys.js';
 import { isPlainObject, sanitizeTree } from './tree.js';
 import { calcTotals, normalizeProject, normalizeSchedule, normalizeState, PPN_RATE } from '../../utils/normalize.js';
+import { encodeAnalysis, normalizeAnalysis } from '../../utils/ahsp.js';
 
 export const DOC_VERSION = 1;
 
@@ -74,6 +75,11 @@ export function stateToDoc(state) {
         if (it.sharedWallPercent !== undefined) record.sharedWallPercent = finite(it.sharedWallPercent);
       }
       if (it.originalVolume !== undefined) record.originalVolume = finite(it.originalVolume);
+      // Analisa harga satuan (AHSP): satu string JSON kanonik → perubahan atomik & bisa dibalik utuh.
+      if (it.ahsp) {
+        const analysis = encodeAnalysis(it.ahsp);
+        if (analysis) record.ahsp = analysis;
+      }
       items[encodeKey(it.key)] = record;
     });
     const record = { order: finite(cat.order, cIdx), name: text(cat.name) };
@@ -133,6 +139,8 @@ export function docToState(doc, prevState) {
         sharedWallReduced: !!it.sharedWallReduced,
         sharedWallPercent: it.sharedWallPercent !== undefined ? finite(it.sharedWallPercent) : undefined,
       };
+      const analysis = it.ahsp ? normalizeAnalysis(it.ahsp) : null;
+      if (analysis) item.ahsp = analysis;
       return item;
     }),
   }));

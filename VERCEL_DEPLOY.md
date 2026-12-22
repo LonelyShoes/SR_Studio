@@ -45,6 +45,23 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.4.0 — 2026-12-22 · Modul Analisa Harga Satuan Pekerjaan (AHSP)
+- Item pekerjaan kini bisa memiliki **analisa harga satuan**: A. tenaga kerja, B. bahan, C. peralatan (koefisien × harga
+  satuan dasar), D. jumlah, E. biaya umum & keuntungan (bawaan 10%, peringatan di atas 15% sesuai Permen PUPR 1/2022),
+  F. harga satuan (dibulatkan) → menjadi harga item RAB. Harga tidak lagi berupa angka jadi yang tak bisa ditelusuri.
+- **Pustaka 37 analisa** (31 mengacu SNI / AHSP PUPR, 6 estimasi; tanah, pondasi, beton K-100–K-300, pembesian, bekisting, dinding bata, plester, acian, keramik,
+  cat, plus estimasi bata ringan, gypsum, genteng, titik listrik, paving) yang merujuk kode harga dasar Perwali; semen
+  dihitung per kg dari harga per sak (1 sak = 40 kg). Tombol **Pekerjaan dari AHSP** (toolbar) dan **AHSP** per kategori.
+- **Editor analisa** (lencana AHSP / klik harga): ubah koefisien & harga dasar, tambah komponen dari daftar harga atau
+  manual, kolom kebutuhan untuk volume item, *Perbarui harga dasar dari daftar harga*, *Lepas analisa*. Analisa kustom
+  dari nol. Input desimal menerima koma ("0,025").
+- Terintegrasi: undo/redo, riwayat perubahan (mis. "Koef. Pekerja: 0,75 → 0,9"), rekap bahan & HOK (BOM) diuraikan
+  persis dari koefisien, dan lembar Excel **Analisa Harga Satuan** dengan rumus hidup.
+- Uji: 181 unit test (perhitungan, konversi satuan, penyimpanan, riwayat, BOM, Excel) + uji browser AHSP 18/18;
+  uji undo/riwayat 31/31, peran 20/20, backup 11/11 tetap lulus.
+
+**Urutan rilis 4.4.0:** cukup deploy aplikasi (tanpa perubahan aturan database).
+
 ### 4.3.0 — 2026-12-22 · Undo/redo & riwayat perubahan per item
 - **Undo/redo** di tab BoQ: tombol di bilah bawah, `Ctrl+Z` dan `Ctrl+Y` / `Ctrl+Shift+Z`. Hanya membatalkan
   suntingan **sendiri**: bila pengguna lain sudah mengubah field yang sama sesudahnya, field itu dilewati dan

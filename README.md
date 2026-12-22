@@ -12,6 +12,7 @@ pengguna tanpa tombol sinkron.
 | Area | Ringkasan |
 | --- | --- |
 | BoQ / RAB | Database harga satuan (Perwali Kota Semarang TA 2026), item & kategori kustom, PPN, multi-unit kavling, undo/redo (Ctrl+Z / Ctrl+Y) yang hanya membatalkan suntingan sendiri, riwayat perubahan per item (siapa, kapan, dari → ke) dengan tombol *Kembalikan* |
+| Analisa (AHSP) | Item pekerjaan dengan Analisa Harga Satuan: koefisien tenaga kerja, bahan & alat × harga satuan dasar + biaya umum & keuntungan. Pustaka 37 analisa (31 mengacu SNI / AHSP PUPR, 6 estimasi), analisa kustom, editor koefisien, perbarui harga dasar, rincian di riwayat, rekap bahan & lembar Excel "Analisa Harga Satuan" |
 | Kalkulator | Pondasi, beton, pembesian (cutting stock 12 m), atap & rangka baja ringan, dinding, lantai, plafond, kusen, MEP, sanitasi, infrastruktur |
 | Kurva S | Jadwal per kategori, bobot mingguan, progres aktual vs rencana — tersimpan **per proyek** |
 | Library | Arsip proyek di cloud, riwayat versi + rollback, komparasi dua proyek, duplikasi, Sampah (pulihkan 30 hari), backup workspace otomatis harian (Master) dengan pemulihan per proyek |
@@ -49,7 +50,7 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
 | Path | Isi |
 | --- | --- |
 | `projects/<id>` | Metadata ringan untuk daftar Library (nama, total, status draf/tersimpan, diperbarui oleh) |
-| `docs/<id>/boq` | Dokumen RAB hidup (proyek, kategori, item, antrian kalkulator) |
+| `docs/<id>/boq` | Dokumen RAB hidup (proyek, kategori, item, antrian kalkulator). Item beranalisa menyimpan `ahsp` = satu string JSON kanonik (komponen, koefisien, harga dasar, biaya umum %) |
 | `docs/<id>/schedule` · `docs/<id>/calc` | Jadwal Kurva S · isian kalkulator |
 | `revisions/<id>` + `revisionData/<id>` | Indeks riwayat versi + isi snapshot |
 | `itemHistory/<id>/<push>` | Riwayat perubahan per item/kategori/data proyek (siapa, kapan, dari → ke), disimpan 180 hari |

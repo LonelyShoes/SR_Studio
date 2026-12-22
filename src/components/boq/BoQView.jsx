@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { useBoQ, useUndoState } from '../../context/BoQContext';
 import { ChangeHistoryModal } from './ChangeHistoryModal';
+import { AhspPickerModal } from './AhspPickerModal';
+import { AhspEditorModal } from './AhspEditorModal';
 import { PendingQueuePanel } from './PendingQueuePanel';
 import {
   Building,
@@ -39,6 +41,7 @@ import {
   History,
   Undo2,
   Redo2,
+  Calculator,
 } from 'lucide-react';
 import { formatRp, formatNumber, toRoman, parseNum } from '../../utils/formatters';
 import { exportBoQToExcel } from '../../utils/exportExcel';
@@ -236,6 +239,18 @@ export function BoQView() {
   // Riwayat perubahan (cloud): null | { itemKey?, itemLabel? }
   const [historyTarget, setHistoryTarget] = useState(null);
   const closeHistory = useCallback(() => setHistoryTarget(null), []);
+
+  // Analisa harga satuan (AHSP): pemilih pustaka & editor per item.
+  const [ahspPicker, setAhspPicker] = useState(null); // null | { category?: string }
+  const [ahspEditor, setAhspEditor] = useState(null); // null | { catId, itemKey }
+  const closeAhspPicker = useCallback(() => setAhspPicker(null), []);
+  const closeAhspEditor = useCallback(() => setAhspEditor(null), []);
+  const handleAhspAdded = ({ catId, itemKey, openEditor }) => {
+    setAhspPicker(null);
+    const category = (state?.categories || []).find((cat) => cat.id === catId);
+    if (category && !category.expanded) toggleCategoryExpand(catId);
+    if (openEditor) setAhspEditor({ catId, itemKey });
+  };
 
   // Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) membatalkan & mengulang edit RAB milik sendiri. Kolom yang bukan
   // isi dokumen (pencarian, nama item baru) dan dialog tetap memakai undo bawaan browser.
@@ -892,6 +907,17 @@ export function BoQView() {
               </form>
             )}
 
+            {/* Tombol pustaka analisa harga satuan (AHSP) */}
+            <button
+              type="button"
+              onClick={() => setAhspPicker({})}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs font-semibold font-display transition-all"
+              title="Tambah item pekerjaan dengan Analisa Harga Satuan (koefisien upah, bahan & alat)"
+            >
+              <Calculator className="w-3.5 h-3.5" />
+              Pekerjaan dari AHSP
+            </button>
+
             {/* Tombol Rekap Bahan BOM */}
             <button
               type="button"
@@ -1116,12 +1142,26 @@ export function BoQView() {
                                 {/* Uraian */}
                                 <td className="py-2 px-3 text-paper-900">
                                   {it.custom ? (
-                                    <input
-                                      type="text"
-                                      value={typeof it.uraian === 'string' ? it.uraian : (it.uraian?.uraian || String(it.uraian || ''))}
-                                      onChange={(e) => updateCustomItem(cat.id, it.key, e.target.value)}
-                                      className="w-full bg-transparent border-b border-paper-300 focus:border-blueprint-600 focus:outline-none text-xs font-sans"
-                                    />
+                                    <div className="flex items-center gap-1.5">
+                                      <input
+                                        type="text"
+                                        value={typeof it.uraian === 'string' ? it.uraian : (it.uraian?.uraian || String(it.uraian || ''))}
+                                        onChange={(e) => updateCustomItem(cat.id, it.key, e.target.value)}
+                                        className="w-full min-w-0 bg-transparent border-b border-paper-300 focus:border-blueprint-600 focus:outline-none text-xs font-sans"
+                                        aria-label="Uraian item"
+                                      />
+                                      {it.ahsp && (
+                                        <button
+                                          type="button"
+                                          onClick={() => setAhspEditor({ catId: cat.id, itemKey: it.key })}
+                                          className="shrink-0 px-1.5 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-300 text-[9.5px] font-mono font-bold"
+                                          title="Buka analisa harga satuan (koefisien upah, bahan & alat)"
+                                          aria-label={`Analisa harga ${it.uraian}`}
+                                        >
+                                          AHSP
+                                        </button>
+                                      )}
+                                    </div>
                                   ) : (
                                     <div className="flex items-center flex-wrap gap-1.5">
                                       <span>{typeof it.uraian === 'string' ? it.uraian : (it.uraian?.uraian || String(it.uraian || ''))}</span>
@@ -1154,7 +1194,17 @@ export function BoQView() {
 
                                 {/* Harga Satuan */}
                                 <td className="py-2 px-3 text-right">
-                                  {isMaster || it.custom ? (
+                                  {it.ahsp ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => setAhspEditor({ catId: cat.id, itemKey: it.key })}
+                                      className="inline-flex items-center justify-end gap-1 w-28 px-2 py-1 text-xs font-mono text-indigo-900 bg-indigo-50/70 hover:bg-indigo-100 rounded border border-indigo-200 transition-colors"
+                                      title="Harga dihitung dari analisa (AHSP) — klik untuk membuka rinciannya"
+                                    >
+                                      <Calculator className="w-3 h-3 text-indigo-500 shrink-0" />
+                                      <span>{formatNumber(it.harga || 0)}</span>
+                                    </button>
+                                  ) : isMaster || it.custom ? (
                                     <input
                                       type="number"
                                       min="0"
@@ -1244,6 +1294,15 @@ export function BoQView() {
                       className="px-3 py-1.5 bg-paper-200 hover:bg-blueprint-600 hover:text-white text-paper-800 rounded-lg text-xs font-semibold transition-colors"
                     >
                       Tambah
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAhspPicker({ category: cat.id })}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-800 border border-indigo-200 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap"
+                      title="Tambah pekerjaan dari analisa harga satuan (AHSP) ke kategori ini"
+                    >
+                      <Calculator className="w-3.5 h-3.5" />
+                      AHSP
                     </button>
                   </div>
 
@@ -1369,6 +1428,9 @@ export function BoQView() {
 
         </div>
       </div>
+
+      {ahspPicker && <AhspPickerModal initialCategory={ahspPicker.category} onClose={closeAhspPicker} onAdded={handleAhspAdded} />}
+      {ahspEditor && <AhspEditorModal catId={ahspEditor.catId} itemKey={ahspEditor.itemKey} onClose={closeAhspEditor} />}
 
       {historyTarget && activeLibraryId && (
         <ChangeHistoryModal

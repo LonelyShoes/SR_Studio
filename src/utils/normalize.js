@@ -1,5 +1,6 @@
 import { ITEM_DATABASE } from '../data/itemDatabase';
 import { parseNum } from './formatters';
+import { normalizeAnalysis } from './ahsp';
 
 /**
  * Normalisasi & perhitungan murni untuk state RAB/BoQ.
@@ -211,6 +212,8 @@ function normalizeItem(raw, fallbackKey) {
   if (!Number.isFinite(item.harga)) item.harga = 0;
   if (!Number.isFinite(item.volume)) item.volume = 0;
   if (isOrder(raw.order)) item.order = raw.order;
+  const analysis = raw.ahsp ? normalizeAnalysis(raw.ahsp) : null;
+  if (analysis) item.ahsp = analysis;
   return item;
 }
 

@@ -479,6 +479,27 @@ export function BoQProvider({ children }) {
     showToast(`Volume ${count} item BoQ dikembalikan ke volume penuh.`, 'info');
   };
 
+  /* ---------------------------------------------------------------- Analisa harga satuan (AHSP) */
+
+  /**
+   * Menambah item pekerjaan beranalisa ke kategori. Mengembalikan key item baru (untuk langsung
+   * membuka editor analisanya), atau null bila tidak diizinkan.
+   */
+  const addAhspItem = (catId, { uraian, satuan, code, source, analysis, volume = 0 }) => {
+    const key = `ahsp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const allowed = requireEditAccess(
+      () => mutate((prev) => actions.addAnalysisItem(prev, catId, { key, uraian, satuan, code, source, analysis, volume })),
+      { label: 'menambah item pekerjaan' }
+    );
+    return allowed ? key : null;
+  };
+
+  /** Menyimpan analisa item (harga satuan dihitung ulang); `null` melepas analisa. */
+  const updateItemAnalysis = (catId, itemKey, analysis) =>
+    requireEditAccess(() => mutate((prev) => actions.setItemAnalysis(prev, catId, itemKey, analysis)), {
+      label: 'mengubah analisa harga',
+    });
+
   /* ---------------------------------------------------------------- Undo / redo & riwayat */
 
   const canEditRef = useRef(canEdit);
@@ -892,6 +913,8 @@ export function BoQProvider({ children }) {
     updateItemPrice,
     updateCustomItem,
     deleteOrResetItem,
+    addAhspItem,
+    updateItemAnalysis,
     undo,
     redo,
     undoHistory,

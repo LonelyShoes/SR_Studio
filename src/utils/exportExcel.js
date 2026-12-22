@@ -1,5 +1,6 @@
 import { toRoman } from './formatters.js';
 import { calculateMaterialTakeoff } from './materialTakeoff.js';
+import { buildAhspSheet } from './exportAhsp.js';
 import { defaultSchedule, normalizeSchedule } from './normalize.js';
 
 // Pustaka xlsx (~400 KB) hanya dimuat saat pengguna benar-benar mengekspor.
@@ -533,6 +534,9 @@ async function buildAndDownloadWorkbook(state, options) {
   XLSX.utils.book_append_sheet(wb, wsDet, "RAB Detail");
   XLSX.utils.book_append_sheet(wb, wsSchedule, "Kurva S & Jadwal");
   XLSX.utils.book_append_sheet(wb, wsBOM, "Kebutuhan Material BOM");
+  // Lembar analisa harga satuan hanya ada bila RAB memiliki item beranalisa (AHSP).
+  const wsAhsp = buildAhspSheet(XLSX, state, projectName);
+  if (wsAhsp) XLSX.utils.book_append_sheet(wb, wsAhsp, "Analisa Harga Satuan");
 
   const safeName = (projectName || "RAB").trim().replace(/[^a-zA-Z0-9_-]+/g, "_") || "RAB";
   XLSX.writeFile(wb, `${safeName}_SR_Studio.xlsx`);

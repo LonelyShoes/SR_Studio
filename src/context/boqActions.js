@@ -6,6 +6,7 @@
  */
 
 import { parseNum } from '../utils/formatters';
+import { computeAnalysis, normalizeAnalysis } from '../utils/ahsp';
 
 const uid = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -80,6 +81,45 @@ export function normalizeCustomItemInput(uraianOrObject, satuan, harga, volume =
 export function addCustomItem(state, catId, input) {
   if (!input.uraian) return state;
   return mapCategory(state, catId, (cat) => ({ ...cat, items: [...cat.items, { ...input, key: uid('cust') }] }));
+}
+
+/**
+ * Item pekerjaan baru dari analisa AHSP; harga satuan = hasil analisa.
+ * `key` boleh dipasok pemanggil (mis. untuk langsung membuka editor analisanya).
+ */
+export function addAnalysisItem(state, catId, { key, code, uraian, satuan, source, analysis, volume = 0 }) {
+  const clean = normalizeAnalysis(analysis);
+  const name = String(uraian || '').trim();
+  if (!clean || !name) return state;
+  const { unitPrice } = computeAnalysis(clean);
+  const item = {
+    code: code || 'AHSP',
+    uraian: name,
+    satuan: String(satuan || 'ls').trim(),
+    hargaDefault: unitPrice,
+    harga: unitPrice,
+    source: source || 'Analisa AHSP',
+    volume: Math.max(0, parseNum(volume)),
+    custom: true,
+    ahsp: clean,
+    key: key || uid('ahsp'),
+  };
+  return mapCategory(state, catId, (cat) => ({ ...cat, items: [...cat.items, item] }));
+}
+
+/** Mengganti analisa item (harga satuan ikut dihitung ulang); `null` melepas analisa, harga tetap. */
+export function setItemAnalysis(state, catId, itemKey, analysis) {
+  return mapItem(state, catId, itemKey, (item) => {
+    if (!analysis) {
+      const { ahsp, ...rest } = item;
+      void ahsp;
+      return rest;
+    }
+    const clean = normalizeAnalysis(analysis);
+    if (!clean) return item;
+    const { unitPrice } = computeAnalysis(clean);
+    return { ...item, ahsp: clean, harga: unitPrice, hargaDefault: unitPrice };
+  });
 }
 
 export const setItemVolume = (state, catId, itemKey, value) =>

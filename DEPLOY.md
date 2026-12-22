@@ -97,6 +97,14 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.4.0 (modul AHSP) — urutan
+
+Tidak ada perubahan Security Rules: analisa tersimpan di field `ahsp` item RAB (di dalam `docs/<id>/boq`) yang sudah
+dijaga aturan 4.3.0. Cukup `npm run check` lalu deploy aplikasi. Perangkat versi lama yang masih terbuka tetap aman:
+mereka mengabaikan field `ahsp` (harga satuan item tetap tersimpan biasa) dan tidak menghapusnya.
+
+**Rollback 4.4.0:** deploy ulang `ff4a898` (4.3.0). Item beranalisa tetap tampil sebagai item kustom dengan harga terakhir.
+
 ## Rilis 4.3.0 (undo/redo & riwayat per item) — urutan
 
 Rilis ini **menambah Security Rules** untuk cabang `itemHistory` (riwayat perubahan per item).

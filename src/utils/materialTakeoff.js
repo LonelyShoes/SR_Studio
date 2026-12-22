@@ -7,6 +7,8 @@
  * 2. Alokasi HOK Tenaga Kerja Standar SNI PUPR
  */
 
+import { analysisResources } from './ahsp.js';
+
 // Berat jenis besi beton per meter lari: (d^2 / 162) kg/m
 export const REBAR_WEIGHT_PER_METER = {
   6: 0.222,
@@ -658,6 +660,34 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
       const satTrimmed = (typeof item.satuan === 'string' ? item.satuan : (item.satuan?.satuan || String(item.satuan || ''))).trim();
       const uraianLower = uraianTrimmed.toLowerCase();
       const satLower = satTrimmed.toLowerCase();
+
+      // =========================================================================
+      // JALUR 0: PEKERJAAN BERANALISA (AHSP) — diuraikan persis menurut komponennya
+      // =========================================================================
+      const resources = item.ahsp ? analysisResources(item.ahsp, vol) : [];
+      if (resources.length > 0) {
+        const source = `${uraianTrimmed} (${vol} ${satTrimmed}, AHSP)`;
+        for (const res of resources) {
+          const target = res.kind === 'upah' ? laborAggregated : aggregated;
+          const unit = res.kind === 'upah' ? 'OH' : res.satuan || 'unit';
+          const key = res.kind === 'upah' ? res.uraian : `${res.uraian}__${unit}`;
+          if (!target.has(key)) {
+            target.set(key, {
+              name: res.uraian,
+              unit,
+              quantity: 0,
+              estimatedCost: 0,
+              group: res.kind === 'upah' ? 'tenaga_kerja' : res.kind === 'alat' ? 'finishing_mep' : classifyDirectMaterialGroup(res.uraian),
+              sources: [],
+            });
+          }
+          const cur = target.get(key);
+          cur.quantity += res.quantity;
+          cur.estimatedCost += res.cost;
+          cur.sources.push(source);
+        }
+        return; // Selesai untuk pekerjaan beranalisa
+      }
 
       // =========================================================================
       // JALUR 1: TENAGA KERJA LANGSUNG (OH)

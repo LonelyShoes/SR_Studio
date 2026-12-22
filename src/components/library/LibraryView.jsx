@@ -30,6 +30,7 @@ import {
   X,
   HardHat,
   FileSignature,
+  Link2,
 } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { describeSyncPhase, useCloud } from '../../context/cloudStore';
@@ -63,7 +64,7 @@ const formatDateTime = (iso) =>
     ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     : '-';
 
-function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompare, onOpen, onRevisions, onDuplicate, onExport, onDelete, onToggleCompare, onAccess, exporting }) {
+function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompare, onOpen, onRevisions, onDuplicate, onExport, onDelete, onToggleCompare, onAccess, onCopyLink, exporting }) {
   const isDraft = project.status === 'draft';
   const role = project.myRole || 'viewer';
   const badge = ROLE_BADGE[role] || ROLE_BADGE.viewer;
@@ -213,6 +214,17 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
         </button>
 
         <div className="flex items-center gap-1">
+          {!isDraft && (
+            <button
+              type="button"
+              onClick={onCopyLink}
+              className="p-2 rounded-lg border border-paper-300 hover:border-blueprint-500 hover:bg-blueprint-50 text-blueprint-700 transition-colors"
+              title="Salin tautan langsung ke proyek ini"
+              aria-label="Salin tautan proyek"
+            >
+              <Link2 className="w-3.5 h-3.5" />
+            </button>
+          )}
           {isMaster && (
             <button
               type="button"
@@ -346,6 +358,7 @@ export function LibraryView() {
     restoreTrashedProject,
     purgeTrashedProject,
     showToast,
+    copyProjectLink,
   } = useBoQ();
 
   const phase = useCloud((snapshot) => snapshot.phase);
@@ -721,6 +734,7 @@ export function LibraryView() {
               onDelete={() => handleDelete(project)}
               onToggleCompare={() => toggleCompareSelection(project.id)}
               onAccess={() => setAccessProjectId(project.id)}
+              onCopyLink={() => copyProjectLink(project.id)}
             />
           ))}
         </div>

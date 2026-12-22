@@ -97,6 +97,16 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.12.0 (tautan langsung & tombol Back) — urutan
+
+Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.
+
+Tautan memakai **hash** (`/#/proyek/<id>/<tab>`), bukan path: aset dibangun dengan base relatif (`./`) agar bisa dihosting
+di subfolder, dan hash bekerja di semua hosting (Vercel, Netlify, Cloudflare, cPanel), saat offline, dan dengan service
+worker — tanpa aturan rewrite tambahan. Tautan dari perangkat versi lama tetap dibuka sebagai halaman utama.
+
+**Rollback 4.12.0:** deploy ulang `4117192` (4.11.0).
+
 ## Rilis 4.11.0 (kop surat, penomoran, PDF langsung) — urutan
 
 Rilis ini **mengubah Security Rules**: cabang baru `settings/company` (Master), `docCounters` (naik tepat 1; Editor/Master),

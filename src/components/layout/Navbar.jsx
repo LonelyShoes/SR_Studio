@@ -38,6 +38,7 @@ import {
   Cloud,
   CloudOff,
   HardHat,
+  Link2,
   Loader2,
 } from 'lucide-react';
 import { formatRp } from '../../utils/formatters';
@@ -100,6 +101,7 @@ export function Navbar() {
     isTabLockedForClient,
     activeProject,
     showToast,
+    copyProjectLink,
   } = useBoQ();
 
   // State menu popup & drawer
@@ -431,6 +433,20 @@ export function Navbar() {
                   >
                     {projectStatusLabel}
                   </span>
+                )}
+                {activeProject && activeProject.status !== 'draft' && (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      copyProjectLink(activeProject.id, activeTab);
+                    }}
+                    className="shrink-0 p-0.5 rounded text-slate-400 hover:text-white hover:bg-white/10"
+                    title="Salin tautan halaman ini (proyek & tab)"
+                    aria-label="Salin tautan halaman ini"
+                  >
+                    <Link2 className="w-3 h-3" />
+                  </button>
                 )}
               </div>
             </div>

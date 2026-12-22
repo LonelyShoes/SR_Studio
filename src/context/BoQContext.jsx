@@ -29,6 +29,8 @@ import {
 } from '../services/cloud/identity';
 import { localStore } from '../services/storage/localStore';
 import { UndoHistory, applyDocPatch, treeOf } from './undoHistory';
+import { useUrlRoute } from '../hooks/useUrlRoute';
+import { buildRoute, pageTitle, shareUrl } from '../utils/routes';
 import { describeRecords, revertPatch } from '../services/cloud/changes';
 import { applyPriceListPlan, planPriceListApply, refreshAnalysesFromList } from '../utils/priceList';
 import { mergeRabImport } from '../utils/importRab';
@@ -829,7 +831,8 @@ export function BoQProvider({ children }) {
       label: isNewCopy ? 'menyimpan proyek baru ke Library' : 'menyimpan proyek ke Library',
     });
 
-  const loadFromLibrary = (projectId) => {
+  /** Membuka proyek dari Library; `quiet` (navigasi Back/Forward) tanpa toast. */
+  const loadFromLibrary = (projectId, { quiet = false } = {}) => {
     const entry = library.find((project) => project.id === projectId);
     if (!entry) {
       showToast('Proyek tidak ditemukan di Library.', 'error');
@@ -837,16 +840,48 @@ export function BoQProvider({ children }) {
     }
     engine.openProject(projectId);
     const role = roleFor(projectId);
+    const say = (text) => !quiet && showToast(text, 'info');
     if (canEditRole(role)) {
       setActiveTabState('boq');
-      showToast(`Proyek "${entry.name}" dibuka. Semua perubahan tersimpan & tersinkron otomatis.`, 'info');
+      say(`Proyek "${entry.name}" dibuka. Semua perubahan tersimpan & tersinkron otomatis.`);
     } else if (role === FIELD_ROLE) {
       setActiveTabState('reports');
-      showToast(`Proyek "${entry.name}" dibuka sebagai Tim Lapangan — kirim laporan harian/mingguan dari tab Laporan.`, 'info');
+      say(`Proyek "${entry.name}" dibuka sebagai Tim Lapangan — kirim laporan harian/mingguan dari tab Laporan.`);
     } else {
       setActiveTabState('dashboard');
-      showToast(`Proyek "${entry.name}" dibuka untuk ditinjau (peran Anda: Peninjau).`, 'info');
+      say(`Proyek "${entry.name}" dibuka untuk ditinjau (peran Anda: Peninjau).`);
     }
+  };
+
+  // Tautan langsung & tombol Back peramban (#/proyek/<id>/<tab>).
+  const libraryReady = useCloud((snapshot) => snapshot.libraryReady);
+  const projectAccessReady = useCloud((snapshot) => snapshot.projectAccessReady);
+  useUrlRoute({
+    ready: Boolean(sessionRole) && libraryReady && projectAccessReady,
+    projectId: activeDocId,
+    tab: activeTab,
+    hasProject: (id) => library.some((project) => project.id === id),
+    openProject: (id) => loadFromLibrary(id, { quiet: true }),
+    canOpenTab: (tabId, projectId) => canEditRole(roleFor(projectId)) || VIEWER_TABS.includes(tabId),
+    showTab: setActiveTabState,
+    notify: showToast,
+  });
+
+  const activeProjectName = activeDocId ? state.project?.name || '' : '';
+  useEffect(() => {
+    document.title = pageTitle(activeProjectName, activeTab);
+  }, [activeProjectName, activeTab]);
+
+  /** Salin tautan proyek (dan tab) ke papan klip. */
+  const copyProjectLink = async (projectId = activeDocId, tab) => {
+    const url = shareUrl(window.location, { projectId, tab });
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Tautan disalin. Penerima perlu login & punya akses ke proyek ini.', 'success');
+    } catch {
+      window.prompt('Salin tautan ini:', url);
+    }
+    return url;
   };
 
   const deleteFromLibrary = (projectId) => {
@@ -964,6 +999,8 @@ export function BoQProvider({ children }) {
     grandTotal,
     filledItemsCount,
     activeLibraryId: activeDocId,
+    copyProjectLink,
+    projectRoute: buildRoute({ projectId: activeDocId, tab: activeTab }),
     activeProject,
     isDocLoading,
     updateProjectField,

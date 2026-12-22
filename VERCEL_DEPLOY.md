@@ -45,6 +45,19 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.12.0 — 2026-12-22 · Tautan langsung & tombol Back
+- Alamat per proyek & tab: `/#/proyek/<id>/<tab>` (`rab`, `kurva-s`, `laporan`, `pengadaan`, `library`, `dashboard`, nama
+  kalkulator) dan `/#/<tab>`. Membuka tautan langsung membuka proyek & tab itu setelah login.
+- **Back/Forward** peramban berpindah antar tab dan antar proyek; mengubah alamat secara manual juga diterapkan.
+- **Salin tautan**: ikon tautan di kartu Library (proyek) dan di samping nama proyek di bilah atas (proyek + tab aktif).
+- Tautan ke proyek yang tidak ada/tidak bisa diakses memberi pesan jelas; tab khusus Editor dari tautan dialihkan ke tab
+  yang tersedia untuk peran pengguna. Judul tab peramban memuat nama proyek & bagian.
+- Uji: 252 unit test + uji browser tautan 15/15; dokumen 21/21, pengadaan 18/18, laporan lapangan 24/24, Kurva S
+  lanjutan 13/13, komponen biaya 13/13, impor 13/13, daftar harga 20/20, AHSP 20/20, undo/riwayat 31/31, peran 20/20,
+  backup 11/11.
+
+**Urutan rilis 4.12.0:** cukup deploy aplikasi.
+
 ### 4.11.0 — 2026-12-22 · Kop surat, penomoran & PDF langsung
 - **Kop surat & profil perusahaan** (Library → *Kop & Nomor*; Master mengubah, anggota melihat): nama, tagline, deskripsi,
   alamat, kota tanggal surat, telepon, email, website, NPWP, **logo** dan **gambar tanda tangan** (diunggah, diperkecil

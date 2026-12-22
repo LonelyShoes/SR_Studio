@@ -97,6 +97,20 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.17.0 (pemantauan error & kuota) — urutan
+
+Rilis ini **mengubah Security Rules**: cabang baru `errors/<id>` (anggota menambah atas nama sendiri — tidak bisa mengubah,
+menghapus, atau membaca; pesan ≤500 & jejak ≤2000 karakter; hanya Master yang membaca & menghapus).
+
+1. `npm run check` — `database.rules.json` sudah dibangun ulang.
+2. **Publish aturan lebih dulu**, lalu deploy aplikasi. Tanpa aturan baru, laporan error ditolak diam-diam (aplikasi
+   tetap berjalan normal).
+
+Firebase tidak menyediakan angka pemakaian ke aplikasi; panel menampilkan koneksi serentak (dari presence) dan perkiraan
+data berat, plus tautan ke halaman *Usage* Realtime Database di Firebase Console untuk angka pasti.
+
+**Rollback 4.17.0:** deploy ulang `fdaf2e2` (4.16.1). Aturan 4.17.0 boleh tetap aktif.
+
 ## Rilis 4.16.1 (pustaka Excel aman, CI & uji browser di repo) — urutan
 
 Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.

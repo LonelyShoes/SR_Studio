@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.17.0 — 2026-12-23 · Pemantauan error & kuota
+- **Laporan error otomatis** dari semua anggota: error tak tertangani, promise ditolak, crash tampilan (layar "aplikasi
+  berhenti"), dan gangguan sinkronisasi — dengan versi aplikasi, rute (`#/proyek/…`), peramban, dan nama anggota.
+  Sekali per jenis per sesi, maks. 8 per jam; parameter URL dibuang.
+- **Panel Pemantauan** (Master, Pusat Sinkronisasi): error dikelompokkan (jumlah, pengguna, versi, terakhir, jejak) dengan
+  tombol *Selesai*/*Hapus semua*; **koneksi serentak vs batas 100** paket gratis (waspada ≥80, kritis ≥90); perkiraan
+  data berat (foto laporan); tautan ke pemakaian Realtime Database di Firebase. Error >30 hari dibuang otomatis.
+- Uji: 267 unit test + 17 suite uji browser (276 cek, termasuk pemantauan 10/10).
+
+**Urutan rilis 4.17.0:** publish Security Rules dulu, lalu deploy aplikasi.
+
 ### 4.16.1 — 2026-12-23 · Pustaka Excel aman, CI & uji browser di repo
 - Pustaka Excel diganti ke rilis resmi SheetJS 0.20.3 (perbaikan Prototype Pollution & ReDoS); fungsi impor/ekspor Excel
   tetap sama. `npm audit` untuk dependensi aplikasi: 0 kerentanan.

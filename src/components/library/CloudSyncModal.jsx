@@ -18,6 +18,7 @@ import {
 import { useBoQ } from '../../context/BoQContext';
 import { describeSyncPhase, engine, useCloud } from '../../context/cloudStore';
 import { MASTER_EMAIL, ROLE_LABELS, resolveDatabaseUrl } from '../../services/cloud';
+import { MonitoringPanel } from './MonitoringPanel';
 import { MembersPanel } from './MembersPanel';
 import { localStore } from '../../services/storage/localStore';
 import { activityKind, describeActivity, formatRelativeTime, initialsOf } from '../../utils/activity';
@@ -260,6 +261,7 @@ export function CloudSyncModal() {
           </Section>
 
           {isMaster && <MembersPanel now={now} />}
+          {isMaster && <MonitoringPanel now={now} databaseHost={databaseHost} />}
 
           {/* Pengguna online */}
           <Section icon={Users} title={`Sedang online (${people.length})`}>

@@ -28,6 +28,7 @@ export const SUITES = [
   'collab',
   'search',
   'mobile-boq',
+  'monitoring',
 ];
 
 const args = process.argv.slice(2);

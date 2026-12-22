@@ -23,6 +23,8 @@
  *     Tim Lapangan proyek mencatat penerimaan material (milik sendiri).
  *   - Permintaan akses proyek (`accessRequests/<uid>/<proyek>`): anggota membuat/membatalkan miliknya
  *     (Editor atau Tim Lapangan, proyek harus ada); Master membaca semua & memutuskan (status).
+ *   - Laporan error (`errors/<id>`): anggota menambah atas nama sendiri (tidak bisa mengubah/menghapus);
+ *     hanya Master yang membaca & membersihkan. Ukuran pesan/jejak dibatasi.
  *   - Kop surat (`settings/company`): dibaca anggota, ditulis Master. Penomoran dokumen: penghitung
  *     `docCounters/<jenis>/<tahun>` hanya naik tepat 1 (Editor/Master; Master boleh mengatur), register
  *     `issuedDocs` hanya bisa ditambah (atas nama sendiri).
@@ -111,6 +113,13 @@ export function buildRules({ ownerEmail = DEFAULT_OWNER_EMAIL } = {}) {
                   '.validate': "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 700000",
                 },
               },
+            },
+          },
+          errors: {
+            '.read': isMaster,
+            $id: {
+              '.write': `${isMember} && !data.exists() && newData.child('uid').val() == auth.uid`,
+              '.validate': "newData.hasChildren(['at', 'message', 'uid']) && newData.child('at').val() == now && newData.child('message').isString() && newData.child('message').val().length <= 500 && (!newData.child('stack').exists() || (newData.child('stack').isString() && newData.child('stack').val().length <= 2000)) && (!newData.child('route').exists() || (newData.child('route').isString() && newData.child('route').val().length <= 200)) && (!newData.child('ua').exists() || (newData.child('ua').isString() && newData.child('ua').val().length <= 200))",
             },
           },
           accessRequests: {

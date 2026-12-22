@@ -23,6 +23,8 @@ import { PriceListClient } from './priceLists.js';
 import { FieldReportClient } from './fieldReports.js';
 import { ProcurementClient } from './procurement.js';
 import { DocumentsClient } from './documents.js';
+import { MonitorClient } from './monitor.js';
+import { createReportGate, normalizeError } from '../../utils/monitoring.js';
 import {
   importLegacyProjects,
   isLocalMigrationDone,
@@ -260,6 +262,8 @@ export class SyncEngine {
     this.fieldReports = new FieldReportClient({ workspace: this.workspace });
     this.procurement = new ProcurementClient({ workspace: this.workspace });
     this.documents = new DocumentsClient({ workspace: this.workspace });
+    this.monitor = new MonitorClient({ workspace: this.workspace });
+    this.#flushErrorQueue();
     this.workspace.updatePresence({ docId: this.session?.docId || null });
     this.stopPresence = this.workspace.startPresence((online) => this.#onConnection(online));
     this.#refreshStatus();
@@ -334,6 +338,7 @@ export class SyncEngine {
     } catch (error) {
       console.error('[SR Studio] Bootstrap sinkronisasi gagal:', error);
       this.#emit({ phase: 'error', error: error?.message || String(error) });
+      this.reportError(error, { kind: 'sync' });
       if (this.online) this.#scheduleRetry(() => this.#bootstrap());
     } finally {
       this.bootstrapping = false;
@@ -345,6 +350,7 @@ export class SyncEngine {
     const onError = (error) => {
       console.error('[SR Studio] Pemantau realtime terputus:', error);
       this.#emit({ error: error?.message || String(error) });
+      this.reportError(error, { kind: 'sync' });
     };
     this.unsubscribers.push(
       this.workspace.watchProjects((entries) => {
@@ -1372,6 +1378,67 @@ export class SyncEngine {
   watchIssuedDocs(callback, onError, options) {
     this.#requireReady();
     return this.documents.watchIssued(callback, onError, options);
+  }
+
+  /* ================================================================ Pemantauan error */
+
+  #errorGate = createReportGate();
+  #errorQueue = [];
+
+  /**
+   * Melaporkan error klien (sekali per jenis per sesi, maks. 8/jam). Sebelum tersambung, maks. 5 antre.
+   * @param {unknown} error
+   * @param {{ kind?: string, version?: string, route?: string, ua?: string }} context
+   */
+  reportError(error, context = {}) {
+    const normal = normalizeError(error);
+    if (/ResizeObserver loop|^Script error\.?$/i.test(normal.message) || /chrome-extension:|moz-extension:/.test(normal.stack)) return;
+    if (!this.#errorGate(normal)) return;
+    const entry = { ...normal, ...context };
+    if (!this.ready || !this.monitor) {
+      if (this.#errorQueue.length < 5) this.#errorQueue.push(entry);
+      return;
+    }
+    this.monitor.report(entry).catch(() => {});
+  }
+
+  #flushErrorQueue() {
+    const queued = this.#errorQueue.splice(0);
+    for (const entry of queued) this.monitor.report(entry).catch(() => {});
+  }
+
+  /** Master: perkiraan data berat — jumlah laporan, foto, dan ukurannya (dari metadata foto). */
+  async estimateStorage() {
+    this.#requireReady();
+    const all = await this.workspace.read('fieldReports');
+    let reports = 0;
+    let photos = 0;
+    let photoBytes = 0;
+    for (const project of Object.values(all && typeof all === 'object' ? all : {})) {
+      for (const report of Object.values(project && typeof project === 'object' ? project : {})) {
+        reports += 1;
+        for (const photo of Object.values(report?.photos && typeof report.photos === 'object' ? report.photos : {})) {
+          photos += 1;
+          photoBytes += Number(photo?.size) || 0;
+        }
+      }
+    }
+    return { reports, photos, photoBytes };
+  }
+
+  watchErrors(callback, onError) {
+    this.#requireReady();
+    return this.monitor.watch(callback, onError);
+  }
+
+  removeErrors(ids) {
+    this.#requireReady();
+    return this.monitor.remove(ids);
+  }
+
+  pruneErrors(retentionMs) {
+    this.#requireReady();
+    return this.monitor.prune(retentionMs);
   }
 
   /* ================================================================ Backup terjadwal */

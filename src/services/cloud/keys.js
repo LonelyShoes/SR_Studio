@@ -65,6 +65,9 @@ export const paths = Object.freeze({
   accessRequests: 'accessRequests',
   accessRequestsOf: (uid) => `accessRequests/${encodeKey(uid)}`,
   accessRequest: (uid, projectId) => `accessRequests/${encodeKey(uid)}/${encodeKey(projectId)}`,
+  // Laporan error klien (pemantauan, dibaca Master).
+  errors: 'errors',
+  errorEntry: (id) => `errors/${encodeKey(id)}`,
   tombstones: 'tombstones',
   tombstone: (id) => `tombstones/${encodeKey(id)}`,
   presence: 'presence',

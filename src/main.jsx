@@ -1,3 +1,4 @@
+import { reportError } from './context/cloudStore';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
@@ -38,6 +39,7 @@ class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     console.error('[SR Studio] Aplikasi berhenti karena error:', error, errorInfo);
+    reportError(error, 'render');
     if (/dynamically imported module|Importing a module script failed|Failed to fetch/i.test(String(error?.message))) {
       reloadOnceForStaleChunk();
     }

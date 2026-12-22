@@ -7,6 +7,7 @@
  * langsung ke engine lewat `useCloud(selector)`.
  */
 
+import { APP_VERSION } from '../services/appUpdate';
 import { useSyncExternalStore } from 'react';
 import { SyncEngine } from '../services/cloud/engine.js';
 import { isAuthConfigured, MASTER_EMAIL, resolveDatabaseUrl } from '../services/cloud/config.js';
@@ -88,6 +89,17 @@ export const engine = new SyncEngine({
     notify: (text, type) => engineBridge.notify(text, type),
   },
 });
+
+/** Konteks laporan error (versi, rute, peramban ringkas). */
+function errorContext(kind) {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent.replace(/\s+/g, ' ').slice(0, 160) : '';
+  return { kind, version: APP_VERSION, route: typeof location !== 'undefined' ? location.hash.slice(0, 200) : '', ua };
+}
+export const reportError = (error, kind = 'error') => engine.reportError(error, errorContext(kind));
+if (typeof window !== 'undefined') {
+  window.addEventListener('error', (event) => reportError(event.error || event.message, 'error'));
+  window.addEventListener('unhandledrejection', (event) => reportError(event.reason, 'promise'));
+}
 
 const identity = (snapshot) => snapshot;
 

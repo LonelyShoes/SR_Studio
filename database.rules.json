@@ -53,6 +53,13 @@
             }
           }
         },
+        "errors": {
+          ".read": "(auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master')",
+          "$id": {
+            ".write": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client')) && !data.exists() && newData.child('uid').val() == auth.uid",
+            ".validate": "newData.hasChildren(['at', 'message', 'uid']) && newData.child('at').val() == now && newData.child('message').isString() && newData.child('message').val().length <= 500 && (!newData.child('stack').exists() || (newData.child('stack').isString() && newData.child('stack').val().length <= 2000)) && (!newData.child('route').exists() || (newData.child('route').isString() && newData.child('route').val().length <= 200)) && (!newData.child('ua').exists() || (newData.child('ua').isString() && newData.child('ua').val().length <= 200))"
+          }
+        },
         "accessRequests": {
           ".read": "(auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master')",
           "$uid": {

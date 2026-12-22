@@ -54,7 +54,10 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
 
   return createPortal(
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md animate-fadeIn text-slate-100 font-sans"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md animate-fadeIn text-slate-100 font-sans" 
+      role="dialog" 
+      aria-modal="true" 
+      aria-label="Alokasi upah tenaga kerja"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

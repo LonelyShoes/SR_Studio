@@ -29,7 +29,7 @@ export function SendToBoQModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-paper-900/60 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-paper-900/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-label="Kirim ke BoQ">
       <div 
         className="bg-white rounded-2xl shadow-2xl border border-paper-400 max-w-lg w-full overflow-hidden transform transition-all animate-scaleUp"
         role="dialog"

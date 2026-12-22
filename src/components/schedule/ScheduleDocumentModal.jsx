@@ -189,7 +189,7 @@ function ScheduleDocumentModalContent() {
   }, [scheduleData.weeks, getX]);
 
   return (
-    <div className="schedule-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+    <div className="schedule-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-label="Pratinjau dokumen jadwal">
 
       {/* Modal Container */}
       <div className="schedule-modal-card relative w-full max-w-6xl bg-paper-100 rounded-3xl shadow-2xl border border-paper-400 my-auto flex flex-col max-h-[96vh] overflow-hidden">

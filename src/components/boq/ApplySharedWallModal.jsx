@@ -101,7 +101,7 @@ export function ApplySharedWallModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn font-sans">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn font-sans" role="dialog" aria-modal="true" aria-label="Efisiensi dinding bersama">
       <div className="relative w-full max-w-3xl bg-white rounded-3xl border border-paper-300 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
         
         {/* ==================== MODAL HEADER ==================== */}

@@ -14,6 +14,7 @@ import { encodeKey, decodeKey } from './keys.js';
 import { isPlainObject, sanitizeTree } from './tree.js';
 import { calcTotals, normalizeProject, normalizeSchedule, normalizeState, PPN_RATE } from '../../utils/normalize.js';
 import { AHSP_SOURCE_LABEL, analysisFromSource, analysisSource } from '../../utils/ahsp.js';
+import { encodeCosts, normalizeCosts } from '../../utils/costs.js';
 
 export const DOC_VERSION = 1;
 
@@ -40,7 +41,7 @@ function sortedEntries(map) {
  * lama tidak pernah menghapus data skema baru hanya karena belum mengenalnya.
  */
 const KNOWN = Object.freeze({
-  root: new Set(['v', 'project', 'ppn', 'cats', 'queue']),
+  root: new Set(['v', 'project', 'ppn', 'costs', 'cats', 'queue']),
   project: new Set([
     'name',
     'location',
@@ -117,6 +118,9 @@ export function stateToDoc(state) {
   if (project.priceListName) doc.project.priceListName = text(project.priceListName);
   withExtra(doc.project, project.extra);
   if (state?.ppn) doc.ppn = true;
+  // Komponen biaya: hanya disimpan bila berbeda dari bawaan (tanpa penyesuaian, PPN 11%).
+  const costs = encodeCosts(state?.costs);
+  if (costs) doc.costs = costs;
 
   const cats = {};
   (Array.isArray(state?.categories) ? state.categories : []).forEach((cat, cIdx) => {
@@ -247,6 +251,7 @@ export function docToState(doc, prevState) {
   const projectExtra = extraOf(source.project, KNOWN.project);
   if (projectExtra) project.extra = projectExtra;
   const state = { project, ppn: !!source.ppn, categories, pendingQueue };
+  if (encodeCosts(source.costs)) state.costs = normalizeCosts(source.costs);
   const docExtra = extraOf(source, KNOWN.root);
   if (docExtra) state.docExtra = docExtra;
   return state;

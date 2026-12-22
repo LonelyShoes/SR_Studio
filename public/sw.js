@@ -13,7 +13,7 @@
  *
  * Naikkan CACHE_VERSION untuk membuang seluruh cache lama.
  */
-const CACHE_VERSION = 'sr-studio-v5';
+const CACHE_VERSION = 'sr-studio-v6';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './pwa-192.png', './pwa-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const NAVIGATION_TIMEOUT_MS = 4000;
@@ -74,6 +74,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(navigationResponse(request));
     return;
   }
+
+  // Penanda versi rilis selalu diambil dari jaringan (dipakai untuk menawarkan muat ulang).
+  if (url.origin === self.location.origin && url.pathname.endsWith('/version.json')) return;
 
   if (url.origin === self.location.origin || FONT_HOSTS.includes(url.hostname)) {
     event.respondWith(staleWhileRevalidate(request));

@@ -18,6 +18,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { formatRp, toRoman } from '../../utils/formatters';
+import { costLines, ppnLabel } from '../../utils/costs';
 import { exportBoQToExcel } from '../../utils/exportExcel';
 
 // Palet warna arsitektural untuk slice chart & legend
@@ -39,12 +40,14 @@ export function DashboardView() {
     state,
     setActiveTab,
     subtotal,
-    ppnAmount,
     grandTotal,
     filledItemsCount,
     scheduleConfig,
-    setDocumentModalOpen
+    setDocumentModalOpen,
+    totals,
   } = useBoQ();
+  // Komponen biaya di bawah sub total (biaya umum, kontingensi, diskon, DPP, PPN, pembulatan).
+  const extraLines = costLines(totals, { includeZeroPpn: false }).filter((line) => line.key !== 'subtotal');
 
   const [hoveredCatId, setHoveredCatId] = useState(null);
 
@@ -319,7 +322,8 @@ export function DashboardView() {
           <div className="mt-2 flex items-center justify-between text-xs text-paper-500 pt-2 border-t border-paper-100">
             <span>Subtotal: {formatRp(subtotal)}</span>
             <span className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono ${state.ppn ? 'bg-emerald-100 text-emerald-700' : 'bg-paper-100 text-paper-600'}`}>
-              {state.ppn ? '+ PPN 11%' : 'Tanpa PPN'}
+              {state.ppn ? `+ ${ppnLabel(state.costs)}` : 'Tanpa PPN'}
+              {totals.hasAdjustments ? ' · + komponen biaya' : ''}
             </span>
           </div>
         </div>
@@ -682,16 +686,17 @@ export function DashboardView() {
                   {formatRp(subtotal)}
                 </td>
               </tr>
-              {state.ppn && (
-                <tr className="bg-paper-50 font-bold font-mono border-t border-paper-200">
-                  <td colSpan={5} className="py-2.5 px-3 text-right text-emerald-700 uppercase">
-                    PPN 11% :
+              {extraLines.map((line) => (
+                <tr key={line.key} className="bg-paper-50 font-bold font-mono border-t border-paper-200">
+                  <td colSpan={5} className={`py-2.5 px-3 text-right uppercase ${line.key === 'ppn' ? 'text-emerald-700' : 'text-paper-700'}`}>
+                    {line.label} :
                   </td>
-                  <td className="py-2.5 px-3 text-right text-emerald-700">
-                    {formatRp(ppnAmount)}
+                  <td className={`py-2.5 px-3 text-right ${line.key === 'ppn' ? 'text-emerald-700' : 'text-paper-900'}`}>
+                    {line.amount < 0 ? '−' : ''}
+                    {formatRp(Math.abs(line.amount))}
                   </td>
                 </tr>
-              )}
+              ))}
               <tr className="bg-blueprint-50 font-bold font-mono border-t-2 border-blueprint-600 text-blueprint-900 text-sm">
                 <td colSpan={5} className="py-3.5 px-3 text-right uppercase tracking-wider">
                   Grand Total Final :

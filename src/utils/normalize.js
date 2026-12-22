@@ -1,6 +1,7 @@
 import { ITEM_DATABASE } from '../data/itemDatabase';
 import { parseNum } from './formatters';
 import { AHSP_SOURCE_LABEL, analysisFromSource, normalizeAnalysis } from './ahsp';
+import { computeCostTotals, encodeCosts, normalizeCosts } from './costs';
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -313,6 +314,7 @@ export function normalizeState(rawState, options = {}) {
     pendingQueue: asArray(rawState.pendingQueue).map(normalizeQueueItem).filter(Boolean),
   };
   if (isRecord(rawState.docExtra)) state.docExtra = rawState.docExtra;
+  if (encodeCosts(rawState.costs)) state.costs = normalizeCosts(rawState.costs);
   return ensureOrder(state);
 }
 
@@ -328,8 +330,8 @@ export function calcTotals(state) {
       if (volume > 0) filledItemsCount += 1;
     }
   }
-  const ppnAmount = state?.ppn ? subtotal * PPN_RATE : 0;
-  return { subtotal, ppnAmount, grandTotal: subtotal + ppnAmount, filledItemsCount };
+  // Komponen biaya (biaya umum, kontingensi, diskon, tarif PPN, pembulatan) — lihat utils/costs.js.
+  return { ...computeCostTotals(subtotal, Boolean(state?.ppn), state?.costs), filledItemsCount };
 }
 
 /**

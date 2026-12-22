@@ -78,7 +78,7 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
   const yearNow = new Date().getFullYear();
 
   return (
-    <div className="takeoff-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+    <div className="takeoff-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-label="Rekap kebutuhan bahan">
       <div 
         className="takeoff-modal-card relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-slate-300 my-auto flex flex-col max-h-[96vh] overflow-hidden text-slate-900"
         role="dialog"

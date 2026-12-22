@@ -1,7 +1,49 @@
 import { toRoman } from './formatters.js';
 import { calculateMaterialTakeoff } from './materialTakeoff.js';
 import { buildAhspSheet } from './exportAhsp.js';
-import { defaultSchedule, normalizeSchedule } from './normalize.js';
+import { calcTotals, defaultSchedule, normalizeSchedule } from './normalize.js';
+
+const pctText = (value) => `${String(value).replace('.', ',')}%`;
+
+/**
+ * Menambahkan baris komponen biaya (biaya umum, kontingensi, diskon, DPP, PPN, pembulatan) dan total
+ * ke lembar `rows` dengan rumus hidup. Indeks kolom: `labelCol` untuk label, `valueCol` (huruf `letter`) untuk nilai.
+ * @returns {number} nomor baris Excel baris total
+ */
+export function pushCostRows(rows, { width, labelCol, valueCol, letter, subtotalRow, totals, ppn, totalLabel }) {
+  const money = (f, v) => ({ t: 'n', f, v, z: '#,##0' });
+  const push = (label, cell) => {
+    const row = new Array(width).fill('');
+    row[labelCol] = label;
+    row[valueCol] = cell;
+    rows.push(row);
+    return rows.length;
+  };
+  const ref = (n) => `${letter}${n}`;
+  const c = totals.costs;
+  const parts = [subtotalRow];
+  if (totals.overheadAmount) {
+    parts.push(push(`BIAYA UMUM & KEUNTUNGAN (${pctText(c.overhead)})`, money(`${ref(subtotalRow)}*${c.overhead / 100}`, totals.overheadAmount)));
+  }
+  if (totals.contingencyAmount) {
+    parts.push(push(`KONTINGENSI (${pctText(c.contingency)})`, money(`(${parts.map(ref).join('+')})*${c.contingency / 100}`, totals.contingencyAmount)));
+  }
+  if (totals.discountAmount) {
+    const before = parts.map(ref).join('+');
+    const formula = c.discountType === 'percent' ? `-(${before})*${c.discount / 100}` : `-MIN(${c.discount},${before})`;
+    parts.push(push(c.discountType === 'percent' ? `DISKON (${pctText(c.discount)})` : 'DISKON', money(formula, -totals.discountAmount)));
+  }
+  const baseRow = parts.length > 1 ? push('DASAR PENGENAAN PAJAK (DPP)', money(parts.map(ref).join('+'), totals.taxBase)) : subtotalRow;
+  const sum = [baseRow];
+  if (ppn) sum.push(push(`PPN ${pctText(totals.ppnRate)}`, money(`${ref(baseRow)}*${totals.ppnRate / 100}`, totals.ppnAmount)));
+  const sumExpr = sum.map(ref).join('+');
+  if (c.rounding > 0) {
+    const digits = -Math.round(Math.log10(c.rounding));
+    const roundRow = push(`PEMBULATAN (Rp ${c.rounding.toLocaleString('id-ID')})`, money(`ROUND(${sumExpr},${digits})-(${sumExpr})`, totals.roundingAmount));
+    return push(totalLabel, money(`${sumExpr}+${ref(roundRow)}`, totals.grandTotal));
+  }
+  return push(totalLabel, money(sumExpr, totals.grandTotal));
+}
 
 // Pustaka xlsx (~400 KB) hanya dimuat saat pengguna benar-benar mengekspor.
 let xlsxModule = null;
@@ -54,8 +96,9 @@ async function buildAndDownloadWorkbook(state, options) {
     (s, cat) => s + (Array.isArray(cat?.items) ? cat.items : []).reduce((s2, it) => s2 + (parseFloat(it?.harga) || 0) * (parseFloat(it?.volume) || 0), 0),
     0
   );
-  const ppnAmount = state?.ppn ? subtotal * 0.11 : 0;
-  const grandTotal = subtotal + ppnAmount;
+  // Komponen biaya & PPN mengikuti pengaturan proyek (utils/costs.js).
+  const totals = calcTotals(state);
+  const grandTotal = totals.grandTotal;
 
   const projectName = state.project?.name || "Proyek Bangunan";
   const projectLocation = state.project?.location || "-";
@@ -134,31 +177,16 @@ async function buildAndDownloadWorkbook(state, options) {
     { t: 'n', f: subtotalSumFormula, v: subtotal, z: '#,##0' }
   ]);
 
-  let detailPpnRowNum = null;
-  if (state.ppn) {
-    detailPpnRowNum = det.length + 1;
-    det.push([
-      "",
-      "",
-      "",
-      "",
-      "PPN 11%",
-      { t: 'n', f: `F${detailSubtotalRowNum}*0.11`, v: ppnAmount, z: '#,##0' }
-    ]);
-  }
-
-  const grandTotalFormula = detailPpnRowNum
-    ? `F${detailSubtotalRowNum}+F${detailPpnRowNum}`
-    : `F${detailSubtotalRowNum}`;
-
-  det.push([
-    "",
-    "",
-    "",
-    "",
-    "TOTAL BIAYA KONSTRUKSI",
-    { t: 'n', f: grandTotalFormula, v: grandTotal, z: '#,##0' }
-  ]);
+  pushCostRows(det, {
+    width: 6,
+    labelCol: 4,
+    valueCol: 5,
+    letter: 'F',
+    subtotalRow: detailSubtotalRowNum,
+    totals,
+    ppn: Boolean(state.ppn),
+    totalLabel: 'TOTAL BIAYA KONSTRUKSI',
+  });
 
   const wsDet = XLSX.utils.aoa_to_sheet(det);
   wsDet["!cols"] = [
@@ -218,35 +246,26 @@ async function buildAndDownloadWorkbook(state, options) {
     { t: 'n', f: `SUM(D${rekapStartRow}:D${lastCatRow})`, v: subtotal, z: '#,##0' }
   ]);
 
-  let rekapPpnRow = null;
-  if (state.ppn) {
-    rekapPpnRow = rekap.length + 1;
+  const rekapTotalRow = pushCostRows(rekap, {
+    width: 4,
+    labelCol: 1,
+    valueCol: 3,
+    letter: 'D',
+    subtotalRow: rekapSubtotalRow,
+    totals,
+    ppn: Boolean(state.ppn),
+    totalLabel: 'TOTAL BIAYA KONSTRUKSI',
+  });
+
+  // Tanpa pembulatan terkonfigurasi: baris informatif dibulatkan ke ribuan seperti sebelumnya.
+  if (!totals.costs.rounding) {
     rekap.push([
       "",
-      "PAJAK PERTAMBAHAN NILAI (PPN 11%)",
+      "DIBULATKAN",
       "",
-      { t: 'n', f: `D${rekapSubtotalRow}*0.11`, v: ppnAmount, z: '#,##0' }
+      { t: 'n', f: `ROUND(D${rekapTotalRow}, -3)`, v: Math.round(grandTotal / 1000) * 1000, z: '#,##0' }
     ]);
   }
-
-  const rekapTotalRow = rekap.length + 1;
-  const rekapTotalFormula = rekapPpnRow
-    ? `D${rekapSubtotalRow}+D${rekapPpnRow}`
-    : `D${rekapSubtotalRow}`;
-
-  rekap.push([
-    "",
-    "TOTAL BIAYA KONSTRUKSI",
-    "",
-    { t: 'n', f: rekapTotalFormula, v: grandTotal, z: '#,##0' }
-  ]);
-
-  rekap.push([
-    "",
-    "DIBULATKAN",
-    "",
-    { t: 'n', f: `ROUND(D${rekapTotalRow}, -3)`, v: Math.round(grandTotal / 1000) * 1000, z: '#,##0' }
-  ]);
 
   // Kolom Tanda Tangan Resmi di Rekapitulasi
   rekap.push([]);

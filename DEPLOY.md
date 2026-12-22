@@ -97,6 +97,20 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.7.0 (komponen biaya & pemberitahuan rilis) — urutan
+
+Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.
+
+- Build kini menulis `version.json`; aplikasi ≥4.7 membandingkannya dengan versinya sendiri (saat dibuka, tiap 10 menit,
+  dan saat tab kembali terlihat), menampilkan "Versi baru tersedia — Muat ulang", dan memuat ulang otomatis saat tab
+  disembunyikan tanpa perubahan tertunda. `version.json` & `sw.js` dikirim tanpa cache (`vercel.json`,
+  `public/_headers`); `CACHE_VERSION` service worker dinaikkan ke `sr-studio-v6`.
+- Komponen biaya disimpan di `costs` dokumen. Tab versi ≤4.3 yang masih terbuka bisa membuangnya (total kembali ke
+  biaya langsung + PPN 11%) — perangkat ≥4.4 mempertahankannya; mulai 4.7 tab lama terdorong memuat ulang sendiri.
+
+**Rollback 4.7.0:** deploy ulang `43ba31d` (4.6.0). Proyek dengan komponen biaya tetap aman (perangkat 4.4–4.6 mempertahankan
+`costs`), tetapi totalnya akan dihitung tanpa komponen itu sampai 4.7 dipasang lagi.
+
 ## Rilis 4.6.0 (impor RAB dari Excel) — urutan
 
 Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi. Impor memakai pustaka `xlsx` yang sudah

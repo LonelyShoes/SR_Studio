@@ -1,5 +1,18 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+
+/** `version.json` di akar build: dibandingkan aplikasi yang sedang terbuka untuk mendeteksi rilis baru. */
+function versionFile() {
+  return {
+    name: 'sr-studio-version-file',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ version: pkg.version })}\n` });
+    },
+  };
+}
 
 /** Memisahkan pustaka pihak ketiga yang besar agar cache browser tetap berlaku antar rilis. */
 function vendorChunk(id) {
@@ -11,7 +24,10 @@ function vendorChunk(id) {
 
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  plugins: [react(), versionFile()],
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   server: {
     host: true,
     port: 3000,

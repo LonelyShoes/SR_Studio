@@ -8,17 +8,21 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { formatRp, formatNumber, toRoman, terbilang } from '../../utils/formatters';
+import { costLines } from '../../utils/costs';
 
 export function OfficialDocumentModal() {
   const { 
     state, 
     documentModalOpen, 
     setDocumentModalOpen, 
-    subtotal, 
-    ppnAmount, 
+    subtotal,
     grandTotal,
-    scheduleConfig
+    scheduleConfig,
+    totals,
   } = useBoQ();
+  // Komponen biaya di bawah sub total (biaya umum, kontingensi, diskon, DPP, PPN, pembulatan).
+  const extraLines = costLines(totals).filter((line) => line.key !== 'subtotal');
+  const signed = (amount) => `${amount < 0 ? '−' : ''}${formatRp(Math.abs(amount))}`;
 
   // Mode cetak: 'summary' (SPH 1 Lembar Bersih) atau 'dossier' (Berkas Proposal Lengkap / Multi-Page)
   const [printMode, setPrintMode] = useState('summary'); 
@@ -139,7 +143,7 @@ export function OfficialDocumentModal() {
   };
 
   return (
-    <div className="official-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+    <div className="official-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-label="Pratinjau dokumen penawaran">
       
       {/* Container Preview */}
       <div className="official-modal-card relative w-full max-w-5xl bg-paper-100 rounded-3xl shadow-2xl border border-paper-400 my-auto flex flex-col max-h-[96vh] overflow-hidden">
@@ -210,6 +214,7 @@ export function OfficialDocumentModal() {
               onClick={() => setDocumentModalOpen(false)}
               className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
               title="Tutup Pratinjau"
+              aria-label="Tutup pratinjau"
             >
               <X className="w-4 h-4" />
             </button>
@@ -421,16 +426,14 @@ export function OfficialDocumentModal() {
                       </td>
                     </tr>
 
-                    {state.ppn && (
-                      <tr className="bg-slate-50 border-t border-slate-300 font-bold text-[10.5px]">
+                    {extraLines.map((line) => (
+                      <tr key={line.key} className="bg-slate-50 border-t border-slate-300 font-bold text-[10.5px]">
                         <td colSpan={3} className="py-1 px-2.5 text-right uppercase border-r border-slate-900 text-slate-700">
-                          Pajak Pertambahan Nilai (PPN 11%) :
+                          {line.key === 'ppn' ? `Pajak Pertambahan Nilai (${line.label})` : line.label} :
                         </td>
-                        <td className="py-1 px-2.5 text-right font-mono text-slate-800">
-                          {formatRp(ppnAmount)}
-                        </td>
+                        <td className="py-1 px-2.5 text-right font-mono text-slate-800">{signed(line.amount)}</td>
                       </tr>
-                    )}
+                    ))}
 
                     <tr className="bg-slate-200 border-t-2 border-slate-900 font-bold text-xs sm:text-sm">
                       <td colSpan={3} className="py-1.5 px-2.5 text-right uppercase border-r border-slate-900 text-slate-950">
@@ -664,12 +667,12 @@ export function OfficialDocumentModal() {
                       <span>Total Subtotal:</span>
                       <span>{formatRp(subtotal)}</span>
                     </div>
-                    {state.ppn && (
-                      <div className="flex justify-between text-slate-700 text-[11px]">
-                        <span>PPN (11%):</span>
-                        <span>{formatRp(ppnAmount)}</span>
+                    {extraLines.map((line) => (
+                      <div key={line.key} className="flex justify-between gap-2 text-slate-700 text-[11px]">
+                        <span>{line.label}:</span>
+                        <span>{signed(line.amount)}</span>
                       </div>
-                    )}
+                    ))}
                     <div className="flex justify-between font-bold text-sm border-t border-slate-300 pt-1 text-slate-950">
                       <span>Grand Total:</span>
                       <span>{formatRp(grandTotal)}</span>

@@ -7,6 +7,7 @@
 
 import { parseNum } from '../utils/formatters';
 import { computeAnalysis, normalizeAnalysis } from '../utils/ahsp';
+import { encodeCosts, normalizeCosts } from '../utils/costs';
 
 const uid = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -29,6 +30,14 @@ export const setProjectField = (state, field, value) => ({
 });
 
 export const togglePpn = (state) => ({ ...state, ppn: !state.ppn });
+
+/** Komponen biaya proyek (+ opsional PPN disertakan). Pengaturan bawaan dihapus dari state. */
+export function setCosts(state, costs, ppn = state.ppn) {
+  const next = { ...state, ppn: Boolean(ppn) };
+  if (encodeCosts(costs)) next.costs = normalizeCosts(costs);
+  else delete next.costs;
+  return next;
+}
 
 /* ------------------------------------------------------------------ Kategori */
 

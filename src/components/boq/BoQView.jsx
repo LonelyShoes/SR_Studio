@@ -4,6 +4,8 @@ import { ChangeHistoryModal } from './ChangeHistoryModal';
 import { AhspPickerModal } from './AhspPickerModal';
 import { AhspEditorModal } from './AhspEditorModal';
 import { ImportRabModal } from './ImportRabModal';
+import { CostSettingsModal } from './CostSettingsModal';
+import { ppnLabel } from '../../utils/costs';
 import { computeAnalysis } from '../../utils/ahsp';
 import { ApplyPriceListModal } from '../pricelist/ApplyPriceListModal';
 import { PriceListManagerModal } from '../pricelist/PriceListManagerModal';
@@ -48,6 +50,7 @@ import {
   Redo2,
   Calculator,
   FileUp,
+  Percent,
 } from 'lucide-react';
 import { formatRp, formatNumber, toRoman, parseNum } from '../../utils/formatters';
 import { exportBoQToExcel } from '../../utils/exportExcel';
@@ -237,6 +240,7 @@ export function BoQView() {
     canEdit,
     undo,
     redo,
+    totals,
   } = useBoQ();
   const undoState = useUndoState();
 
@@ -255,6 +259,10 @@ export function BoQView() {
   // Daftar harga: null | 'apply' (pilih/terapkan ke proyek) | 'manage' (kelola daftar)
   const [priceListModal, setPriceListModal] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [costsOpen, setCostsOpen] = useState(false);
+  const closeCosts = useCallback(() => setCostsOpen(false), []);
+  const ppnText = ppnLabel(state?.costs);
+  const adjustment = totals.taxBase - totals.subtotal + totals.roundingAmount;
   const closeImport = useCallback(() => setImportOpen(false), []);
   const closePriceListModal = useCallback(() => setPriceListModal(null), []);
   const priceListName = state?.project?.priceListName || BUILTIN_PRICE_LIST_NAME;
@@ -624,7 +632,10 @@ export function BoQView() {
                 {formatRp(grandTotal)}
               </span>
               <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
-                {state.ppn ? 'Sudah termasuk PPN 11%' : 'Tanpa PPN (Biaya Konstruksi)'}
+                {[totals.hasAdjustments ? 'Termasuk komponen biaya' : null, state.ppn ? `termasuk ${ppnText}` : 'tanpa PPN']
+                  .filter(Boolean)
+                  .join(', ')
+                  .replace(/^./, (char) => char.toUpperCase())}
               </p>
             </div>
             <span className="text-[10.5px] text-slate-500 font-mono">Total WBS seluruh kategori</span>
@@ -991,8 +1002,20 @@ export function BoQView() {
                 onChange={togglePpn}
                 className="w-4 h-4 rounded text-blueprint-600 focus:ring-blueprint-500 border-paper-400 accent-blueprint-600 cursor-pointer"
               />
-              <span>Sertakan PPN 11%</span>
+              <span>Sertakan {ppnText}</span>
             </label>
+
+            <button
+              type="button"
+              onClick={() => setCostsOpen(true)}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold font-display border transition-all ${
+                totals.hasAdjustments ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-paper-300 text-paper-800 hover:bg-paper-50'
+              }`}
+              title="Biaya umum & keuntungan, kontingensi, diskon, tarif PPN & pembulatan"
+            >
+              <Percent className="w-3.5 h-3.5" />
+              Komponen biaya
+            </button>
 
             <button
               type="button"
@@ -1458,15 +1481,30 @@ export function BoQView() {
             </button>
             
             <div className="hidden sm:flex flex-col items-end">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">Subtotal</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">Biaya langsung</span>
               <span className="text-sm font-mono font-semibold text-white">
                 {formatRp(subtotal)}
               </span>
             </div>
 
+            {Math.round(adjustment) !== 0 && (
+              <button
+                type="button"
+                onClick={() => setCostsOpen(true)}
+                className="hidden md:flex flex-col items-end animate-fadeIn hover:opacity-80"
+                title="Komponen biaya (biaya umum, kontingensi, diskon, pembulatan)"
+              >
+                <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">Penyesuaian</span>
+                <span className="text-sm font-mono font-semibold text-amber-200">
+                  {adjustment > 0 ? '+' : '−'}
+                  {formatRp(Math.abs(adjustment))}
+                </span>
+              </button>
+            )}
+
             {state.ppn && (
               <div className="hidden sm:flex flex-col items-end animate-fadeIn">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">PPN 11%</span>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">{ppnText}</span>
                 <span className="text-sm font-mono font-semibold text-blueprint-200">
                   {formatRp(ppnAmount)}
                 </span>
@@ -1486,6 +1524,7 @@ export function BoQView() {
       </div>
 
       {importOpen && <ImportRabModal onClose={closeImport} />}
+      {costsOpen && <CostSettingsModal onClose={closeCosts} />}
       {priceListModal === 'apply' && <ApplyPriceListModal onClose={closePriceListModal} onManage={() => setPriceListModal('manage')} />}
       {priceListModal === 'manage' && <PriceListManagerModal onClose={closePriceListModal} initialListId={state?.project?.priceList} />}
       {ahspPicker && <AhspPickerModal initialCategory={ahspPicker.category} onClose={closeAhspPicker} onAdded={handleAhspAdded} />}

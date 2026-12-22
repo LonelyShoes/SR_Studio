@@ -9,6 +9,7 @@
 
 import { decodeKey, encodeKey } from './keys.js';
 import { AHSP_SOURCE_PREFIX, isAnalysisSource } from '../../utils/ahsp.js';
+import { DEFAULT_COSTS, encodeCosts, normalizeCosts } from '../../utils/costs.js';
 import { isPlainObject } from './tree.js';
 
 export const FIELD_LABELS = Object.freeze({
@@ -33,6 +34,12 @@ export const FIELD_LABELS = Object.freeze({
   buildingAreaPerUnit: 'Luas bangunan per unit',
   ppn: 'PPN',
   ahsp: 'Analisa harga (AHSP)',
+  'costs.overhead': 'Biaya umum & keuntungan (%)',
+  'costs.contingency': 'Kontingensi (%)',
+  'costs.discount': 'Diskon',
+  'costs.discountType': 'Jenis diskon',
+  'costs.ppnRate': 'Tarif PPN (%)',
+  'costs.rounding': 'Pembulatan total (Rp)',
 });
 
 /** Field angka (nilai kosong = 0) dan boolean (kosong = false); selain itu teks (kosong = ''). */
@@ -46,6 +53,11 @@ const NUMERIC_FIELDS = new Set([
   'clusterRowUnits',
   'buildingAreaPerUnit',
   'order',
+  'costs.overhead',
+  'costs.contingency',
+  'costs.discount',
+  'costs.ppnRate',
+  'costs.rounding',
 ]);
 const BOOLEAN_FIELDS = new Set(['custom', 'sharedWallReduced', 'ppn']);
 /** Field teknis yang tidak ditampilkan di riwayat. */
@@ -220,6 +232,18 @@ export function summarizePatch(before, patch) {
       continue;
     }
 
+    if (root === 'costs') {
+      const record = touch('doc', () => ({ ref: 'doc', kind: 'doc', op: 'update', label: 'Pengaturan RAB' }));
+      const prev = normalizeCosts(valueAtPath(before, 'costs'));
+      if (seg.length === 1) {
+        const next = normalizeCosts(value);
+        for (const field of Object.keys(DEFAULT_COSTS)) setField(record, `costs.${field}`, prev[field], next[field]);
+      } else {
+        setField(record, `costs.${seg[1]}`, prev[seg[1]], value ?? DEFAULT_COSTS[seg[1]]);
+      }
+      continue;
+    }
+
     if (root === 'queue') {
       touch('queue', () => ({ ref: 'queue', kind: 'queue', op: 'update', label: 'Antrian material kalkulator' }));
     }
@@ -250,7 +274,8 @@ export function describeRecords(records) {
       case 'project':
         return fields.length === 1 ? `${FIELD_LABELS[fields[0]] || fields[0]} proyek` : 'Data proyek';
       case 'doc':
-        return fields.includes('ppn') ? 'PPN' : 'Pengaturan RAB';
+        if (fields.includes('ppn')) return 'PPN';
+        return fields.some((field) => field.startsWith('costs.')) ? 'Komponen biaya' : 'Pengaturan RAB';
       default:
         return 'Antrian material';
     }
@@ -331,8 +356,18 @@ export function revertPatch(record, current) {
       for (const field of Object.keys(record.changes || {})) patch[`project/${field}`] = record.changes[field].from;
       return { patch };
     }
-    case 'doc':
-      return record.changes?.ppn ? { patch: { ppn: record.changes.ppn.from } } : null;
+    case 'doc': {
+      const patch = {};
+      if (record.changes?.ppn) patch.ppn = record.changes.ppn.from;
+      const costFields = Object.keys(record.changes || {}).filter((field) => field.startsWith('costs.'));
+      if (costFields.length) {
+        // Ditulis utuh: objek `costs` bisa saja sudah tidak ada (kembali ke bawaan).
+        const costs = normalizeCosts(valueAtPath(current, 'costs'));
+        for (const field of costFields) costs[field.slice(6)] = record.changes[field].from;
+        patch.costs = encodeCosts(costs) ?? null;
+      }
+      return Object.keys(patch).length ? { patch } : null;
+    }
     default:
       return null;
   }

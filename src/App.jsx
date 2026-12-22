@@ -4,6 +4,7 @@ import { BoQProvider, useBoQ } from './context/BoQContext';
 import { Navbar } from './components/layout/Navbar';
 import { TAB_COMPONENTS, TAB_KEYS_FOR } from './config/tabs';
 import { ToastNotification } from './components/common/ToastNotification';
+import { UpdateBanner } from './components/common/UpdateBanner';
 import { LandingPage } from './components/auth/LandingPage';
 import { AuthActionPage, readAuthAction } from './components/auth/AuthActionPage';
 
@@ -77,6 +78,7 @@ function AppContent() {
         <CloudSyncModal />
       </Suspense>
       <ToastNotification />
+      <UpdateBanner />
       {isDocLoading && <DocumentLoadingOverlay />}
 
       <footer className="py-6 border-t border-paper-300 bg-paper-100 text-center text-xs text-paper-600 no-print">

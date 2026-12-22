@@ -45,6 +45,25 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.7.0 — 2026-12-22 · Komponen biaya, tarif PPN & pemberitahuan rilis
+- **Komponen biaya** per proyek (tab BoQ → *Komponen biaya*): biaya umum & keuntungan %, kontingensi %, diskon (% atau Rp),
+  PPN disertakan + **tarif yang bisa diatur** (bawaan 11%, tombol cepat 11%/12%), pembulatan total (Rp 1.000 – 1.000.000).
+  Urutan: biaya langsung → biaya umum → kontingensi → diskon → DPP → PPN → pembulatan → total. Tanpa pengaturan, total
+  identik dengan versi sebelumnya. Peringatan bila item AHSP (yang sudah memuat biaya umum) ditambah biaya umum proyek.
+- Rincian yang sama di bilah bawah (Penyesuaian & PPN x%), kartu HPP, Dashboard, dokumen SPH (dua ringkasan), ringkasan
+  Library, dan Excel (Rekapitulasi & RAB Detail dengan rumus hidup; label PPN tidak lagi tertanam 11%). Satu langkah undo,
+  tercatat di riwayat ("Komponen biaya"), bisa dikembalikan.
+- **Pemberitahuan rilis baru:** `version.json` dibandingkan dengan versi yang berjalan → banner "Muat ulang" dan muat ulang
+  otomatis saat tab disembunyikan (tanpa perubahan tertunda). Tab lama tidak lagi bertahan berhari-hari di versi usang.
+- **Perbaikan impor RAB (4.6.0):** impor sebagai proyek baru dari berkas yang isinya identik dengan proyek yang ada (mis. hasil
+  ekspor) sebelumnya tersambung ke proyek asli; kini nama yang sudah dipakai diberi akhiran " (impor)" dan selalu jadi draf baru.
+- Modal lama (SPH, jadwal, BOM, HOK, dinding bersama, kirim ke BoQ) kini bertanda dialog (`role="dialog"`, `aria-modal`) —
+  Ctrl+Z tidak lagi membatalkan RAB di belakang pratinjau yang terbuka; tombol tutup SPH berlabel.
+- Uji: 208 unit test (perhitungan, penyimpanan, riwayat, rumus Excel, deteksi rilis) + uji browser komponen biaya 13/13;
+  impor 13/13, daftar harga 20/20, AHSP 20/20, undo/riwayat 31/31, peran 20/20, backup 11/11.
+
+**Urutan rilis 4.7.0:** cukup deploy aplikasi.
+
 ### 4.6.0 — 2026-12-22 · Impor RAB dari Excel
 - **Impor RAB Excel/CSV** dari tab BoQ (gabung ke RAB yang sedang dibuka) atau Library (buat proyek baru → draf).
 - Pengurai mengenali kop proyek (Nama Proyek/Kegiatan, Lokasi, Pemilik, Tanggal), baris judul dengan variasi nama kolom

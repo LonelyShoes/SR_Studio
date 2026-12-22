@@ -527,6 +527,14 @@ export function BoQProvider({ children }) {
     );
   };
 
+  /* ---------------------------------------------------------------- Komponen biaya */
+
+  /** Biaya umum & keuntungan, kontingensi, diskon, tarif PPN & pembulatan proyek (satu langkah undo). */
+  const updateCosts = (costs, ppn) =>
+    requireEditAccess(() => mutate((prev) => actions.setCosts(prev, costs, ppn === undefined ? prev.ppn : ppn)), {
+      label: 'mengubah komponen biaya',
+    });
+
   /* ---------------------------------------------------------------- Impor RAB dari Excel */
 
   /**
@@ -548,6 +556,9 @@ export function BoQProvider({ children }) {
         if (mode !== 'new') return next;
         const info = {};
         for (const field of ['name', 'location', 'client', 'date']) if (parsed.project?.[field]) info[field] = parsed.project[field];
+        // Nama yang sudah dipakai di Library diberi akhiran agar selalu menjadi draf BARU — tanpa ini engine
+        // menyambungkan area kerja yang isinya identik (mis. hasil ekspor) ke proyek aslinya.
+        if (info.name && library.some((entry) => sameName(entry.name, info.name))) info.name = `${info.name} (impor)`;
         return { ...next, project: { ...next.project, ...info } };
       });
     };
@@ -721,11 +732,12 @@ export function BoQProvider({ children }) {
 
   /* ---------------------------------------------------------------- Total & Library */
 
-  const { subtotal, ppnAmount, grandTotal, filledItemsCount } = useMemo(
+  const totals = useMemo(
     () => calcTotals(state),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.categories, state.ppn]
+    [state.categories, state.ppn, state.costs]
   );
+  const { subtotal, ppnAmount, grandTotal, filledItemsCount } = totals;
 
   /** Daftar Library: entri dokumen aktif selalu mencerminkan isi yang sedang tampil di layar. */
   const library = useMemo(
@@ -973,6 +985,8 @@ export function BoQProvider({ children }) {
     updateItemAnalysis,
     applyPriceList,
     importRab,
+    totals,
+    updateCosts,
     undo,
     redo,
     undoHistory,

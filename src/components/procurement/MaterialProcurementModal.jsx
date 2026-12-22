@@ -176,12 +176,12 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
               </p>
               <label className="space-y-0.5">
                 <span className="text-[10px] text-paper-500">1 satuan beli</span>
-                <input value={buyDraft.unit} onChange={(event) => setBuyDraft({ ...buyDraft, unit: event.target.value.slice(0, 20) })} placeholder="mis. sak" className={`${field} w-24`} aria-label="Nama satuan beli" />
+                <input value={buyDraft.unit} onChange={(event) => setBuyDraft((current) => ({ ...current, unit: event.target.value.slice(0, 20) }))} placeholder="mis. sak" className={`${field} w-24`} aria-label="Nama satuan beli" />
               </label>
               <span className="pb-2">=</span>
               <label className="space-y-0.5">
                 <span className="text-[10px] text-paper-500">{row.unit}</span>
-                <DecimalInput value={buyDraft.factor ?? ''} onValue={(value) => setBuyDraft({ ...buyDraft, factor: value })} emptyValue={null} maxDigits={4} className={`${field} w-24 text-right font-mono`} aria-label="Isi satuan beli dalam satuan BOM" />
+                <DecimalInput value={buyDraft.factor ?? ''} onValue={(value) => setBuyDraft((current) => ({ ...current, factor: value }))} emptyValue={null} maxDigits={4} className={`${field} w-24 text-right font-mono`} aria-label="Isi satuan beli dalam satuan BOM" />
               </label>
               <button type="button" onClick={saveBuy} disabled={busy === 'buy'} className={`${smallButton} border border-paper-300 bg-white hover:bg-paper-100`}>
                 Simpan satuan
@@ -257,19 +257,19 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
               <div className="grid grid-cols-2 sm:grid-cols-[1.4fr_1fr_1fr_1.4fr_auto] gap-2 items-end">
                 <label className="space-y-0.5 col-span-2 sm:col-span-1">
                   <span className="text-[10px] text-paper-500">Pemasok</span>
-                  <input value={quote.supplier} onChange={(event) => setQuote({ ...quote, supplier: event.target.value.slice(0, 80) })} list="procurement-suppliers" placeholder="mis. TB Sumber Rejeki" className={field} aria-label="Nama pemasok penawaran" />
+                  <input value={quote.supplier} onChange={(event) => setQuote((current) => ({ ...current, supplier: event.target.value.slice(0, 80) }))} list="procurement-suppliers" placeholder="mis. TB Sumber Rejeki" className={field} aria-label="Nama pemasok penawaran" />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">Harga / {unitLabel}</span>
-                  <DecimalInput value={quote.price ?? ''} onValue={(value) => setQuote({ ...quote, price: value })} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Harga penawaran per ${unitLabel}`} />
+                  <DecimalInput value={quote.price ?? ''} onValue={(value) => setQuote((current) => ({ ...current, price: value }))} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Harga penawaran per ${unitLabel}`} />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">Tanggal</span>
-                  <input type="date" value={quote.date} onChange={(event) => setQuote({ ...quote, date: event.target.value })} className={field} aria-label="Tanggal penawaran" />
+                  <input type="date" value={quote.date} onChange={(event) => setQuote((current) => ({ ...current, date: event.target.value }))} className={field} aria-label="Tanggal penawaran" />
                 </label>
                 <label className="space-y-0.5 col-span-2 sm:col-span-1">
                   <span className="text-[10px] text-paper-500">Catatan</span>
-                  <input value={quote.note} onChange={(event) => setQuote({ ...quote, note: event.target.value.slice(0, 200) })} placeholder="mis. franco lokasi, berlaku 7 hari" className={field} aria-label="Catatan penawaran" />
+                  <input value={quote.note} onChange={(event) => setQuote((current) => ({ ...current, note: event.target.value.slice(0, 200) }))} placeholder="mis. franco lokasi, berlaku 7 hari" className={field} aria-label="Catatan penawaran" />
                 </label>
                 <button type="button" onClick={addQuote} disabled={!quote.supplier.trim() || !(quote.price > 0) || busy === 'quote'} className={`${smallButton} bg-teal-700 text-white hover:bg-teal-800 col-span-2 sm:col-span-1 justify-center`}>
                   {busy === 'quote' && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Tambah penawaran
@@ -324,27 +324,27 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
                 <label className="space-y-0.5 col-span-2">
                   <span className="text-[10px] text-paper-500">Pemasok</span>
-                  <input value={order.supplier} onChange={(event) => setOrder({ ...order, supplier: event.target.value.slice(0, 80) })} list="procurement-suppliers" className={field} aria-label="Pemasok pesanan" />
+                  <input value={order.supplier} onChange={(event) => setOrder((current) => ({ ...current, supplier: event.target.value.slice(0, 80) }))} list="procurement-suppliers" className={field} aria-label="Pemasok pesanan" />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">Jumlah ({unitLabel})</span>
-                  <DecimalInput value={order.qty ?? ''} onValue={(value) => setOrder({ ...order, qty: value })} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Jumlah pesanan (${unitLabel})`} />
+                  <DecimalInput value={order.qty ?? ''} onValue={(value) => setOrder((current) => ({ ...current, qty: value }))} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Jumlah pesanan (${unitLabel})`} />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">Harga / {unitLabel}</span>
-                  <DecimalInput value={order.price ?? ''} onValue={(value) => setOrder({ ...order, price: value })} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Harga pesanan per ${unitLabel}`} />
+                  <DecimalInput value={order.price ?? ''} onValue={(value) => setOrder((current) => ({ ...current, price: value }))} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Harga pesanan per ${unitLabel}`} />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">Tanggal pesan</span>
-                  <input type="date" value={order.date} onChange={(event) => setOrder({ ...order, date: event.target.value })} className={field} aria-label="Tanggal pesanan" />
+                  <input type="date" value={order.date} onChange={(event) => setOrder((current) => ({ ...current, date: event.target.value }))} className={field} aria-label="Tanggal pesanan" />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">Perkiraan tiba</span>
-                  <input type="date" value={order.eta} onChange={(event) => setOrder({ ...order, eta: event.target.value })} className={field} aria-label="Perkiraan tiba" />
+                  <input type="date" value={order.eta} onChange={(event) => setOrder((current) => ({ ...current, eta: event.target.value }))} className={field} aria-label="Perkiraan tiba" />
                 </label>
                 <label className="space-y-0.5 col-span-2 sm:col-span-4">
                   <span className="text-[10px] text-paper-500">No. PO / nota</span>
-                  <input value={order.ref} onChange={(event) => setOrder({ ...order, ref: event.target.value.slice(0, 60) })} className={field} aria-label="Nomor PO atau nota" />
+                  <input value={order.ref} onChange={(event) => setOrder((current) => ({ ...current, ref: event.target.value.slice(0, 60) }))} className={field} aria-label="Nomor PO atau nota" />
                 </label>
                 <button type="button" onClick={addOrder} disabled={!(order.qty > 0) || !order.date || busy === 'order'} className={`${smallButton} bg-sky-700 text-white hover:bg-sky-800 col-span-2 justify-center`}>
                   {busy === 'order' && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Catat pesanan
@@ -395,19 +395,19 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">Jumlah ({unitLabel})</span>
-                  <DecimalInput value={receipt.qty ?? ''} onValue={(value) => setReceipt({ ...receipt, qty: value })} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Jumlah diterima (${unitLabel})`} />
+                  <DecimalInput value={receipt.qty ?? ''} onValue={(value) => setReceipt((current) => ({ ...current, qty: value }))} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Jumlah diterima (${unitLabel})`} />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">Tanggal terima</span>
-                  <input type="date" value={receipt.date} onChange={(event) => setReceipt({ ...receipt, date: event.target.value })} className={field} aria-label="Tanggal penerimaan" />
+                  <input type="date" value={receipt.date} onChange={(event) => setReceipt((current) => ({ ...current, date: event.target.value }))} className={field} aria-label="Tanggal penerimaan" />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">No. surat jalan</span>
-                  <input value={receipt.ref} onChange={(event) => setReceipt({ ...receipt, ref: event.target.value.slice(0, 60) })} className={field} aria-label="Nomor surat jalan" />
+                  <input value={receipt.ref} onChange={(event) => setReceipt((current) => ({ ...current, ref: event.target.value.slice(0, 60) }))} className={field} aria-label="Nomor surat jalan" />
                 </label>
                 <label className="space-y-0.5">
                   <span className="text-[10px] text-paper-500">Catatan</span>
-                  <input value={receipt.note} onChange={(event) => setReceipt({ ...receipt, note: event.target.value.slice(0, 200) })} placeholder="mis. 2 sak rusak" className={field} aria-label="Catatan penerimaan" />
+                  <input value={receipt.note} onChange={(event) => setReceipt((current) => ({ ...current, note: event.target.value.slice(0, 200) }))} placeholder="mis. 2 sak rusak" className={field} aria-label="Catatan penerimaan" />
                 </label>
                 <button type="button" onClick={addReceipt} disabled={!(receipt.qty > 0) || !receipt.date || busy === 'receipt'} className={`${smallButton} bg-emerald-700 text-white hover:bg-emerald-800 col-span-2 sm:col-span-1 justify-center`}>
                   {busy === 'receipt' && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Catat penerimaan

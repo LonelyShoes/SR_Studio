@@ -105,7 +105,8 @@ try {
   await palette(page).getByRole('option', { name: /Pasangan dinding bata merah 1:4 — Proyek A/ }).click();
   const rowA = page.locator('tr[data-row-key="tanah_pondasi/e2e-bata"]');
   await rowA.waitFor({ timeout: 10000 });
-  check('Item di proyek aktif: kategori dibuka & saringan dibersihkan', (await rowA.getAttribute('aria-current')) === 'true');
+  const flashedA = await page.waitForFunction(() => document.querySelector('[data-row-key="tanah_pondasi/e2e-bata"]')?.getAttribute('aria-current') === 'true', null, { timeout: 8000 }).then(() => true, () => false);
+  check('Item di proyek aktif: kategori dibuka & saringan dibersihkan', flashedA);
 
   // Item kosong (template) hanya bila diminta.
   await search(page, 'juru ukur');

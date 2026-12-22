@@ -97,6 +97,17 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.17.1 (perbaikan pengadaan, kalkulator dinding & lantai teruji) — urutan
+
+Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.
+
+- Perbaikan: di dialog pengadaan, isian pesanan bisa menimpa pemasok yang baru saja dipilih (bergantung kecepatan
+  perangkat) — kini semua isian memakai pembaruan state fungsional.
+- Kalkulator dinding & lantai: perhitungan dipindah apa adanya ke `src/utils/calc/wall.js` & `floor.js` dengan unit test
+  (hasil tidak berubah; diverifikasi uji browser `calculators`).
+
+**Rollback 4.17.1:** deploy ulang `da7f5ef` (4.17.0).
+
 ## Rilis 4.17.0 (pemantauan error & kuota) — urutan
 
 Rilis ini **mengubah Security Rules**: cabang baru `errors/<id>` (anggota menambah atas nama sendiri — tidak bisa mengubah,

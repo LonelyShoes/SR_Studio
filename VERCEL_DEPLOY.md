@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.17.1 — 2026-12-23 · Perbaikan pengadaan, kalkulator dinding & lantai teruji
+- **Perbaikan:** dialog pengadaan — pesanan bisa tercatat atas pemasok lama bila isian diketik tepat setelah memilih
+  pemasok (terlihat di CI pada mesin yang lebih lambat). Semua isian kini memakai pembaruan state fungsional.
+- Kalkulator **dinding** & **lantai**: perhitungan (luas efektif cluster/dinding bersama, bahan, keramik, adukan, nat,
+  waterproofing, nosing, plint, dan item yang dikirim ke RAB) kini fungsi murni di `src/utils/calc/` dengan 14 unit test;
+  hasil identik (uji browser kalkulator baru).
+- Uji: 281 unit test + 18 suite uji browser (281 cek).
+
+**Urutan rilis 4.17.1:** cukup deploy aplikasi.
+
 ### 4.17.0 — 2026-12-23 · Pemantauan error & kuota
 - **Laporan error otomatis** dari semua anggota: error tak tertangani, promise ditolak, crash tampilan (layar "aplikasi
   berhenti"), dan gangguan sinkronisasi — dengan versi aplikasi, rute (`#/proyek/…`), peramban, dan nama anggota.

@@ -29,6 +29,7 @@ export const SUITES = [
   'search',
   'mobile-boq',
   'monitoring',
+  'calculators',
 ];
 
 const args = process.argv.slice(2);

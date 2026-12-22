@@ -95,6 +95,7 @@ try {
   check('Pemasok terpilih ditandai', true);
 
   // Pesanan: bawaan pemasok terpilih & harganya.
+  await page.waitForFunction(() => document.querySelector('[aria-label="Pemasok pesanan"]')?.value === 'TB Maju', null, { timeout: 5000 }).catch(() => {});
   const supplierDefault = await modal.getByLabel('Pemasok pesanan').inputValue();
   await modal.getByLabel(/Harga pesanan per/).fill('72000');
   await modal.getByLabel(/Jumlah pesanan/).fill('60');

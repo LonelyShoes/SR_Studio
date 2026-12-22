@@ -14,6 +14,9 @@ import {
   Percent,
 } from 'lucide-react';
 import { formatRp, toRoman } from '../../utils/formatters';
+import { ScheduleAdvanced } from './ScheduleAdvanced';
+import { useCalculatorValues } from '../../hooks/usePersistentCalculatorState';
+import { SCHEDULE_KEYS, overallActualSeries, readCosts, readProgress } from '../../utils/scheduleAnalytics';
 
 // Geometri grafik Kurva S (konstan → di luar komponen agar stabil antar render).
 const chartW = 920;
@@ -43,7 +46,8 @@ export function ScheduleView() {
     updateActualProgress,
     resetScheduleToDefault,
     setScheduleModalOpen,
-    setActiveTab
+    setActiveTab,
+    canEdit,
   } = useBoQ();
 
   const [hoveredWeek, setHoveredWeek] = useState(null);
@@ -96,6 +100,21 @@ export function ScheduleView() {
     });
   }, [activeCategories, subtotal, scheduleConfig, durationWeeks]);
 
+  // Kurva S lanjutan: laporan progres per pekerjaan & biaya aktual per minggu, termin (isian proyek).
+  const advancedKeys = useMemo(() => {
+    const keys = [SCHEDULE_KEYS.terms];
+    for (let w = 1; w <= durationWeeks; w++) keys.push(SCHEDULE_KEYS.progress(w), SCHEDULE_KEYS.cost(w));
+    return keys;
+  }, [durationWeeks]);
+  const advancedValues = useCalculatorValues(advancedKeys);
+  const progressByWeek = useMemo(() => readProgress(advancedValues, durationWeeks), [advancedValues, durationWeeks]);
+  const costByWeek = useMemo(() => readCosts(advancedValues, durationWeeks), [advancedValues, durationWeeks]);
+  // Bila ada laporan per pekerjaan, progres total tertimbang menggantikan input mingguan tunggal.
+  const categorySeries = useMemo(
+    () => overallActualSeries(categoriesWithWeight, progressByWeek, durationWeeks),
+    [categoriesWithWeight, progressByWeek, durationWeeks]
+  );
+
   // Kalkulasi Rencana Mingguan & Kumulatif
   const scheduleData = useMemo(() => {
     const weeks = [];
@@ -129,7 +148,16 @@ export function ScheduleView() {
       let actualCum = null;
       let deviasi = null;
 
-      if (actualVal !== undefined && actualVal !== null && actualVal !== '') {
+      if (categorySeries) {
+        const cum = categorySeries[w - 1];
+        if (cum !== null) {
+          actualWeekly = cum - runningActualCum;
+          runningActualCum = cum;
+          actualCum = cum;
+          deviasi = actualCum - runningPlannedCum;
+          hasActualData = true;
+        }
+      } else if (actualVal !== undefined && actualVal !== null && actualVal !== '') {
         actualWeekly = parseFloat(actualVal) || 0;
         runningActualCum += actualWeekly;
         actualCum = runningActualCum;
@@ -157,7 +185,7 @@ export function ScheduleView() {
     }
 
     return { weeks, hasActualData };
-  }, [categoriesWithWeight, durationWeeks, startDateStr, scheduleConfig.actualProgress]);
+  }, [categoriesWithWeight, durationWeeks, startDateStr, scheduleConfig.actualProgress, categorySeries]);
 
   // Target Tanggal Selesai (PHO)
   const targetCompletionDate = useMemo(() => {
@@ -766,7 +794,7 @@ export function ScheduleView() {
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-medium text-[11px]">
               <Info className="w-3.5 h-3.5" />
-              Ketik realisasi mingguan di baris tabel bawah
+              {categorySeries ? 'Realisasi dihitung dari progres per pekerjaan (Kurva S lanjutan di bawah)' : 'Ketik realisasi mingguan di baris tabel bawah'}
             </span>
           </div>
         </div>
@@ -900,7 +928,7 @@ export function ScheduleView() {
               {/* Row 3: Realisasi Mingguan (%) Input */}
               <tr className="bg-emerald-50 text-emerald-950">
                 <td colSpan={2} className="py-2 px-3 text-right uppercase sticky left-0 bg-emerald-50 z-10 border-r border-slate-300">
-                  Input Realisasi Fisik Mingguan (%) :
+                  {categorySeries ? 'Realisasi Mingguan (dari progres per pekerjaan) :' : 'Input Realisasi Fisik Mingguan (%) :'}
                 </td>
                 <td className="py-2 px-2.5 text-right font-mono text-emerald-700 sticky left-[250px] bg-emerald-50 z-10 border-r border-slate-300">
                   {latestDeviasi && latestDeviasi.actualCum !== null ? latestDeviasi.actualCum.toFixed(2) : '0.00'}%
@@ -914,7 +942,9 @@ export function ScheduleView() {
                       min="0"
                       max="100"
                       placeholder="0.00"
-                      value={scheduleConfig.actualProgress?.[w.weekNum] ?? ''}
+                      value={categorySeries ? (w.actualWeekly === null ? '' : w.actualWeekly.toFixed(2)) : scheduleConfig.actualProgress?.[w.weekNum] ?? ''}
+                      readOnly={Boolean(categorySeries)}
+                      title={categorySeries ? 'Dihitung dari progres per pekerjaan (Kurva S lanjutan)' : undefined}
                       onChange={(e) => updateActualProgress(w.weekNum, e.target.value)}
                       className="w-full text-center font-mono font-bold text-[10.5px] bg-white border border-emerald-300 rounded py-1 px-0.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-emerald-900"
                     />
@@ -972,6 +1002,19 @@ export function ScheduleView() {
         </div>
 
       </div>
+
+      {/* ==================== 5. KURVA S LANJUTAN ==================== */}
+      <ScheduleAdvanced
+        categories={categoriesWithWeight}
+        weeks={scheduleData.weeks}
+        progressByWeek={progressByWeek}
+        costByWeek={costByWeek}
+        termsRaw={advancedValues[SCHEDULE_KEYS.terms]}
+        actualSeries={categorySeries || scheduleData.weeks.map((w) => w.actualCum)}
+        canEdit={canEdit}
+        budget={subtotal}
+        contractValue={grandTotal}
+      />
 
     </div>
   );

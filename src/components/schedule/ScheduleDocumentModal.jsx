@@ -6,6 +6,8 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { toRoman } from '../../utils/formatters';
+import { useCalculatorValues } from '../../hooks/usePersistentCalculatorState';
+import { SCHEDULE_KEYS, readProgress, weeklyActualFromReports } from '../../utils/scheduleAnalytics';
 
 export function ScheduleDocumentModal() {
   const { scheduleModalOpen } = useBoQ();
@@ -87,6 +89,14 @@ function ScheduleDocumentModalContent() {
   }, [activeCategories, subtotal, scheduleConfig, durationWeeks]);
 
   // Kalkulasi data mingguan
+  // Laporan progres per pekerjaan (Kurva S lanjutan) menggantikan input mingguan tunggal bila ada.
+  const progressKeys = useMemo(() => Array.from({ length: durationWeeks }, (_, i) => SCHEDULE_KEYS.progress(i + 1)), [durationWeeks]);
+  const progressValues = useCalculatorValues(progressKeys);
+  const actualProgress = useMemo(
+    () => weeklyActualFromReports(categoriesWithWeight, readProgress(progressValues, durationWeeks), durationWeeks) || scheduleConfig.actualProgress || {},
+    [categoriesWithWeight, progressValues, durationWeeks, scheduleConfig.actualProgress]
+  );
+
   const scheduleData = useMemo(() => {
     const weeks = [];
     let runningPlannedCum = 0;
@@ -107,7 +117,7 @@ function ScheduleDocumentModalContent() {
         runningPlannedCum = 100;
       }
 
-      const actualVal = scheduleConfig.actualProgress?.[w];
+      const actualVal = actualProgress?.[w];
       let actualWeekly = null;
       let actualCum = null;
       let deviasi = null;
@@ -137,7 +147,7 @@ function ScheduleDocumentModalContent() {
     }
 
     return { weeks };
-  }, [categoriesWithWeight, durationWeeks, startDateStr, scheduleConfig.actualProgress]);
+  }, [categoriesWithWeight, durationWeeks, startDateStr, actualProgress]);
 
   // Target Selesai
   const targetCompletionDate = useMemo(() => {

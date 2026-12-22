@@ -16,6 +16,7 @@ export function parseDecimal(raw) {
 }
 
 export function formatDecimal(value, maxDigits = 6) {
+  if (value === '' || value === null || value === undefined) return '';
   const number = Number(value);
   if (!Number.isFinite(number)) return '';
   return number.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: maxDigits });
@@ -24,9 +25,10 @@ export function formatDecimal(value, maxDigits = 6) {
 /**
  * Kolom angka desimal yang ramah ketikan: teks mentah dipertahankan selama fokus (sehingga "0,0"
  * tidak berubah menjadi "0"), nilai angka dikirim lewat `onValue` setiap kali ketikan valid,
- * dan tampilan dirapikan saat fokus lepas.
+ * dan tampilan dirapikan saat fokus lepas. `emptyValue`: nilai yang dikirim saat kolom dikosongkan
+ * (bawaan `min`; `null` untuk isian opsional yang boleh kosong).
  */
-export function DecimalInput({ value, onValue, maxDigits = 6, min = 0, className = '', ...rest }) {
+export function DecimalInput({ value, onValue, maxDigits = 6, min = 0, emptyValue = min, className = '', ...rest }) {
   const [text, setText] = useState(() => formatDecimal(value, maxDigits));
   const focused = useRef(false);
 
@@ -52,7 +54,7 @@ export function DecimalInput({ value, onValue, maxDigits = 6, min = 0, className
         setText(event.target.value);
         const parsed = parseDecimal(event.target.value);
         if (parsed !== null) onValue(Math.max(min, parsed));
-        else if (event.target.value.trim() === '') onValue(min);
+        else if (event.target.value.trim() === '') onValue(emptyValue);
       }}
       className={className}
       {...rest}

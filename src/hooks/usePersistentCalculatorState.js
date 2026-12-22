@@ -311,3 +311,43 @@ export function clearCalculatorScope(scope) {
     console.error(`[SR Studio] Gagal menghapus state kalkulator ${scope}:`, err);
   }
 }
+
+const KEY_SEPARATOR = '\u0002';
+const VALUE_SEPARATOR = '\u0001';
+
+/**
+ * Isian mentah (string JSON) beberapa kunci sekaligus dari scope aktif, berlangganan perubahan tiap
+ * kunci. Kunci yang belum terisi tidak muncul di hasil. Dipakai mis. untuk laporan Kurva S per minggu.
+ * @param {string[]} keys
+ * @returns {Record<string, string>}
+ */
+export function useCalculatorValues(keys) {
+  const signature = keys.join(KEY_SEPARATOR);
+  const subscribe = useCallback(
+    (listener) => {
+      const unsubscribers = signature
+        .split(KEY_SEPARATOR)
+        .filter(Boolean)
+        .map((key) => calculatorStore.subscribe(key, listener));
+      return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
+    },
+    [signature]
+  );
+  const getSnapshot = useCallback(
+    () =>
+      signature
+        .split(KEY_SEPARATOR)
+        .map((key) => calculatorStore.get(key) ?? '')
+        .join(VALUE_SEPARATOR),
+    [signature]
+  );
+  const joined = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return useMemo(() => {
+    const parts = joined.split(VALUE_SEPARATOR);
+    const out = {};
+    signature.split(KEY_SEPARATOR).forEach((key, index) => {
+      if (key && parts[index]) out[key] = parts[index];
+    });
+    return out;
+  }, [joined, signature]);
+}

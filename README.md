@@ -16,7 +16,7 @@ pengguna tanpa tombol sinkron.
 | Komponen biaya | Biaya umum & keuntungan, kontingensi, diskon (% atau Rp), tarif PPN yang bisa diatur (bawaan 11%, cepat 12%), pembulatan total — rincian berurutan (biaya langsung → DPP → PPN → total) di BoQ, Dashboard, SPH, dan Excel (rumus hidup) |
 | Daftar harga | Daftar harga satuan dasar per daerah & tahun anggaran di cloud (bawaan: Kota Semarang TA 2026). Master menduplikat, menyunting, menyesuaikan massal (persen per jenis/kategori/pencarian + pembulatan), impor & ekspor Excel. Tiap proyek memilih daftarnya; "Terapkan ke RAB" dengan pratinjau (harga yang diubah manual tidak ditimpa kecuali diminta), opsi tambah item & perbarui harga dasar AHSP |
 | Kalkulator | Pondasi, beton, pembesian (cutting stock 12 m), atap & rangka baja ringan, dinding, lantai, plafond, kusen, MEP, sanitasi, infrastruktur |
-| Kurva S | Jadwal per kategori, bobot mingguan, progres aktual vs rencana — tersimpan **per proyek** |
+| Kurva S | Jadwal per kategori, bobot mingguan, progres aktual vs rencana — tersimpan **per proyek**. Lanjutan: opname progres per pekerjaan (total tertimbang bobot biaya), nilai hasil (PV/EV/AC, SPI/CPI) dengan biaya aktual mingguan, termin pembayaran (uang muka, retensi, syarat progres) & arus kas dengan kebutuhan modal kerja puncak |
 | Library | Arsip proyek di cloud, riwayat versi + rollback, komparasi dua proyek, duplikasi, Sampah (pulihkan 30 hari), backup workspace otomatis harian (Master) dengan pemulihan per proyek |
 | Dokumen | Cetak SPH/RAB resmi, jadwal, BOM material, ekspor Excel multi-sheet berumus, **impor RAB dari Excel/CSV** (gabung ke RAB terbuka atau jadi proyek baru; ekspor aplikasi bisa diimpor balik) |
 | Realtime | Edit bersama per-field, indikator siapa yang online & membuka proyek apa, log aktivitas |
@@ -53,7 +53,7 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
 | --- | --- |
 | `projects/<id>` | Metadata ringan untuk daftar Library (nama, total, status draf/tersimpan, diperbarui oleh) |
 | `docs/<id>/boq` | Dokumen RAB hidup (proyek, kategori, item, antrian kalkulator, `costs` = komponen biaya bila bukan bawaan). Item beranalisa menyimpan analisanya di `source` = `"AHSP:" + JSON kanonik` (komponen, koefisien, harga dasar, biaya umum %) — field yang dipertahankan perangkat versi lama |
-| `docs/<id>/schedule` · `docs/<id>/calc` | Jadwal Kurva S · isian kalkulator |
+| `docs/<id>/schedule` · `docs/<id>/calc` | Jadwal Kurva S · isian kalkulator (termasuk Kurva S lanjutan: `sr_calc_sched_prog_w<N>`, `sr_calc_sched_cost_w<N>`, `sr_calc_sched_terms`) |
 | `revisions/<id>` + `revisionData/<id>` | Indeks riwayat versi + isi snapshot |
 | `itemHistory/<id>/<push>` | Riwayat perubahan per item/kategori/data proyek (siapa, kapan, dari → ke), disimpan 180 hari |
 | `backups/<id>` + `backupData/<id>/<proyek>` | Backup workspace harian (indeks + isi per proyek), hanya Master |

@@ -97,6 +97,14 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.8.0 (Kurva S lanjutan) — urutan
+
+Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi. Data Kurva S lanjutan disimpan di kanal isian
+kalkulator (`docs/<id>/calc`, kunci `sr_calc_sched_*`) yang dipertahankan semua versi — codec jadwal versi ≤4.7 membuang
+field yang tidak dikenalnya, jadi field baru sengaja tidak ditaruh di `docs/<id>/schedule`.
+
+**Rollback 4.8.0:** deploy ulang `76f4ad4` (4.7.0). Laporan yang sudah diisi tetap tersimpan (tidak dipakai versi lama).
+
 ## Rilis 4.7.0 (komponen biaya & pemberitahuan rilis) — urutan
 
 Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.

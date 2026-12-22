@@ -1,6 +1,8 @@
 import { toRoman } from './formatters.js';
 import { calculateMaterialTakeoff } from './materialTakeoff.js';
 import { buildAhspSheet } from './exportAhsp.js';
+import { calculatorStore } from '../hooks/usePersistentCalculatorState.js';
+import { readProgress, weeklyActualFromReports } from './scheduleAnalytics.js';
 import { calcTotals, defaultSchedule, normalizeSchedule } from './normalize.js';
 
 const pctText = (value) => `${String(value).replace('.', ',')}%`;
@@ -294,7 +296,16 @@ async function buildAndDownloadWorkbook(state, options) {
    * ========================================================================= */
   const durationWeeks = Math.max(4, Math.min(52, scheduleConfig.durationWeeks || 12));
   const categorySchedules = scheduleConfig.categorySchedules || {};
-  const actualProgress = scheduleConfig.actualProgress || {};
+  // Laporan progres per pekerjaan (Kurva S lanjutan, isian proyek aktif) menggantikan input mingguan tunggal.
+  const reportedWeekly = weeklyActualFromReports(
+    filledCats.map((cat) => ({
+      id: cat.id,
+      weight: subtotal > 0 ? ((Array.isArray(cat?.items) ? cat.items : []).reduce((s, it) => s + (parseFloat(it?.harga) || 0) * (parseFloat(it?.volume) || 0), 0) / subtotal) * 100 : 0,
+    })),
+    readProgress(calculatorStore.syncSnapshot(), durationWeeks),
+    durationWeeks
+  );
+  const actualProgress = reportedWeekly || scheduleConfig.actualProgress || {};
 
   const scheduleSheet = [];
   scheduleSheet.push(["JADWAL PELAKSANAAN PEKERJAAN & KURVA S (TIME SCHEDULE)"]);

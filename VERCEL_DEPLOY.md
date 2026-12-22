@@ -45,6 +45,21 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.8.0 — 2026-12-22 · Kurva S lanjutan
+- **Progres aktual per pekerjaan:** laporan mingguan % kumulatif tiap kategori (kosong = laporan terakhir dibawa maju,
+  "Salin dari minggu sebelumnya"); progres total tertimbang bobot biaya otomatis menggantikan input progres mingguan tunggal
+  di grafik, tabel jadwal, cetak jadwal, dan Excel. Deviasi per pekerjaan terhadap rencana.
+- **Biaya aktual vs rencana:** biaya keluar per minggu → PV (rencana), EV (progres × anggaran), AC (biaya kumulatif), SPI & CPI.
+- **Termin & arus kas:** uang muka %, retensi %, termin dengan syarat progres & porsi (bawaan 4 × 25%), nilai bruto/potongan/
+  dibayar, minggu rencana & minggu tercapai (dari progres aktual), pengembalian retensi; arus kas rencana mingguan dengan
+  **kebutuhan modal kerja puncak**.
+- Data per proyek di isian kalkulator (kunci per minggu → dua pelapor minggu berbeda tidak saling menimpa), terlindung dari
+  perangkat versi lama. Peninjau hanya melihat.
+- Uji: 214 unit test + uji browser Kurva S lanjutan 13/13; komponen biaya 13/13, impor 13/13, daftar harga 20/20, AHSP 20/20,
+  undo/riwayat 31/31, peran 20/20, backup 11/11.
+
+**Urutan rilis 4.8.0:** cukup deploy aplikasi.
+
 ### 4.7.0 — 2026-12-22 · Komponen biaya, tarif PPN & pemberitahuan rilis
 - **Komponen biaya** per proyek (tab BoQ → *Komponen biaya*): biaya umum & keuntungan %, kontingensi %, diskon (% atau Rp),
   PPN disertakan + **tarif yang bisa diatur** (bawaan 11%, tombol cepat 11%/12%), pembulatan total (Rp 1.000 – 1.000.000).

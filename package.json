@@ -1,7 +1,7 @@
 {
   "name": "sr-studio-boq-tools",
   "private": true,
-  "version": "4.13.0",
+  "version": "4.14.0",
   "description": "SR Studio — BoQ/RAB & kalkulator konstruksi dengan kolaborasi realtime (Firebase Realtime Database), PWA offline.",
   "type": "module",
   "engines": {

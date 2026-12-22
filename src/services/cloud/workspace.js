@@ -473,8 +473,12 @@ export class WorkspaceClient {
               id: String(item.id),
               name: String(item.name || 'Pengguna'),
               role: item.role === 'guest' ? 'guest' : normalizeRole(item.role) || 'viewer',
+              uid: item.uid ? String(item.uid) : null,
               docId: item.docId ? String(item.docId) : null,
               tab: item.tab ? String(item.tab) : null,
+              // Baris yang sedang difokuskan ("idKategori/kunciItem") — penanda "sedang diedit oleh".
+              focus: typeof item.focus === 'string' ? item.focus.slice(0, 200) : null,
+              focusAt: Number(item.focusAt) || 0,
               since: Number(item.since) || 0,
               at: Number(item.at) || 0,
             });

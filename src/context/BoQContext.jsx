@@ -30,6 +30,8 @@ import {
 import { localStore } from '../services/storage/localStore';
 import { UndoHistory, applyDocPatch, treeOf } from './undoHistory';
 import { useUrlRoute } from '../hooks/useUrlRoute';
+import { useRemoteChanges } from '../hooks/useRemoteChanges';
+import { describeRemote, summarizeRemote } from '../utils/collab';
 import { buildRoute, pageTitle, shareUrl } from '../utils/routes';
 import { describeRecords, revertPatch } from '../services/cloud/changes';
 import { applyPriceListPlan, planPriceListApply, refreshAnalysesFromList } from '../utils/priceList';
@@ -872,6 +874,42 @@ export function BoQProvider({ children }) {
     document.title = pageTitle(activeProjectName, activeTab);
   }, [activeProjectName, activeTab]);
 
+  // Perubahan RAB dari orang lain: baris disorot sebentar + toast (maks. sekali per 30 detik per orang).
+  const [remoteRows, setRemoteRows] = useState(() => new Map());
+  const remoteToastAt = useRef(new Map());
+  useRemoteChanges({
+    docId: activeDocId,
+    onChanges: (entries) => {
+      const { authors, rows } = summarizeRemote(entries);
+      if (rows.size) {
+        const expires = Date.now() + 8000;
+        setRemoteRows((current) => {
+          const next = new Map(current);
+          for (const [key, info] of rows) next.set(key, { ...info, expires });
+          return next;
+        });
+      }
+      const now = Date.now();
+      for (const author of authors) {
+        if (now - (remoteToastAt.current.get(author.name) || 0) < 30000) continue;
+        remoteToastAt.current.set(author.name, now);
+        showToast(describeRemote(author), 'info');
+      }
+    },
+  });
+  useEffect(() => {
+    if (!remoteRows.size) return undefined;
+    // Sapu tepat saat sorotan paling awal kedaluwarsa (setiap sapuan mengubah state → dijadwalkan lagi).
+    const earliest = Math.min(...[...remoteRows.values()].map((info) => info.expires));
+    const timer = setTimeout(() => {
+      setRemoteRows((current) => {
+        const now = Date.now();
+        return new Map([...current].filter(([, info]) => info.expires > now));
+      });
+    }, Math.max(100, earliest - Date.now() + 50));
+    return () => clearTimeout(timer);
+  }, [remoteRows]);
+
   /** Salin tautan proyek (dan tab) ke papan klip. */
   const copyProjectLink = async (projectId = activeDocId, tab) => {
     const url = shareUrl(window.location, { projectId, tab });
@@ -1000,6 +1038,7 @@ export function BoQProvider({ children }) {
     filledItemsCount,
     activeLibraryId: activeDocId,
     copyProjectLink,
+    remoteRows,
     projectRoute: buildRoute({ projectId: activeDocId, tab: activeTab }),
     activeProject,
     isDocLoading,

@@ -45,6 +45,19 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.14.0 — 2026-12-22 · "Sedang diedit oleh…" & notifikasi perubahan
+- **Penanda per baris RAB**: baris yang sedang difokuskan anggota lain di proyek yang sama menampilkan inisialnya dan garis
+  warna di tepi kiri (warna tetap per orang). Fokus sendiri diumumkan otomatis saat mengetik di baris, dihapus saat keluar.
+- **Notifikasi perubahan**: perubahan RAB dari orang lain memunculkan pemberitahuan singkat ("Edi mengubah 3 isian RAB:
+  …", maks. sekali per 30 detik per orang) dan menyorot baris yang berubah ±8 detik dengan nama pengubah. Suntingan sendiri
+  tidak diumumkan.
+- Perbaikan saat pengembangan: sorotan kini benar-benar hilang tepat waktu.
+- Uji: 258 unit test + uji browser kolaborasi 11/11; permintaan akses 16/16, tautan 15/15, dokumen 21/21, pengadaan 18/18,
+  laporan 24/24, Kurva S lanjutan 13/13, komponen biaya 13/13, impor 13/13, daftar harga 20/20, AHSP 20/20,
+  undo/riwayat 31/31, peran 20/20, backup 11/11.
+
+**Urutan rilis 4.14.0:** cukup deploy aplikasi.
+
 ### 4.13.0 — 2026-12-22 · Permintaan akses satu ketukan & pemberitahuan
 - **Minta akses Editor** satu ketukan di kartu Library (Peninjau/Tim Lapangan) dan di lonceng (Editor atau Tim Lapangan
   untuk proyek yang sedang dibuka). Status: menunggu → disetujui/ditolak; pemohon bisa membatalkan/menutup.

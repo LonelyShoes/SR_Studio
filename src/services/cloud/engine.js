@@ -1224,10 +1224,10 @@ export class SyncEngine {
    * Riwayat perubahan dokumen (terbaru di depan). Dengan `itemKey` hanya riwayat item itu.
    * @returns {() => void} berhenti berlangganan
    */
-  watchChangeHistory(docId, callback, onError, { itemKey } = {}) {
+  watchChangeHistory(docId, callback, onError, { itemKey, limit } = {}) {
     this.#requireReady();
     return itemKey === undefined
-      ? this.history.watchDoc(docId, callback, onError)
+      ? this.history.watchDoc(docId, callback, onError, limit ? { limit } : undefined)
       : this.history.watchItem(docId, itemKey, callback, onError);
   }
 

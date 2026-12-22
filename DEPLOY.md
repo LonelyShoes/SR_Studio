@@ -97,6 +97,16 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.14.0 (sedang diedit oleh… & notifikasi perubahan) — urutan
+
+Tidak ada perubahan Security Rules (field `focus`/`focusAt` ikut di objek presence milik sendiri, yang sudah diizinkan;
+perangkat versi lama mengabaikannya). Cukup `npm run check` lalu deploy aplikasi.
+
+Notifikasi perubahan memakai umpan riwayat perubahan item (`itemHistory`, 20 entri terakhir proyek aktif) yang sudah
+ditulis sejak 4.3 — tidak ada data baru.
+
+**Rollback 4.14.0:** deploy ulang `5fc8688` (4.13.0).
+
 ## Rilis 4.13.0 (permintaan akses satu ketukan & pemberitahuan) — urutan
 
 Rilis ini **mengubah Security Rules**: cabang baru `accessRequests/<uid>/<proyek>` (anggota membuat/membatalkan miliknya

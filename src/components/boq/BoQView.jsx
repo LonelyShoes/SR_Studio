@@ -1,4 +1,8 @@
-import React, { useCallback, useEffect, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { engine, useCloud } from '../../context/cloudStore';
+import { getSessionId } from '../../services/cloud/identity';
+import { editingByRow } from '../../utils/collab';
+import { initialsOf } from '../../utils/activity';
 import { useBoQ, useUndoState } from '../../context/BoQContext';
 import { ChangeHistoryModal } from './ChangeHistoryModal';
 import { AhspPickerModal } from './AhspPickerModal';
@@ -241,7 +245,20 @@ export function BoQView() {
     undo,
     redo,
     totals,
+    remoteRows,
   } = useBoQ();
+
+  // "Sedang diedit oleh…": baris yang difokuskan diumumkan lewat presence; baris yang difokuskan orang lain ditandai.
+  const presence = useCloud((snapshot) => snapshot.presence);
+  const mySessionId = useMemo(() => getSessionId(), []);
+  const editing = useMemo(() => editingByRow(presence, { docId: activeLibraryId, mySessionId }), [presence, activeLibraryId, mySessionId]);
+  const focusedRow = useRef(null);
+  const setFocusRow = useCallback((key) => {
+    if (focusedRow.current === key) return;
+    focusedRow.current = key;
+    engine.setPresence({ focus: key, focusAt: key ? Date.now() : null });
+  }, []);
+  useEffect(() => () => engine.setPresence({ focus: null, focusAt: null }), []);
   const undoState = useUndoState();
 
   const isMaster = Boolean(cloudConfig?.isMasterDevice);
@@ -398,7 +415,14 @@ export function BoQView() {
   }, [state?.categories]);
 
   return (
-    <div className="pb-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6" data-undo-scope>
+    <div
+      className="pb-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"
+      data-undo-scope
+      onFocusCapture={(event) => setFocusRow(event.target.closest?.('[data-row-key]')?.dataset.rowKey || null)}
+      onBlurCapture={(event) => {
+        if (!event.relatedTarget?.closest?.('[data-row-key]')) setFocusRow(null);
+      }}
+    >
 
       {/* Banner peran Editor (Peninjau tidak bisa membuka BoQ) */}
       {!isMaster && (
@@ -1186,17 +1210,37 @@ export function BoQView() {
                           visibleItems.map((it, iIdx) => {
                             const isFilled = it.volume > 0;
                             const itemTotal = (it.harga || 0) * (it.volume || 0);
+                            const rowKey = `${cat.id}/${it.key}`;
+                            const editors = editing.get(rowKey);
+                            const remote = remoteRows.get(rowKey);
 
                             return (
                               <tr 
                                 key={it.key}
+                                data-row-key={rowKey}
                                 className={`transition-colors hover:bg-blueprint-50/50 ${
-                                  isFilled ? 'bg-emerald-50/60 font-medium' : ''
+                                  remote ? 'bg-amber-100/70' : isFilled ? 'bg-emerald-50/60 font-medium' : ''
                                 }`}
+                                style={editors ? { boxShadow: `inset 3px 0 0 ${editors[0].color}` } : undefined}
                               >
                                 {/* No */}
                                 <td className="py-2 px-3 text-center font-mono text-paper-500">
-                                  {iIdx + 1}
+                                  {editors ? (
+                                    <span className="inline-flex -space-x-1" role="status" aria-label={`Sedang diedit oleh ${editors.map((e) => e.name).join(', ')}`} title={`Sedang diedit oleh ${editors.map((e) => e.name).join(', ')}`}>
+                                      {editors.slice(0, 2).map((editor) => (
+                                        <span key={editor.sessionId} className="w-5 h-5 rounded-full text-[8.5px] font-bold text-white flex items-center justify-center ring-2 ring-white" style={{ backgroundColor: editor.color }}>
+                                          {initialsOf(editor.name)}
+                                        </span>
+                                      ))}
+                                    </span>
+                                  ) : (
+                                    iIdx + 1
+                                  )}
+                                  {remote && (
+                                    <span className="block text-[8.5px] leading-tight font-sans font-semibold text-amber-800 truncate max-w-[3.5rem]" title={`Baru diubah ${remote.name}`}>
+                                      ✎ {remote.name.split(' ')[0]}
+                                    </span>
+                                  )}
                                 </td>
 
                                 {/* Kode */}

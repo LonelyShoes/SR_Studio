@@ -97,6 +97,17 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.18.0 (kalkulator jadi fungsi murni teruji) — urutan
+
+Tidak ada perubahan Security Rules maupun perilaku. Cukup `npm run check` lalu deploy aplikasi.
+
+Perhitungan 6 kalkulator (dinding, lantai, plafond, cor beton, kusen & bukaan, infrastruktur) dipindah **apa adanya** ke
+`src/utils/calc/*.js` (komponen hanya memanggilnya) dengan 35 unit test berangka hasil hitung tangan; uji browser
+`calculators` memeriksa angka tampil & item yang masuk antrean RAB untuk keenamnya. Validasi form cor beton kini berupa
+nilai `{ error }` (pesan sama).
+
+**Rollback 4.18.0:** deploy ulang `a77f391` (4.17.1).
+
 ## Rilis 4.17.1 (perbaikan pengadaan, kalkulator dinding & lantai teruji) — urutan
 
 Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.

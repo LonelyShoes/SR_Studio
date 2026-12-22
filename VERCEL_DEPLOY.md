@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.18.0 — 2026-12-23 · Kalkulator jadi fungsi murni teruji
+- Perhitungan kalkulator **dinding, lantai, plafond, cor beton, kusen & bukaan, infrastruktur** kini fungsi murni di
+  `src/utils/calc/` (luas efektif cluster/dinding bersama, bahan, kemasan, biaya, dan item ke RAB) — hasil tidak berubah.
+- 35 unit test kalkulator (angka hitung tangan: mis. 100 m² bata merah = 7.000 buah & 72 sak semen 2 sisi; ruangan plafond
+  20 m² = 8 lembar gypsum & 14 batang rangka; sloof 10 m 15/20 = 0,300 m³), uji browser `calculators` 11 cek.
+- CI: nama job uji browser diperbarui; semua 18 suite lulus.
+- Uji: 302 unit test + 18 suite uji browser (287 cek).
+
+**Urutan rilis 4.18.0:** cukup deploy aplikasi.
+
 ### 4.17.1 — 2026-12-23 · Perbaikan pengadaan, kalkulator dinding & lantai teruji
 - **Perbaikan:** dialog pengadaan — pesanan bisa tercatat atas pemasok lama bila isian diketik tepat setelah memilih
   pemasok (terlihat di CI pada mesin yang lebih lambat). Semua isian kini memakai pembaruan state fungsional.

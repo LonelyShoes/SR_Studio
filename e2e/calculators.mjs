@@ -80,6 +80,52 @@ try {
   const floorQueue = (await queue()).filter((item) => /Lantai/.test(item.source || ''));
   check('Lantai: keramik 313 keping masuk antrean', floorQueue.some((item) => /Keramik Lantai Interior 40×40/.test(item.label) && item.jumlah === 313), JSON.stringify(floorQueue.map((i) => [i.label, i.jumlah])));
 
+  /* ------------------------------------------------------------ Plafond */
+  await openTab('plafon');
+  await page.getByPlaceholder('mis. 4').first().fill('5');
+  await page.getByPlaceholder('mis. 3').first().fill('4');
+  await page.getByRole('button', { name: '+ Tambah Segmen' }).click();
+  await page.getByRole('button', { name: '+ Tambah Ruangan ke Daftar' }).click();
+  await page.waitForTimeout(400);
+  const ceilingText = norm(await page.locator('main').innerText());
+  check('Plafond: ruangan 5×4 m tercatat (20 m², 8 lembar gypsum)', /20[,.]00 m²|20 m²/.test(ceilingText) && /\b8\b/.test(ceilingText), ceilingText.slice(0, 200));
+  await page.getByRole('button', { name: 'Kirim yang Dicentang ke BoQ' }).click();
+  await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await page.waitForTimeout(2000);
+  const ceilingQueue = (await queue()).filter((item) => /Plafond/.test(item.source || ''));
+  check('Plafond: item terkirim ke antrean (lembar = 8)', ceilingQueue.some((item) => item.jumlah === 8), JSON.stringify(ceilingQueue.map((i) => [i.label, i.jumlah])));
+
+  /* ------------------------------------------------------------ Cor beton */
+  await openTab('beton');
+  await page.getByPlaceholder('mis. 24').first().fill('10');
+  await page.getByPlaceholder('mis. 15').first().fill('15');
+  await page.getByPlaceholder('mis. 20').first().fill('20');
+  await page.locator('form button[type=submit]').first().click();
+  await page.waitForTimeout(400);
+  const concreteText = norm(await page.locator('main').innerText());
+  check('Cor beton: sloof 10 m × 15/20 → 0,300 m³', /0[,.]300\s*m³/.test(concreteText), concreteText.slice(0, 160));
+  await page.getByRole('button', { name: /Kirim.*BoQ/ }).last().click();
+  await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await page.waitForTimeout(2000);
+  const concreteQueue = (await queue()).filter((item) => /Beton/.test(item.source || ''));
+  check('Cor beton: semen sak masuk antrean (⌈0,3 × 384 / 40⌉ = 3)', concreteQueue.some((item) => /Semen/i.test(item.label) && item.jumlah === 3), JSON.stringify(concreteQueue.map((i) => [i.label, i.jumlah])));
+
+  /* ------------------------------------------------------------ Kusen & bukaan (data awal) */
+  await openTab('pintu-jendela');
+  await page.getByRole('button', { name: /Kirim Material Terpilih ke BoQ/ }).click();
+  await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await page.waitForTimeout(2000);
+  const doorQueue = (await queue()).filter((item) => /Kusen/.test(item.source || ''));
+  check('Kusen & bukaan: kusen dari data awal masuk antrean', doorQueue.some((item) => /Kusen/i.test(item.label) && item.jumlah > 0), JSON.stringify(doorQueue.map((i) => [i.label, i.jumlah])));
+
+  /* ------------------------------------------------------------ Infrastruktur (data awal 50 × 5 m) */
+  await openTab('infrastruktur');
+  await page.getByRole('button', { name: /Kirim Terpilih ke Antrian BoQ/ }).click();
+  await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await page.waitForTimeout(2000);
+  const infraQueue = (await queue()).filter((item) => /Infrastruktur/.test(item.source || ''));
+  check('Infrastruktur: paving ≥ 250 m² (50 × 5 m) masuk antrean', infraQueue.some((item) => item.satuan === 'm²' && item.jumlah >= 250), JSON.stringify(infraQueue.map((i) => [i.label, i.jumlah])));
+
   check('Tanpa galat halaman', problems.length === 0, problems.join(' | '));
 } catch (error) {
   check('skenario selesai tanpa pengecualian', false, String(error).slice(0, 600));

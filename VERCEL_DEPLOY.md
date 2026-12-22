@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.18.1 — 2026-12-23 · Seluruh kalkulator jadi fungsi murni teruji
+- Perhitungan **atap**, **studio kuda-kuda** (geometri rangka Fink/Howe/Pratt/King/Queen/Monopitch, C75, reng, nok,
+  lisplang, talang, sekrup) dan **MEP & sanitasi** (kabel per sirkuit, rekap elektrikal, pipa & saniter) kini fungsi
+  murni di `src/utils/calc/` — hasil tidak berubah. Semua 11 kalkulator kini teruji.
+- 19 unit test baru berangka hitung tangan (mis. atap 10 × 8 m tritisan 0,5 m 30° = 114,32 m² miring, 85 batang C75,
+  163 lembar genteng metal; kuda-kuda king post 8 m = 52 batang C75; sirkuit 9 titik = 46,75 m kabel).
+- Uji browser `calculators` 15 cek (atap, studio kuda-kuda, MEP, sanitasi ditambahkan).
+- Uji: 321 unit test + 18 suite uji browser (291 cek). CI 4.17.1 & 4.18.0 lulus di GitHub.
+
+**Urutan rilis 4.18.1:** cukup deploy aplikasi.
+
 ### 4.18.0 — 2026-12-23 · Kalkulator jadi fungsi murni teruji
 - Perhitungan kalkulator **dinding, lantai, plafond, cor beton, kusen & bukaan, infrastruktur** kini fungsi murni di
   `src/utils/calc/` (luas efektif cluster/dinding bersama, bahan, kemasan, biaya, dan item ke RAB) — hasil tidak berubah.

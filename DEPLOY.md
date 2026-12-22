@@ -97,6 +97,17 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.18.1 (seluruh kalkulator jadi fungsi murni teruji) — urutan
+
+Tidak ada perubahan Security Rules maupun perilaku. Cukup `npm run check` lalu deploy aplikasi.
+
+Melanjutkan 4.18.0: perhitungan **atap** (`utils/calc/roof.js`), **studio kuda-kuda** (`roofTruss.js`, beserta data nok,
+lisplang & talang) dan **MEP & sanitasi** (`mepSanitation.js`) dipindah apa adanya; validasi sirkuit MEP kini berupa
+nilai `{ error }` (pesan & alert sama). Semua 11 kalkulator kini memakai fungsi murni teruji. Uji browser
+`calculators` 15 cek (studio kuda-kuda dibandingkan langsung dengan fungsi murninya).
+
+**Rollback 4.18.1:** deploy ulang `fcba7a0` (4.18.0).
+
 ## Rilis 4.18.0 (kalkulator jadi fungsi murni teruji) — urutan
 
 Tidak ada perubahan Security Rules maupun perilaku. Cukup `npm run check` lalu deploy aplikasi.

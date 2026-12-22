@@ -148,7 +148,8 @@ src/
   hooks/          usePersistentCalculatorState (store isian kalkulator tersinkron)
   components/     auth · layout · boq · calculators · schedule · library · document · common
   utils/          normalize · exportExcel · materialTakeoff · formatters · activity · pdf/ · …
-  utils/calc/     perhitungan kalkulator murni & teruji: dinding, lantai, plafond, cor beton, kusen & bukaan, infrastruktur
+  utils/calc/     perhitungan kalkulator murni & teruji: dinding, lantai, plafond, cor beton, kusen & bukaan, infrastruktur,
+                  atap, studio kuda-kuda, MEP & sanitasi (pondasi & besi: utils/foundation*, utils/rebar*)
 ```
 
 Logika sinkronisasi tidak bergantung pada React maupun Firebase secara langsung (lewat antarmuka *driver*),

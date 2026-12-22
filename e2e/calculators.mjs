@@ -1,5 +1,6 @@
 // Uji browser kalkulator yang logikanya sudah dipindah ke fungsi murni (utils/calc/*): hasil tampil & item antrean RAB.
 // node e2e/calculators.mjs (setelah build harness) atau `npm run test:e2e -- calculators`
+import { roofTrussGeometry, roofTrussTakeoff } from '../src/utils/calc/roofTruss.js';
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -125,6 +126,50 @@ try {
   await page.waitForTimeout(2000);
   const infraQueue = (await queue()).filter((item) => /Infrastruktur/.test(item.source || ''));
   check('Infrastruktur: paving ≥ 250 m² (50 × 5 m) masuk antrean', infraQueue.some((item) => item.satuan === 'm²' && item.jumlah >= 250), JSON.stringify(infraQueue.map((i) => [i.label, i.jumlah])));
+
+  /* ------------------------------------------------------------ Atap (data awal 12 × 8 m, tritisan 0,8 m, 30°) */
+  await openTab('atap');
+  await page.getByRole('button', { name: /Kirim Material Terpilih ke BoQ \(Divisi V/ }).click();
+  await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await page.waitForTimeout(2000);
+  const roofQueue = (await queue()).filter((item) => /Atap/.test(item.source || ''));
+  // luas miring 13,6 × 9,6 / cos 30° = 150,76 m² → ⌈150,76 × 1,35 × 1,05⌉ = 214 lembar genteng metal
+  check('Atap: genteng metal 214 lembar (kemiringan 30°) masuk antrean', roofQueue.some((item) => /Kemiringan 30°/.test(item.label) && item.jumlah === 214), JSON.stringify(roofQueue.map((i) => [i.label, i.jumlah])));
+
+  /* ------------------------------------------------------------ MEP: satu sirkuit (kabel bawaan NYM 3×2,5, roll 50 m) */
+  await openTab('mep');
+  await page.getByPlaceholder('mis. 8').fill('8');
+  await page.getByPlaceholder('mis. 3.5').fill('3.5');
+  await page.getByPlaceholder('mis. 6').fill('6');
+  await page.getByPlaceholder('mis. 4').fill('4');
+  await page.locator('form', { has: page.getByPlaceholder('mis. 8') }).locator('button[type=submit]').click();
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: /Kirim Material MEP ke BoQ/ }).click();
+  await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await page.waitForTimeout(2000);
+  const mepQueue = (await queue()).filter((item) => /MEP/.test(item.source || ''));
+  // 10 titik → feeder 8 + 9 bentang × 3,5 = 39,5 m; jatuhan 4 stop kontak × 2,5 = 10 m; (49,5) × 1,1 = 54,45 m → 2 roll
+  check('MEP: kabel NYM 3×2,5 = 2 roll 50 m (54,45 m)', mepQueue.some((item) => /3x2\.5/.test(item.label) && item.satuan === 'Roll' && item.jumlah === 2), JSON.stringify(mepQueue.map((i) => [i.label, i.satuan, i.jumlah])));
+
+  /* ------------------------------------------------------------ Sanitasi: pipa utama 10 m */
+  await openTab('sanitasi');
+  await page.getByPlaceholder('mis. 15').fill('10');
+  await page.getByRole('button', { name: /Kirim Material Sanitasi ke BoQ/ }).click();
+  await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await page.waitForTimeout(2000);
+  const sanQueue = (await queue()).filter((item) => /Sanitasi/.test(item.source || ''));
+  check('Sanitasi: pipa utama 3 batang (10 m × 1,1 / 4 m)', sanQueue.some((item) => /Batang 4m/.test(item.label) && item.jumlah === 3), JSON.stringify(sanQueue.map((i) => [i.label, i.jumlah])));
+
+  /* ------------------------------------------------------------ Studio kuda-kuda (data awal: Fink 8 m, 30°, 12 m @1,2 m) */
+  await openTab('atap');
+  await page.getByRole('button', { name: /Studio Rangka Kuda-Kuda Kreatif/ }).click();
+  await page.getByRole('button', { name: /Kirim Rangka & Aksesoris ke BoQ/ }).click();
+  await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await page.waitForTimeout(2000);
+  const trussQueue = (await queue()).filter((item) => /Studio Rangka/.test(item.source || ''));
+  const trussDims = { L: 8, alpha: 30, O: 0.8, P: 12, S: 1.2, trussType: 'fink' };
+  const expectedC75 = roofTrussTakeoff({ ...trussDims, coveringType: 'metal_pasir', trussGeometry: roofTrussGeometry(trussDims) }).c75Batang;
+  check(`Studio kuda-kuda: C75 sesuai fungsi murni (${expectedC75} batang)`, trussQueue.some((item) => /C-75/.test(item.label) && item.jumlah === expectedC75), JSON.stringify(trussQueue.map((i) => [i.label, i.jumlah])));
 
   check('Tanpa galat halaman', problems.length === 0, problems.join(' | '));
 } catch (error) {

@@ -61,6 +61,10 @@ export const paths = Object.freeze({
   docCounter: (type, year) => `docCounters/${encodeKey(type)}/${encodeKey(String(year))}`,
   issuedDocs: 'issuedDocs',
   issuedDoc: (id) => `issuedDocs/${encodeKey(id)}`,
+  // Permintaan akses per proyek (satu ketukan; diputuskan Master).
+  accessRequests: 'accessRequests',
+  accessRequestsOf: (uid) => `accessRequests/${encodeKey(uid)}`,
+  accessRequest: (uid, projectId) => `accessRequests/${encodeKey(uid)}/${encodeKey(projectId)}`,
   tombstones: 'tombstones',
   tombstone: (id) => `tombstones/${encodeKey(id)}`,
   presence: 'presence',

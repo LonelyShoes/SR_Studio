@@ -97,6 +97,20 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.13.0 (permintaan akses satu ketukan & pemberitahuan) — urutan
+
+Rilis ini **mengubah Security Rules**: cabang baru `accessRequests/<uid>/<proyek>` (anggota membuat/membatalkan miliknya
+tanpa status, proyek harus ada, peran hanya Editor/Tim Lapangan; Master membaca semua & memutuskan).
+
+1. `npm run check` — `database.rules.json` sudah dibangun ulang.
+2. **Publish aturan lebih dulu**, lalu deploy aplikasi. Tanpa aturan baru, tombol *Minta akses* ditolak server.
+
+Catatan: service worker naik ke `sr-studio-v7` (menangani klik/tombol pemberitahuan sistem). Pemberitahuan sistem hanya
+saat aplikasi terbuka (termasuk tab di latar belakang) — tanpa server push; persetujuan dari tombol pemberitahuan
+diteruskan ke halaman yang sedang login.
+
+**Rollback 4.13.0:** deploy ulang `405037e` (4.12.0). Aturan 4.13.0 boleh tetap aktif.
+
 ## Rilis 4.12.0 (tautan langsung & tombol Back) — urutan
 
 Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.

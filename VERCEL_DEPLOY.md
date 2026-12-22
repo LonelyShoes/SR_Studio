@@ -45,6 +45,20 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.13.0 — 2026-12-22 · Permintaan akses satu ketukan & pemberitahuan
+- **Minta akses Editor** satu ketukan di kartu Library (Peninjau/Tim Lapangan) dan di lonceng (Editor atau Tim Lapangan
+  untuk proyek yang sedang dibuka). Status: menunggu → disetujui/ditolak; pemohon bisa membatalkan/menutup.
+- **Lonceng pemberitahuan** di bilah atas: Master melihat permintaan bergabung (pilih Peninjau/Editor) dan permintaan akses
+  proyek, lalu **Setujui/Tolak** dengan satu ketukan — peran proyek langsung berlaku di perangkat pemohon.
+- **Pemberitahuan sistem** opsional (Master): muncul saat aplikasi di latar belakang, dengan tombol **Setujui/Tolak**
+  langsung dari pemberitahuan (peramban yang mendukung). Permintaan lama tidak diumumkan ulang saat aplikasi dibuka.
+- Anggota yang dicabut ikut kehilangan permintaannya; persetujuan tercatat di log aktivitas.
+- Uji: 256 unit test + uji browser permintaan akses 16/16; tautan 15/15, dokumen 21/21, pengadaan 18/18, laporan 24/24,
+  Kurva S lanjutan 13/13, komponen biaya 13/13, impor 13/13, daftar harga 20/20, AHSP 20/20, undo/riwayat 31/31,
+  peran 20/20, backup 11/11.
+
+**Urutan rilis 4.13.0:** publish Security Rules dulu, lalu deploy aplikasi.
+
 ### 4.12.0 — 2026-12-22 · Tautan langsung & tombol Back
 - Alamat per proyek & tab: `/#/proyek/<id>/<tab>` (`rab`, `kurva-s`, `laporan`, `pengadaan`, `library`, `dashboard`, nama
   kalkulator) dan `/#/<tab>`. Membuka tautan langsung membuka proyek & tab itu setelah login.

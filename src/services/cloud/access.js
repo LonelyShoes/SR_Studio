@@ -4,6 +4,8 @@
  *   members/<uid>   { role: 'master' | 'editor' | 'viewer', email, name, addedAt, addedBy }  (ditulis Master)
  *                   peran default workspace; pengecualian per proyek ada di projectAccess (workspace.js)
  *   requests/<uid>  { email, name, at }   permintaan akses dari akun ber-email terverifikasi
+ *   accessRequests/<uid>/<proyek>  { role, name, email, projectName, at, status?, decidedAt?, decidedBy? }
+ *                   permintaan akses Editor/Tim Lapangan pada satu proyek (satu ketukan); Master memutuskan
  *
  * Semua batasan (siapa boleh menulis apa) ditegakkan oleh Security Rules (`rulesSpec.js`);
  * kelas ini hanya membentuk tulisan yang benar dan menerjemahkan datanya untuk UI.
@@ -32,6 +34,32 @@ function toMember(uid, value) {
 function toRequest(uid, value) {
   if (!isPlainObject(value)) return null;
   return { uid, email: text(value.email, 120), name: text(value.name, 60), at: Number(value.at) || 0 };
+}
+
+export const PROJECT_REQUEST_ROLES = Object.freeze(['editor', 'lapangan']);
+
+function toProjectRequest(uid, projectId, value) {
+  if (!isPlainObject(value) || !PROJECT_REQUEST_ROLES.includes(value.role)) return null;
+  return {
+    key: `${uid}/${projectId}`,
+    uid,
+    projectId,
+    role: value.role,
+    name: text(value.name, 60),
+    email: text(value.email, 120),
+    projectName: text(value.projectName, 120),
+    at: Number(value.at) || 0,
+    status: value.status === 'approved' || value.status === 'rejected' ? value.status : 'pending',
+    decidedAt: Number(value.decidedAt) || 0,
+    decidedBy: text(value.decidedBy, 60),
+  };
+}
+
+function projectRequestList(uid, value) {
+  if (!isPlainObject(value)) return [];
+  return Object.keys(value)
+    .map((key) => toProjectRequest(uid, decodeKey(key), value[key]))
+    .filter(Boolean);
 }
 
 export class AccessClient {
@@ -136,6 +164,70 @@ export class AccessClient {
     return this.driver.write({ [this.abs(paths.request(uid))]: null });
   }
 
+  /* ---------------------------------------------------------------- Permintaan akses proyek */
+
+  /** Master: semua permintaan akses proyek (terbaru di depan). */
+  watchProjectRequests(callback, onError) {
+    return this.driver.listen(
+      this.abs(paths.accessRequests),
+      (value) => {
+        const list = [];
+        if (isPlainObject(value)) for (const uidKey of Object.keys(value)) list.push(...projectRequestList(decodeKey(uidKey), value[uidKey]));
+        list.sort((a, b) => b.at - a.at);
+        callback(list);
+      },
+      onError
+    );
+  }
+
+  /** Permintaan milik sendiri (status menunggu/disetujui/ditolak). */
+  watchOwnProjectRequests(uid, callback, onError) {
+    return this.driver.listen(
+      this.abs(paths.accessRequestsOf(uid)),
+      (value) => callback(projectRequestList(uid, value).sort((a, b) => b.at - a.at)),
+      onError
+    );
+  }
+
+  /** Satu ketukan: meminta peran Editor/Tim Lapangan di satu proyek (menimpa permintaan sebelumnya). */
+  requestProjectAccess({ uid, email, name, projectId, projectName, role = 'editor' }) {
+    if (!PROJECT_REQUEST_ROLES.includes(role)) throw new Error('Peran permintaan tidak dikenal.');
+    return this.driver.write({
+      [this.abs(paths.accessRequest(uid, projectId))]: sanitizeTree({
+        role,
+        name: text(name, 60) || text(email, 60) || 'Anggota',
+        email: text(email, 120) || undefined,
+        projectName: text(projectName, 120) || undefined,
+        at: this.driver.timestamp,
+      }),
+    });
+  }
+
+  /** Membatalkan permintaan / menutup pemberitahuan keputusan. */
+  clearProjectRequest(uid, projectId) {
+    return this.driver.write({ [this.abs(paths.accessRequest(uid, projectId))]: null });
+  }
+
+  /** Master: menyetujui → pengecualian peran proyek ditetapkan, permintaan ditandai disetujui. */
+  approveProjectRequest(request, decidedBy) {
+    const base = this.abs(paths.accessRequest(request.uid, request.projectId));
+    return this.driver.write({
+      [this.abs(paths.projectAccessOf(request.projectId, request.uid))]: request.role,
+      [`${base}/status`]: 'approved',
+      [`${base}/decidedAt`]: this.driver.timestamp,
+      [`${base}/decidedBy`]: text(decidedBy, 60) || 'Master',
+    });
+  }
+
+  rejectProjectRequest(request, decidedBy) {
+    const base = this.abs(paths.accessRequest(request.uid, request.projectId));
+    return this.driver.write({
+      [`${base}/status`]: 'rejected',
+      [`${base}/decidedAt`]: this.driver.timestamp,
+      [`${base}/decidedBy`]: text(decidedBy, 60) || 'Master',
+    });
+  }
+
   /** Mengubah peran default workspace ('master' | 'editor' | 'viewer'). */
   setRole(uid, role) {
     if (!isRole(role) || role === 'client') throw new Error('Peran tidak dikenal.');
@@ -144,7 +236,7 @@ export class AccessClient {
 
   /** Mencabut keanggotaan beserta seluruh pengecualian aksesnya di tiap proyek. */
   removeMember(uid, projectIds = []) {
-    const patch = { [this.abs(paths.member(uid))]: null };
+    const patch = { [this.abs(paths.member(uid))]: null, [this.abs(paths.accessRequestsOf(uid))]: null };
     for (const id of projectIds) patch[this.abs(paths.projectAccessOf(id, uid))] = null;
     return this.driver.write(patch);
   }

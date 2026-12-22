@@ -13,7 +13,7 @@
  *
  * Naikkan CACHE_VERSION untuk membuang seluruh cache lama.
  */
-const CACHE_VERSION = 'sr-studio-v6';
+const CACHE_VERSION = 'sr-studio-v7';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './pwa-192.png', './pwa-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const NAVIGATION_TIMEOUT_MS = 4000;
@@ -63,6 +63,26 @@ async function staleWhileRevalidate(request) {
     .catch(() => cached || Response.error());
   return cached || network;
 }
+
+// Pemberitahuan sistem (permintaan akses): klik membuka aplikasi; tombol Setujui/Tolak diteruskan ke halaman
+// yang sedang terbuka (persetujuan butuh sesi login di halaman).
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const message = { type: 'sr-notification', action: event.action || 'open', kind: data.kind, ref: data.ref };
+      const client = windows[0];
+      if (client) {
+        if ('focus' in client) await client.focus();
+        client.postMessage(message);
+      } else if (self.clients.openWindow) {
+        await self.clients.openWindow('./');
+      }
+    })()
+  );
+});
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;

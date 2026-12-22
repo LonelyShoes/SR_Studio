@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useBoQ } from '../../context/BoQContext';
+import { NotificationBell } from './NotificationBell';
 import {
   FileSpreadsheet,
   Layers,
@@ -454,6 +455,8 @@ export function Navbar() {
 
           {/* Action Bar (Clean & Balanced for Desktop & Mobile) */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+
+            <NotificationBell />
 
             <SyncStatusPill onClick={() => setCloudModalOpen(true)} />
 

@@ -21,6 +21,8 @@
  *     Lapangan proyek itu, diubah/dihapus hanya oleh penulisnya atau Master.
  *   - Pengadaan (`procurement/<proyek>/<material>`): dibaca semua anggota; dikelola Editor proyek itu;
  *     Tim Lapangan proyek mencatat penerimaan material (milik sendiri).
+ *   - Permintaan akses proyek (`accessRequests/<uid>/<proyek>`): anggota membuat/membatalkan miliknya
+ *     (Editor atau Tim Lapangan, proyek harus ada); Master membaca semua & memutuskan (status).
  *   - Kop surat (`settings/company`): dibaca anggota, ditulis Master. Penomoran dokumen: penghitung
  *     `docCounters/<jenis>/<tahun>` hanya naik tepat 1 (Editor/Master; Master boleh mengatur), register
  *     `issuedDocs` hanya bisa ditambah (atas nama sendiri).
@@ -108,6 +110,17 @@ export function buildRules({ ownerEmail = DEFAULT_OWNER_EMAIL } = {}) {
                 $photo: {
                   '.validate': "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 700000",
                 },
+              },
+            },
+          },
+          accessRequests: {
+            '.read': isMaster,
+            $uid: {
+              '.read': 'auth != null && auth.uid == $uid',
+              $project: {
+                // Pemohon hanya membuat/membatalkan miliknya (tanpa status); keputusan ditulis Master.
+                '.write': `auth != null && auth.uid == $uid && ${isMember} && (!newData.exists() || !newData.child('status').exists())`,
+                '.validate': `newData.hasChildren(['role', 'name', 'at']) && (newData.child('role').val() == 'editor' || newData.child('role').val() == 'lapangan') && newData.child('name').isString() && newData.child('name').val().length <= 60 && (newData.child('at').val() == now || newData.child('at').val() == data.child('at').val()) && ${W}.child('projects').child($project).exists() && (!newData.child('status').exists() || newData.child('status').val() == 'approved' || newData.child('status').val() == 'rejected')`,
               },
             },
           },

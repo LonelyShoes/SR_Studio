@@ -40,6 +40,8 @@ import { ProjectAccessModal } from './ProjectAccessModal';
 import { BackupModal } from './BackupModal';
 import { PriceListManagerModal } from '../pricelist/PriceListManagerModal';
 import { CompanyProfileModal } from '../document/CompanyProfileModal';
+import { useAccessRequests } from '../../hooks/useAccessRequests';
+import { getAccess } from '../../context/cloudStore';
 import { ImportRabModal } from '../boq/ImportRabModal';
 import { ROLE_LABELS } from '../../services/cloud/identity';
 import { formatRp } from '../../utils/formatters';
@@ -64,7 +66,7 @@ const formatDateTime = (iso) =>
     ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     : '-';
 
-function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompare, onOpen, onRevisions, onDuplicate, onExport, onDelete, onToggleCompare, onAccess, onCopyLink, exporting }) {
+function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompare, onOpen, onRevisions, onDuplicate, onExport, onDelete, onToggleCompare, onAccess, onCopyLink, onRequestAccess, requestStatus, exporting }) {
   const isDraft = project.status === 'draft';
   const role = project.myRole || 'viewer';
   const badge = ROLE_BADGE[role] || ROLE_BADGE.viewer;
@@ -276,6 +278,18 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
           </button>
         </div>
       </div>
+      {!isMaster && !isDraft && !canEditProject && onRequestAccess && (
+        <div className="mt-3 pt-3 border-t border-paper-200 flex items-center justify-between gap-2 text-[11px]">
+          <span className="text-paper-600">{role === 'lapangan' ? 'Perlu menyunting RAB?' : 'Perlu menyunting proyek ini?'}</span>
+          {requestStatus === 'pending' ? (
+            <span className="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold">Menunggu persetujuan</span>
+          ) : (
+            <button type="button" onClick={onRequestAccess} className="px-2.5 py-1 rounded-lg bg-blueprint-700 text-white font-bold hover:bg-blueprint-800" aria-label={`Minta akses Editor untuk ${project.name}`}>
+              Minta akses Editor
+            </button>
+          )}
+        </div>
+      )}
     </article>
   );
 }
@@ -359,7 +373,21 @@ export function LibraryView() {
     purgeTrashedProject,
     showToast,
     copyProjectLink,
+    authUser,
+    displayName,
   } = useBoQ();
+  // Permintaan akses Editor satu ketukan (anggota non-Master).
+  const { own: ownRequests } = useAccessRequests({ uid: authUser?.uid || null, isMaster: false, enabled: Boolean(sessionRole) && !isMaster });
+  const requestStatusOf = (projectId) => ownRequests.find((request) => request.projectId === projectId)?.status || null;
+  const requestAccess = async (project) => {
+    try {
+      const access = await getAccess();
+      await access.requestProjectAccess({ uid: authUser.uid, email: authUser.email || '', name: displayName, projectId: project.id, projectName: project.name, role: 'editor' });
+      showToast(`Permintaan akses Editor untuk "${project.name}" dikirim ke Master.`, 'success');
+    } catch (error) {
+      showToast(`Gagal mengirim permintaan: ${error?.message || error}`, 'error');
+    }
+  };
 
   const phase = useCloud((snapshot) => snapshot.phase);
   const pending = useCloud((snapshot) => snapshot.pending);
@@ -735,6 +763,8 @@ export function LibraryView() {
               onToggleCompare={() => toggleCompareSelection(project.id)}
               onAccess={() => setAccessProjectId(project.id)}
               onCopyLink={() => copyProjectLink(project.id)}
+              onRequestAccess={() => requestAccess(project)}
+              requestStatus={requestStatusOf(project.id)}
             />
           ))}
         </div>

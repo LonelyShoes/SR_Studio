@@ -33,6 +33,7 @@ const DESCRIBERS = {
   'procurement.receipt': (entry) => `mencatat penerimaan material${entry.detail ? ` (${entry.detail})` : ''} di ${quote(entry.projectName)}`,
   'settings.company': (entry) => `memperbarui kop surat & profil perusahaan${entry.detail ? ` (${entry.detail})` : ''}`,
   'doc.number': (entry) => `menerbitkan nomor ${entry.detail || 'dokumen'}${entry.projectName ? ` untuk ${quote(entry.projectName)}` : ''}`,
+  'access.approve': (entry) => `menyetujui akses ${entry.detail || 'anggota'} di ${quote(entry.projectName)}`,
   'library.import': (entry) => `mengimpor file backup Library${entry.detail ? ` (${entry.detail})` : ''}`,
 };
 

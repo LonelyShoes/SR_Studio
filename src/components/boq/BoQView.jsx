@@ -3,6 +3,7 @@ import { useBoQ, useUndoState } from '../../context/BoQContext';
 import { ChangeHistoryModal } from './ChangeHistoryModal';
 import { AhspPickerModal } from './AhspPickerModal';
 import { AhspEditorModal } from './AhspEditorModal';
+import { ImportRabModal } from './ImportRabModal';
 import { computeAnalysis } from '../../utils/ahsp';
 import { ApplyPriceListModal } from '../pricelist/ApplyPriceListModal';
 import { PriceListManagerModal } from '../pricelist/PriceListManagerModal';
@@ -46,6 +47,7 @@ import {
   Undo2,
   Redo2,
   Calculator,
+  FileUp,
 } from 'lucide-react';
 import { formatRp, formatNumber, toRoman, parseNum } from '../../utils/formatters';
 import { exportBoQToExcel } from '../../utils/exportExcel';
@@ -252,6 +254,8 @@ export function BoQView() {
 
   // Daftar harga: null | 'apply' (pilih/terapkan ke proyek) | 'manage' (kelola daftar)
   const [priceListModal, setPriceListModal] = useState(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const closeImport = useCallback(() => setImportOpen(false), []);
   const closePriceListModal = useCallback(() => setPriceListModal(null), []);
   const priceListName = state?.project?.priceListName || BUILTIN_PRICE_LIST_NAME;
   const usingBuiltinList = !state?.project?.priceList;
@@ -945,6 +949,17 @@ export function BoQView() {
               Pekerjaan dari AHSP
             </button>
 
+            {/* Impor RAB dari Excel */}
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-paper-50 text-paper-800 border border-paper-300 text-xs font-semibold font-display transition-all"
+              title="Impor RAB dari berkas Excel / CSV (gabung ke RAB ini atau buat proyek baru)"
+            >
+              <FileUp className="w-3.5 h-3.5 text-blueprint-600" />
+              Impor RAB Excel
+            </button>
+
             {/* Tombol Rekap Bahan BOM */}
             <button
               type="button"
@@ -1470,6 +1485,7 @@ export function BoQView() {
         </div>
       </div>
 
+      {importOpen && <ImportRabModal onClose={closeImport} />}
       {priceListModal === 'apply' && <ApplyPriceListModal onClose={closePriceListModal} onManage={() => setPriceListModal('manage')} />}
       {priceListModal === 'manage' && <PriceListManagerModal onClose={closePriceListModal} initialListId={state?.project?.priceList} />}
       {ahspPicker && <AhspPickerModal initialCategory={ahspPicker.category} onClose={closeAhspPicker} onAdded={handleAhspAdded} />}

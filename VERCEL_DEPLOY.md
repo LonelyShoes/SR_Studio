@@ -45,6 +45,21 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.6.0 — 2026-12-22 · Impor RAB dari Excel
+- **Impor RAB Excel/CSV** dari tab BoQ (gabung ke RAB yang sedang dibuka) atau Library (buat proyek baru → draf).
+- Pengurai mengenali kop proyek (Nama Proyek/Kegiatan, Lokasi, Pemilik, Tanggal), baris judul dengan variasi nama kolom
+  ("Uraian/Jenis Pekerjaan", "Sat.", "Vol.", "Harga Satuan (Rp)", "Jumlah Harga"), kategori bernomor romawi/huruf,
+  melewati subtotal/jumlah/PPN/total, membaca angka gaya Indonesia, dan menghitung harga dari jumlah ÷ volume bila perlu.
+  Memilih lembar bernama RAB/Detail/Rincian secara otomatis; lembar "RAB Detail" hasil ekspor aplikasi bisa diimpor balik.
+- Pemetaan: kategori dicocokkan dengan nama, item standar dengan uraian + satuan (volume diisi); sisanya jadi item/kategori
+  kustom. Pratinjau menampilkan subtotal per kategori & laporan (cocok, baru, kategori baru, harga diperbarui/dipertahankan).
+  Opsi menolkan volume item lain & memakai harga dari berkas — harga item standar hanya diubah untuk Master.
+- Satu langkah undo, tercatat di riwayat perubahan.
+- Uji: 199 unit test + uji browser impor 13/13 (ekspor→impor total sama, format lain, peran Editor, HP); daftar harga 20/20,
+  AHSP 20/20, undo/riwayat 31/31, peran 20/20, backup 11/11 tetap lulus.
+
+**Urutan rilis 4.6.0:** cukup deploy aplikasi.
+
 ### 4.5.0 — 2026-12-22 · Daftar harga per daerah & tahun
 - **Daftar harga satuan dasar di cloud** (`priceLists`/`priceListData`): banyak daerah & tahun anggaran. Daftar bawaan
   Kota Semarang TA 2026 tetap tersedia (hanya-baca, bisa diduplikasi). Library → **Daftar Harga** (semua anggota melihat).

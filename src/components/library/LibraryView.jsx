@@ -36,6 +36,7 @@ import { ProjectRevisionModal } from './ProjectRevisionModal';
 import { ProjectAccessModal } from './ProjectAccessModal';
 import { BackupModal } from './BackupModal';
 import { PriceListManagerModal } from '../pricelist/PriceListManagerModal';
+import { ImportRabModal } from '../boq/ImportRabModal';
 import { ROLE_LABELS } from '../../services/cloud/identity';
 import { formatRp } from '../../utils/formatters';
 import { formatRelativeTime, initialsOf } from '../../utils/activity';
@@ -349,6 +350,8 @@ export function LibraryView() {
   const closeBackup = useCallback(() => setBackupOpen(false), []);
   const [priceListsOpen, setPriceListsOpen] = useState(false);
   const closePriceLists = useCallback(() => setPriceListsOpen(false), []);
+  const [importRabOpen, setImportRabOpen] = useState(false);
+  const closeImportRab = useCallback(() => setImportRabOpen(false), []);
 
   const status = describeSyncPhase(phase, pending);
 
@@ -490,6 +493,18 @@ export function LibraryView() {
             <span className="hidden sm:inline">Backup JSON</span>
           </button>
 
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => setImportRabOpen(true)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
+              title="Buat proyek baru dari berkas RAB Excel / CSV"
+              aria-label="Impor RAB Excel"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="hidden sm:inline">Impor RAB Excel</span>
+            </button>
+          )}
           <label
             className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all cursor-pointer"
             title="Impor file backup Library (.json)"
@@ -731,6 +746,7 @@ export function LibraryView() {
 
       {backupOpen && isMaster && <BackupModal onClose={closeBackup} />}
       {priceListsOpen && <PriceListManagerModal onClose={closePriceLists} />}
+      {importRabOpen && <ImportRabModal defaultMode="new" onClose={closeImportRab} onImported={() => setActiveTab('boq')} />}
       {revisionProject && <ProjectRevisionModal project={revisionProject} isOpen onClose={() => setRevisionProjectId(null)} />}
     </div>
   );

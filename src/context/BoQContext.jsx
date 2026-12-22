@@ -30,6 +30,7 @@ import { localStore } from '../services/storage/localStore';
 import { UndoHistory, applyDocPatch, treeOf } from './undoHistory';
 import { describeRecords, revertPatch } from '../services/cloud/changes';
 import { applyPriceListPlan, planPriceListApply, refreshAnalysesFromList } from '../utils/priceList';
+import { mergeRabImport } from '../utils/importRab';
 
 const BoQContext = createContext(null);
 
@@ -526,6 +527,35 @@ export function BoQProvider({ children }) {
     );
   };
 
+  /* ---------------------------------------------------------------- Impor RAB dari Excel */
+
+  /**
+   * Mengimpor RAB hasil `parseRabRows`. `mode`: 'merge' ke RAB yang sedang dibuka, atau 'new' (area kerja
+   * dikosongkan dulu → menjadi draf baru). Harga item standar dari berkas hanya dipakai untuk Master.
+   */
+  const importRab = (parsed, { mode = 'merge', resetVolumes = false, usePrices = true } = {}) => {
+    const run = () => {
+      if (mode === 'new') {
+        engine.closeDoc({ reset: true });
+        setActiveDocId(null);
+      }
+      mutate((prev) => {
+        const { state: next } = mergeRabImport(prev, parsed, {
+          resetVolumes: mode === 'merge' && resetVolumes,
+          usePrices,
+          canEditStandardPrices: isMaster,
+        });
+        if (mode !== 'new') return next;
+        const info = {};
+        for (const field of ['name', 'location', 'client', 'date']) if (parsed.project?.[field]) info[field] = parsed.project[field];
+        return { ...next, project: { ...next.project, ...info } };
+      });
+    };
+    return mode === 'new'
+      ? requireEditAccess(run, { create: true, label: 'membuat proyek dari berkas Excel' })
+      : requireEditAccess(run, { label: 'mengimpor RAB dari Excel' });
+  };
+
   /* ---------------------------------------------------------------- Undo / redo & riwayat */
 
   const canEditRef = useRef(canEdit);
@@ -942,6 +972,7 @@ export function BoQProvider({ children }) {
     addAhspItem,
     updateItemAnalysis,
     applyPriceList,
+    importRab,
     undo,
     redo,
     undoHistory,

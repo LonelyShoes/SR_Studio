@@ -97,6 +97,13 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.6.0 (impor RAB dari Excel) — urutan
+
+Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi. Impor memakai pustaka `xlsx` yang sudah
+ada (peringatan keamanan → rencana nomor 22); impor sebaiknya dari berkas yang dipercaya.
+
+**Rollback 4.6.0:** deploy ulang `e37eacf` (4.5.0).
+
 ## Rilis 4.5.0 (daftar harga per daerah & tahun) — urutan
 
 Rilis ini **menambah Security Rules** untuk `priceLists` dan `priceListData` (dibaca semua anggota, ditulis Master).

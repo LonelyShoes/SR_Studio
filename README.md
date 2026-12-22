@@ -17,7 +17,7 @@ pengguna tanpa tombol sinkron.
 | Kalkulator | Pondasi, beton, pembesian (cutting stock 12 m), atap & rangka baja ringan, dinding, lantai, plafond, kusen, MEP, sanitasi, infrastruktur |
 | Kurva S | Jadwal per kategori, bobot mingguan, progres aktual vs rencana — tersimpan **per proyek** |
 | Library | Arsip proyek di cloud, riwayat versi + rollback, komparasi dua proyek, duplikasi, Sampah (pulihkan 30 hari), backup workspace otomatis harian (Master) dengan pemulihan per proyek |
-| Dokumen | Cetak SPH/RAB resmi, jadwal, BOM material, ekspor Excel multi-sheet berumus |
+| Dokumen | Cetak SPH/RAB resmi, jadwal, BOM material, ekspor Excel multi-sheet berumus, **impor RAB dari Excel/CSV** (gabung ke RAB terbuka atau jadi proyek baru; ekspor aplikasi bisa diimpor balik) |
 | Realtime | Edit bersama per-field, indikator siapa yang online & membuka proyek apa, log aktivitas |
 | Offline | PWA: aplikasi & Library tetap terbuka tanpa internet; perubahan terkirim saat tersambung lagi |
 

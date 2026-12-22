@@ -246,6 +246,9 @@ export function BoQView() {
     redo,
     totals,
     remoteRows,
+    focusTarget,
+    clearFocusTarget,
+    isDocLoading,
   } = useBoQ();
 
   // "Sedang diedit oleh…": baris yang difokuskan diumumkan lewat presence; baris yang difokuskan orang lain ditandai.
@@ -325,6 +328,37 @@ export function BoQView() {
 
   // Per category search state: key = catId, value = query
   const [catSearch, setCatSearch] = useState({});
+  // Baris tujuan dari pencarian global: saring yang menyembunyikannya dibersihkan, kategori dibuka, baris disorot.
+  const [flashRow, setFlashRow] = useState(null);
+  useEffect(() => {
+    if (!focusTarget || focusTarget.projectId !== activeLibraryId || isDocLoading) return;
+    const category = (state?.categories || []).find((cat) => cat.id === focusTarget.catId);
+    const item = category?.items?.find((entry) => entry.key === focusTarget.itemKey);
+    if (!category || !item) return;
+    setGlobalSearch('');
+    setCatSearch((current) => ({ ...current, [category.id]: '' }));
+    if ((Number(item.volume) || 0) <= 0) setOnlyFilled(false);
+    if (!category.expanded) toggleCategoryExpand(category.id);
+    setFlashRow(`${category.id}/${item.key}`);
+    clearFocusTarget();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusTarget, activeLibraryId, isDocLoading, state?.categories]);
+  useEffect(() => {
+    if (!flashRow) return undefined;
+    // Baris baru ada setelah kategori terbuka & saringan bersih dirender → cari beberapa kali, gulir sekali.
+    let tries = 0;
+    const seek = setInterval(() => {
+      const row = document.querySelector(`tr[data-row-key="${CSS.escape(flashRow)}"]`);
+      tries += 1;
+      if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (row || tries >= 20) clearInterval(seek);
+    }, 100);
+    const timer = setTimeout(() => setFlashRow(null), 3500);
+    return () => {
+      clearInterval(seek);
+      clearTimeout(timer);
+    };
+  }, [flashRow]);
 
   // Per category inline new item state: key = catId, value = text
   const [catNewItemText, setCatNewItemText] = useState({});
@@ -1219,8 +1253,9 @@ export function BoQView() {
                                 key={it.key}
                                 data-row-key={rowKey}
                                 className={`transition-colors hover:bg-blueprint-50/50 ${
-                                  remote ? 'bg-amber-100/70' : isFilled ? 'bg-emerald-50/60 font-medium' : ''
+                                  flashRow === rowKey ? 'bg-amber-100 ring-2 ring-inset ring-amber-400' : remote ? 'bg-amber-100/70' : isFilled ? 'bg-emerald-50/60 font-medium' : ''
                                 }`}
+                                aria-current={flashRow === rowKey ? 'true' : undefined}
                                 style={editors ? { boxShadow: `inset 3px 0 0 ${editors[0].color}` } : undefined}
                               >
                                 {/* No */}

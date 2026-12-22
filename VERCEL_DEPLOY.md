@@ -45,6 +45,19 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.15.0 — 2026-12-23 · Pencarian lintas proyek & item
+- **Pencarian global** (Ctrl/⌘+K atau tombol *Cari proyek & item*): modul, proyek (nama, klien, lokasi), dan **item
+  pekerjaan di semua proyek** — semua kata harus cocok (tanpa membedakan huruf besar/aksen), awal kata diprioritaskan.
+- Hasil item menampilkan proyek, kategori, kode, volume, dan nilai; bawaan hanya item yang sudah diisi (opsi *termasuk item
+  belum diisi* untuk template). Navigasi ↑/↓ + Enter.
+- Memilih item: proyek dibuka di tab RAB, saringan yang menyembunyikan baris dibersihkan, kategori dibuka, baris digulir
+  ke tengah layar & disorot. Peninjau: proyek dibuka untuk ditinjau dengan keterangan item.
+- Uji: 261 unit test + uji browser pencarian 11/11; kolaborasi 11/11, permintaan akses 16/16, tautan 15/15, dokumen 21/21,
+  pengadaan 18/18, laporan 24/24, Kurva S lanjutan 13/13, komponen biaya 13/13, impor 13/13, daftar harga 20/20,
+  AHSP 20/20, undo/riwayat 31/31, peran 20/20, backup 11/11.
+
+**Urutan rilis 4.15.0:** cukup deploy aplikasi.
+
 ### 4.14.0 — 2026-12-22 · "Sedang diedit oleh…" & notifikasi perubahan
 - **Penanda per baris RAB**: baris yang sedang difokuskan anggota lain di proyek yang sama menampilkan inisialnya dan garis
   warna di tepi kiri (warna tetap per orang). Fokus sendiri diumumkan otomatis saat mengetik di baris, dihapus saat keluar.

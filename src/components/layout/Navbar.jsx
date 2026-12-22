@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useBoQ } from '../../context/BoQContext';
 import { NotificationBell } from './NotificationBell';
+import { GlobalSearch } from './GlobalSearch';
 import {
   FileSpreadsheet,
   Layers,
@@ -32,7 +33,6 @@ import {
   Menu,
   Search,
   SlidersHorizontal,
-  ChevronRight,
   Package,
   PackageCheck,
   Lock,
@@ -110,7 +110,6 @@ export function Navbar() {
   const [moduleDrawerOpen, setModuleDrawerOpen] = useState(false);
   const [moduleFilter, setModuleFilter] = useState('all');
   const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const moduleListRef = useRef(null);
 
   useEffect(() => {
@@ -382,12 +381,6 @@ export function Navbar() {
     }
   ];
 
-  // Modul yang difilter untuk Command Palette
-  const filteredSearchItems = navItems.filter(item => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return true;
-    return item.label.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-  });
 
   return (
     <header className="sticky top-0 z-40 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 backdrop-blur-lg border-b border-slate-800/80 shadow-2xl text-white no-print">
@@ -871,7 +864,7 @@ export function Navbar() {
               title="Cari Cepat Modul (Shortcut: Ctrl + K)"
             >
               <Search className="w-3.5 h-3.5 text-slate-400" />
-              <span className="hidden xl:inline text-[11px] font-sans">Cari Modul...</span>
+              <span className="hidden xl:inline text-[11px] font-sans">Cari proyek & item...</span>
               <kbd className="hidden sm:inline-block px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700 text-[9.5px] text-slate-400 font-mono">
                 ⌘K
               </kbd>
@@ -896,82 +889,15 @@ export function Navbar() {
 
       </div>
 
-      {/* ==================== COMMAND PALETTE / QUICK SEARCH MODAL (CTRL + K) ==================== */}
-      {searchModalOpen && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-50 overflow-y-auto flex items-start justify-center pt-12 sm:pt-20 p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
-          <div className="relative w-full max-w-lg bg-slate-900 rounded-3xl border border-slate-700 shadow-2xl overflow-hidden animate-scaleUp max-h-[85vh] flex flex-col my-auto sm:my-0">
-
-            {/* Search Input */}
-            <div className="p-3.5 border-b border-slate-800 flex items-center gap-3">
-              <Search className="w-4 h-4 text-amber-400 shrink-0" />
-              <input
-                type="text"
-                autoFocus
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Ketik nama modul (misal: Atap, Pondasi, BoQ, Paving)..."
-                className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none font-sans"
-              />
-              <button
-                type="button"
-                onClick={() => setSearchModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-white rounded-lg"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Results */}
-            <div className="p-2 max-h-80 overflow-y-auto custom-scrollbar space-y-1">
-              {filteredSearchItems.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-500 italic">
-                  Tidak ada modul yang cocok dengan &ldquo;{searchQuery}&rdquo;.
-                </p>
-              ) : (
-                filteredSearchItems.map(item => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
-                  const isLocked = isTabLockedForClient(item.id);
-
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSelectTab(item.id)}
-                      className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all ${
-                        isActive
-                          ? 'bg-blue-600 text-white font-bold'
-                          : 'hover:bg-slate-800 text-slate-200'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={`p-1.5 rounded-lg ${isActive ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'}`}>
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <p className="text-xs font-bold">{item.label}</p>
-                            {isLocked && <Lock className="w-3 h-3 text-amber-400 shrink-0" />}
-                          </div>
-                          <p className={`text-[10.5px] ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>{item.desc}</p>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-3.5 h-3.5 opacity-50" />
-                    </button>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Footer Tip */}
-            <div className="px-4 py-2 bg-slate-950 border-t border-slate-800 text-[10.5px] text-slate-500 flex justify-between font-mono">
-              <span>Tekan Esc untuk menutup</span>
-              <span>15 Modul Tersedia</span>
-            </div>
-
-          </div>
-        </div>,
-        document.body
+      {/* ==================== PENCARIAN GLOBAL (CTRL/⌘ + K): modul, proyek, item lintas proyek ==================== */}
+      {searchModalOpen && (
+        <GlobalSearch
+          navItems={navItems}
+          activeTab={activeTab}
+          isTabLocked={isTabLockedForClient}
+          onSelectTab={handleSelectTab}
+          onClose={() => setSearchModalOpen(false)}
+        />
       )}
 
       {/* ==================== MODULE CATALOG MODAL (CENTERED & FILTERABLE VIA PORTAL) ==================== */}

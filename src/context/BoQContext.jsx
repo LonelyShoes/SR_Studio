@@ -910,6 +910,22 @@ export function BoQProvider({ children }) {
     return () => clearTimeout(timer);
   }, [remoteRows]);
 
+  /**
+   * Hasil pencarian global → buka proyeknya, tab RAB (bila boleh menyunting), lalu BoQView menyorot baris itu.
+   * @param {{ projectId: string, catId: string, itemKey: string, label?: string }} target
+   */
+  const [focusTarget, setFocusTarget] = useState(null);
+  const goToItem = (target) => {
+    if (target.projectId !== activeDocId) loadFromLibrary(target.projectId, { quiet: true });
+    if (canEditRole(roleFor(target.projectId))) {
+      setActiveTabState('boq');
+      setFocusTarget({ ...target, nonce: Date.now() });
+    } else {
+      showToast(`"${target.label || 'Item'}" ada di RAB proyek ini — tab RAB khusus Editor, proyek dibuka untuk ditinjau.`, 'info');
+    }
+  };
+  const clearFocusTarget = useCallback(() => setFocusTarget(null), []);
+
   /** Salin tautan proyek (dan tab) ke papan klip. */
   const copyProjectLink = async (projectId = activeDocId, tab) => {
     const url = shareUrl(window.location, { projectId, tab });
@@ -1039,6 +1055,9 @@ export function BoQProvider({ children }) {
     activeLibraryId: activeDocId,
     copyProjectLink,
     remoteRows,
+    goToItem,
+    focusTarget,
+    clearFocusTarget,
     projectRoute: buildRoute({ projectId: activeDocId, tab: activeTab }),
     activeProject,
     isDocLoading,

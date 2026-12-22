@@ -6,6 +6,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as XLSX from 'xlsx';
+import * as nodeFs from 'node:fs';
+// xlsx 0.20 (ESM): penulisan berkas di Node butuh modul fs yang didaftarkan.
+XLSX.set_fs(nodeFs);
 import { HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
 
 process.on('uncaughtException', (error) => {

@@ -127,6 +127,7 @@ npm run check      # lint (0 peringatan) + test + build
 | --- | --- |
 | `npm run dev` / `build` / `preview` | Server dev · build produksi ke `dist/` · pratinjau build |
 | `npm run lint` · `npm test` | ESLint (`--max-warnings 0`) · Vitest |
+| `npm run test:e2e` | Uji browser: build harness (tanpa Firebase) + 16 suite di `e2e/` (bawaan Microsoft Edge; `E2E_CHANNEL=chrome`). Lihat [`e2e/README.md`](./e2e/README.md) |
 | `npm run package` | Membuat `sr-studio-vercel-dist.zip` dari `dist/` (deploy drag & drop) |
 | `npm run rules:build` | Menghasilkan `database.rules.json` dari `rulesSpec.js` (tidak menghubungi Firebase) |
 | `npm run verify:cloud` | Verifikasi **baca-saja** data versi lama vs realtime v3. Butuh `SR_EMAIL`/`SR_PASSWORD` akun Master setelah aturan baru aktif |
@@ -150,7 +151,14 @@ src/
 Logika sinkronisasi tidak bergantung pada React maupun Firebase secara langsung (lewat antarmuka *driver*),
 sehingga diuji dengan driver memori yang mensimulasikan banyak perangkat, offline, dan penolakan server.
 
+### CI
+
+`.github/workflows/ci.yml` berjalan di setiap push & pull request: `npm run check` (lint + unit test termasuk Security
+Rules + build), lalu seluruh uji browser (`npm run test:e2e` dengan Google Chrome runner). Artefak (tangkapan layar,
+unduhan) diunggah bila gagal.
+
 ## Deploy
 
 Lihat [`DEPLOY.md`](./DEPLOY.md) (semua platform) dan [`VERCEL_DEPLOY.md`](./VERCEL_DEPLOY.md) (Vercel + changelog).
-Ringkasnya: isi `VITE_FIREBASE_API_KEY`, lalu `vercel --prod` dari folder proyek (atau `git push` bila repositori sudah dihubungkan ke Vercel). Untuk 4.0.0 ikuti urutan aktivasi login di `DEPLOY.md`.
+Ringkasnya: isi `VITE_FIREBASE_API_KEY`, lalu `vercel --prod` dari folder proyek, atau — setelah repositori dihubungkan ke
+Vercel (lihat DEPLOY.md, "Menghubungkan Git") — cukup `git push` ke `main` (produksi) dan branch lain (preview). Untuk 4.0.0 ikuti urutan aktivasi login di `DEPLOY.md`.

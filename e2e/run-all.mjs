@@ -47,8 +47,18 @@ if (build) {
     env: { ...process.env, VITE_E2E_HARNESS: '1' },
     stdio: 'inherit',
   });
-  if (result.status !== 0) process.exit(result.status || 1);
+  if (result.status !== 0) {
+    annotate('e2e: build harness gagal', [`status ${result.status}`]);
+    process.exit(result.status || 1);
+  }
 }
+
+// Di GitHub Actions, kegagalan juga dikirim sebagai anotasi (terlihat di ringkasan run & API publik).
+const annotate = (title, lines) => {
+  if (!process.env.GITHUB_ACTIONS) return;
+  const message = lines.slice(0, 12).join('\n').replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  console.log(`::error title=${title}::${message}`);
+};
 
 const summary = [];
 for (const name of suites) {
@@ -60,7 +70,11 @@ for (const name of suites) {
   const ok = result.status === 0 && failed.length === 0;
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   console.log(`${ok ? '✓' : '✗'} ${name.padEnd(18)} ${lines.length - failed.length}/${lines.length} cek · ${seconds} dtk`);
-  if (!ok) console.log(failed.length ? failed.map((line) => `    ${line}`).join('\n') : output.split('\n').slice(-25).map((line) => `    ${line}`).join('\n'));
+  if (!ok) {
+    const detail = failed.length ? failed : output.split('\n').filter(Boolean).slice(-25);
+    console.log(detail.map((line) => `    ${line}`).join('\n'));
+    annotate(`e2e: ${name}`, detail.map((line) => line.slice(0, 400)));
+  }
   summary.push({ name, ok, checks: lines.length });
 }
 

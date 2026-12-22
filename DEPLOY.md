@@ -299,8 +299,17 @@ Backup otomatis di aplikasi tersimpan di database yang sama. Untuk salinan terpi
 vercel --prod
 ```
 
-**Lewat Git:** hubungkan repositori di dashboard Vercel (*Add New → Project → Import*). Semua pengaturan build
-dibaca dari `vercel.json`; setelah itu setiap `git push` ke `main` otomatis ter-deploy.
+**Lewat Git (otomatis + preview per branch) — "Menghubungkan Git":**
+
+1. Sekali saja, di akun Vercel: *Account Settings → Authentication → Login Connections → Connect GitHub* (izinkan akses
+   ke repositori `LonelyShoes/SR_Studio`). Tanpa koneksi ini CLI menolak dengan pesan "add a Login Connection".
+2. Dari folder proyek: `vercel git connect https://github.com/LonelyShoes/SR_Studio.git --yes`
+   (atau dashboard: proyek `sr-studio` → *Settings → Git → Connect Git Repository*).
+3. Selesai: `git push` ke `main` = deploy produksi; push branch lain = **URL preview** sendiri. Variabel
+   `VITE_FIREBASE_API_KEY` sudah tersedia untuk Production **dan Preview**.
+
+Catatan urutan: bila rilis mengubah Security Rules, **publish aturan dulu** baru push ke `main` (push langsung men-deploy).
+CI (`.github/workflows/ci.yml`) menguji setiap push; periksa tab *Actions* sebelum/sesudah merge.
 
 **Drag & drop:** `npm run build && npm run package` (dengan `.env.local` berisi `VITE_FIREBASE_API_KEY`), lalu unggah
 folder `dist/` atau `sr-studio-vercel-dist.zip` di dashboard Vercel.

@@ -17,7 +17,9 @@ import {
  */
 export function StructuralCrossSectionVisualizer({
   type = 'balok', // 'balok' | 'sloof' | 'kolom' | 'pelat' | 'footplat' | 'batukali'
-  params = {}
+  params = {},
+  // Di dalam StructurePreview tampilan 3D sungguhan sudah ada; isometrik semu ini disembunyikan.
+  hideIso = false,
 }) {
   // Mode tampilan: '2d' | '3d' | 'top' (khusus footplat)
   const [viewMode, setViewMode] = useState('2d');
@@ -129,7 +131,7 @@ export function StructuralCrossSectionVisualizer({
               </button>
             )}
 
-            {type !== 'pelat' && type !== 'batukali' && (
+            {!hideIso && type !== 'pelat' && type !== 'batukali' && (
               <button
                 type="button"
                 onClick={() => setViewMode('3d')}

@@ -45,6 +45,21 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.19.0 — 2026-12-23 · Pratinjau struktur 3D interaktif
+- **Pratinjau 3D** di kalkulator pondasi (batu kali, footplat, bore pile), cor beton (sloof, balok, kolom, pelat, tangga),
+  tulangan besi (rangka + stek), atap standar, dan tab baru **3D Rangka Atap** di studio kuda-kuda. Model mengikuti isian
+  secara langsung dan memakai rumus yang sama dengan kalkulatornya (mis. 27 begel untuk sloof 4 m @15 cm, anyaman footplat
+  2 lapis, 30 lilitan spiral bore pile 6 m @20 cm, 11 kuda-kuda @1,2 m).
+- Interaksi: seret untuk memutar, scroll/cubit untuk zoom, klik kanan/Shift untuk menggeser, tombol Isometri/Depan/Samping/
+  Atas, beton padat/tembus/sembunyi, lapisan (tulangan, bekisting, tanah, rangka, penutup atap, konteks), **potong
+  penampang**, label dimensi, info tiap bagian saat disorot/diketuk. Di HP geser vertikal tetap menggulir halaman.
+- Gambar 2D lama tetap ada di tab **Gambar 2D** (isometrik semu yang jumlah begelnya tidak sesuai disembunyikan); tanpa
+  WebGL otomatis kembali ke 2D. three.js dimuat malas (~157 kB gzip), bundel awal tidak bertambah.
+- Perbaikan: pilihan "Dinding Ganda/Bersama" tidak lagi melebarkan halaman kalkulator di HP.
+- Uji: 349 unit test + 19 suite uji browser (315 cek).
+
+**Urutan rilis 4.19.0:** cukup deploy aplikasi.
+
 ### 4.18.1 — 2026-12-23 · Seluruh kalkulator jadi fungsi murni teruji
 - Perhitungan **atap**, **studio kuda-kuda** (geometri rangka Fink/Howe/Pratt/King/Queen/Monopitch, C75, reng, nok,
   lisplang, talang, sekrup) dan **MEP & sanitasi** (kabel per sirkuit, rekap elektrikal, pipa & saniter) kini fungsi

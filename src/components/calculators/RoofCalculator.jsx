@@ -12,6 +12,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { RoofTrussStudio } from './RoofTrussStudio';
+import { StructurePreview } from '../structure3d/StructurePreview';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 
 export function RoofCalculator() {
@@ -768,6 +769,12 @@ checked={sendSekrup}
 
         {/* Right Column: Visual Blueprint & Geometrical Summary (5 cols) */}
         <div className="lg:col-span-5 space-y-6">
+
+          {/* Pratinjau 3D atap: bentuk, kemiringan, tritisan, penutup, nok, lisplang */}
+          <StructurePreview
+            type="roof"
+            params={{ lVal, wVal, oVal, pVal, roofType, coveringType, calc, units: clusterApplyMode === 'multiplied' ? Math.max(1, clusterUnits || 1) : 1 }}
+          />
           
           {/* Blueprint SVG Card */}
           <div className="bg-slate-900 rounded-3xl p-5 border border-slate-800 text-white shadow-xl relative overflow-hidden">

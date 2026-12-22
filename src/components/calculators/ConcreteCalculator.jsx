@@ -4,7 +4,7 @@ import { CONCRETE_MIX } from '../../data/calculatorConstants';
 import { formatNumber } from '../../utils/formatters';
 import { concreteBoqItems, concreteElement, concreteTotals } from '../../utils/calc/concrete';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
-import { StructuralCrossSectionVisualizer } from '../common/StructuralCrossSectionVisualizer';
+import { StructurePreview } from '../structure3d/StructurePreview';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import {
   ArrowLeft,
@@ -278,24 +278,40 @@ export function ConcreteCalculator() {
           ))}
         </div>
 
-        {/* Visualisasi Isometrik & Penampang Melintang CAD Interaktif */}
-        {currentType !== 'volume' && currentType !== 'tangga' && (
+        {/* Pratinjau struktur: model 3D interaktif (putar, potong, info bagian) + gambar kerja 2D */}
+        {currentType !== 'volume' && (
           <div className="pt-3 border-t border-paper-200 mb-4 animate-fadeIn">
-            <StructuralCrossSectionVisualizer
+            <StructurePreview
               type={currentType}
-              params={{
-                width: currentType === 'kolom' ? inKolomLebar : inLebar,
-                height: currentType === 'kolom' ? inKolomTebal : currentType === 'pelat' ? inPelatTebal : inTinggi,
-                length: currentType === 'kolom' ? inKolomTinggi : currentType === 'pelat' ? inPelatPanjang : inPanjang,
-                cover: currentType === 'kolom' ? 3.0 : 2.5,
-                metode: inPelatMetode
-              }}
+              params={
+                currentType === 'kolom'
+                  ? { width: inKolomLebar, depth: inKolomTebal, height: inKolomTinggi }
+                  : currentType === 'pelat'
+                    ? { length: inPelatPanjang, width: inPelatLebar, thick: inPelatTebal, method: inPelatMetode }
+                    : currentType === 'tangga'
+                      ? { height: inTanggaTinggi, width: inTanggaLebar, thick: inTanggaTebalPelat, landing: inTanggaBordesArea }
+                      : { length: inPanjang, width: inLebar, height: inTinggi }
+              }
+              twoD={
+                currentType === 'tangga'
+                  ? null
+                  : {
+                      type: currentType,
+                      params: {
+                        width: currentType === 'kolom' ? inKolomLebar : inLebar,
+                        height: currentType === 'kolom' ? inKolomTebal : currentType === 'pelat' ? inPelatTebal : inTinggi,
+                        length: currentType === 'kolom' ? inKolomTinggi : currentType === 'pelat' ? inPelatPanjang : inPanjang,
+                        cover: currentType === 'kolom' ? 3.0 : 2.5,
+                        metode: inPelatMetode,
+                      },
+                    }
+              }
             />
           </div>
         )}
 
         {/* Form Inputs */}
-        <form onSubmit={handleAddElement} className={currentType === 'volume' || currentType === 'tangga' ? "pt-3 border-t border-paper-200" : ""}>
+        <form onSubmit={handleAddElement} className={currentType === 'volume' ? "pt-3 border-t border-paper-200" : ""}>
 
           {/* A. Sloof & Balok */}
           {(currentType === 'sloof' || currentType === 'balok') && (

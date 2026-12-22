@@ -97,6 +97,20 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.19.0 (pratinjau struktur 3D interaktif) — urutan
+
+Tidak ada perubahan Security Rules maupun data. Cukup `npm run check` lalu deploy aplikasi.
+
+- Dependensi baru: `three` 0.188 (MIT). Dimuat malas dalam chunk `Viewer3D-*.js` (~610 kB, ~157 kB gzip) hanya saat
+  kalkulator struktur dibuka; bundel awal tidak bertambah. Tanpa `eval`/`new Function` → aman dengan CSP yang ada.
+- Model 3D murni di `src/utils/structure3d/model.js` (28 unit test; jumlah besi/begel/spiral/kuda-kuda/reng dibandingkan
+  dengan fungsi kalkulator). Preferensi tab 3D/2D disimpan lokal (`sr_studio_preview_mode_v1`), tidak ikut sinkron.
+- Uji browser `structure3d` (24 cek; Chrome/Edge dijalankan dengan `--use-angle=swiftshader --enable-unsafe-swiftshader`
+  agar WebGL tersedia di runner CI tanpa GPU).
+- Perbaikan tata letak HP: pilihan "Dinding Ganda/Bersama" di semua kalkulator tidak lagi melebarkan halaman.
+
+**Rollback 4.19.0:** deploy ulang `69bbda5` (4.18.1).
+
 ## Rilis 4.18.1 (seluruh kalkulator jadi fungsi murni teruji) — urutan
 
 Tidak ada perubahan Security Rules maupun perilaku. Cukup `npm run check` lalu deploy aplikasi.

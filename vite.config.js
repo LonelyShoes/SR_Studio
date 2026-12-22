@@ -38,8 +38,9 @@ export default defineConfig({
     open: false,
   },
   build: {
-    // xlsx (~430 kB) hanya dimuat saat ekspor Excel, jadi tidak perlu peringatan ukuran untuknya.
-    chunkSizeWarningLimit: 450,
+    // Chunk besar yang dimuat malas: xlsx (~500 kB, saat impor/ekspor Excel) dan pratinjau 3D three.js (~610 kB,
+    // saat kalkulator struktur dibuka). Bundel awal tetap kecil, jadi batas peringatan dinaikkan untuk keduanya.
+    chunkSizeWarningLimit: 650,
     rollupOptions: {
       output: {
         manualChunks: vendorChunk,

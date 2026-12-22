@@ -82,7 +82,7 @@ export function ClusterMultiplierBar({
           <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-slate-400 shrink-0">
             Sistem Dinding:
           </span>
-          <div className="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 shrink-0">
+          <div className="inline-flex flex-wrap max-w-full rounded-xl bg-slate-950 p-1 border border-slate-800">
             <button
               type="button"
               onClick={() => updateClusterTypology('double')}

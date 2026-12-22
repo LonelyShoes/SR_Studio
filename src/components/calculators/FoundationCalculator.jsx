@@ -9,7 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
-import { StructuralCrossSectionVisualizer } from '../common/StructuralCrossSectionVisualizer';
+import { StructurePreview } from '../structure3d/StructurePreview';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import {
   calcEffectiveMultiplier,
@@ -566,16 +566,11 @@ export function FoundationCalculator() {
       {activeSub === 'batukali' && (
         <div className="space-y-6 animate-fadeIn">
           
-          {/* Visualisasi Penampang Potongan CAD Interaktif */}
-          <StructuralCrossSectionVisualizer
+          {/* Pratinjau 3D interaktif (batu, aanstamping, urug, galian sesuai centangan) + gambar potongan 2D */}
+          <StructurePreview
             type="batukali"
-            params={{
-              bkLebarAtas,
-              bkLebarBawah,
-              bkTinggi,
-              bkAanTebal,
-              bkUrugTebal
-            }}
+            params={{ bkLebarAtas, bkLebarBawah, bkTinggi, bkPanjang, bkTAan, bkAanTebal, bkTUrug, bkUrugTebal, bkTGalian, bkGalianDalam, bkGalianLebar }}
+            twoD={{ type: 'batukali', params: { bkLebarAtas, bkLebarBawah, bkTinggi, bkAanTebal, bkUrugTebal } }}
           />
 
           {/* Dimensi */}
@@ -1055,21 +1050,15 @@ export function FoundationCalculator() {
       {activeSub === 'footplat' && (
         <div className="space-y-6 animate-fadeIn">
           
-          {/* Visualisasi Isometrik & Penampang Melintang CAD Interaktif */}
-          <StructuralCrossSectionVisualizer
+          {/* Pratinjau 3D interaktif (anyaman 2 lapis, leher kolom, lantai kerja, urug, galian) + gambar 2D */}
+          <StructurePreview
             type="footplat"
             params={{
-              fpP,
-              fpL,
-              fpT,
-              fpDiaX,
-              fpJarakX,
-              fpDiaY,
-              fpJarakY,
-              fpTLeher,
-              fpLeherLebar,
-              fpLeherTinggi
+              fpP, fpL, fpT, fpDiaX, fpJarakX, fpDiaY, fpJarakY,
+              fpTLeher, fpLeherLebar, fpLeherTebal, fpLeherTinggi, fpLeherDiaUtama, fpLeherJmlUtama, fpLeherDiaSeng, fpLeherJarakSeng,
+              fpTLK, fpLKTebal, fpTUrug, fpUrugTebal, fpTGalian, fpGalianDalam,
             }}
+            twoD={{ type: 'footplat', params: { fpP, fpL, fpT, fpDiaX, fpJarakX, fpDiaY, fpJarakY, fpTLeher, fpLeherLebar, fpLeherTinggi } }}
           />
 
           {/* Input Footplat Form */}
@@ -1564,7 +1553,13 @@ export function FoundationCalculator() {
       {/* ==================== SUB: BOREPILE ==================== */}
       {activeSub === 'borepile' && (
         <div className="space-y-6 animate-fadeIn">
-          
+
+          {/* Pratinjau 3D bore pile: tulangan utama + spiral di dalam tanah */}
+          <StructurePreview
+            type="borepile"
+            params={{ bpDiameter, bpKedalaman, bpJmlUtama, bpDiaUtama, bpPanjangUtama, bpDiaSpiral, bpJarakSpiral }}
+          />
+
           {/* Input Borepile Form */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-4">

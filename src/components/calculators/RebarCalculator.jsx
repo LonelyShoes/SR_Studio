@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
+import { StructurePreview } from '../structure3d/StructurePreview';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 
 /**
@@ -864,6 +865,12 @@ export function RebarCalculator() {
               )}
             </div>
           )}
+
+          {/* Pratinjau rangka 3D: jumlah sengkang & panjang potong memakai rumus yang sama dengan daftar potong */}
+          <StructurePreview
+            type="rebar"
+            params={{ tipeStruktur, panjangElemen, pokokQty, pokokDia, pokokTipe, pokokKait, hasSengkang, sengkangP, sengkangL, sengkangJarak, sengkangDia, sengkangTipe, hasAnchor, anchorFaktorTanam, anchorFaktorLewatan }}
+          />
 
           <button
             type="submit"

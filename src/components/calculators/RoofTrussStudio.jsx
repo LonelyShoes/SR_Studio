@@ -14,6 +14,7 @@ import {
   Layers3,
 } from 'lucide-react';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
+import { StructurePreview } from '../structure3d/StructurePreview';
 
 export function RoofTrussStudio() {
   const { 
@@ -829,8 +830,21 @@ export function RoofTrussStudio() {
             >
               <span>🏠 Tampak Atas 2D (Layout Kuda-Kuda & Talang Air)</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveViewTab('3d')}
+              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-bold ${
+                activeViewTab === '3d'
+                  ? 'bg-amber-400 text-slate-950 shadow-xs'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <span>🧊 3D Rangka Atap</span>
+            </button>
           </div>
 
+          {activeViewTab !== '3d' && (
           <div className="flex items-center gap-3 text-xs font-mono flex-wrap">
             {/* View Mode Toggle: Skala Tetap vs Auto-Fit */}
             <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-[10.5px]">
@@ -890,7 +904,18 @@ export function RoofTrussStudio() {
               )}
             </div>
           </div>
+          )}
         </div>
+
+        {/* ========================================================= */}
+        {/* VIEW 3: 3D RANGKA ATAP (kuda-kuda @ jarak, reng, penutup) */}
+        {/* ========================================================= */}
+        {activeViewTab === '3d' && (
+          <StructurePreview
+            type="roofTruss"
+            params={{ geometry: trussGeometry, takeoff: materialTakeoff, L, O, P, S, trussType, coveringType, talangLoc }}
+          />
+        )}
 
         {/* ========================================================= */}
         {/* VIEW 1: ELEVASI MUKA 2D (ELEVATION VIEW)                  */}

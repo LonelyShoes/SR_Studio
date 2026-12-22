@@ -21,6 +21,10 @@ npm-debug.log*
 # Script uji coba lokal
 scratch/
 
+# Uji browser: build harness & artefak
+/dist-e2e/
+/e2e/.tmp/
+
 # OS / editor
 .DS_Store
 Thumbs.db

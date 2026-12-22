@@ -3,6 +3,7 @@ import { useBoQ, useUndoState } from '../../context/BoQContext';
 import { ChangeHistoryModal } from './ChangeHistoryModal';
 import { AhspPickerModal } from './AhspPickerModal';
 import { AhspEditorModal } from './AhspEditorModal';
+import { computeAnalysis } from '../../utils/ahsp';
 import { PendingQueuePanel } from './PendingQueuePanel';
 import {
   Building,
@@ -1194,17 +1195,31 @@ export function BoQView() {
 
                                 {/* Harga Satuan */}
                                 <td className="py-2 px-3 text-right">
-                                  {it.ahsp ? (
-                                    <button
-                                      type="button"
-                                      onClick={() => setAhspEditor({ catId: cat.id, itemKey: it.key })}
-                                      className="inline-flex items-center justify-end gap-1 w-28 px-2 py-1 text-xs font-mono text-indigo-900 bg-indigo-50/70 hover:bg-indigo-100 rounded border border-indigo-200 transition-colors"
-                                      title="Harga dihitung dari analisa (AHSP) — klik untuk membuka rinciannya"
-                                    >
-                                      <Calculator className="w-3 h-3 text-indigo-500 shrink-0" />
-                                      <span>{formatNumber(it.harga || 0)}</span>
-                                    </button>
-                                  ) : isMaster || it.custom ? (
+                                  {it.ahsp ? (() => {
+                                    // Perangkat versi lama bisa mengubah harga item ini langsung → tandai bila
+                                    // tidak lagi sama dengan hasil analisanya.
+                                    const analyzed = computeAnalysis(it.ahsp).unitPrice;
+                                    const differs = analyzed !== Math.round(Number(it.harga) || 0);
+                                    return (
+                                      <button
+                                        type="button"
+                                        onClick={() => setAhspEditor({ catId: cat.id, itemKey: it.key })}
+                                        className={`inline-flex items-center justify-end gap-1 w-28 px-2 py-1 text-xs font-mono rounded border transition-colors ${
+                                          differs
+                                            ? 'text-amber-900 bg-amber-50 hover:bg-amber-100 border-amber-300'
+                                            : 'text-indigo-900 bg-indigo-50/70 hover:bg-indigo-100 border-indigo-200'
+                                        }`}
+                                        title={
+                                          differs
+                                            ? `Harga berbeda dari hasil analisa (${formatRp(analyzed)}) — buka lalu Simpan untuk menyelaraskan`
+                                            : 'Harga dihitung dari analisa (AHSP) — klik untuk membuka rinciannya'
+                                        }
+                                      >
+                                        <Calculator className={`w-3 h-3 shrink-0 ${differs ? 'text-amber-600' : 'text-indigo-500'}`} />
+                                        <span>{formatNumber(it.harga || 0)}</span>
+                                      </button>
+                                    );
+                                  })() : isMaster || it.custom ? (
                                     <input
                                       type="number"
                                       min="0"

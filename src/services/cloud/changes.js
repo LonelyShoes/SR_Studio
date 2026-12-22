@@ -8,6 +8,7 @@
  */
 
 import { decodeKey, encodeKey } from './keys.js';
+import { AHSP_SOURCE_PREFIX, isAnalysisSource } from '../../utils/ahsp.js';
 import { isPlainObject } from './tree.js';
 
 export const FIELD_LABELS = Object.freeze({
@@ -108,6 +109,12 @@ export function summarizePatch(before, patch) {
   };
   const setField = (record, field, from, to) => {
     if (HIDDEN_FIELDS.has(field)) return;
+    // Analisa AHSP tersimpan di `source` berawalan "AHSP:" → dicatat sebagai field 'ahsp' (JSON tanpa awalan).
+    if (field === 'source' && (isAnalysisSource(from) || isAnalysisSource(to))) {
+      field = 'ahsp';
+      from = isAnalysisSource(from) ? from.slice(AHSP_SOURCE_PREFIX.length) : '';
+      to = isAnalysisSource(to) ? to.slice(AHSP_SOURCE_PREFIX.length) : '';
+    }
     const a = fieldValue(field, from);
     const b = fieldValue(field, to);
     if (a === b) return;
@@ -284,7 +291,14 @@ export function revertPatch(record, current) {
       if (record.op === 'update') {
         if (!exists) return { patch: null, reason: 'Item sudah tidak ada di RAB.' };
         const patch = {};
-        for (const field of Object.keys(record.changes || {})) patch[`${itemPath}/${field}`] = record.changes[field].from;
+        for (const field of Object.keys(record.changes || {})) {
+          if (field === 'ahsp') {
+            const from = record.changes.ahsp.from;
+            patch[`${itemPath}/source`] = from ? AHSP_SOURCE_PREFIX + from : null;
+          } else {
+            patch[`${itemPath}/${field}`] = record.changes[field].from;
+          }
+        }
         return { patch };
       }
       if (record.op === 'add') {

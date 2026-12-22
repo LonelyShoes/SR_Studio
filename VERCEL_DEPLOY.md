@@ -57,8 +57,11 @@ header keamanan & fallback SPA yang sama.
   dari nol. Input desimal menerima koma ("0,025").
 - Terintegrasi: undo/redo, riwayat perubahan (mis. "Koef. Pekerja: 0,75 → 0,9"), rekap bahan & HOK (BOM) diuraikan
   persis dari koefisien, dan lembar Excel **Analisa Harga Satuan** dengan rumus hidup.
-- Uji: 181 unit test (perhitungan, konversi satuan, penyimpanan, riwayat, BOM, Excel) + uji browser AHSP 18/18;
-  uji undo/riwayat 31/31, peran 20/20, backup 11/11 tetap lulus.
+- **Kompatibilitas antarversi:** analisa disimpan di `source` item berawalan `AHSP:` agar tab versi ≤4.3 yang masih terbuka
+  (yang membuang field tak dikenal) tidak menghapusnya; harga yang diubah langsung dari perangkat lama ditandai kuning
+  dan bisa diselaraskan. Field dokumen dari versi mendatang kini dipertahankan & ditulis kembali apa adanya.
+- Uji: 183 unit test (perhitungan, konversi satuan, penyimpanan, simulasi perangkat lama, field masa depan, riwayat,
+  BOM, Excel) + uji browser AHSP 20/20; uji undo/riwayat 31/31, peran 20/20, backup 11/11 tetap lulus.
 
 **Urutan rilis 4.4.0:** cukup deploy aplikasi (tanpa perubahan aturan database).
 

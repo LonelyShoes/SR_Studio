@@ -50,7 +50,7 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
 | Path | Isi |
 | --- | --- |
 | `projects/<id>` | Metadata ringan untuk daftar Library (nama, total, status draf/tersimpan, diperbarui oleh) |
-| `docs/<id>/boq` | Dokumen RAB hidup (proyek, kategori, item, antrian kalkulator). Item beranalisa menyimpan `ahsp` = satu string JSON kanonik (komponen, koefisien, harga dasar, biaya umum %) |
+| `docs/<id>/boq` | Dokumen RAB hidup (proyek, kategori, item, antrian kalkulator). Item beranalisa menyimpan analisanya di `source` = `"AHSP:" + JSON kanonik` (komponen, koefisien, harga dasar, biaya umum %) — field yang dipertahankan perangkat versi lama |
 | `docs/<id>/schedule` · `docs/<id>/calc` | Jadwal Kurva S · isian kalkulator |
 | `revisions/<id>` + `revisionData/<id>` | Indeks riwayat versi + isi snapshot |
 | `itemHistory/<id>/<push>` | Riwayat perubahan per item/kategori/data proyek (siapa, kapan, dari → ke), disimpan 180 hari |

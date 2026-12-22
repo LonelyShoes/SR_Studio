@@ -99,9 +99,14 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 
 ## Rilis 4.4.0 (modul AHSP) — urutan
 
-Tidak ada perubahan Security Rules: analisa tersimpan di field `ahsp` item RAB (di dalam `docs/<id>/boq`) yang sudah
-dijaga aturan 4.3.0. Cukup `npm run check` lalu deploy aplikasi. Perangkat versi lama yang masih terbuka tetap aman:
-mereka mengabaikan field `ahsp` (harga satuan item tetap tersimpan biasa) dan tidak menghapusnya.
+Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.
+
+**Kompatibilitas dengan tab versi lama yang masih terbuka:** perangkat ≤4.3 membuang field item yang tidak dikenalnya
+saat menyinkronkan. Karena itu analisa disimpan di field `source` item dengan awalan `AHSP:` (string JSON kanonik) —
+field yang dipertahankan apa adanya oleh semua versi dan tidak ditampilkan di mana pun. Perangkat lama melihat item AHSP
+sebagai item kustom biasa; bila mereka mengubah harganya langsung, versi baru menandai harga itu (kuning) dan editor
+analisa menawarkan penyelarasan. Mulai 4.4.0 field dokumen yang tidak dikenal juga dipertahankan & ditulis kembali
+(`extra`), sehingga skema versi mendatang aman dari perangkat 4.4.
 
 **Rollback 4.4.0:** deploy ulang `ff4a898` (4.3.0). Item beranalisa tetap tampil sebagai item kustom dengan harga terakhir.
 

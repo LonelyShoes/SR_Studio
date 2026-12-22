@@ -49,7 +49,8 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
   const rawById = useMemo(() => new Map(draft.comps.map((c) => [c.id, c])), [draft]);
   const suggestions = useMemo(() => (search.trim() ? searchCatalog(search, undefined, 8) : []), [search]);
   const live = encodeAnalysis(item?.ahsp);
-  const dirty = encodeAnalysis(draft) !== baseline.current;
+  const priceDiffers = Boolean(item) && result.unitPrice !== Math.round(Number(item.harga) || 0);
+  const dirty = encodeAnalysis(draft) !== baseline.current || priceDiffers;
   const remoteChanged = live !== baseline.current;
 
   if (!item) {
@@ -120,6 +121,12 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
           <p className="flex items-center gap-1.5 text-[11px] text-paper-600 bg-paper-50 border border-paper-200 rounded-lg p-2">
             <Lock className="w-3.5 h-3.5 shrink-0" />
             {canEdit ? 'Analisa item standar tidak dapat disunting.' : 'Hanya melihat — Anda Peninjau di proyek ini.'}
+          </p>
+        )}
+        {priceDiffers && !remoteChanged && (
+          <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">
+            Harga item di RAB ({formatRp(item.harga)}) berbeda dari hasil analisa ini — mungkin diubah langsung dari perangkat
+            versi lama. {editable ? 'Simpan untuk menyelaraskan.' : ''}
           </p>
         )}
         {remoteChanged && (

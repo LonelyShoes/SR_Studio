@@ -229,6 +229,28 @@ export function encodeAnalysis(analysis) {
 
 export const decodeAnalysis = normalizeAnalysis;
 
+/**
+ * Di dokumen cloud analisa disimpan pada field `source` item dengan awalan "AHSP:". Alasannya
+ * kompatibilitas: perangkat versi ≤4.3 membuang field yang tidak dikenalnya saat menyinkronkan, tetapi
+ * selalu mempertahankan `source` apa adanya (dan tidak menampilkannya), sehingga analisa tidak hilang
+ * walau masih ada tab versi lama yang terbuka.
+ */
+export const AHSP_SOURCE_PREFIX = 'AHSP:';
+export const AHSP_SOURCE_LABEL = 'Analisa AHSP';
+
+export const isAnalysisSource = (value) => typeof value === 'string' && value.startsWith(AHSP_SOURCE_PREFIX);
+
+/** Nilai `source` untuk dokumen cloud ('' bila analisa kosong/rusak). */
+export function analysisSource(analysis) {
+  const encoded = encodeAnalysis(analysis);
+  return encoded ? AHSP_SOURCE_PREFIX + encoded : '';
+}
+
+/** Analisa dari nilai `source` dokumen cloud, atau null bila bukan analisa. */
+export function analysisFromSource(value) {
+  return isAnalysisSource(value) ? normalizeAnalysis(value.slice(AHSP_SOURCE_PREFIX.length)) : null;
+}
+
 /* ------------------------------------------------------------------ Perhitungan */
 
 /**

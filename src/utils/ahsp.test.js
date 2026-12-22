@@ -150,7 +150,8 @@ describe('item RAB beranalisa', () => {
     const { state, item } = withAhspItem();
     const doc = tree(state);
     const record = Object.values(doc.cats.tanah_pondasi.items).find((it) => it.uraian === 'Galian tanah pondasi');
-    expect(typeof record.ahsp).toBe('string');
+    expect(record.source.startsWith('AHSP:')).toBe(true);
+    expect(record.ahsp).toBeUndefined();
     const back = docToState(doc, state);
     expect(back.categories.find((c) => c.id === 'tanah_pondasi').items.find((it) => it.key === 'ahsp-1').ahsp).toEqual(item.ahsp);
     const reloaded = normalizeState(JSON.parse(JSON.stringify(state)));
@@ -164,6 +165,7 @@ describe('item RAB beranalisa', () => {
     const patch = diffTree(tree(state), tree(after));
     const [record] = summarizePatch(tree(state), patch);
     expect(Object.keys(record.changes).sort()).toEqual(['ahsp', 'harga', 'hargaDefault']);
+    expect(record.changes.ahsp.from.startsWith('{')).toBe(true); // JSON tanpa awalan "AHSP:"
     expect(describeRecords([record])).toBe('Analisa "Galian tanah pondasi"');
     expect(describeAnalysisChange(record.changes.ahsp.from, record.changes.ahsp.to)).toEqual(['Biaya umum & keuntungan 10% → 15%']);
     const reverted = applyPatch(tree(after), revertPatch(record, tree(after)).patch);
@@ -206,3 +208,50 @@ describe('item RAB beranalisa', () => {
     expect(cell(`G${finalRow}`).v).toBe(124300);
   });
 });
+
+describe('kompatibilitas antarversi dokumen cloud', () => {
+  /** Meniru codec versi ≤4.3: hanya field yang dikenalnya yang bertahan saat dokumen disinkronkan. */
+  const LEGACY_ITEM_FIELDS = ['order', 'uraian', 'satuan', 'harga', 'hargaDefault', 'code', 'source', 'volume', 'custom', 'sharedWallReduced', 'sharedWallPercent', 'originalVolume'];
+  function legacyRoundTrip(doc) {
+    const out = JSON.parse(JSON.stringify(doc));
+    for (const cat of Object.values(out.cats || {})) {
+      for (const [key, item] of Object.entries(cat.items || {})) {
+        cat.items[key] = Object.fromEntries(Object.entries(item).filter(([field]) => LEGACY_ITEM_FIELDS.includes(field)));
+      }
+    }
+    return out;
+  }
+
+  it('analisa AHSP bertahan melewati perangkat versi lama (≤4.3)', () => {
+    const state = ensureOrder(blankState('2026-01-01'));
+    const analysis = createAnalysis(findTemplate('beton.k250'));
+    const withItem = ensureOrder(actions.addAnalysisItem(state, 'struktur', { key: 'k250', uraian: 'Beton K-250', satuan: 'm3', analysis }));
+    const afterLegacy = docToState(legacyRoundTrip(tree(withItem)), withItem);
+    const item = afterLegacy.categories.find((c) => c.id === 'struktur').items.find((it) => it.key === 'k250');
+    expect(item.ahsp).toEqual(analysis);
+    expect(item.source).toBe('Analisa AHSP');
+    expect(tree(afterLegacy)).toEqual(tree(withItem)); // tidak ada patch yang akan terkirim
+  });
+
+  it('field dari versi yang lebih baru dipertahankan & ditulis kembali apa adanya', () => {
+    const base = tree(ensureOrder(blankState('2026-01-01')));
+    const future = JSON.parse(JSON.stringify(base));
+    future.settings = { kurs: 'IDR' };
+    future.project.npwp = '01.234';
+    const catKey = Object.keys(future.cats)[0];
+    future.cats[catKey].warna = 'biru';
+    const itemKey = Object.keys(future.cats[catKey].items)[0];
+    future.cats[catKey].items[itemKey].foto = { a: 'x.jpg' };
+    future.queue = { q1: { order: 0, category: 'struktur', label: 'Semen', satuan: 'sak', jumlah: 2, harga: 1, source: 'Kalkulator', catatan: 'cek' } };
+
+    const state = docToState(future);
+    expect(tree(state)).toEqual(future);
+    // Bertahan juga saat disimpan ke perangkat (localStorage) lalu dimuat & dinormalisasi ulang.
+    const reloaded = normalizeState(JSON.parse(JSON.stringify(state)), { allowEmptyCategories: true });
+    expect(tree(reloaded)).toEqual(future);
+    // Edit biasa tidak menyentuh field asing.
+    const edited = actions.setItemVolume(state, state.categories[0].id, state.categories[0].items[0].key, '3');
+    expect(diffTree(future, tree(edited))).toEqual({ [`cats/${catKey}/items/${itemKey}/volume`]: 3 });
+  });
+});
+

@@ -13,7 +13,7 @@
 import { encodeKey, decodeKey } from './keys.js';
 import { isPlainObject, sanitizeTree } from './tree.js';
 import { calcTotals, normalizeProject, normalizeSchedule, normalizeState, PPN_RATE } from '../../utils/normalize.js';
-import { encodeAnalysis, normalizeAnalysis } from '../../utils/ahsp.js';
+import { AHSP_SOURCE_LABEL, analysisFromSource, analysisSource } from '../../utils/ahsp.js';
 
 export const DOC_VERSION = 1;
 
@@ -30,6 +30,57 @@ function sortedEntries(map) {
     .filter((key) => hasOrder(map[key]))
     .map((key) => [decodeKey(key), map[key]])
     .sort((a, b) => a[1].order - b[1].order || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+/* ------------------------------------------------------------------ Kompatibilitas skema */
+
+/**
+ * Field yang DITULIS versi ini. Field lain pada record cloud berasal dari versi aplikasi yang lebih
+ * baru: disimpan di `extra` dan ditulis kembali apa adanya, sehingga perangkat dengan versi lebih
+ * lama tidak pernah menghapus data skema baru hanya karena belum mengenalnya.
+ */
+const KNOWN = Object.freeze({
+  root: new Set(['v', 'project', 'ppn', 'cats', 'queue']),
+  project: new Set(['name', 'location', 'date', 'client', 'clusterUnits', 'clusterTypology', 'clusterRowUnits', 'buildingAreaPerUnit']),
+  category: new Set(['order', 'name', 'custom', 'items']),
+  item: new Set([
+    'order',
+    'uraian',
+    'satuan',
+    'harga',
+    'hargaDefault',
+    'code',
+    'source',
+    'volume',
+    'custom',
+    'sharedWallReduced',
+    'sharedWallPercent',
+    'originalVolume',
+  ]),
+  queue: new Set(['order', 'category', 'label', 'satuan', 'jumlah', 'harga', 'source']),
+});
+
+/** Field tak dikenal sebuah record cloud (atau undefined bila tidak ada). */
+function extraOf(record, known) {
+  if (!isPlainObject(record)) return undefined;
+  let extra;
+  for (const key of Object.keys(record)) {
+    if (known.has(key)) continue;
+    const value = sanitizeTree(record[key]);
+    if (value === undefined) continue;
+    extra = extra || {};
+    extra[key] = value;
+  }
+  return extra;
+}
+
+/** Menulis kembali field tak dikenal tanpa menimpa field yang ditulis versi ini. */
+function withExtra(record, extra) {
+  if (!isPlainObject(extra)) return record;
+  for (const key of Object.keys(extra)) {
+    if (!(key in record)) record[key] = extra[key];
+  }
+  return record;
 }
 
 /* ------------------------------------------------------------------ BoQ state */
@@ -50,6 +101,7 @@ export function stateToDoc(state) {
   };
   const area = finite(project.buildingAreaPerUnit, 0);
   if (area > 0) doc.project.buildingAreaPerUnit = area;
+  withExtra(doc.project, project.extra);
   if (state?.ppn) doc.ppn = true;
 
   const cats = {};
@@ -75,17 +127,18 @@ export function stateToDoc(state) {
         if (it.sharedWallPercent !== undefined) record.sharedWallPercent = finite(it.sharedWallPercent);
       }
       if (it.originalVolume !== undefined) record.originalVolume = finite(it.originalVolume);
-      // Analisa harga satuan (AHSP): satu string JSON kanonik → perubahan atomik & bisa dibalik utuh.
+      // Analisa harga satuan (AHSP) disimpan di `source` berawalan "AHSP:" — field yang dipertahankan
+      // apa adanya oleh SEMUA versi aplikasi (≤4.3 membuang field yang tidak dikenalnya).
       if (it.ahsp) {
-        const analysis = encodeAnalysis(it.ahsp);
-        if (analysis) record.ahsp = analysis;
+        const encoded = analysisSource(it.ahsp);
+        if (encoded) record.source = encoded;
       }
-      items[encodeKey(it.key)] = record;
+      items[encodeKey(it.key)] = withExtra(record, it.extra);
     });
     const record = { order: finite(cat.order, cIdx), name: text(cat.name) };
     if (cat.custom) record.custom = true;
     if (Object.keys(items).length) record.items = items;
-    cats[encodeKey(cat.id)] = record;
+    cats[encodeKey(cat.id)] = withExtra(record, cat.extra);
   });
   if (Object.keys(cats).length) doc.cats = cats;
 
@@ -101,11 +154,11 @@ export function stateToDoc(state) {
       harga: finite(entry.harga),
     };
     if (entry.source) record.source = text(entry.source);
-    queue[encodeKey(entry.id)] = record;
+    queue[encodeKey(entry.id)] = withExtra(record, entry.extra);
   });
   if (Object.keys(queue).length) doc.queue = queue;
 
-  return doc;
+  return withExtra(doc, state?.docExtra);
 }
 
 /**
@@ -117,38 +170,48 @@ export function docToState(doc, prevState) {
   const source = isPlainObject(doc) ? doc : {};
   const expanded = new Map((prevState?.categories || []).map((cat) => [cat.id, !!cat.expanded]));
 
-  const categories = sortedEntries(source.cats).map(([id, cat]) => ({
-    id,
-    name: text(cat.name) || 'Kategori',
-    custom: !!cat.custom,
-    expanded: expanded.get(id) || false,
-    order: cat.order,
-    items: sortedEntries(cat.items).map(([key, it]) => {
-      const item = {
-        code: text(it.code),
-        uraian: text(it.uraian),
-        satuan: text(it.satuan),
-        hargaDefault: finite(it.hargaDefault),
-        harga: finite(it.harga),
-        source: text(it.source),
-        volume: finite(it.volume),
-        custom: !!it.custom,
-        key,
-        order: it.order,
-        originalVolume: it.originalVolume !== undefined ? finite(it.originalVolume) : undefined,
-        sharedWallReduced: !!it.sharedWallReduced,
-        sharedWallPercent: it.sharedWallPercent !== undefined ? finite(it.sharedWallPercent) : undefined,
-      };
-      const analysis = it.ahsp ? normalizeAnalysis(it.ahsp) : null;
-      if (analysis) item.ahsp = analysis;
-      return item;
-    }),
-  }));
+  const categories = sortedEntries(source.cats).map(([id, cat]) => {
+    const category = {
+      id,
+      name: text(cat.name) || 'Kategori',
+      custom: !!cat.custom,
+      expanded: expanded.get(id) || false,
+      order: cat.order,
+      items: sortedEntries(cat.items).map(([key, it]) => {
+        const item = {
+          code: text(it.code),
+          uraian: text(it.uraian),
+          satuan: text(it.satuan),
+          hargaDefault: finite(it.hargaDefault),
+          harga: finite(it.harga),
+          source: text(it.source),
+          volume: finite(it.volume),
+          custom: !!it.custom,
+          key,
+          order: it.order,
+          originalVolume: it.originalVolume !== undefined ? finite(it.originalVolume) : undefined,
+          sharedWallReduced: !!it.sharedWallReduced,
+          sharedWallPercent: it.sharedWallPercent !== undefined ? finite(it.sharedWallPercent) : undefined,
+        };
+        const analysis = analysisFromSource(it.source);
+        if (analysis) {
+          item.ahsp = analysis;
+          item.source = AHSP_SOURCE_LABEL;
+        }
+        const extra = extraOf(it, KNOWN.item);
+        if (extra) item.extra = extra;
+        return item;
+      }),
+    };
+    const extra = extraOf(cat, KNOWN.category);
+    if (extra) category.extra = extra;
+    return category;
+  });
 
   const pendingQueue = sortedEntries(source.queue).map(([id, entry]) => {
     const amount = finite(entry.jumlah);
     const label = text(entry.label) || 'Material Kalkulator';
-    return {
+    const queued = {
       id,
       category: text(entry.category) || 'struktur',
       label,
@@ -160,11 +223,19 @@ export function docToState(doc, prevState) {
       source: text(entry.source) || 'Kalkulator',
       order: entry.order,
     };
+    const extra = extraOf(entry, KNOWN.queue);
+    if (extra) queued.extra = extra;
+    return queued;
   });
 
   const project = normalizeProject(source.project);
   project.libraryId = prevState?.project?.libraryId || null;
-  return { project, ppn: !!source.ppn, categories, pendingQueue };
+  const projectExtra = extraOf(source.project, KNOWN.project);
+  if (projectExtra) project.extra = projectExtra;
+  const state = { project, ppn: !!source.ppn, categories, pendingQueue };
+  const docExtra = extraOf(source, KNOWN.root);
+  if (docExtra) state.docExtra = docExtra;
+  return state;
 }
 
 /** Bentuk kanonik state untuk perbandingan/penyimpanan (tanpa preferensi tampilan). */

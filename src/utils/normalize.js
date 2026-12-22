@@ -1,6 +1,8 @@
 import { ITEM_DATABASE } from '../data/itemDatabase';
 import { parseNum } from './formatters';
-import { normalizeAnalysis } from './ahsp';
+import { AHSP_SOURCE_LABEL, analysisFromSource, normalizeAnalysis } from './ahsp';
+
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /**
  * Normalisasi & perhitungan murni untuk state RAB/BoQ.
@@ -212,8 +214,12 @@ function normalizeItem(raw, fallbackKey) {
   if (!Number.isFinite(item.harga)) item.harga = 0;
   if (!Number.isFinite(item.volume)) item.volume = 0;
   if (isOrder(raw.order)) item.order = raw.order;
-  const analysis = raw.ahsp ? normalizeAnalysis(raw.ahsp) : null;
-  if (analysis) item.ahsp = analysis;
+  const analysis = (raw.ahsp && normalizeAnalysis(raw.ahsp)) || analysisFromSource(raw.source);
+  if (analysis) {
+    item.ahsp = analysis;
+    if (item.source.startsWith('AHSP:')) item.source = AHSP_SOURCE_LABEL;
+  }
+  if (isRecord(raw.extra)) item.extra = raw.extra;
   return item;
 }
 
@@ -233,6 +239,7 @@ function normalizeQueueItem(raw, index) {
     source: String(raw.source || 'Kalkulator'),
   };
   if (isOrder(raw.order)) entry.order = raw.order;
+  if (isRecord(raw.extra)) entry.extra = raw.extra;
   return entry;
 }
 
@@ -252,6 +259,7 @@ export function normalizeProject(rawProject, today = todayIso()) {
   // Luas bangunan per unit (m²) dipakai untuk biaya/m². Sebelumnya terbuang saat normalisasi.
   const area = parseNum(raw.buildingAreaPerUnit ?? raw.buildingArea);
   if (area > 0) project.buildingAreaPerUnit = area;
+  if (isRecord(raw.extra)) project.extra = raw.extra;
   return project;
 }
 
@@ -290,17 +298,20 @@ export function normalizeState(rawState, options = {}) {
             items,
           };
           if (isOrder(cat.order)) category.order = cat.order;
+          if (isRecord(cat.extra)) category.extra = cat.extra;
           return category;
         })
         .filter(Boolean);
 
   const fallbackToDatabase = categories.length === 0 && !options.allowEmptyCategories;
-  return ensureOrder({
+  const state = {
     project: normalizeProject(rawState.project, today),
     ppn: !!rawState.ppn,
     categories: fallbackToDatabase ? databaseCategories() : categories,
     pendingQueue: asArray(rawState.pendingQueue).map(normalizeQueueItem).filter(Boolean),
-  });
+  };
+  if (isRecord(rawState.docExtra)) state.docExtra = rawState.docExtra;
+  return ensureOrder(state);
 }
 
 export function calcTotals(state) {

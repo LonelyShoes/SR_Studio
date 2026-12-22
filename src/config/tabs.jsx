@@ -6,6 +6,7 @@ export const DashboardView = lazy(() => import('../components/dashboard/Dashboar
 export const BoQView = lazy(() => import('../components/boq/BoQView').then(m => ({ default: m.BoQView })));
 export const ScheduleView = lazy(() => import('../components/schedule/ScheduleView').then(m => ({ default: m.ScheduleView })));
 export const FieldReportsView = lazy(() => import('../components/reports/FieldReportsView').then(m => ({ default: m.FieldReportsView })));
+export const ProcurementView = lazy(() => import('../components/procurement/ProcurementView').then(m => ({ default: m.ProcurementView })));
 export const LibraryView = lazy(() => import('../components/library/LibraryView').then(m => ({ default: m.LibraryView })));
 export const RebarCalculator = lazy(() => import('../components/calculators/RebarCalculator').then(m => ({ default: m.RebarCalculator })));
 export const ConcreteCalculator = lazy(() => import('../components/calculators/ConcreteCalculator').then(m => ({ default: m.ConcreteCalculator })));
@@ -25,6 +26,7 @@ export const TAB_COMPONENTS = {
   boq: BoQView,
   schedule: ScheduleView,
   reports: FieldReportsView,
+  procurement: ProcurementView,
   library: LibraryView,
   rebar: RebarCalculator,
   concrete: ConcreteCalculator,

@@ -33,6 +33,7 @@ import {
   SlidersHorizontal,
   ChevronRight,
   Package,
+  PackageCheck,
   Lock,
   Cloud,
   CloudOff,
@@ -196,6 +197,15 @@ export function Navbar() {
       icon: HardHat,
       activeColor: 'bg-orange-600 text-white shadow-md shadow-orange-900/40 ring-1 ring-orange-400/40',
       hoverColor: 'hover:bg-orange-950/70 hover:text-orange-200'
+    },
+    {
+      id: 'procurement',
+      label: 'Pengadaan',
+      desc: 'Penawaran, Pesanan & Penerimaan Material',
+      group: 'main',
+      icon: PackageCheck,
+      activeColor: 'bg-teal-600 text-white shadow-md shadow-teal-900/40 ring-1 ring-teal-400/40',
+      hoverColor: 'hover:bg-teal-950/70 hover:text-teal-200'
     },
     {
       id: 'library',

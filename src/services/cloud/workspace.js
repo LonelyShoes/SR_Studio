@@ -8,6 +8,7 @@
  *   itemHistory/<id>/<push>  riwayat perubahan per item (lihat history.js)
  *   priceLists/<id> · priceListData/<id>  daftar harga satuan dasar per daerah/tahun (lihat priceLists.js)
  *   fieldReports/<id>/<lap> · fieldPhotos/<id>/<lap>/<foto>  laporan lapangan & fotonya (lihat fieldReports.js)
+ *   procurement/<id>/<material>  pengadaan: penawaran, pesanan, penerimaan (lihat procurement.js)
  *   trash/<id>               indeks proyek terhapus | trashData/<id>           isi untuk pemulihan
  *   tombstones/<id>          penanda agar proyek terhapus tidak diimpor ulang dari data lama
  *   presence/<session>       siapa yang sedang online & membuka apa
@@ -328,6 +329,7 @@ export class WorkspaceClient {
       [this.abs(paths.itemHistory(id))]: null,
       [this.abs(paths.fieldReports(id))]: null,
       [this.abs(paths.fieldPhotosAll(id))]: null,
+      [this.abs(paths.procurementAll(id))]: null,
     });
   }
 

@@ -20,7 +20,8 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
     state, 
     grandTotal, 
     materialTakeoffModalOpen, 
-    setMaterialTakeoffModalOpen 
+    setMaterialTakeoffModalOpen,
+    setActiveTab
   } = useBoQ();
 
   const isModalVisible = isOpen !== undefined ? isOpen : materialTakeoffModalOpen;
@@ -133,6 +134,19 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                 <span>2. Surat Pesanan Bahan (SPO Supplier)</span>
               </button>
             </div>
+
+            {/* Ke tab Pengadaan (penawaran, pesanan, penerimaan per material) */}
+            <button
+              type="button"
+              onClick={() => {
+                handleClose();
+                setActiveTab('procurement');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md shadow-teal-900/40 transition-all"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>Kelola Pengadaan</span>
+            </button>
 
             {/* Print Button */}
             <button

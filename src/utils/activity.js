@@ -28,6 +28,9 @@ const DESCRIBERS = {
   'report.create': (entry) => `membuat laporan lapangan${entry.detail ? ` ${entry.detail}` : ''} untuk ${quote(entry.projectName)}`,
   'report.update': (entry) => `memperbarui laporan lapangan${entry.detail ? ` ${entry.detail}` : ''} di ${quote(entry.projectName)}`,
   'report.delete': (entry) => `menghapus laporan lapangan${entry.detail ? ` ${entry.detail}` : ''} dari ${quote(entry.projectName)}`,
+  'procurement.quote': (entry) => `mencatat penawaran pemasok${entry.detail ? ` (${entry.detail})` : ''} untuk ${quote(entry.projectName)}`,
+  'procurement.order': (entry) => `mencatat pesanan material${entry.detail ? ` (${entry.detail})` : ''} untuk ${quote(entry.projectName)}`,
+  'procurement.receipt': (entry) => `mencatat penerimaan material${entry.detail ? ` (${entry.detail})` : ''} di ${quote(entry.projectName)}`,
   'library.import': (entry) => `mengimpor file backup Library${entry.detail ? ` (${entry.detail})` : ''}`,
 };
 
@@ -41,7 +44,7 @@ export function describeActivity(entry) {
 export function activityKind(type = '') {
   if (type.startsWith('edit.')) return 'edit';
   if (type === 'project.delete' || type === 'report.delete') return 'delete';
-  if (type.startsWith('report.')) return 'edit';
+  if (type.startsWith('report.') || type.startsWith('procurement.')) return 'edit';
   if (type.startsWith('otp.')) return 'security';
   return 'project';
 }

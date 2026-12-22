@@ -39,7 +39,7 @@ const BoQContext = createContext(null);
 export { getDefaultCategorySchedules, normalizeState, normalizeLibraryProject, normalizeLibrary };
 
 /** Tab yang selalu bisa dibuka Peninjau (hanya melihat). Tab lain butuh peran Editor/Master. */
-export const VIEWER_TABS = Object.freeze(['dashboard', 'schedule', 'reports', 'library']);
+export const VIEWER_TABS = Object.freeze(['dashboard', 'schedule', 'reports', 'procurement', 'library']);
 /** @deprecated nama lama, dipertahankan untuk komponen yang belum diperbarui. */
 export const CLIENT_FREE_TABS = VIEWER_TABS;
 

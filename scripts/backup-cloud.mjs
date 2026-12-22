@@ -9,7 +9,8 @@
  * Library — bisa dipulihkan lewat tombol "Import JSON" di aplikasi. Akun yang dipakai cukup
  * anggota Peninjau (membaca proyek & dokumen); folder keluaran bisa diubah lewat BACKUP_DIR.
  * Laporan lapangan ikut disimpan per proyek (`fieldReports`: isi laporan & keterangan foto, tanpa
- * berkas fotonya agar ukuran backup tetap kecil).
+ * berkas fotonya agar ukuran backup tetap kecil) dan catatan pengadaan (`procurement`: penawaran, pesanan,
+ * penerimaan per material).
  *
  * Dijalankan terjadwal oleh `.github/workflows/cloud-backup.yml` (artefak GitHub Actions).
  */
@@ -90,10 +91,11 @@ if (!email || !password) {
 }
 
 const idToken = await signIn(email, password);
-const [projects, docs, reports] = await Promise.all([
+const [projects, docs, reports, procurement] = await Promise.all([
   readJson(`${WORKSPACE_ROOT}/projects`, idToken),
   readJson(`${WORKSPACE_ROOT}/docs`, idToken),
   readJson(`${WORKSPACE_ROOT}/fieldReports`, idToken).catch(() => null),
+  readJson(`${WORKSPACE_ROOT}/procurement`, idToken).catch(() => null),
 ]);
 const reportsOf = (key) =>
   Object.entries(reports?.[key] || {})
@@ -112,6 +114,7 @@ for (const key of Object.keys(projects || {})) {
     calcSnapshot: docToCalc(doc.calc),
     revisions: [],
     fieldReports: reportsOf(key),
+    procurement: procurement?.[key] || {},
   });
 }
 library.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));

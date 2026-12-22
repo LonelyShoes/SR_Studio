@@ -53,6 +53,37 @@
             }
           }
         },
+        "procurement": {
+          ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))",
+          "$id": {
+            ".write": "((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || (auth != null && (root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'editor' || (!root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).exists() && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor'))))",
+            "$mat": {
+              "info": {
+                ".write": "(((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || (auth != null && (root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'editor' || (!root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).exists() && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor')))) || ((auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client')) && root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'lapangan'))",
+                ".validate": "newData.hasChildren(['name', 'unit']) && newData.child('name').isString() && newData.child('unit').isString()"
+              },
+              "quotes": {
+                "$q": {
+                  ".validate": "newData.hasChildren(['supplier', 'price']) && newData.child('supplier').isString() && newData.child('price').isNumber() && newData.child('price').val() >= 0"
+                }
+              },
+              "orders": {
+                "$o": {
+                  ".validate": "newData.hasChildren(['qty', 'price', 'date']) && newData.child('qty').isNumber() && newData.child('qty').val() > 0 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('date').isString() && newData.child('date').val().length == 10"
+                }
+              },
+              "receipts": {
+                "$r": {
+                  ".write": "(((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || (auth != null && (root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'editor' || (!root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).exists() && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor')))) || ((auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client')) && root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'lapangan')) && ((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || ((!data.exists() || data.child('by').child('uid').val() == auth.uid) && (!newData.exists() || newData.child('by').child('uid').val() == auth.uid)))",
+                  ".validate": "newData.hasChildren(['qty', 'date', 'by']) && newData.child('qty').isNumber() && newData.child('qty').val() > 0 && newData.child('date').isString() && newData.child('date').val().length == 10"
+                }
+              },
+              "chosen": {
+                ".validate": "newData.isString()"
+              }
+            }
+          }
+        },
         "itemHistory": {
           ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))",
           "$id": {

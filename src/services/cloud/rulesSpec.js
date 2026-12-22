@@ -19,6 +19,8 @@
  *   - Daftar harga (`priceLists`, `priceListData`): dibaca semua anggota, dikelola Master.
  *   - Laporan lapangan (`fieldReports`, `fieldPhotos`): dibaca semua anggota; dibuat Editor atau Tim
  *     Lapangan proyek itu, diubah/dihapus hanya oleh penulisnya atau Master.
+ *   - Pengadaan (`procurement/<proyek>/<material>`): dibaca semua anggota; dikelola Editor proyek itu;
+ *     Tim Lapangan proyek mencatat penerimaan material (milik sendiri).
  *   - Riwayat perubahan per item (`itemHistory/<proyek>`): dibaca semua anggota; ditulis Editor
  *     proyek itu untuk entri MILIKNYA sendiri. Entri yang lebih tua dari masa simpan boleh dihapus
  *     siapa pun yang bisa menyunting proyek itu (pembersihan otomatis); seluruh riwayat sebuah draf
@@ -103,6 +105,36 @@ export function buildRules({ ownerEmail = DEFAULT_OWNER_EMAIL } = {}) {
                 $photo: {
                   '.validate': "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 700000",
                 },
+              },
+            },
+          },
+          procurement: {
+            ...memberRead,
+            $id: {
+              '.write': canEdit(),
+              $mat: {
+                info: {
+                  '.write': canReport,
+                  '.validate': "newData.hasChildren(['name', 'unit']) && newData.child('name').isString() && newData.child('unit').isString()",
+                },
+                quotes: {
+                  $q: {
+                    '.validate': "newData.hasChildren(['supplier', 'price']) && newData.child('supplier').isString() && newData.child('price').isNumber() && newData.child('price').val() >= 0",
+                  },
+                },
+                orders: {
+                  $o: {
+                    '.validate': "newData.hasChildren(['qty', 'price', 'date']) && newData.child('qty').isNumber() && newData.child('qty').val() > 0 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('date').isString() && newData.child('date').val().length == 10",
+                  },
+                },
+                receipts: {
+                  $r: {
+                    // Tim Lapangan mencatat penerimaan miliknya sendiri; Editor/Master lewat izin $id.
+                    '.write': `${canReport} && ${ownReport}`,
+                    '.validate': "newData.hasChildren(['qty', 'date', 'by']) && newData.child('qty').isNumber() && newData.child('qty').val() > 0 && newData.child('date').isString() && newData.child('date').val().length == 10",
+                  },
+                },
+                chosen: { '.validate': 'newData.isString()' },
               },
             },
           },

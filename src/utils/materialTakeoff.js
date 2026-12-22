@@ -386,27 +386,45 @@ function buildActivePriceMap(boqState) {
 /**
  * Menyelesaikan harga dinamis untuk material/upah hasil dekomposisi
  */
+/**
+ * Harga item RAB dalam satuan yang diminta: sama → apa adanya; sak/zak ↔ kg dikonversi @40 kg;
+ * satuan tak sebanding (mis. lonjor vs kg) → null agar tidak memakai harga per satuan yang salah.
+ */
+function priceInUnit(entry, requestedUnit) {
+  const want = canonicalUnit(requestedUnit).toLowerCase();
+  const have = canonicalUnit(entry.unit).toLowerCase();
+  if (!want || !have || want === have) return entry.price;
+  const bag = (u) => u === 'sak' || u === 'zak';
+  if (bag(have) && want === 'kg') return entry.price / 40;
+  if (have === 'kg' && bag(want)) return entry.price * 40;
+  if (bag(have) && bag(want)) return entry.price;
+  return null;
+}
+
 function resolveDynamicPrice(matName, unit, defaultPrice, activePriceMap) {
   const lower = matName.toLowerCase().trim();
   const uLower = (unit || '').toLowerCase().trim();
 
-  // 1. Cek kecocokan langsung
+  // 1. Cek kecocokan langsung (harga dikonversi ke satuan yang diminta; satuan tak sebanding dilewati)
   if (activePriceMap.has(lower)) {
-    const entry = activePriceMap.get(lower);
-    return entry.price;
+    const price = priceInUnit(activePriceMap.get(lower), uLower);
+    if (price !== null) return price;
   }
 
   // 2. Cek kecocokan cerdas berdasarkan kata kunci bahan riil
   for (const [key, entry] of activePriceMap.entries()) {
-    const { price, unit: kUnit } = entry;
+    const { unit: kUnit } = entry;
+    const price = priceInUnit(entry, uLower);
 
     if (lower.includes('semen portland') && key.includes('semen portland')) {
       // Jika harga di BoQ per Sak (@40kg), konversi ke per Kg jika unit yang diminta 'kg'
       if (uLower === 'kg') {
-        return (kUnit === 'sak' || kUnit === 'zak') ? Math.round(price / 40) : price;
+        return (kUnit === 'sak' || kUnit === 'zak') ? Math.round(entry.price / 40) : entry.price;
       }
-      return (kUnit === 'kg') ? price * 40 : price;
+      return (kUnit === 'kg') ? entry.price * 40 : entry.price;
     }
+    if (lower.includes('mortar') && key.includes('mortar')) return uLower === 'kg' ? Math.round(entry.price / 40) : entry.price;
+    if (price === null) continue;
 
     if (lower.includes('pasir pasang') && key.includes('pasir pasang')) return price;
     if (lower.includes('pasir beton') && key.includes('pasir beton')) return price;
@@ -415,7 +433,6 @@ function resolveDynamicPrice(matName, unit, defaultPrice, activePriceMap) {
     if ((lower.includes('split') || lower.includes('kerikil')) && (key.includes('split') || key.includes('kerikil') || key.includes('agregat'))) return price;
     if (lower.includes('bata merah') && key.includes('bata merah') && !key.includes('pasang') && !key.includes('dinding')) return price;
     if (lower.includes('bata ringan') && key.includes('bata ringan') && !key.includes('pasang') && !key.includes('dinding')) return price;
-    if (lower.includes('mortar') && key.includes('mortar')) return uLower === 'kg' ? Math.round(price / 40) : price;
     if (lower.includes('gypsum') && (key.includes('gypsum') || key.includes('gipsum')) && !key.includes('pasang')) return price;
     if (lower.includes('hollow') && key.includes('hollow')) return price;
     if (lower.includes('besi') && key.includes('besi beton')) return price;
@@ -439,6 +456,18 @@ function resolveDynamicPrice(matName, unit, defaultPrice, activePriceMap) {
  * Deteksi apakah sebuah item di RAB adalah Tenaga Kerja Langsung (OH)
  * PENTING: Kata "pekerjaan" TIDAK BOLEH dideteksi sebagai pekerja!
  */
+/**
+ * Satuan baku untuk penggabungan BOM: "m3"/"M3"/"m^3" → "m³", "m2" → "m²" (spasi dibuang), sehingga material
+ * yang sama dari jalur berbeda (SNI, AHSP, belanja langsung) tidak muncul dua kali.
+ */
+export function canonicalUnit(unit) {
+  const raw = String(unit ?? '').trim();
+  const compact = raw.replace(/\s+/g, '').toLowerCase();
+  if (compact === 'm3' || compact === 'm^3' || compact === 'm³') return 'm³';
+  if (compact === 'm2' || compact === 'm^2' || compact === 'm²') return 'm²';
+  return raw;
+}
+
 export function isDirectLaborItem(uraian, satuan) {
   const satLower = String(satuan || '').toLowerCase().trim();
   const uLower = String(uraian || '').toLowerCase().trim();
@@ -669,7 +698,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
         const source = `${uraianTrimmed} (${vol} ${satTrimmed}, AHSP)`;
         for (const res of resources) {
           const target = res.kind === 'upah' ? laborAggregated : aggregated;
-          const unit = res.kind === 'upah' ? 'OH' : res.satuan || 'unit';
+          const unit = res.kind === 'upah' ? 'OH' : canonicalUnit(res.satuan) || 'unit';
           const key = res.kind === 'upah' ? res.uraian : `${res.uraian}__${unit}`;
           if (!target.has(key)) {
             target.set(key, {
@@ -736,12 +765,13 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
           const qty = vol * mat.coef;
           const dynPrice = resolveDynamicPrice(mat.name, mat.unit, mat.priceDefault, activePriceMap);
           const cost = qty * dynPrice;
-          const key = `${mat.name}__${mat.unit}`;
+          const matUnit = canonicalUnit(mat.unit);
+          const key = `${mat.name}__${matUnit}`;
 
           if (!aggregated.has(key)) {
             aggregated.set(key, {
               name: mat.name,
-              unit: mat.unit,
+              unit: matUnit,
               quantity: 0,
               estimatedCost: 0,
               group: mat.group,
@@ -785,11 +815,12 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
       // =========================================================================
       const direct = classifyDirectItem(uraianTrimmed, satTrimmed, vol, harga);
       if (direct) {
-        const key = `${direct.name}__${direct.unit}`;
+        const directUnit = canonicalUnit(direct.unit);
+        const key = `${direct.name}__${directUnit}`;
         if (!aggregated.has(key)) {
           aggregated.set(key, {
             name: direct.name,
-            unit: direct.unit,
+            unit: directUnit,
             quantity: 0,
             estimatedCost: 0,
             group: direct.group,

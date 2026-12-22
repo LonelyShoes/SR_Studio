@@ -21,6 +21,7 @@ import { BackupClient } from './backup.js';
 import { HistoryClient } from './history.js';
 import { PriceListClient } from './priceLists.js';
 import { FieldReportClient } from './fieldReports.js';
+import { ProcurementClient } from './procurement.js';
 import {
   importLegacyProjects,
   isLocalMigrationDone,
@@ -256,6 +257,7 @@ export class SyncEngine {
     this.history = new HistoryClient({ workspace: this.workspace, limits: this.limits });
     this.priceLists = new PriceListClient({ workspace: this.workspace });
     this.fieldReports = new FieldReportClient({ workspace: this.workspace });
+    this.procurement = new ProcurementClient({ workspace: this.workspace });
     this.workspace.updatePresence({ docId: this.session?.docId || null });
     this.stopPresence = this.workspace.startPresence((online) => this.#onConnection(online));
     this.#refreshStatus();
@@ -1306,6 +1308,31 @@ export class SyncEngine {
       projectName: this.#entryName(docId),
       detail: `${report.type === 'mingguan' ? 'mingguan' : 'harian'} ${report.date}`,
     });
+  }
+
+  /* ================================================================ Pengadaan */
+
+  /** Catatan pengadaan proyek: { [kunciMaterial]: catatan mentah }. */
+  watchProcurement(docId, callback, onError) {
+    this.#requireReady();
+    return this.procurement.watch(docId, callback, onError);
+  }
+
+  /**
+   * Menjalankan operasi ProcurementClient (addQuote, removeQuote, choose, setBuyUnit, addOrder, removeOrder,
+   * addReceipt, removeReceipt) dan mencatat aktivitas untuk penawaran, pesanan, dan penerimaan baru.
+   */
+  async procurementOp(method, docId, ...args) {
+    this.#requireReady();
+    if (typeof this.procurement[method] !== 'function') throw new Error(`Operasi pengadaan tidak dikenal: ${method}`);
+    const result = await this.procurement[method](docId, ...args);
+    const kind = { addQuote: 'procurement.quote', addOrder: 'procurement.order', addReceipt: 'procurement.receipt' }[method];
+    if (kind) {
+      const [, info, entry] = args;
+      const detail = [info?.name, entry?.supplier].filter(Boolean).join(' · ');
+      this.workspace.logActivity({ type: kind, projectId: docId, projectName: this.#entryName(docId), detail: detail || null });
+    }
+    return result;
   }
 
   /* ================================================================ Backup terjadwal */

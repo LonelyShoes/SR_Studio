@@ -17,6 +17,7 @@ pengguna tanpa tombol sinkron.
 | Daftar harga | Daftar harga satuan dasar per daerah & tahun anggaran di cloud (bawaan: Kota Semarang TA 2026). Master menduplikat, menyunting, menyesuaikan massal (persen per jenis/kategori/pencarian + pembulatan), impor & ekspor Excel. Tiap proyek memilih daftarnya; "Terapkan ke RAB" dengan pratinjau (harga yang diubah manual tidak ditimpa kecuali diminta), opsi tambah item & perbarui harga dasar AHSP |
 | Kalkulator | Pondasi, beton, pembesian (cutting stock 12 m), atap & rangka baja ringan, dinding, lantai, plafond, kusen, MEP, sanitasi, infrastruktur |
 | Laporan lapangan | Tab **Laporan**: laporan harian & mingguan per proyek (cuaca pagi/siang/sore, tenaga kerja per jenis, pekerjaan, material masuk, peralatan, kendala), hingga 8 foto per laporan yang dikompresi di perangkat (JPEG ≤ 1280 px), opname progres per pekerjaan pada laporan mingguan yang bisa diterapkan Editor ke Kurva S, lembar cetak/PDF A4 dengan tanda tangan. Bisa dikirim dari HP oleh **Tim Lapangan** |
+| Pengadaan | Tab **Pengadaan**: kebutuhan material dari BOM → **perbandingan penawaran pemasok** (termurah ditandai, selisih vs harga RAB, total untuk kebutuhan penuh, pilih pemasok), **pesanan** (jumlah, harga, no. PO/nota, perkiraan tiba), **penerimaan di lokasi** (no. surat jalan; bisa dicatat Tim Lapangan), status Belum dipesan / Dipesan / Diterima sebagian / Lengkap, ringkasan nilai pesanan & selisih vs RAB, rekap pemasok, satuan beli opsional (mis. 1 sak = 40 kg), ekspor Excel |
 | Kurva S | Jadwal per kategori, bobot mingguan, progres aktual vs rencana — tersimpan **per proyek**. Lanjutan: opname progres per pekerjaan (total tertimbang bobot biaya), nilai hasil (PV/EV/AC, SPI/CPI) dengan biaya aktual mingguan, termin pembayaran (uang muka, retensi, syarat progres) & arus kas dengan kebutuhan modal kerja puncak |
 | Library | Arsip proyek di cloud, riwayat versi + rollback, komparasi dua proyek, duplikasi, Sampah (pulihkan 30 hari), backup workspace otomatis harian (Master) dengan pemulihan per proyek |
 | Dokumen | Cetak SPH/RAB resmi, jadwal, BOM material, ekspor Excel multi-sheet berumus, **impor RAB dari Excel/CSV** (gabung ke RAB terbuka atau jadi proyek baru; ekspor aplikasi bisa diimpor balik) |
@@ -64,6 +65,7 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
 | `presence/<sesi>` · `activity/<id>` | Pengguna online · log aktivitas |
 | `members/<uid>` · `requests/<uid>` | Anggota workspace & perannya · permintaan akses akun baru |
 | `projectAccess/<id>/<uid>` | Pengecualian peran per proyek: `editor`, `viewer`, atau `lapangan` (Tim Lapangan) — ditulis Master |
+| `procurement/<id>/<material>` | Pengadaan per material BOM: `info` (nama, satuan, satuan beli), `quotes`, `chosen`, `orders`, `receipts`. Dibaca semua anggota; dikelola Editor; Tim Lapangan mencatat penerimaan miliknya |
 | `fieldReports/<id>/<lap>` + `fieldPhotos/<id>/<lap>/<foto>` | Laporan lapangan & fotonya (data URL JPEG, dimuat saat laporan dibuka). Dibaca semua anggota; dibuat Editor/Tim Lapangan proyek; diubah/dihapus penulisnya atau Master |
 
 Data versi 2 (`sr_studio_library/<workspaceId>`) **tidak pernah diubah** — tetap utuh sebagai cadangan dan dimigrasikan
@@ -83,7 +85,7 @@ Master → Master; selain itu pengecualian proyek bila ada, kalau tidak peran de
 | --- | --- |
 | **Master** | Akses penuh: kelola anggota, peran default & akses per proyek, hapus/pulihkan proyek, Sampah, harga standar |
 | **Editor** | Menyunting proyek tempat ia Editor: BoQ, kalkulator, jadwal, revisi, simpan, buang draf. Membuat proyek baru / duplikat / impor butuh peran *default* Editor. Tidak bisa menghapus proyek tersimpan atau mengatur akses |
-| **Tim Lapangan** (khusus per proyek) | Seperti Peninjau, ditambah membuat laporan lapangan (harian/mingguan, foto, opname) di proyek itu dan mengubah/menghapus laporan miliknya sendiri. Tidak bisa mengubah RAB, jadwal, maupun menerapkan opname ke Kurva S |
+| **Tim Lapangan** (khusus per proyek) | Seperti Peninjau, ditambah membuat laporan lapangan (harian/mingguan, foto, opname) dan mencatat penerimaan material di proyek itu, serta mengubah/menghapus catatan miliknya sendiri. Tidak bisa mengubah RAB, jadwal, maupun menerapkan opname ke Kurva S |
 | **Peninjau** | Melihat Dashboard, Kurva S, Laporan, Library, riwayat versi, riwayat perubahan item & ekspor. Tab BoQ & kalkulator terkunci; tidak menulis apa pun selain status online & log aktivitasnya |
 | Belum login / bukan anggota | Tidak bisa membaca maupun menulis apa pun |
 

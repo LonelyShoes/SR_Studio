@@ -97,6 +97,21 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.10.0 (pengadaan dari BOM) — urutan
+
+Rilis ini **mengubah Security Rules**: cabang baru `procurement` (dibaca anggota; dikelola Editor proyek; Tim Lapangan
+proyek hanya mencatat penerimaan miliknya; validasi jumlah > 0, harga ≥ 0, tanggal).
+
+1. `npm run check` — `database.rules.json` sudah dibangun ulang.
+2. **Publish aturan lebih dulu**, lalu deploy aplikasi. Tanpa aturan baru, pencatatan pengadaan ditolak server.
+
+Perbaikan BOM yang ikut rilis ini dapat **mengubah angka BOM** proyek tertentu (ke arah yang benar):
+- Harga dinamis kini peka satuan: harga semen per sak di RAB tidak lagi dipakai sebagai harga per kg untuk semen hasil
+  analisa (sebelumnya biaya semen bisa membengkak puluhan kali lipat); satuan tak sebanding memakai harga bawaan.
+- Satuan `m3`/`m³` dan `m2`/`m²` disatukan, jadi material yang sama tidak lagi muncul dua baris.
+
+**Rollback 4.10.0:** deploy ulang `21452d4` (4.9.0). Aturan 4.10.0 boleh tetap aktif; catatan pengadaan tetap tersimpan.
+
 ## Rilis 4.9.0 (laporan lapangan & peran Tim Lapangan) — urutan
 
 Rilis ini **mengubah Security Rules**: cabang baru `fieldReports` & `fieldPhotos`, dan nilai `lapangan` (Tim Lapangan)
@@ -198,8 +213,8 @@ atau publish kembali `git show e40bf74:database.rules.json`. Data `itemHistory` 
 Backup otomatis di aplikasi tersimpan di database yang sama. Untuk salinan terpisah:
 
 - **Manual / lokal (baca-saja):** `SR_EMAIL=... SR_PASSWORD=... npm run backup:cloud` → `backups/sr-studio-backup-<waktu>.json`
-  (format file backup Library, dipulihkan lewat *Import JSON*; isi laporan lapangan ikut di `fieldReports` tiap proyek,
-  tanpa berkas foto). Tambahkan `BACKUP_PASSPHRASE=...` untuk
+  (format file backup Library, dipulihkan lewat *Import JSON*; isi laporan lapangan ikut di `fieldReports` tiap proyek
+  tanpa berkas foto, dan catatan pengadaan di `procurement`). Tambahkan `BACKUP_PASSPHRASE=...` untuk
   mengenkripsi (AES-256-GCM, berkas `.enc.json`); buka dengan
   `BACKUP_PASSPHRASE=... npm run backup:cloud -- --decrypt <berkas.enc.json>`.
   PowerShell: `$env:SR_EMAIL='...'; $env:SR_PASSWORD='...'; npm run backup:cloud`.

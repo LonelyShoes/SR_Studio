@@ -52,6 +52,9 @@ export const paths = Object.freeze({
   fieldPhotos: (id, reportId) => `fieldPhotos/${encodeKey(id)}/${encodeKey(reportId)}`,
   fieldPhoto: (id, reportId, photoId) => `fieldPhotos/${encodeKey(id)}/${encodeKey(reportId)}/${encodeKey(photoId)}`,
   fieldPhotosAll: (id) => `fieldPhotos/${encodeKey(id)}`,
+  // Pengadaan material per proyek (penawaran, pesanan, penerimaan per material BOM).
+  procurementAll: (id) => `procurement/${encodeKey(id)}`,
+  procurementOf: (id, mat) => `procurement/${encodeKey(id)}/${encodeKey(mat)}`,
   tombstones: 'tombstones',
   tombstone: (id) => `tombstones/${encodeKey(id)}`,
   presence: 'presence',

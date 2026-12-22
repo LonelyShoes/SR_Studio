@@ -45,6 +45,24 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.10.0 — 2026-12-22 · Pengadaan dari BOM
+- **Tab Pengadaan**: setiap material BOM punya catatan pengadaan —
+  - **Perbandingan penawaran pemasok**: harga per satuan, total untuk kebutuhan penuh, selisih vs harga RAB, yang
+    termurah ditandai, pilih pemasok.
+  - **Pesanan**: pemasok, jumlah, harga, tanggal, perkiraan tiba, no. PO/nota (bawaan: pemasok terpilih & sisa kebutuhan).
+  - **Penerimaan di lokasi**: jumlah, tanggal, no. surat jalan, catatan — bisa dicatat **Tim Lapangan**.
+  - Status otomatis: Belum dipesan · Dipesan · Diterima sebagian · Lengkap; saringan status/kelompok & pencarian.
+- Ringkasan: anggaran material BOM, nilai pesanan, **selisih vs RAB** (hemat/lebih mahal), nilai diterima; **rekap
+  pemasok** (ditawar, termurah, nilai pesanan); **ekspor Excel** (status pengadaan + rekap pemasok).
+- Satuan beli opsional per material (mis. 1 sak = 40 kg) — data tetap tersimpan dalam satuan BOM.
+- Tombol **Kelola Pengadaan** di pratinjau BOM. Backup luar database ikut menyimpan catatan pengadaan.
+- Perbaikan BOM: harga dinamis peka satuan (harga semen per sak tidak lagi terbaca per kg — biaya semen sebelumnya bisa
+  membengkak), satuan m3/m³ & m2/m² disatukan (tidak ada baris ganda).
+- Uji: 238 unit test + uji browser pengadaan 18/18; laporan lapangan 24/24, Kurva S lanjutan 13/13, komponen biaya 13/13,
+  impor 13/13, daftar harga 20/20, AHSP 20/20, undo/riwayat 31/31, peran 20/20, backup 11/11.
+
+**Urutan rilis 4.10.0:** publish Security Rules dulu, lalu deploy aplikasi.
+
 ### 4.9.0 — 2026-12-22 · Laporan lapangan & peran Tim Lapangan
 - **Tab Laporan** (semua peran bisa melihat): laporan **harian** & **mingguan** — tanggal, cuaca pagi/siang/sore, tenaga
   kerja per jenis (pekerja, tukang, kepala tukang, mandor, lainnya), pekerjaan, material masuk, peralatan, kendala.

@@ -19,6 +19,7 @@ import { WorkspaceClient } from './workspace.js';
 import { AccessClient } from './access.js';
 import { BackupClient } from './backup.js';
 import { HistoryClient } from './history.js';
+import { PriceListClient } from './priceLists.js';
 import {
   importLegacyProjects,
   isLocalMigrationDone,
@@ -38,6 +39,7 @@ import {
   stateToDoc,
 } from './codec.js';
 import { blankState, calcTotals, isMeaningfulState, normalizeLibrary } from '../../utils/normalize.js';
+import { BUILTIN_PRICE_LIST_ID, builtinPriceList } from '../../utils/priceList.js';
 
 const AUTO_REVISION_KEY = 'sr_studio_auto_revision_at_v3';
 const RETRY_DELAYS_MS = [4000, 15000, 60000];
@@ -251,6 +253,7 @@ export class SyncEngine {
     });
     this.backups = new BackupClient({ workspace: this.workspace, limits: this.limits });
     this.history = new HistoryClient({ workspace: this.workspace, limits: this.limits });
+    this.priceLists = new PriceListClient({ workspace: this.workspace });
     this.workspace.updatePresence({ docId: this.session?.docId || null });
     this.stopPresence = this.workspace.startPresence((online) => this.#onConnection(online));
     this.#refreshStatus();
@@ -1220,6 +1223,47 @@ export class SyncEngine {
     return itemKey === undefined
       ? this.history.watchDoc(docId, callback, onError)
       : this.history.watchItem(docId, itemKey, callback, onError);
+  }
+
+  /** Mencatat aktivitas dari UI (diabaikan bila cloud belum tersambung). */
+  logActivity(entry) {
+    if (this.ready && this.workspace) this.workspace.logActivity(entry);
+  }
+
+  /* ================================================================ Daftar harga */
+
+  watchPriceLists(callback, onError) {
+    this.#requireReady();
+    return this.priceLists.watchIndex(callback, onError);
+  }
+
+  /** Daftar bawaan tersedia tanpa koneksi; daftar cloud butuh koneksi (atau cache sesi). */
+  async loadPriceList(id, options) {
+    if (!this.priceLists) {
+      if (!id || id === BUILTIN_PRICE_LIST_ID) return builtinPriceList();
+      this.#requireReady();
+    }
+    return this.priceLists.load(id, options);
+  }
+
+  async createPriceList(list) {
+    this.#requireReady();
+    const id = await this.priceLists.create(list);
+    this.workspace.logActivity({ type: 'pricelist.create', detail: list.name });
+    return id;
+  }
+
+  async savePriceList(id, list, base) {
+    this.#requireReady();
+    const written = await this.priceLists.save(id, list, base);
+    if (written) this.workspace.logActivity({ type: 'pricelist.update', detail: list.name });
+    return written;
+  }
+
+  async deletePriceList(id, name) {
+    this.#requireReady();
+    await this.priceLists.remove(id);
+    this.workspace.logActivity({ type: 'pricelist.delete', detail: name || null });
   }
 
   /* ================================================================ Backup terjadwal */

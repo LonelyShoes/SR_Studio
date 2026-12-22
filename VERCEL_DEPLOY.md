@@ -45,6 +45,25 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.5.0 — 2026-12-22 · Daftar harga per daerah & tahun
+- **Daftar harga satuan dasar di cloud** (`priceLists`/`priceListData`): banyak daerah & tahun anggaran. Daftar bawaan
+  Kota Semarang TA 2026 tetap tersedia (hanya-baca, bisa diduplikasi). Library → **Daftar Harga** (semua anggota melihat).
+- Master: duplikat, ubah nama/daerah/tahun/sumber, sunting harga, **penyesuaian massal** (persen untuk hasil saringan
+  kategori/jenis/pencarian atau semua item, dibulatkan ke Rp 1/100/500/1.000), **impor Excel/CSV** (baris judul & kolom
+  "Uraian Barang", "Sat.", "Harga Satuan (Rp)" dideteksi otomatis; harga "Rp 1.234,50" terbaca; gabung ke daftar atau
+  buat daftar baru — sumber daya yang tercantum di banyak kategori ikut diperbarui semua), **ekspor Excel**, hapus.
+  Penyimpanan per field sehingga dua Master tidak saling menimpa.
+- **Per proyek:** banner sumber harga di tab BoQ menampilkan daftar yang dipakai; Master memilih daftar lalu **Terapkan ke
+  RAB** dengan pratinjau (jumlah harga diperbarui/dilewati, perkiraan selisih total, daftar perubahan). Harga standar yang
+  diubah manual tidak ditimpa kecuali diminta; opsi menambah item daftar yang belum ada & memperbarui harga dasar AHSP.
+  Satu langkah undo, tercatat di riwayat perubahan.
+- **AHSP** kini memakai harga dasar dari daftar harga proyek (pemilih, editor, "Perbarui harga dasar").
+- HP: tabel daftar harga menyembunyikan kolom kode agar harga langsung terlihat.
+- Uji: 194 unit test (bawaan, penyesuaian, impor/ekspor, penerapan, AHSP, klien cloud & aturan) + uji browser daftar
+  harga 20/20; AHSP 20/20, undo/riwayat 31/31, peran 20/20, backup 11/11 tetap lulus.
+
+**Urutan rilis 4.5.0:** publish `database.rules.json` lalu deploy aplikasi.
+
 ### 4.4.0 — 2026-12-22 · Modul Analisa Harga Satuan Pekerjaan (AHSP)
 - Item pekerjaan kini bisa memiliki **analisa harga satuan**: A. tenaga kerja, B. bahan, C. peralatan (koefisien × harga
   satuan dasar), D. jumlah, E. biaya umum & keuntungan (bawaan 10%, peringatan di atas 15% sesuai Permen PUPR 1/2022),

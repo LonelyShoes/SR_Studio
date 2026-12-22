@@ -4,6 +4,9 @@ import { ChangeHistoryModal } from './ChangeHistoryModal';
 import { AhspPickerModal } from './AhspPickerModal';
 import { AhspEditorModal } from './AhspEditorModal';
 import { computeAnalysis } from '../../utils/ahsp';
+import { ApplyPriceListModal } from '../pricelist/ApplyPriceListModal';
+import { PriceListManagerModal } from '../pricelist/PriceListManagerModal';
+import { BUILTIN_PRICE_LIST_NAME, BUILTIN_PRICE_LIST_SOURCE } from '../../utils/priceList';
 import { PendingQueuePanel } from './PendingQueuePanel';
 import {
   Building,
@@ -246,6 +249,12 @@ export function BoQView() {
   const [ahspEditor, setAhspEditor] = useState(null); // null | { catId, itemKey }
   const closeAhspPicker = useCallback(() => setAhspPicker(null), []);
   const closeAhspEditor = useCallback(() => setAhspEditor(null), []);
+
+  // Daftar harga: null | 'apply' (pilih/terapkan ke proyek) | 'manage' (kelola daftar)
+  const [priceListModal, setPriceListModal] = useState(null);
+  const closePriceListModal = useCallback(() => setPriceListModal(null), []);
+  const priceListName = state?.project?.priceListName || BUILTIN_PRICE_LIST_NAME;
+  const usingBuiltinList = !state?.project?.priceList;
   const handleAhspAdded = ({ catId, itemKey, openEditor }) => {
     setAhspPicker(null);
     const category = (state?.categories || []).find((cat) => cat.id === catId);
@@ -426,7 +435,7 @@ export function BoQView() {
             </div>
 
             <div className="mt-6 pt-4 border-t border-blueprint-600/40 flex items-center justify-between text-[11px] font-mono text-blueprint-300">
-              <span>TAHUN ANGGARAN 2026</span>
+              <span className="truncate pr-2" title={`Daftar harga: ${priceListName}`}>{priceListName.toUpperCase()}</span>
               <span className="flex items-center gap-1.5 text-emerald-300 font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Terverifikasi
               </span>
@@ -532,10 +541,27 @@ export function BoQView() {
       {/* ==================== DISCLAIMER BANNER ==================== */}
       <div className="mb-6 p-4 rounded-xl bg-terracotta-50 border-l-4 border-terracotta-500 border border-terracotta-200 text-xs leading-relaxed text-paper-700 flex items-start gap-3 shadow-sm">
         <Info className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" />
-        <div>
+        <div className="flex-1 min-w-0">
           <strong className="text-terracotta-700 font-semibold">Sumber Acuan Harga: </strong>
-          Perwali Kota Semarang No. 30 Tahun 2025 tentang Standarisasi Harga Satuan Bahan Bangunan, Upah dan Analisa Pekerjaan (harga satuan dasar TA 2026, ditetapkan 4 Juli 2025). Sebagian harga pekerjaan gabungan bersifat estimasi umum. 
+          <strong className="text-paper-900">{priceListName}</strong>
+          {usingBuiltinList ? ` — ${BUILTIN_PRICE_LIST_SOURCE}, ditetapkan 4 Juli 2025.` : ' (daftar harga workspace).'} Sebagian harga pekerjaan gabungan bersifat estimasi umum.
           <span className="font-semibold text-paper-800"> Verifikasi ulang</span> terhadap survei harga pasar terkini sebelum dipakai untuk RAB final atau penawaran resmi.
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setPriceListModal('apply')}
+              className="px-2.5 py-1 rounded-lg bg-white border border-terracotta-300 hover:bg-terracotta-100 text-terracotta-800 font-semibold"
+            >
+              {isMaster ? 'Ganti / terapkan daftar harga' : 'Daftar harga proyek'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPriceListModal('manage')}
+              className="px-2.5 py-1 rounded-lg text-terracotta-800 hover:underline font-semibold"
+            >
+              {isMaster ? 'Kelola daftar harga' : 'Lihat daftar harga'}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1444,6 +1470,8 @@ export function BoQView() {
         </div>
       </div>
 
+      {priceListModal === 'apply' && <ApplyPriceListModal onClose={closePriceListModal} onManage={() => setPriceListModal('manage')} />}
+      {priceListModal === 'manage' && <PriceListManagerModal onClose={closePriceListModal} initialListId={state?.project?.priceList} />}
       {ahspPicker && <AhspPickerModal initialCategory={ahspPicker.category} onClose={closeAhspPicker} onAdded={handleAhspAdded} />}
       {ahspEditor && <AhspEditorModal catId={ahspEditor.catId} itemKey={ahspEditor.itemKey} onClose={closeAhspEditor} />}
 

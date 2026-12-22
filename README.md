@@ -13,6 +13,7 @@ pengguna tanpa tombol sinkron.
 | --- | --- |
 | BoQ / RAB | Database harga satuan (Perwali Kota Semarang TA 2026), item & kategori kustom, PPN, multi-unit kavling, undo/redo (Ctrl+Z / Ctrl+Y) yang hanya membatalkan suntingan sendiri, riwayat perubahan per item (siapa, kapan, dari → ke) dengan tombol *Kembalikan* |
 | Analisa (AHSP) | Item pekerjaan dengan Analisa Harga Satuan: koefisien tenaga kerja, bahan & alat × harga satuan dasar + biaya umum & keuntungan. Pustaka 37 analisa (31 mengacu SNI / AHSP PUPR, 6 estimasi), analisa kustom, editor koefisien, perbarui harga dasar, rincian di riwayat, rekap bahan & lembar Excel "Analisa Harga Satuan" |
+| Daftar harga | Daftar harga satuan dasar per daerah & tahun anggaran di cloud (bawaan: Kota Semarang TA 2026). Master menduplikat, menyunting, menyesuaikan massal (persen per jenis/kategori/pencarian + pembulatan), impor & ekspor Excel. Tiap proyek memilih daftarnya; "Terapkan ke RAB" dengan pratinjau (harga yang diubah manual tidak ditimpa kecuali diminta), opsi tambah item & perbarui harga dasar AHSP |
 | Kalkulator | Pondasi, beton, pembesian (cutting stock 12 m), atap & rangka baja ringan, dinding, lantai, plafond, kusen, MEP, sanitasi, infrastruktur |
 | Kurva S | Jadwal per kategori, bobot mingguan, progres aktual vs rencana — tersimpan **per proyek** |
 | Library | Arsip proyek di cloud, riwayat versi + rollback, komparasi dua proyek, duplikasi, Sampah (pulihkan 30 hari), backup workspace otomatis harian (Master) dengan pemulihan per proyek |
@@ -55,6 +56,7 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
 | `revisions/<id>` + `revisionData/<id>` | Indeks riwayat versi + isi snapshot |
 | `itemHistory/<id>/<push>` | Riwayat perubahan per item/kategori/data proyek (siapa, kapan, dari → ke), disimpan 180 hari |
 | `backups/<id>` + `backupData/<id>/<proyek>` | Backup workspace harian (indeks + isi per proyek), hanya Master |
+| `priceLists/<id>` + `priceListData/<id>` | Daftar harga satuan dasar (indeks + isi: kategori & item), dibaca semua anggota, ditulis Master |
 | `trash/<id>` + `trashData/<id>` | Proyek terhapus (dapat dipulihkan Master) |
 | `tombstones/<id>` | Penanda agar proyek terhapus tidak muncul lagi dari data lama |
 | `presence/<sesi>` · `activity/<id>` | Pengguna online · log aktivitas |

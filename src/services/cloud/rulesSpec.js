@@ -15,6 +15,7 @@
  *   - Editor proyek → menyunting proyek itu (dokumen, revisi, membuang draf ke Sampah).
  *     Membuat proyek baru butuh peran default Editor (proyek baru belum punya pengecualian).
  *   - Peninjau → hanya membaca; menulis presence & log aktivitas miliknya saja.
+ *   - Daftar harga (`priceLists`, `priceListData`): dibaca semua anggota, dikelola Master.
  *   - Riwayat perubahan per item (`itemHistory/<proyek>`): dibaca semua anggota; ditulis Editor
  *     proyek itu untuk entri MILIKNYA sendiri. Entri yang lebih tua dari masa simpan boleh dihapus
  *     siapa pun yang bisa menyunting proyek itu (pembersihan otomatis); seluruh riwayat sebuah draf
@@ -72,6 +73,9 @@ export function buildRules({ ownerEmail = DEFAULT_OWNER_EMAIL } = {}) {
             },
           },
           revisions: { ...memberRead, ...editable },
+          // Daftar harga satuan dasar per daerah/tahun: semua anggota membaca, hanya Master menulis.
+          priceLists: memberRead,
+          priceListData: memberRead,
           itemHistory: {
             ...memberRead,
             $id: {

@@ -27,6 +27,12 @@
             ".write": "((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || (auth != null && (root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'editor' || (!root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).exists() && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor'))))"
           }
         },
+        "priceLists": {
+          ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))"
+        },
+        "priceListData": {
+          ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))"
+        },
         "itemHistory": {
           ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))",
           "$id": {

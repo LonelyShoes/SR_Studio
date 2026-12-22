@@ -29,6 +29,7 @@ import {
 import { localStore } from '../services/storage/localStore';
 import { UndoHistory, applyDocPatch, treeOf } from './undoHistory';
 import { describeRecords, revertPatch } from '../services/cloud/changes';
+import { applyPriceListPlan, planPriceListApply, refreshAnalysesFromList } from '../utils/priceList';
 
 const BoQContext = createContext(null);
 
@@ -500,6 +501,31 @@ export function BoQProvider({ children }) {
       label: 'mengubah analisa harga',
     });
 
+  /* ---------------------------------------------------------------- Daftar harga */
+
+  /**
+   * Menerapkan daftar harga ke RAB aktif: harga item standar diselaraskan (lihat planPriceListApply),
+   * opsional menambah item yang belum ada & memperbarui harga dasar analisa AHSP. Satu langkah undo.
+   * Mengubah harga standar adalah hak Master (sama seperti menyunting harga standar manual).
+   */
+  const applyPriceList = (list, options = {}) => {
+    if (!isMaster) {
+      showToast('Menerapkan daftar harga ke harga standar hanya dapat dilakukan Master Studio.', 'error');
+      return false;
+    }
+    return requireEditAccess(
+      () => {
+        mutate((prev) => {
+          let next = applyPriceListPlan(prev, planPriceListApply(prev, list, options), list);
+          if (options.refreshAhsp) next = refreshAnalysesFromList(next, list).state;
+          return next;
+        });
+        engine.logActivity({ type: 'pricelist.apply', projectId: activeDocId || undefined, projectName: state.project?.name || undefined, detail: list.name });
+      },
+      { label: 'menerapkan daftar harga' }
+    );
+  };
+
   /* ---------------------------------------------------------------- Undo / redo & riwayat */
 
   const canEditRef = useRef(canEdit);
@@ -915,6 +941,7 @@ export function BoQProvider({ children }) {
     deleteOrResetItem,
     addAhspItem,
     updateItemAnalysis,
+    applyPriceList,
     undo,
     redo,
     undoHistory,

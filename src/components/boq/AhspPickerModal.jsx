@@ -15,6 +15,7 @@ import {
 } from '../../utils/ahsp';
 import { formatRp } from '../../utils/formatters';
 import { ITEM_DATABASE } from '../../data/itemDatabase';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
 
 const CUSTOM = '__custom__';
 const SOURCE_BADGE = {
@@ -38,6 +39,7 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
   const [volume, setVolume] = useState(0);
   const [customName, setCustomName] = useState('');
   const [customUnit, setCustomUnit] = useState('m2');
+  const { catalog, name: priceListName, loading: catalogLoading } = useProjectCatalog();
 
   useEffect(() => {
     const onKey = (event) => {
@@ -54,7 +56,10 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
   const template = results.find((item) => item.id === selectedId) || searchTemplates('').find((item) => item.id === selectedId) || null;
   const isCustom = selectedId === CUSTOM;
 
-  const analysis = useMemo(() => (template ? createAnalysis(template, { overhead }) : createAnalysis(null, { overhead })), [template, overhead]);
+  const analysis = useMemo(
+    () => (template ? createAnalysis(template, { overhead, catalog }) : createAnalysis(null, { overhead, catalog })),
+    [template, overhead, catalog]
+  );
   const result = useMemo(() => computeAnalysis(analysis), [analysis]);
 
   const select = (next) => {
@@ -122,6 +127,10 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
             Harga satuan dihitung dari koefisien × harga satuan dasar, lalu ditambah biaya umum &amp; keuntungan. Koefisien bawaan
             mengacu pada SNI / AHSP PUPR yang umum — periksa dan sesuaikan dengan analisa resmi daerah Anda.
           </p>
+          <p className="text-[11px] text-amber-300 mt-1">
+            Harga dasar: {priceListName}
+            {catalogLoading ? ' (memuat…)' : ''}
+          </p>
         </div>
 
         <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-5 overflow-y-auto md:overflow-hidden">
@@ -174,7 +183,7 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
               </li>
               {results.length === 0 && <li className="p-3 text-[11px] text-paper-500">Tidak ada analisa yang cocok.</li>}
               {results.map((item) => {
-                const price = computeAnalysis(createAnalysis(item, { overhead })).unitPrice;
+                const price = computeAnalysis(createAnalysis(item, { overhead, catalog })).unitPrice;
                 const active = item.id === selectedId;
                 return (
                   <li key={item.id}>

@@ -20,6 +20,7 @@ import {
   searchCatalog,
 } from '../../utils/ahsp';
 import { formatRp } from '../../utils/formatters';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
 
 const findItem = (state, catId, itemKey) =>
   state.categories.find((cat) => cat.id === catId)?.items.find((item) => item.key === itemKey) || null;
@@ -34,6 +35,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
   const [draft, setDraft] = useState(() => normalizeAnalysis(item?.ahsp) || createAnalysis(null));
   const baseline = useRef(encodeAnalysis(item?.ahsp));
   const [search, setSearch] = useState('');
+  const { catalog, name: priceListName } = useProjectCatalog();
   const editable = canEdit && Boolean(item?.custom);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
   const result = useMemo(() => computeAnalysis(draft), [draft]);
   // Kolom teks diikat ke draf MENTAH (belum dinormalisasi) agar spasi & isian kosong tidak hilang saat mengetik.
   const rawById = useMemo(() => new Map(draft.comps.map((c) => [c.id, c])), [draft]);
-  const suggestions = useMemo(() => (search.trim() ? searchCatalog(search, undefined, 8) : []), [search]);
+  const suggestions = useMemo(() => (search.trim() ? searchCatalog(search, catalog, 8) : []), [search, catalog]);
   const live = encodeAnalysis(item?.ahsp);
   const priceDiffers = Boolean(item) && result.unitPrice !== Math.round(Number(item.harga) || 0);
   const dirty = encodeAnalysis(draft) !== baseline.current || priceDiffers;
@@ -75,13 +77,13 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
     }));
 
   const refreshPrices = () => {
-    const { analysis, changed } = refreshAnalysisPrices(draft);
+    const { analysis, changed } = refreshAnalysisPrices(draft, catalog);
     if (!analysis || changed.length === 0) {
-      showToast('Semua harga dasar sudah sama dengan daftar harga.', 'info');
+      showToast(`Semua harga dasar sudah sama dengan daftar "${priceListName}".`, 'info');
       return;
     }
     setDraft(analysis);
-    showToast(`${changed.length} harga dasar diperbarui dari daftar harga. Tekan Simpan untuk menerapkan.`, 'success');
+    showToast(`${changed.length} harga dasar diperbarui dari daftar "${priceListName}". Tekan Simpan untuk menerapkan.`, 'success');
   };
 
   const loadLatest = () => {
@@ -317,6 +319,9 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
                 <RefreshCw className="w-3 h-3" />
                 Perbarui harga dasar dari daftar harga
               </button>
+            )}
+            {editable && (
+              <p className="text-[10px] text-paper-400">Daftar harga proyek: {priceListName}</p>
             )}
           </div>
           <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-[11px] font-mono bg-paper-50 border border-paper-200 rounded-xl p-3">

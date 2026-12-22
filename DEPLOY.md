@@ -97,6 +97,22 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.5.0 (daftar harga per daerah & tahun) — urutan
+
+Rilis ini **menambah Security Rules** untuk `priceLists` dan `priceListData` (dibaca semua anggota, ditulis Master).
+
+1. `npm run check` — `database.rules.json` sudah dibangun ulang.
+2. Publish aturan lebih dulu (aturan baru hanya menambah izin baca), lalu deploy aplikasi.
+
+Urutan terbalik aman: tanpa aturan baru, anggota non-Master hanya melihat daftar bawaan (Master tetap bisa semuanya).
+Pilihan daftar harga proyek disimpan di `project.priceList` dokumen; tab versi ≤4.3 yang masih terbuka bisa
+mengosongkannya (label kembali ke daftar bawaan) — harga item RAB sendiri tidak berubah.
+
+Impor Excel memakai pustaka `xlsx` yang sudah ada (masih membawa peringatan keamanan — rencana nomor 22); hanya Master
+yang dapat mengimpor, dan sebaiknya hanya dari berkas yang dipercaya.
+
+**Rollback 4.5.0:** deploy ulang `aa94372` (4.4.0). Aturan 4.5.0 boleh tetap aktif.
+
 ## Rilis 4.4.0 (modul AHSP) — urutan
 
 Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.

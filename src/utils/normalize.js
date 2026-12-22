@@ -259,6 +259,8 @@ export function normalizeProject(rawProject, today = todayIso()) {
   // Luas bangunan per unit (m²) dipakai untuk biaya/m². Sebelumnya terbuang saat normalisasi.
   const area = parseNum(raw.buildingAreaPerUnit ?? raw.buildingArea);
   if (area > 0) project.buildingAreaPerUnit = area;
+  if (typeof raw.priceList === 'string' && raw.priceList) project.priceList = raw.priceList;
+  if (typeof raw.priceListName === 'string' && raw.priceListName) project.priceListName = raw.priceListName;
   if (isRecord(raw.extra)) project.extra = raw.extra;
   return project;
 }

@@ -10,6 +10,7 @@ import {
   DatabaseBackup,
   Download,
   Eye,
+  FileSpreadsheet,
   FolderArchive,
   FolderOpen,
   History,
@@ -34,6 +35,7 @@ import { ProjectComparisonModal } from './ProjectComparisonModal';
 import { ProjectRevisionModal } from './ProjectRevisionModal';
 import { ProjectAccessModal } from './ProjectAccessModal';
 import { BackupModal } from './BackupModal';
+import { PriceListManagerModal } from '../pricelist/PriceListManagerModal';
 import { ROLE_LABELS } from '../../services/cloud/identity';
 import { formatRp } from '../../utils/formatters';
 import { formatRelativeTime, initialsOf } from '../../utils/activity';
@@ -345,6 +347,8 @@ export function LibraryView() {
   const [accessProjectId, setAccessProjectId] = useState(null);
   const [backupOpen, setBackupOpen] = useState(false);
   const closeBackup = useCallback(() => setBackupOpen(false), []);
+  const [priceListsOpen, setPriceListsOpen] = useState(false);
+  const closePriceLists = useCallback(() => setPriceListsOpen(false), []);
 
   const status = describeSyncPhase(phase, pending);
 
@@ -455,6 +459,16 @@ export function LibraryView() {
         </button>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPriceListsOpen(true)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
+            title="Daftar harga satuan dasar per daerah & tahun"
+            aria-label="Daftar Harga"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-indigo-600" />
+            <span className="hidden sm:inline">Daftar Harga</span>
+          </button>
           {isMaster && (
             <button
               type="button"
@@ -716,6 +730,7 @@ export function LibraryView() {
       )}
 
       {backupOpen && isMaster && <BackupModal onClose={closeBackup} />}
+      {priceListsOpen && <PriceListManagerModal onClose={closePriceLists} />}
       {revisionProject && <ProjectRevisionModal project={revisionProject} isOpen onClose={() => setRevisionProjectId(null)} />}
     </div>
   );

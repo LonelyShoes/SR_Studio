@@ -21,6 +21,10 @@ const DESCRIBERS = {
   'backup.create': (entry) => `membuat backup workspace${entry.detail ? ` (${entry.detail})` : ''}`,
   'backup.restore': (entry) =>
     `memulihkan ${quote(entry.projectName)} dari backup${entry.detail ? ` ${entry.detail}` : ''}`,
+  'pricelist.create': (entry) => `membuat daftar harga${entry.detail ? ` "${entry.detail}"` : ''}`,
+  'pricelist.update': (entry) => `memperbarui daftar harga${entry.detail ? ` "${entry.detail}"` : ''}`,
+  'pricelist.delete': (entry) => `menghapus daftar harga${entry.detail ? ` "${entry.detail}"` : ''}`,
+  'pricelist.apply': (entry) => `menerapkan daftar harga${entry.detail ? ` "${entry.detail}"` : ''} ke ${entry.projectName ? `"${entry.projectName}"` : 'RAB'}`,
   'library.import': (entry) => `mengimpor file backup Library${entry.detail ? ` (${entry.detail})` : ''}`,
 };
 

@@ -41,7 +41,18 @@ function sortedEntries(map) {
  */
 const KNOWN = Object.freeze({
   root: new Set(['v', 'project', 'ppn', 'cats', 'queue']),
-  project: new Set(['name', 'location', 'date', 'client', 'clusterUnits', 'clusterTypology', 'clusterRowUnits', 'buildingAreaPerUnit']),
+  project: new Set([
+    'name',
+    'location',
+    'date',
+    'client',
+    'clusterUnits',
+    'clusterTypology',
+    'clusterRowUnits',
+    'buildingAreaPerUnit',
+    'priceList',
+    'priceListName',
+  ]),
   category: new Set(['order', 'name', 'custom', 'items']),
   item: new Set([
     'order',
@@ -101,6 +112,9 @@ export function stateToDoc(state) {
   };
   const area = finite(project.buildingAreaPerUnit, 0);
   if (area > 0) doc.project.buildingAreaPerUnit = area;
+  // Daftar harga yang dipakai proyek (kosong = daftar bawaan).
+  if (project.priceList) doc.project.priceList = text(project.priceList);
+  if (project.priceListName) doc.project.priceListName = text(project.priceListName);
   withExtra(doc.project, project.extra);
   if (state?.ppn) doc.ppn = true;
 

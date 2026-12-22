@@ -45,6 +45,23 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.9.0 — 2026-12-22 · Laporan lapangan & peran Tim Lapangan
+- **Tab Laporan** (semua peran bisa melihat): laporan **harian** & **mingguan** — tanggal, cuaca pagi/siang/sore, tenaga
+  kerja per jenis (pekerja, tukang, kepala tukang, mandor, lainnya), pekerjaan, material masuk, peralatan, kendala.
+  Daftar per bulan, saringan & pencarian, ringkasan (rata-rata tenaga/hari, hari hujan, jumlah foto, opname terakhir).
+- **Foto**: hingga 8 per laporan, dari kamera HP atau galeri, dikompresi di perangkat (JPEG ≤ 1280 px, ±100–200 KB),
+  keterangan per foto; disimpan terpisah dan baru diunduh saat laporan dibuka.
+- **Opname** pada laporan mingguan: % selesai kumulatif per pekerjaan (vs rencana & progres tercatat). Editor/Master
+  **menerapkannya ke Kurva S** dari lembar laporan atau dari banner di Kurva S → Progres per pekerjaan.
+- **Lembar laporan A4** siap cetak/PDF (kop proyek, tabel cuaca & tenaga, foto bernomor, kolom tanda tangan).
+- **Peran per proyek "Tim Lapangan"** (Library → Akses): melihat proyek + mengirim laporan, tanpa bisa mengubah RAB.
+  Laporan hanya bisa diubah/dihapus penulisnya atau Master (ditegakkan Security Rules).
+- Perbaikan: total impor berkas backup Library kini memakai komponen biaya & tarif PPN proyek (sebelumnya PPN 11% polos).
+- Uji: 225 unit test + uji browser laporan lapangan 24/24; Kurva S lanjutan 13/13, komponen biaya 13/13, impor 13/13,
+  daftar harga 20/20, AHSP 20/20, undo/riwayat 31/31, peran 20/20, backup 11/11.
+
+**Urutan rilis 4.9.0:** publish Security Rules dulu, lalu deploy aplikasi.
+
 ### 4.8.0 — 2026-12-22 · Kurva S lanjutan
 - **Progres aktual per pekerjaan:** laporan mingguan % kumulatif tiap kategori (kosong = laporan terakhir dibawa maju,
   "Salin dari minggu sebelumnya"); progres total tertimbang bobot biaya otomatis menggantikan input progres mingguan tunggal

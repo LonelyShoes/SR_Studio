@@ -239,3 +239,35 @@ export function weeklyActualFromReports(categories, progressByWeek, durationWeek
   });
   return out;
 }
+
+/**
+ * Pekerjaan (kategori RAB) yang dijadwalkan beserta bobot biaya & rentang minggunya — sama dengan
+ * perhitungan tab Kurva S: kategori berbiaya > 0 (bila tidak ada, semua kategori).
+ */
+export function scheduleCategories(categories, scheduleConfig = {}) {
+  const durationWeeks = scheduleConfig.durationWeeks || 12;
+  const all = (Array.isArray(categories) ? categories : []).map((cat) => ({
+    ...cat,
+    subtotal: (Array.isArray(cat?.items) ? cat.items : []).reduce((sum, item) => sum + (Number(item?.harga) || 0) * (Number(item?.volume) || 0), 0),
+  }));
+  const withCost = all.filter((cat) => cat.subtotal > 0);
+  const active = withCost.length ? withCost : all;
+  const total = active.reduce((sum, cat) => sum + cat.subtotal, 0);
+  return active.map((cat, index) => {
+    const sched = scheduleConfig.categorySchedules?.[cat.id] || { startWeek: 1, endWeek: durationWeeks };
+    const startWeek = Math.max(1, Math.min(durationWeeks, sched.startWeek || 1));
+    const endWeek = Math.max(startWeek, Math.min(durationWeeks, sched.endWeek || durationWeeks));
+    const spanWeeks = endWeek - startWeek + 1;
+    const weight = total > 0 ? (cat.subtotal / total) * 100 : 0;
+    return { ...cat, index, weight, startWeek, endWeek, spanWeeks, weeklyWeight: weight / spanWeeks };
+  });
+}
+
+/** Minggu pelaksanaan (1..durasi) sebuah tanggal ISO relatif terhadap tanggal mulai jadwal. */
+export function weekOfDate(startDate, date, durationWeeks = 52) {
+  const start = Date.parse(`${startDate}T00:00:00Z`);
+  const at = Date.parse(`${date}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(at)) return 1;
+  const week = Math.floor((at - start) / (7 * 86400000)) + 1;
+  return Math.max(1, Math.min(Math.max(1, durationWeeks), week));
+}

@@ -13,7 +13,9 @@ import { localStore } from '../storage/localStore.js';
 /** Peran workspace. 'client' (versi 4.0) setara Peninjau dan dinormalkan oleh `normalizeRole`. */
 export const ROLES = Object.freeze({ master: 'master', editor: 'editor', viewer: 'viewer' });
 
-export const ROLE_LABELS = Object.freeze({ master: 'Master', editor: 'Editor', viewer: 'Peninjau' });
+export const ROLE_LABELS = Object.freeze({ master: 'Master', editor: 'Editor', viewer: 'Peninjau', lapangan: 'Tim Lapangan' });
+/** Peran khusus per proyek: melihat proyek + mengirim laporan lapangan, tanpa mengubah RAB/jadwal. */
+export const FIELD_ROLE = 'lapangan';
 
 export function normalizeRole(role) {
   if (role === ROLES.master || role === ROLES.editor || role === ROLES.viewer) return role;
@@ -23,7 +25,7 @@ export function normalizeRole(role) {
 
 export const isRole = (role) => normalizeRole(role) !== null;
 
-export const isProjectRole = (role) => role === ROLES.editor || role === ROLES.viewer;
+export const isProjectRole = (role) => role === ROLES.editor || role === ROLES.viewer || role === FIELD_ROLE;
 
 /**
  * Peran efektif sebuah akun pada satu proyek.
@@ -38,6 +40,8 @@ export function effectiveProjectRole(workspaceRole, override) {
 }
 
 export const canEditRole = (role) => role === ROLES.master || role === ROLES.editor;
+/** Boleh membuat laporan lapangan di proyek: Master, Editor, atau Tim Lapangan proyek itu. */
+export const canReportRole = (role) => canEditRole(role) || role === FIELD_ROLE;
 
 let cachedClientId = null;
 const sessionSuffix = randomHex(3);

@@ -88,8 +88,10 @@ function evaluate(expression, scope) {
   const key = `${names.join(',')}|${expression}`;
   let fn = compiled.get(key);
   if (!fn) {
+    // Metode string RTDB → padanan JavaScript (beginsWith/contains).
+    const js = expression.replace(/\.beginsWith\(/g, '.startsWith(').replace(/\.contains\(/g, '.includes(');
     // eslint-disable-next-line no-new-func
-    fn = new Function(...names, `return (${expression});`);
+    fn = new Function(...names, `return (${js});`);
     compiled.set(key, fn);
   }
   try {

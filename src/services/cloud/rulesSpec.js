@@ -9,13 +9,16 @@
  *   - Belum login / bukan anggota → tidak bisa membaca maupun menulis apa pun.
  *   - `members/<uid>/role` = peran default workspace: 'master' | 'editor' | 'viewer'
  *     (nilai lama 'client' diperlakukan sebagai 'viewer').
- *   - `projectAccess/<proyek>/<uid>` = pengecualian per proyek: 'editor' | 'viewer'.
+ *   - `projectAccess/<proyek>/<uid>` = pengecualian per proyek: 'editor' | 'viewer' | 'lapangan'
+ *     (Tim Lapangan: hanya melihat proyek + membuat laporan lapangan).
  *   - Peran efektif di proyek = Master → Master; selain itu pengecualian proyek bila ada,
  *     kalau tidak peran default.
  *   - Editor proyek → menyunting proyek itu (dokumen, revisi, membuang draf ke Sampah).
  *     Membuat proyek baru butuh peran default Editor (proyek baru belum punya pengecualian).
  *   - Peninjau → hanya membaca; menulis presence & log aktivitas miliknya saja.
  *   - Daftar harga (`priceLists`, `priceListData`): dibaca semua anggota, dikelola Master.
+ *   - Laporan lapangan (`fieldReports`, `fieldPhotos`): dibaca semua anggota; dibuat Editor atau Tim
+ *     Lapangan proyek itu, diubah/dihapus hanya oleh penulisnya atau Master.
  *   - Riwayat perubahan per item (`itemHistory/<proyek>`): dibaca semua anggota; ditulis Editor
  *     proyek itu untuk entri MILIKNYA sendiri. Entri yang lebih tua dari masa simpan boleh dihapus
  *     siapa pun yang bisa menyunting proyek itu (pembersihan otomatis); seluruh riwayat sebuah draf
@@ -27,7 +30,7 @@
 
 export const DEFAULT_OWNER_EMAIL = 'muhrafi118b@gmail.com';
 export const WORKSPACE_ROLES = Object.freeze(['master', 'editor', 'viewer']);
-export const PROJECT_ROLES = Object.freeze(['editor', 'viewer']);
+export const PROJECT_ROLES = Object.freeze(['editor', 'viewer', 'lapangan']);
 /** Masa simpan riwayat perubahan per item (180 hari). Sama dengan LIMITS.itemHistoryRetentionMs. */
 export const ITEM_HISTORY_RETENTION_MS = 180 * 24 * 60 * 60 * 1000;
 
@@ -46,6 +49,11 @@ export function buildRules({ ownerEmail = DEFAULT_OWNER_EMAIL } = {}) {
   const ownEmail = "newData.child('email').val() == auth.token.email";
 
   const memberRead = { '.read': isMember };
+  // Laporan lapangan: dibuat Editor / Tim Lapangan proyek; penulis laporan (atau Master) saja yang boleh mengubah/menghapus.
+  const canReport = `(${canEdit()} || (${isMember} && ${access('$id')}.val() == 'lapangan'))`;
+  const report = `${W}.child('fieldReports').child($id).child($report)`;
+  const ownReport = `(${isMaster} || ((!data.exists() || data.child('by').child('uid').val() == auth.uid) && (!newData.exists() || newData.child('by').child('uid').val() == auth.uid)))`;
+  const ownReportPhotos = `(${isMaster} || !${report}.exists() || ${report}.child('by').child('uid').val() == auth.uid)`;
   const editable = { $id: { '.write': canEdit() } };
   const roleIn = (list, value = 'newData.val()') => `(${list.map((r) => `${value} == '${r}'`).join(' || ')})`;
 
@@ -76,6 +84,28 @@ export function buildRules({ ownerEmail = DEFAULT_OWNER_EMAIL } = {}) {
           // Daftar harga satuan dasar per daerah/tahun: semua anggota membaca, hanya Master menulis.
           priceLists: memberRead,
           priceListData: memberRead,
+          // Laporan lapangan per proyek (harian/mingguan) + foto terkompresi (data URL JPEG) terpisah.
+          fieldReports: {
+            ...memberRead,
+            $id: {
+              $report: {
+                '.write': `${canReport} && ${ownReport}`,
+                '.validate': "newData.hasChildren(['date', 'type', 'by']) && newData.child('date').isString() && newData.child('date').val().length == 10 && (newData.child('type').val() == 'harian' || newData.child('type').val() == 'mingguan')",
+              },
+            },
+          },
+          fieldPhotos: {
+            ...memberRead,
+            $id: {
+              $report: {
+                // Izin di tingkat laporan agar seluruh foto laporan bisa dihapus sekaligus.
+                '.write': `${canReport} && ${ownReportPhotos}`,
+                $photo: {
+                  '.validate': "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 700000",
+                },
+              },
+            },
+          },
           itemHistory: {
             ...memberRead,
             $id: {

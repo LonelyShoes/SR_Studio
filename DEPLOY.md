@@ -97,6 +97,24 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.9.0 (laporan lapangan & peran Tim Lapangan) — urutan
+
+Rilis ini **mengubah Security Rules**: cabang baru `fieldReports` & `fieldPhotos`, dan nilai `lapangan` (Tim Lapangan)
+diizinkan pada `projectAccess/<proyek>/<uid>`.
+
+1. `npm run check` — `database.rules.json` sudah dibangun ulang.
+2. **Publish aturan lebih dulu** (hanya menambah cabang & nilai baru; klien lama tidak terpengaruh), lalu deploy aplikasi.
+   Tanpa aturan baru, menyimpan laporan ditolak server ("Ditolak server") — data lain aman.
+3. Setelah deploy, minta anggota memuat ulang aplikasi (banner "Versi baru tersedia"). Perangkat versi ≤4.8 tidak mengenal
+   Tim Lapangan dan menganggapnya peran default: Editor yang dijadikan Tim Lapangan di sebuah proyek akan mendapati
+   perubahan RAB-nya ditolak server sampai ia memperbarui aplikasi (data tetap aman).
+
+Foto disimpan sebagai data URL JPEG di Realtime Database (≤ ~0,7 MB per foto, maks. 8 per laporan; biasanya 80–200 KB
+setelah dikompresi). Daftar laporan hanya memuat teks; foto diunduh saat laporan dibuka — hemat kuota unduh paket gratis.
+Backup di luar database (`npm run backup:cloud`) kini ikut menyimpan isi laporan (tanpa berkas foto).
+
+**Rollback 4.9.0:** deploy ulang `8cb96fd` (4.8.0). Aturan 4.9.0 boleh tetap aktif; laporan yang sudah dibuat tetap tersimpan.
+
 ## Rilis 4.8.0 (Kurva S lanjutan) — urutan
 
 Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi. Data Kurva S lanjutan disimpan di kanal isian
@@ -180,7 +198,8 @@ atau publish kembali `git show e40bf74:database.rules.json`. Data `itemHistory` 
 Backup otomatis di aplikasi tersimpan di database yang sama. Untuk salinan terpisah:
 
 - **Manual / lokal (baca-saja):** `SR_EMAIL=... SR_PASSWORD=... npm run backup:cloud` → `backups/sr-studio-backup-<waktu>.json`
-  (format file backup Library, dipulihkan lewat *Import JSON*). Tambahkan `BACKUP_PASSPHRASE=...` untuk
+  (format file backup Library, dipulihkan lewat *Import JSON*; isi laporan lapangan ikut di `fieldReports` tiap proyek,
+  tanpa berkas foto). Tambahkan `BACKUP_PASSPHRASE=...` untuk
   mengenkripsi (AES-256-GCM, berkas `.enc.json`); buka dengan
   `BACKUP_PASSPHRASE=... npm run backup:cloud -- --decrypt <berkas.enc.json>`.
   PowerShell: `$env:SR_EMAIL='...'; $env:SR_PASSWORD='...'; npm run backup:cloud`.

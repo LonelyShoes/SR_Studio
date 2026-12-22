@@ -11,8 +11,11 @@ import {
   paymentSchedule,
   readCosts,
   readProgress,
+  scheduleCategories,
+  weekOfDate,
   weeklyActualFromReports,
 } from './scheduleAnalytics.js';
+import { fitSize } from './imageCompress.js';
 
 // Dua pekerjaan: A (bobot 60%, minggu 1–2) dan B (bobot 40%, minggu 3–4).
 const cats = [
@@ -84,5 +87,36 @@ describe('termin & arus kas', () => {
     // Saldo: −100.000, 450.000, 250.000, 900.000 → kebutuhan modal puncak 100.000 di minggu 1.
     expect(flow.peakNeed).toBe(100000);
     expect(flow.peakWeek).toBe(1);
+  });
+});
+
+describe('pekerjaan terjadwal & minggu pelaksanaan', () => {
+  it('bobot dari kategori berbiaya, rentang dari jadwal', () => {
+    const categories = [
+      { id: 'a', name: 'A', items: [{ harga: 100, volume: 3 }] },
+      { id: 'b', name: 'B', items: [] },
+      { id: 'c', name: 'C', items: [{ harga: 700, volume: 1 }] },
+    ];
+    const rows = scheduleCategories(categories, { durationWeeks: 8, categorySchedules: { c: { startWeek: 3, endWeek: 20 } } });
+    expect(rows.map((row) => [row.id, row.weight, row.startWeek, row.endWeek])).toEqual([
+      ['a', 30, 1, 8],
+      ['c', 70, 3, 8],
+    ]);
+    expect(scheduleCategories([{ id: 'x', items: [] }]).map((row) => row.weight)).toEqual([0]);
+  });
+
+  it('minggu ke- dari tanggal, dibatasi durasi', () => {
+    expect(weekOfDate('2026-03-02', '2026-03-02', 12)).toBe(1);
+    expect(weekOfDate('2026-03-02', '2026-03-08', 12)).toBe(1);
+    expect(weekOfDate('2026-03-02', '2026-03-09', 12)).toBe(2);
+    expect(weekOfDate('2026-03-02', '2026-02-20', 12)).toBe(1);
+    expect(weekOfDate('2026-03-02', '2027-03-02', 12)).toBe(12);
+    expect(weekOfDate('', '2026-03-02', 12)).toBe(1);
+  });
+
+  it('ukuran foto muat dalam sisi terpanjang tanpa memperbesar', () => {
+    expect(fitSize(4000, 3000, 1280)).toEqual({ width: 1280, height: 960 });
+    expect(fitSize(3000, 4000, 1280)).toEqual({ width: 960, height: 1280 });
+    expect(fitSize(800, 600, 1280)).toEqual({ width: 800, height: 600 });
   });
 });

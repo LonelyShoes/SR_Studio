@@ -28,6 +28,7 @@ import {
   User,
   Users,
   X,
+  HardHat,
 } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { describeSyncPhase, useCloud } from '../../context/cloudStore';
@@ -52,6 +53,7 @@ const ROLE_BADGE = {
   master: { Icon: ShieldCheck, className: 'bg-amber-50 text-amber-800 border-amber-300' },
   editor: { Icon: PenLine, className: 'bg-sky-50 text-sky-800 border-sky-300' },
   viewer: { Icon: Eye, className: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+  lapangan: { Icon: HardHat, className: 'bg-orange-50 text-orange-800 border-orange-300' },
 };
 
 const formatDateTime = (iso) =>
@@ -90,7 +92,7 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
               {!isMaster && (
                 <span
                   className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border flex items-center gap-1 ${badge.className}`}
-                  title={canEditProject ? 'Anda dapat menyunting proyek ini' : 'Anda hanya dapat melihat proyek ini'}
+                  title={canEditProject ? 'Anda dapat menyunting proyek ini' : role === 'lapangan' ? 'Anda dapat melihat proyek ini & mengirim laporan lapangan' : 'Anda hanya dapat melihat proyek ini'}
                 >
                   <badge.Icon className="w-3 h-3" />
                   {ROLE_LABELS[role]}
@@ -193,7 +195,19 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
           className="flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blueprint-600 hover:bg-blueprint-700 text-white font-display font-semibold text-xs shadow-sm transition-all"
         >
           {canEditProject ? <FolderOpen className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          <span>{canEditProject ? (isActive ? 'Lanjutkan di BoQ' : 'Buka & Revisi di BoQ') : isActive ? 'Sedang Ditinjau' : 'Buka untuk Ditinjau'}</span>
+          <span>
+            {canEditProject
+              ? isActive
+                ? 'Lanjutkan di BoQ'
+                : 'Buka & Revisi di BoQ'
+              : role === 'lapangan'
+                ? isActive
+                  ? 'Lanjutkan Laporan'
+                  : 'Buka & Kirim Laporan'
+                : isActive
+                  ? 'Sedang Ditinjau'
+                  : 'Buka untuk Ditinjau'}
+          </span>
         </button>
 
         <div className="flex items-center gap-1">

@@ -46,6 +46,12 @@ export const paths = Object.freeze({
   // Riwayat perubahan per item: entri push-id per dokumen (lihat history.js).
   itemHistory: (id) => `itemHistory/${encodeKey(id)}`,
   itemHistoryEntry: (id, entryId) => `itemHistory/${encodeKey(id)}/${encodeKey(entryId)}`,
+  // Laporan lapangan: isi laporan (ringan) & foto (berat, dimuat saat laporan dibuka).
+  fieldReports: (id) => `fieldReports/${encodeKey(id)}`,
+  fieldReport: (id, reportId) => `fieldReports/${encodeKey(id)}/${encodeKey(reportId)}`,
+  fieldPhotos: (id, reportId) => `fieldPhotos/${encodeKey(id)}/${encodeKey(reportId)}`,
+  fieldPhoto: (id, reportId, photoId) => `fieldPhotos/${encodeKey(id)}/${encodeKey(reportId)}/${encodeKey(photoId)}`,
+  fieldPhotosAll: (id) => `fieldPhotos/${encodeKey(id)}`,
   tombstones: 'tombstones',
   tombstone: (id) => `tombstones/${encodeKey(id)}`,
   presence: 'presence',

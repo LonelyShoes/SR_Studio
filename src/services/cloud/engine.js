@@ -20,6 +20,7 @@ import { AccessClient } from './access.js';
 import { BackupClient } from './backup.js';
 import { HistoryClient } from './history.js';
 import { PriceListClient } from './priceLists.js';
+import { FieldReportClient } from './fieldReports.js';
 import {
   importLegacyProjects,
   isLocalMigrationDone,
@@ -254,6 +255,7 @@ export class SyncEngine {
     this.backups = new BackupClient({ workspace: this.workspace, limits: this.limits });
     this.history = new HistoryClient({ workspace: this.workspace, limits: this.limits });
     this.priceLists = new PriceListClient({ workspace: this.workspace });
+    this.fieldReports = new FieldReportClient({ workspace: this.workspace });
     this.workspace.updatePresence({ docId: this.session?.docId || null });
     this.stopPresence = this.workspace.startPresence((online) => this.#onConnection(online));
     this.#refreshStatus();
@@ -1264,6 +1266,46 @@ export class SyncEngine {
     this.#requireReady();
     await this.priceLists.remove(id);
     this.workspace.logActivity({ type: 'pricelist.delete', detail: name || null });
+  }
+
+  /* ================================================================ Laporan lapangan */
+
+  /** Daftar laporan lapangan proyek (terbaru di depan). */
+  watchFieldReports(docId, callback, onError) {
+    this.#requireReady();
+    return this.fieldReports.watch(docId, callback, onError);
+  }
+
+  /**
+   * Menyimpan laporan (baru: `report.id` kosong) beserta foto baru/yang dihapus.
+   * Tulisan diterapkan lokal seketika (daftar langsung terbarui); promise selesai saat server menerima.
+   */
+  async saveFieldReport(docId, report, photos) {
+    this.#requireReady();
+    const id = await this.fieldReports.save(docId, report, photos);
+    this.workspace.logActivity({
+      type: report.id ? 'report.update' : 'report.create',
+      projectId: docId,
+      projectName: this.#entryName(docId),
+      detail: `${report.type === 'mingguan' ? 'mingguan' : 'harian'} ${report.date}`,
+    });
+    return id;
+  }
+
+  loadFieldReportPhotos(docId, reportId) {
+    this.#requireReady();
+    return this.fieldReports.loadPhotos(docId, reportId);
+  }
+
+  async deleteFieldReport(docId, report) {
+    this.#requireReady();
+    await this.fieldReports.remove(docId, report.id);
+    this.workspace.logActivity({
+      type: 'report.delete',
+      projectId: docId,
+      projectName: this.#entryName(docId),
+      detail: `${report.type === 'mingguan' ? 'mingguan' : 'harian'} ${report.date}`,
+    });
   }
 
   /* ================================================================ Backup terjadwal */

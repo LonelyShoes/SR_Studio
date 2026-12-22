@@ -122,3 +122,18 @@ describe('deteksi rilis baru', () => {
     expect(isUpdateAvailable(null, '4.7.0')).toBe(false);
   });
 });
+
+describe('impor Library memakai komponen biaya proyek', () => {
+  it('grandTotal entri impor = total dengan biaya umum & tarif PPN proyek', async () => {
+    const { normalizeLibraryProject, blankState } = await import('./normalize.js');
+    const state = blankState('2026-01-01');
+    state.categories[0].items[0].harga = 100000;
+    state.categories[0].items[0].volume = 10;
+    state.ppn = true;
+    state.costs = { overhead: 10, ppnRate: 12 };
+    const entry = normalizeLibraryProject({ name: 'Impor', stateSnapshot: state, grandTotal: 1 });
+    expect(entry.subtotal).toBe(1000000);
+    expect(entry.grandTotal).toBe(1232000);
+    expect(entry.ppnAmount).toBe(132000);
+  });
+});

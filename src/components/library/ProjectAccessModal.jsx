@@ -82,8 +82,9 @@ export function ProjectAccessModal({ project, onClose }) {
         <div className="p-5 overflow-y-auto space-y-3 text-xs">
           <p className="text-[11px] text-paper-600 leading-relaxed">
             Secara default setiap anggota memakai peran workspace-nya. Di sini Anda bisa memberi akses <strong>Editor</strong>{' '}
-            kepada Peninjau untuk proyek ini saja, atau membatasi Editor menjadi <strong>Peninjau</strong> di proyek ini.
-            Master selalu punya akses penuh.
+            kepada Peninjau untuk proyek ini saja, atau membatasi Editor menjadi <strong>Peninjau</strong> di proyek ini.{' '}
+            <strong>Tim Lapangan</strong> melihat proyek dan mengirim laporan lapangan (harian, mingguan, foto, opname) tanpa bisa
+            mengubah RAB. Master selalu punya akses penuh.
           </p>
           {error && <p className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">{error}</p>}
 
@@ -120,6 +121,7 @@ export function ProjectAccessModal({ project, onClose }) {
                       <option value="default">Ikut default ({ROLE_LABELS[member.role]})</option>
                       <option value="editor">Editor</option>
                       <option value="viewer">Peninjau</option>
+                      <option value="lapangan">Tim Lapangan</option>
                     </select>
                   </li>
                 );

@@ -8,6 +8,8 @@
  * Hasil: `backups/sr-studio-backup-<tanggal>.json` (atau `.enc.json`) dalam format file backup
  * Library — bisa dipulihkan lewat tombol "Import JSON" di aplikasi. Akun yang dipakai cukup
  * anggota Peninjau (membaca proyek & dokumen); folder keluaran bisa diubah lewat BACKUP_DIR.
+ * Laporan lapangan ikut disimpan per proyek (`fieldReports`: isi laporan & keterangan foto, tanpa
+ * berkas fotonya agar ukuran backup tetap kecil).
  *
  * Dijalankan terjadwal oleh `.github/workflows/cloud-backup.yml` (artefak GitHub Actions).
  */
@@ -17,6 +19,7 @@ import { basename, join, resolve } from 'node:path';
 import { DEFAULT_DATABASE_URL, FIREBASE_AUTH_CONFIG, WORKSPACE_ROOT } from '../src/services/cloud/config.js';
 import { docToCalc, docToSchedule, docToState, metaToEntry } from '../src/services/cloud/codec.js';
 import { decodeKey } from '../src/services/cloud/keys.js';
+import { normalizeReport } from '../src/services/cloud/fieldReports.js';
 
 const FORMAT = 'sr-studio-backup-enc-v1';
 
@@ -87,7 +90,15 @@ if (!email || !password) {
 }
 
 const idToken = await signIn(email, password);
-const [projects, docs] = await Promise.all([readJson(`${WORKSPACE_ROOT}/projects`, idToken), readJson(`${WORKSPACE_ROOT}/docs`, idToken)]);
+const [projects, docs, reports] = await Promise.all([
+  readJson(`${WORKSPACE_ROOT}/projects`, idToken),
+  readJson(`${WORKSPACE_ROOT}/docs`, idToken),
+  readJson(`${WORKSPACE_ROOT}/fieldReports`, idToken).catch(() => null),
+]);
+const reportsOf = (key) =>
+  Object.entries(reports?.[key] || {})
+    .map(([id, raw]) => normalizeReport(raw, decodeKey(id)))
+    .sort((a, b) => a.date.localeCompare(b.date));
 
 const library = [];
 for (const key of Object.keys(projects || {})) {
@@ -100,6 +111,7 @@ for (const key of Object.keys(projects || {})) {
     scheduleSnapshot: docToSchedule(doc.schedule),
     calcSnapshot: docToCalc(doc.calc),
     revisions: [],
+    fieldReports: reportsOf(key),
   });
 }
 library.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));

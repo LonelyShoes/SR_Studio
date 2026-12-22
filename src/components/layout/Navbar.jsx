@@ -36,6 +36,7 @@ import {
   Lock,
   Cloud,
   CloudOff,
+  HardHat,
   Loader2,
 } from 'lucide-react';
 import { formatRp } from '../../utils/formatters';
@@ -186,6 +187,15 @@ export function Navbar() {
       icon: TrendingUp,
       activeColor: 'bg-emerald-600 text-white shadow-md shadow-emerald-900/40 ring-1 ring-emerald-400/40',
       hoverColor: 'hover:bg-emerald-950/70 hover:text-emerald-200'
+    },
+    {
+      id: 'reports',
+      label: 'Laporan',
+      desc: 'Laporan Harian & Mingguan Lapangan',
+      group: 'main',
+      icon: HardHat,
+      activeColor: 'bg-orange-600 text-white shadow-md shadow-orange-900/40 ring-1 ring-orange-400/40',
+      hoverColor: 'hover:bg-orange-950/70 hover:text-orange-200'
     },
     {
       id: 'library',

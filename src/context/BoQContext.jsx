@@ -21,6 +21,7 @@ import {
   getStoredDisplayName,
   canEditRole,
   effectiveProjectRole,
+  FIELD_ROLE,
   normalizeRole,
   ROLE_LABELS,
   ROLES,
@@ -38,7 +39,7 @@ const BoQContext = createContext(null);
 export { getDefaultCategorySchedules, normalizeState, normalizeLibraryProject, normalizeLibrary };
 
 /** Tab yang selalu bisa dibuka Peninjau (hanya melihat). Tab lain butuh peran Editor/Master. */
-export const VIEWER_TABS = Object.freeze(['dashboard', 'schedule', 'library']);
+export const VIEWER_TABS = Object.freeze(['dashboard', 'schedule', 'reports', 'library']);
 /** @deprecated nama lama, dipertahankan untuk komponen yang belum diperbarui. */
 export const CLIENT_FREE_TABS = VIEWER_TABS;
 
@@ -839,6 +840,9 @@ export function BoQProvider({ children }) {
     if (canEditRole(role)) {
       setActiveTabState('boq');
       showToast(`Proyek "${entry.name}" dibuka. Semua perubahan tersimpan & tersinkron otomatis.`, 'info');
+    } else if (role === FIELD_ROLE) {
+      setActiveTabState('reports');
+      showToast(`Proyek "${entry.name}" dibuka sebagai Tim Lapangan — kirim laporan harian/mingguan dari tab Laporan.`, 'info');
     } else {
       setActiveTabState('dashboard');
       showToast(`Proyek "${entry.name}" dibuka untuk ditinjau (peran Anda: Peninjau).`, 'info');

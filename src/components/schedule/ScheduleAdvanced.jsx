@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ClipboardList, Copy, Plus, Trash2, Wallet, LineChart } from 'lucide-react';
+import { ClipboardList, Copy, HardHat, Plus, Trash2, Wallet, LineChart } from 'lucide-react';
+import { applyOpname, opnameApplied, opnameTotal } from '../reports/reportFormat';
 import { DecimalInput } from '../common/DecimalInput';
 import { calculatorStore } from '../../hooks/usePersistentCalculatorState';
 import {
@@ -27,7 +28,7 @@ const write = (key, value) => calculatorStore.set(key, value === undefined ? und
  * Kurva S lanjutan: laporan progres per pekerjaan (opname mingguan), nilai hasil vs biaya aktual,
  * termin pembayaran & arus kas. Data tersimpan per proyek (lihat utils/scheduleAnalytics.js).
  */
-export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek, termsRaw, actualSeries, canEdit, budget, contractValue }) {
+export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek, termsRaw, actualSeries, canEdit, budget, contractValue, fieldOpname = {}, onOpnameApplied }) {
   const [tab, setTab] = useState('progress');
   const durationWeeks = weeks.length;
   const reportedWeeks = Object.keys(progressByWeek).map(Number);
@@ -53,6 +54,10 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
     for (const catId of ids) if (previous[catId] !== null) next[catId] = previous[catId];
     write(SCHEDULE_KEYS.progress(currentWeek), Object.keys(next).length ? next : undefined);
   };
+
+  // Opname terbaru dari laporan lapangan mingguan untuk minggu terpilih (persetujuan Editor).
+  const opnameReport = fieldOpname[currentWeek] || null;
+  const opnameDone = opnameReport ? opnameApplied(opnameReport, progressByWeek) : false;
 
   const ev = useMemo(() => earnedValue({ planCum, actualCum: actualSeries, costByWeek, budget }), [planCum, actualSeries, costByWeek, budget]);
   const latestEv = [...ev].reverse().find((row) => row.ev !== null || row.ac !== null) || null;
@@ -120,6 +125,28 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
               </button>
             )}
           </div>
+          {opnameReport && (
+            <div className={`flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 ${opnameDone ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-orange-200 bg-orange-50 text-orange-900'}`} role="status">
+              <HardHat className="w-4 h-4 shrink-0" />
+              <p className="flex-1 min-w-[200px]">
+                Opname lapangan minggu ke-{currentWeek} dari <strong>{opnameReport.by.name || 'Tim Lapangan'}</strong> ({opnameReport.date}): total{' '}
+                <strong>{pct(opnameTotal(categories, opnameReport.opname))}</strong>
+                {opnameDone ? ' — sudah tercatat di progres.' : '.'}
+              </p>
+              {canEdit && !opnameDone && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    applyOpname(opnameReport, progressByWeek);
+                    onOpnameApplied?.(opnameReport);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-orange-600 text-white font-semibold hover:bg-orange-700"
+                >
+                  Terapkan opname
+                </button>
+              )}
+            </div>
+          )}
           <div className="overflow-x-auto rounded-xl border border-paper-200">
             <table className="w-full min-w-[560px] text-[11px]">
               <thead className="bg-paper-50 text-paper-600">

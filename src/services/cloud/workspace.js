@@ -7,15 +7,17 @@
  *   revisions/<id>/<rev>     indeks riwayat versi   | revisionData/<id>/<rev>  isi snapshot
  *   itemHistory/<id>/<push>  riwayat perubahan per item (lihat history.js)
  *   priceLists/<id> · priceListData/<id>  daftar harga satuan dasar per daerah/tahun (lihat priceLists.js)
+ *   fieldReports/<id>/<lap> · fieldPhotos/<id>/<lap>/<foto>  laporan lapangan & fotonya (lihat fieldReports.js)
  *   trash/<id>               indeks proyek terhapus | trashData/<id>           isi untuk pemulihan
  *   tombstones/<id>          penanda agar proyek terhapus tidak diimpor ulang dari data lama
  *   presence/<session>       siapa yang sedang online & membuka apa
  *   activity/<pushId>        log aktivitas yang terbaca semua pengguna
 
- *   projectAccess/<id>/<uid>  pengecualian peran per proyek ('editor' | 'viewer')
+ *   projectAccess/<id>/<uid>  pengecualian peran per proyek ('editor' | 'viewer' | 'lapangan')
  *   members/<uid> · requests/<uid>  anggota & permintaan akses (lihat access.js)
  */
 
+import { PROJECT_ROLES } from './rulesSpec.js';
 import { LIMITS, WORKSPACE_ROOT } from './config.js';
 import { createId, decodeKey, paths } from './keys.js';
 import {
@@ -324,6 +326,8 @@ export class WorkspaceClient {
       [this.abs(paths.revisionData(id))]: null,
       [this.abs(paths.projectAccess(id))]: null,
       [this.abs(paths.itemHistory(id))]: null,
+      [this.abs(paths.fieldReports(id))]: null,
+      [this.abs(paths.fieldPhotosAll(id))]: null,
     });
   }
 
@@ -579,7 +583,7 @@ export class WorkspaceClient {
 
   /* ---------------------------------------------------------------- Izin per proyek */
 
-  /** Pengecualian peran per proyek: { [projectId]: { [uid]: 'editor' | 'viewer' } }. */
+  /** Pengecualian peran per proyek: { [projectId]: { [uid]: 'editor' | 'viewer' | 'lapangan' } }. */
   watchProjectAccess(callback, onError) {
     return this.driver.listen(
       this.abs(paths.projectAccessAll),
@@ -591,7 +595,7 @@ export class WorkspaceClient {
             if (!isPlainObject(entries)) continue;
             const roles = {};
             for (const uidKey of Object.keys(entries)) {
-              if (entries[uidKey] === 'editor' || entries[uidKey] === 'viewer') roles[decodeKey(uidKey)] = entries[uidKey];
+              if (PROJECT_ROLES.includes(entries[uidKey])) roles[decodeKey(uidKey)] = entries[uidKey];
             }
             if (Object.keys(roles).length) map[decodeKey(projectKey)] = roles;
           }
@@ -602,9 +606,9 @@ export class WorkspaceClient {
     );
   }
 
-  /** Master: menetapkan ('editor' | 'viewer') atau menghapus (null) pengecualian peran pada satu proyek. */
+  /** Master: menetapkan ('editor' | 'viewer' | 'lapangan') atau menghapus (null) pengecualian peran pada satu proyek. */
   setProjectAccess(projectId, uid, role) {
-    if (role !== null && role !== 'editor' && role !== 'viewer') throw new Error('Peran proyek tidak dikenal.');
+    if (role !== null && !PROJECT_ROLES.includes(role)) throw new Error('Peran proyek tidak dikenal.');
     return this.driver.write({ [this.abs(paths.projectAccessOf(projectId, uid))]: role });
   }
 }

@@ -33,6 +33,26 @@
         "priceListData": {
           ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))"
         },
+        "fieldReports": {
+          ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))",
+          "$id": {
+            "$report": {
+              ".write": "(((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || (auth != null && (root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'editor' || (!root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).exists() && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor')))) || ((auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client')) && root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'lapangan')) && ((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || ((!data.exists() || data.child('by').child('uid').val() == auth.uid) && (!newData.exists() || newData.child('by').child('uid').val() == auth.uid)))",
+              ".validate": "newData.hasChildren(['date', 'type', 'by']) && newData.child('date').isString() && newData.child('date').val().length == 10 && (newData.child('type').val() == 'harian' || newData.child('type').val() == 'mingguan')"
+            }
+          }
+        },
+        "fieldPhotos": {
+          ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))",
+          "$id": {
+            "$report": {
+              ".write": "(((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || (auth != null && (root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'editor' || (!root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).exists() && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor')))) || ((auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client')) && root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'lapangan')) && ((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || !root.child('sr_studio_v3').child($ws).child('fieldReports').child($id).child($report).exists() || root.child('sr_studio_v3').child($ws).child('fieldReports').child($id).child($report).child('by').child('uid').val() == auth.uid)",
+              "$photo": {
+                ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 700000"
+              }
+            }
+          }
+        },
         "itemHistory": {
           ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))",
           "$id": {
@@ -72,7 +92,7 @@
           ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))",
           "$id": {
             "$uid": {
-              ".validate": "(newData.val() == 'editor' || newData.val() == 'viewer')"
+              ".validate": "(newData.val() == 'editor' || newData.val() == 'viewer' || newData.val() == 'lapangan')"
             }
           }
         },

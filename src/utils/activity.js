@@ -25,6 +25,9 @@ const DESCRIBERS = {
   'pricelist.update': (entry) => `memperbarui daftar harga${entry.detail ? ` "${entry.detail}"` : ''}`,
   'pricelist.delete': (entry) => `menghapus daftar harga${entry.detail ? ` "${entry.detail}"` : ''}`,
   'pricelist.apply': (entry) => `menerapkan daftar harga${entry.detail ? ` "${entry.detail}"` : ''} ke ${entry.projectName ? `"${entry.projectName}"` : 'RAB'}`,
+  'report.create': (entry) => `membuat laporan lapangan${entry.detail ? ` ${entry.detail}` : ''} untuk ${quote(entry.projectName)}`,
+  'report.update': (entry) => `memperbarui laporan lapangan${entry.detail ? ` ${entry.detail}` : ''} di ${quote(entry.projectName)}`,
+  'report.delete': (entry) => `menghapus laporan lapangan${entry.detail ? ` ${entry.detail}` : ''} dari ${quote(entry.projectName)}`,
   'library.import': (entry) => `mengimpor file backup Library${entry.detail ? ` (${entry.detail})` : ''}`,
 };
 
@@ -37,7 +40,8 @@ export function describeActivity(entry) {
 /** Kelompok aktivitas untuk pewarnaan ikon. */
 export function activityKind(type = '') {
   if (type.startsWith('edit.')) return 'edit';
-  if (type === 'project.delete') return 'delete';
+  if (type === 'project.delete' || type === 'report.delete') return 'delete';
+  if (type.startsWith('report.')) return 'edit';
   if (type.startsWith('otp.')) return 'security';
   return 'project';
 }

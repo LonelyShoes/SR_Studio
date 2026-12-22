@@ -3,12 +3,13 @@
  *
  * Mengganti Firebase dengan server memori + simulator Security Rules + akun tiruan, sehingga UI
  * setelah login bisa diuji di browser sungguhan tanpa menyentuh Firebase produksi.
- * Akun dipilih lewat query `?as=master|editor|viewer` (bawaan: master).
+ * Akun dipilih lewat query `?as=master|editor|viewer|lapangan` (bawaan: master).
  *
  * Data awal:
  *   - Proyek A & Proyek B (tersimpan).
  *   - Vina (Peninjau) mendapat akses Editor di Proyek A.
  *   - Edi (Editor) dibatasi menjadi Peninjau di Proyek B.
+ *   - Pak Mandor (Peninjau) menjadi Tim Lapangan di Proyek A.
  */
 
 import { MemoryServer } from '../drivers/memoryDriver.js';
@@ -23,6 +24,7 @@ export const E2E_USERS = Object.freeze({
   master: { uid: 'e2e-master', email: DEFAULT_OWNER_EMAIL, displayName: 'Rafi (Master)', role: 'master' },
   editor: { uid: 'e2e-editor', email: 'edi@contoh.com', displayName: 'Edi (Editor)', role: 'editor' },
   viewer: { uid: 'e2e-viewer', email: 'vina@contoh.com', displayName: 'Vina (Peninjau)', role: 'viewer' },
+  lapangan: { uid: 'e2e-field', email: 'mandor@contoh.com', displayName: 'Pak Mandor', role: 'viewer' },
 });
 
 function project(name, volume) {
@@ -55,6 +57,7 @@ export function createHarness(search = globalThis.location?.search || '') {
   server.apply({
     [abs(`projectAccess/${a.id}/${E2E_USERS.viewer.uid}`)]: 'editor',
     [abs(`projectAccess/${b.id}/${E2E_USERS.editor.uid}`)]: 'viewer',
+    [abs(`projectAccess/${a.id}/${E2E_USERS.lapangan.uid}`)]: 'lapangan',
   });
   server.rules = createRulesEngine(buildRules());
 

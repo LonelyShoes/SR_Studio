@@ -17,6 +17,8 @@ import { formatRp, toRoman } from '../../utils/formatters';
 import { ScheduleAdvanced } from './ScheduleAdvanced';
 import { useCalculatorValues } from '../../hooks/usePersistentCalculatorState';
 import { SCHEDULE_KEYS, overallActualSeries, readCosts, readProgress } from '../../utils/scheduleAnalytics';
+import { useFieldReports } from '../../hooks/useFieldReports';
+import { engine } from '../../context/cloudStore';
 
 // Geometri grafik Kurva S (konstan → di luar komponen agar stabil antar render).
 const chartW = 920;
@@ -48,6 +50,9 @@ export function ScheduleView() {
     setScheduleModalOpen,
     setActiveTab,
     canEdit,
+    activeLibraryId: activeDocId,
+    activeProject,
+    showToast,
   } = useBoQ();
 
   const [hoveredWeek, setHoveredWeek] = useState(null);
@@ -109,6 +114,18 @@ export function ScheduleView() {
   const advancedValues = useCalculatorValues(advancedKeys);
   const progressByWeek = useMemo(() => readProgress(advancedValues, durationWeeks), [advancedValues, durationWeeks]);
   const costByWeek = useMemo(() => readCosts(advancedValues, durationWeeks), [advancedValues, durationWeeks]);
+  // Opname dari laporan lapangan mingguan (terbaru per minggu), untuk diterapkan Editor ke progres.
+  const { reports: fieldReports } = useFieldReports(activeProject && activeProject.status !== 'draft' ? activeDocId : null);
+  const fieldOpname = useMemo(() => {
+    const out = {};
+    for (const report of fieldReports) {
+      if (report.type !== 'mingguan' || !Object.keys(report.opname).length) continue;
+      const current = out[report.week];
+      if (!current || report.date > current.date || (report.date === current.date && report.updatedAt > current.updatedAt)) out[report.week] = report;
+    }
+    return out;
+  }, [fieldReports]);
+
   // Bila ada laporan per pekerjaan, progres total tertimbang menggantikan input mingguan tunggal.
   const categorySeries = useMemo(
     () => overallActualSeries(categoriesWithWeight, progressByWeek, durationWeeks),
@@ -1014,6 +1031,11 @@ export function ScheduleView() {
         canEdit={canEdit}
         budget={subtotal}
         contractValue={grandTotal}
+        fieldOpname={fieldOpname}
+        onOpnameApplied={(report) => {
+          engine.logActivity({ type: 'edit.schedule', projectId: activeDocId || undefined, projectName: state.project.name || undefined, count: Object.keys(report.opname).length });
+          showToast(`Opname minggu ke-${report.week} diterapkan ke progres.`, 'success');
+        }}
       />
 
     </div>

@@ -377,15 +377,15 @@ export function normalizeLibraryProject(proj) {
   const stateSnapshot = proj.stateSnapshot ? normalizeState(proj.stateSnapshot) : null;
   const revisions = asArray(proj.revisions).map((rev) => normalizeRevision(rev, now)).filter(Boolean);
 
-  let subtotal = typeof proj.subtotal === 'number' ? proj.subtotal : 0;
-  let filledItemsCount = typeof proj.filledItemsCount === 'number' ? proj.filledItemsCount : 0;
-  if (stateSnapshot) ({ subtotal, filledItemsCount } = calcTotals(stateSnapshot));
-
+  // Dengan snapshot, total selalu dihitung ulang (termasuk komponen biaya & tarif PPN proyek)
+  // agar tidak pernah menampilkan angka basi.
+  const totals = stateSnapshot ? calcTotals(stateSnapshot) : null;
+  const subtotal = totals ? totals.subtotal : typeof proj.subtotal === 'number' ? proj.subtotal : 0;
+  const filledItemsCount = totals ? totals.filledItemsCount : typeof proj.filledItemsCount === 'number' ? proj.filledItemsCount : 0;
   const ppn = stateSnapshot ? stateSnapshot.ppn : !!proj.ppn;
-  const ppnAmount = ppn ? subtotal * PPN_RATE : 0;
-  // Dengan snapshot, total selalu dihitung ulang agar tidak pernah menampilkan angka basi.
-  const grandTotal = stateSnapshot
-    ? subtotal + ppnAmount
+  const ppnAmount = totals ? totals.ppnAmount : ppn ? subtotal * PPN_RATE : 0;
+  const grandTotal = totals
+    ? totals.grandTotal
     : typeof proj.grandTotal === 'number' && proj.grandTotal > 0
       ? proj.grandTotal
       : subtotal + ppnAmount;

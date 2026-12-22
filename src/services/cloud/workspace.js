@@ -5,6 +5,7 @@
  *   projects/<id>            metadata ringan (daftar Library realtime)
  *   docs/<id>/{boq,schedule,calc}   dokumen hidup yang disunting bersama
  *   revisions/<id>/<rev>     indeks riwayat versi   | revisionData/<id>/<rev>  isi snapshot
+ *   itemHistory/<id>/<push>  riwayat perubahan per item (lihat history.js)
  *   trash/<id>               indeks proyek terhapus | trashData/<id>           isi untuk pemulihan
  *   tombstones/<id>          penanda agar proyek terhapus tidak diimpor ulang dari data lama
  *   presence/<session>       siapa yang sedang online & membuka apa
@@ -321,6 +322,7 @@ export class WorkspaceClient {
       [this.abs(paths.revisions(id))]: null,
       [this.abs(paths.revisionData(id))]: null,
       [this.abs(paths.projectAccess(id))]: null,
+      [this.abs(paths.itemHistory(id))]: null,
     });
   }
 

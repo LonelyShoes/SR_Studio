@@ -32,6 +32,16 @@ function resolveServerValues(value, now) {
   return out;
 }
 
+/** Meniru `orderByChild(child).equalTo(value)` SDK: hanya anak yang field-nya sama persis. */
+function whereEqual(value, child, expected) {
+  if (!isPlainObject(value)) return value;
+  const out = {};
+  for (const key of Object.keys(value)) {
+    if (isPlainObject(value[key]) && value[key][child] === expected) out[key] = value[key];
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 function lastKeys(value, limit) {
   if (!isPlainObject(value)) return value;
   const out = {};
@@ -134,6 +144,7 @@ class MemoryClient {
       if (!this.listeners.has(listener)) continue;
       if (!listener.synced && !this.online) continue;
       let value = valueAt(tree, listener.path);
+      if (listener.where) value = whereEqual(value, listener.where.child, listener.where.value);
       if (listener.limit) value = lastKeys(value, listener.limit);
       if (listener.synced && treeEqual(listener.last, value)) continue;
       listener.synced = true;
@@ -160,7 +171,8 @@ class MemoryClient {
       queueMicrotask(() => onError?.(new Error(`PERMISSION_DENIED: ${path}`)));
       return () => {};
     }
-    const listener = { path, onValue, limit: options.limitToLast || 0, synced: false, last: undefined };
+    const where = options.orderByChild && options.equalTo !== undefined ? { child: options.orderByChild, value: options.equalTo } : null;
+    const listener = { path, onValue, limit: options.limitToLast || 0, where, synced: false, last: undefined };
     this.listeners.add(listener);
     queueMicrotask(() => {
       if (this.listeners.has(listener) && !listener.synced) this.notify();

@@ -6,7 +6,7 @@
  * (tidak membebani bundle awal).
  *
  * Antarmuka driver (semua path absolut dari akar database, tanpa garis miring di depan):
- *   listen(path, onValue, onError?, { limitToLast? }) → unsubscribe
+ *   listen(path, onValue, onError?, { limitToLast?, orderByChild?, equalTo? }) → unsubscribe
  *   read(path) → Promise<nilai | null>
  *   readOldest(path, limit) → Promise<Record<kunci, nilai>>
  *   write(patch) → Promise<void>            multi-path atomik; nilai null = hapus
@@ -39,9 +39,16 @@ export function createFirebaseDriver({ database, dbSdk: sdk, databaseUrl }) {
     newId: () => sdk.push(rootRef).key,
 
     listen(path, onValue, onError, options = {}) {
-      const target = options.limitToLast
-        ? sdk.query(at(path), sdk.orderByKey(), sdk.limitToLast(options.limitToLast))
-        : at(path);
+      let target = at(path);
+      if (options.orderByChild) {
+        // Butuh ".indexOn" pada aturan database agar difilter di server.
+        const constraints = [sdk.orderByChild(options.orderByChild)];
+        if (options.equalTo !== undefined) constraints.push(sdk.equalTo(options.equalTo));
+        if (options.limitToLast) constraints.push(sdk.limitToLast(options.limitToLast));
+        target = sdk.query(target, ...constraints);
+      } else if (options.limitToLast) {
+        target = sdk.query(target, sdk.orderByKey(), sdk.limitToLast(options.limitToLast));
+      }
       return sdk.onValue(
         target,
         (snapshot) => onValue(snapshot.val()),

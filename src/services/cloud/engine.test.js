@@ -297,9 +297,13 @@ describe('SyncEngine: alur realtime antar perangkat', () => {
     await tick();
     const draftId = pc.ui.docId;
     expect(draftId).not.toBe(targetId);
+    pc.setVolume(0, 1, 4); // edit di draf → tercatat di riwayat draf
+    await tick(2000);
+    expect(Object.keys(workspaceTree(server).itemHistory?.[draftId] || {}).length).toBeGreaterThan(0);
 
     await pc.engine.mergeIntoProject(targetId, { note: 'Perbarui dari draf' });
     await tick();
+    expect(workspaceTree(server).itemHistory?.[draftId]).toBeUndefined(); // riwayat draf ikut dibuang
     expect(pc.ui.docId).toBe(targetId);
     expect(pc.ui.state.categories[0].items[0].volume).toBe(9);
     expect(pc.library().map((entry) => entry.id)).toEqual([targetId]);
@@ -542,5 +546,81 @@ describe('SyncEngine: persistensi & pembaruan dari versi lama', () => {
     await tick();
     expect(report.created).toHaveLength(1);
     expect(fresh.library()).toMatchObject([{ name: 'Untuk Backup', status: 'saved' }]);
+  });
+});
+
+describe('SyncEngine: riwayat perubahan per item', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('mencatat siapa mengubah apa, menggabung ketikan beruntun, dan bisa difilter per item', async () => {
+    const server = new MemoryServer();
+    const pc = createDevice(server);
+    await tick();
+    pc.rename('Rumah Riwayat');
+    await tick();
+    const laptop = createDevice(server, { name: 'Edi', id: 'laptop' });
+    await tick();
+    laptop.engine.openProject(pc.ui.docId);
+    await tick();
+    const docId = pc.ui.docId;
+    const firstKey = pc.ui.state.categories[0].items[0].key;
+
+    // Mengetik "1" lalu "12" pada item yang sama → satu entri 0 → 12.
+    pc.setVolume(0, 0, 1);
+    await tick(2000);
+    pc.setVolume(0, 0, 12);
+    await tick(2000);
+    laptop.setVolume(1, 0, 7);
+    await tick(2000);
+    pc.rename('Rumah Riwayat 2');
+    await tick(2000);
+
+    const feed = [];
+    const stopFeed = laptop.engine.watchChangeHistory(docId, (list) => feed.splice(0, feed.length, ...list));
+    const itemFeed = [];
+    const stopItem = laptop.engine.watchChangeHistory(docId, (list) => itemFeed.splice(0, itemFeed.length, ...list), undefined, {
+      itemKey: firstKey,
+    });
+    await tick();
+
+    const volumeEntries = feed.filter((entry) => entry.kind === 'item');
+    expect(volumeEntries).toHaveLength(2);
+    expect(itemFeed).toHaveLength(1);
+    expect(itemFeed[0]).toMatchObject({
+      op: 'update',
+      label: 'Pekerja',
+      by: { name: 'Master' },
+      changes: { volume: { from: 0, to: 12 } },
+    });
+    expect(feed.find((entry) => entry.by.name === 'Edi')).toMatchObject({ changes: { volume: { from: 0, to: 7 } } });
+    // Data proyek juga tercatat (pembuatan draf sendiri bukan perubahan).
+    expect(feed.filter((entry) => entry.kind === 'project')).toMatchObject([
+      { changes: { name: { from: 'Rumah Riwayat', to: 'Rumah Riwayat 2' } } },
+    ]);
+
+    // Dikembalikan ke nilai semula dalam jendela penggabungan → entri item itu dibuang.
+    pc.setVolume(0, 0, 0);
+    await tick(2000);
+    expect(itemFeed).toHaveLength(0);
+    stopFeed();
+    stopItem();
+  });
+
+  it('proyek yang dihapus permanen ikut membersihkan riwayatnya', async () => {
+    const server = new MemoryServer();
+    const pc = createDevice(server);
+    await tick();
+    pc.rename('Akan Dihapus');
+    await tick();
+    pc.setVolume(0, 0, 4);
+    await tick(2000);
+    const docId = pc.ui.docId;
+    expect(Object.keys(workspaceTree(server).itemHistory?.[docId] || {}).length).toBeGreaterThan(0);
+
+    await pc.engine.deleteProject(docId);
+    await pc.engine.purgeTrash(docId);
+    await tick();
+    expect(workspaceTree(server).itemHistory?.[docId]).toBeUndefined();
   });
 });

@@ -11,7 +11,7 @@ pengguna tanpa tombol sinkron.
 
 | Area | Ringkasan |
 | --- | --- |
-| BoQ / RAB | Database harga satuan (Perwali Kota Semarang TA 2026), item & kategori kustom, PPN, multi-unit kavling |
+| BoQ / RAB | Database harga satuan (Perwali Kota Semarang TA 2026), item & kategori kustom, PPN, multi-unit kavling, undo/redo (Ctrl+Z / Ctrl+Y) yang hanya membatalkan suntingan sendiri, riwayat perubahan per item (siapa, kapan, dari → ke) dengan tombol *Kembalikan* |
 | Kalkulator | Pondasi, beton, pembesian (cutting stock 12 m), atap & rangka baja ringan, dinding, lantai, plafond, kusen, MEP, sanitasi, infrastruktur |
 | Kurva S | Jadwal per kategori, bobot mingguan, progres aktual vs rencana — tersimpan **per proyek** |
 | Library | Arsip proyek di cloud, riwayat versi + rollback, komparasi dua proyek, duplikasi, Sampah (pulihkan 30 hari), backup workspace otomatis harian (Master) dengan pemulihan per proyek |
@@ -37,6 +37,12 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
   lencana "Draf"). Tombol **Simpan** menjadikannya proyek resmi atau membuat titik versi.
 - **Cadangan otomatis.** Sebelum sesi edit pada proyek tersimpan, keadaan sebelumnya dicatat ke Riwayat Versi
   (5 slot manual + 5 slot otomatis).
+- **Undo/redo aman kolaborasi.** Setiap edit lokal dicatat sebagai patch dokumen (nilai sebelum & sesudah). Undo hanya
+  membalik path yang nilainya masih hasil edit kita; field yang sudah diubah orang lain sesudahnya dilewati dan
+  dilaporkan, sehingga undo tidak pernah menimpa pekerjaan pengguna lain. Ketikan beruntun digabung jadi satu langkah.
+- **Riwayat per item.** Saat kanal BoQ mengirim patch, perangkat pengirim juga mencatat ringkasannya ke
+  `itemHistory` (tulisan terpisah, best-effort — tidak pernah menahan sinkronisasi dokumen). Edit beruntun pengguna
+  yang sama pada item yang sama dalam 2 menit digabung menjadi satu entri.
 
 ### Struktur data (`sr_studio_v3/<workspaceId>/…`)
 
@@ -46,6 +52,7 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
 | `docs/<id>/boq` | Dokumen RAB hidup (proyek, kategori, item, antrian kalkulator) |
 | `docs/<id>/schedule` · `docs/<id>/calc` | Jadwal Kurva S · isian kalkulator |
 | `revisions/<id>` + `revisionData/<id>` | Indeks riwayat versi + isi snapshot |
+| `itemHistory/<id>/<push>` | Riwayat perubahan per item/kategori/data proyek (siapa, kapan, dari → ke), disimpan 180 hari |
 | `backups/<id>` + `backupData/<id>/<proyek>` | Backup workspace harian (indeks + isi per proyek), hanya Master |
 | `trash/<id>` + `trashData/<id>` | Proyek terhapus (dapat dipulihkan Master) |
 | `tombstones/<id>` | Penanda agar proyek terhapus tidak muncul lagi dari data lama |
@@ -70,7 +77,7 @@ Master → Master; selain itu pengecualian proyek bila ada, kalau tidak peran de
 | --- | --- |
 | **Master** | Akses penuh: kelola anggota, peran default & akses per proyek, hapus/pulihkan proyek, Sampah, harga standar |
 | **Editor** | Menyunting proyek tempat ia Editor: BoQ, kalkulator, jadwal, revisi, simpan, buang draf. Membuat proyek baru / duplikat / impor butuh peran *default* Editor. Tidak bisa menghapus proyek tersimpan atau mengatur akses |
-| **Peninjau** | Melihat Dashboard, Kurva S, Library, riwayat versi & ekspor. Tab BoQ & kalkulator terkunci; tidak menulis apa pun selain status online & log aktivitasnya |
+| **Peninjau** | Melihat Dashboard, Kurva S, Library, riwayat versi, riwayat perubahan item & ekspor. Tab BoQ & kalkulator terkunci; tidak menulis apa pun selain status online & log aktivitasnya |
 | Belum login / bukan anggota | Tidak bisa membaca maupun menulis apa pun |
 
 Kode OTP (versi 4.0) dihapus sejak 4.1.0: izin edit kini berasal dari peran. Anggota lama berperan "Klien"

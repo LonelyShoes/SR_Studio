@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
-import { useBoQ } from '../../context/BoQContext';
+import React, { useCallback, useEffect, useState, useMemo } from 'react';
+import { useBoQ, useUndoState } from '../../context/BoQContext';
+import { ChangeHistoryModal } from './ChangeHistoryModal';
 import { PendingQueuePanel } from './PendingQueuePanel';
 import {
   Building,
@@ -35,6 +36,9 @@ import {
   Smartphone,
   ArrowUpRight,
   Boxes,
+  History,
+  Undo2,
+  Redo2,
 } from 'lucide-react';
 import { formatRp, formatNumber, toRoman, parseNum } from '../../utils/formatters';
 import { exportBoQToExcel } from '../../utils/exportExcel';
@@ -220,9 +224,43 @@ export function BoQView() {
     scheduleConfig,
     revertSharedWallReduction,
     cloudConfig,
+    activeLibraryId,
+    canEdit,
+    undo,
+    redo,
   } = useBoQ();
+  const undoState = useUndoState();
 
   const isMaster = Boolean(cloudConfig?.isMasterDevice);
+
+  // Riwayat perubahan (cloud): null | { itemKey?, itemLabel? }
+  const [historyTarget, setHistoryTarget] = useState(null);
+  const closeHistory = useCallback(() => setHistoryTarget(null), []);
+
+  // Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) membatalkan & mengulang edit RAB milik sendiri. Kolom yang bukan
+  // isi dokumen (pencarian, nama item baru) dan dialog tetap memakai undo bawaan browser.
+  useEffect(() => {
+    const onKey = (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      const isUndo = key === 'z' && !event.shiftKey;
+      const isRedo = key === 'y' || (key === 'z' && event.shiftKey);
+      if (!isUndo && !isRedo) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-native-undo]')) return;
+      // Di dalam dialog / overlay modal (fixed inset-0) → perilaku bawaan browser.
+      if (target?.closest('[role="dialog"], [aria-modal="true"], .fixed.inset-0')) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      // Kolom isian di luar halaman BoQ (mis. modal lain) juga memakai undo bawaan.
+      const editable = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      if (editable && !target.closest('[data-undo-scope]')) return;
+      event.preventDefault();
+      if (isUndo) undo();
+      else redo();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [undo, redo]);
 
   const [globalSearch, setGlobalSearch] = useState('');
   const [onlyFilled, setOnlyFilled] = useState(false);
@@ -323,7 +361,7 @@ export function BoQView() {
   }, [state?.categories]);
 
   return (
-    <div className="pb-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <div className="pb-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6" data-undo-scope>
 
       {/* Banner peran Editor (Peninjau tidak bisa membuka BoQ) */}
       {!isMaster && (
@@ -674,7 +712,7 @@ export function BoQView() {
           </div>
 
           {/* Quick Category Filter Switcher */}
-          <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-paper-100/90 border border-paper-300/80 text-xs shadow-inner">
+          <div className="inline-flex flex-wrap max-w-full items-center gap-1 p-1 rounded-2xl bg-paper-100/90 border border-paper-300/80 text-xs shadow-inner">
             <button
               type="button"
               onClick={() => setCalcCategoryFilter('all')}
@@ -772,6 +810,7 @@ export function BoQView() {
             <Search className="w-4 h-4 text-paper-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              data-native-undo
               value={globalSearch}
               onChange={(e) => handleGlobalSearchChange(e.target.value)}
               placeholder="Cari item di seluruh kategori WBS (mis. Semen, Pasir, Kabel, Bata)..."
@@ -830,6 +869,7 @@ export function BoQView() {
               <form onSubmit={handleCreateCategory} className="flex items-center gap-2 animate-fadeIn">
                 <input
                   type="text"
+                  data-native-undo
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                   placeholder="Nama kategori baru..."
@@ -1017,6 +1057,7 @@ export function BoQView() {
                       <Search className="w-3.5 h-3.5 text-paper-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
+                        data-native-undo
                         value={catSearch[cat.id] || ''}
                         onChange={(e) => setCatSearch(prev => ({ ...prev, [cat.id]: e.target.value }))}
                         placeholder={`Cari dalam ${cat.name}...`}
@@ -1040,7 +1081,7 @@ export function BoQView() {
                           <th className="py-2.5 px-3 w-32 text-right">Harga Satuan (Rp)</th>
                           <th className="py-2.5 px-3 w-28 text-right">Volume</th>
                           <th className="py-2.5 px-3 w-32 text-right">Jumlah (Rp)</th>
-                          <th className="py-2.5 px-2 w-10 text-center"></th>
+                          <th className="py-2.5 px-2 w-16 text-center" aria-label="Aksi"></th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-paper-200">
@@ -1156,8 +1197,19 @@ export function BoQView() {
                                   {formatRp(itemTotal)}
                                 </td>
 
-                                {/* Reset / Clear Button */}
-                                <td className="py-2 px-2 text-center">
+                                {/* Riwayat item + Reset / Clear Button */}
+                                <td className="py-2 px-2 text-center whitespace-nowrap">
+                                  {activeLibraryId && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setHistoryTarget({ itemKey: it.key, itemLabel: it.uraian })}
+                                      className="p-1 rounded text-paper-400 hover:text-blueprint-700 hover:bg-blueprint-50 transition-colors"
+                                      title="Riwayat perubahan item ini"
+                                      aria-label={`Riwayat perubahan ${it.uraian}`}
+                                    >
+                                      <History className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
                                     onClick={() => deleteOrResetItem(cat.id, it.key)}
@@ -1179,6 +1231,7 @@ export function BoQView() {
                   <div className="p-3 bg-paper-50 border-t border-paper-200 flex items-center gap-2">
                     <input
                       type="text"
+                      data-native-undo
                       value={catNewItemText[cat.id] || ''}
                       onChange={(e) => setCatNewItemText(prev => ({ ...prev, [cat.id]: e.target.value }))}
                       onKeyDown={(e) => { if (e.key === 'Enter') handleAddInlineItem(cat.id); }}
@@ -1203,10 +1256,45 @@ export function BoQView() {
 
       {/* ==================== FIXED SUMMARY BAR / HUD ==================== */}
       <div className="fixed left-0 right-0 bottom-0 z-30 bg-blueprint-950/95 backdrop-blur-md border-t border-blueprint-800 text-white shadow-2xl no-print">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           
+          {/* Undo / redo / riwayat */}
+          <div className="flex items-center gap-0.5 sm:gap-1 mr-2 sm:mr-3 shrink-0">
+            <button
+              type="button"
+              onClick={undo}
+              disabled={!canEdit || !undoState.canUndo}
+              className="p-2 rounded-lg text-blueprint-100 hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+              title={undoState.canUndo ? `Batalkan: ${undoState.undoLabel} (Ctrl+Z)` : 'Tidak ada yang bisa dibatalkan'}
+              aria-label={undoState.canUndo ? `Batalkan: ${undoState.undoLabel}` : 'Batalkan'}
+            >
+              <Undo2 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={redo}
+              disabled={!canEdit || !undoState.canRedo}
+              className="p-2 rounded-lg text-blueprint-100 hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+              title={undoState.canRedo ? `Ulangi: ${undoState.redoLabel} (Ctrl+Y)` : 'Tidak ada yang bisa diulang'}
+              aria-label={undoState.canRedo ? `Ulangi: ${undoState.redoLabel}` : 'Ulangi'}
+            >
+              <Redo2 className="w-4 h-4" />
+            </button>
+            {activeLibraryId && (
+              <button
+                type="button"
+                onClick={() => setHistoryTarget({})}
+                className="p-2 rounded-lg text-blueprint-100 hover:bg-white/10 transition-colors"
+                title="Riwayat perubahan proyek ini (siapa mengubah apa)"
+                aria-label="Riwayat perubahan proyek"
+              >
+                <History className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
           {/* Quick status */}
-          <div className="hidden sm:flex items-center gap-3 text-xs text-blueprint-300">
+          <div className="hidden lg:flex items-center gap-3 text-xs text-blueprint-300">
             <span className="font-mono">
               Total Item: <b>{filledItemsCount}</b> terisi
             </span>
@@ -1217,13 +1305,13 @@ export function BoQView() {
           </div>
 
           {/* Totals & Action */}
-          <div className="flex items-center gap-4 sm:gap-6 ml-auto">
+          <div className="flex items-center gap-2 sm:gap-6 ml-auto min-w-0">
             
             {/* Rekap Belanja Bahan Quick Button */}
             <button
               type="button"
               onClick={() => setMaterialTakeoffModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold font-display shadow-md shadow-emerald-950/30 border border-emerald-400/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold font-display shadow-md shadow-emerald-950/30 border border-emerald-400/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
               title="Rekap Belanja Kebutuhan Logistik & Material Proyek (BOM)"
             >
               <Package className="w-4 h-4 text-emerald-200" />
@@ -1236,9 +1324,10 @@ export function BoQView() {
               onClick={() => setSaveModalOpen(true)}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold font-display shadow-md shadow-amber-950/40 border border-amber-300/50 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
               title="Simpan atau Perbarui Proyek ini di Library"
+              aria-label="Simpan ke Library"
             >
               <BookmarkPlus className="w-4 h-4 text-slate-950" />
-              <span className="font-bold">Simpan ke Library</span>
+              <span className="font-bold hidden sm:inline">Simpan ke Library</span>
             </button>
 
             {/* Cetak SPH / PDF Quick Button */}
@@ -1247,12 +1336,13 @@ export function BoQView() {
               onClick={() => setDocumentModalOpen(true)}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold font-display shadow-md border border-blue-400/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
               title="Cetak Format Surat Penawaran Harga (SPH) & Dokumen Berkop Resmi"
+              aria-label="Cetak SPH"
             >
               <Printer className="w-4 h-4 text-amber-300" />
               <span className="font-bold hidden sm:inline">Cetak SPH</span>
             </button>
             
-            <div className="flex flex-col items-end">
+            <div className="hidden sm:flex flex-col items-end">
               <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">Subtotal</span>
               <span className="text-sm font-mono font-semibold text-white">
                 {formatRp(subtotal)}
@@ -1260,7 +1350,7 @@ export function BoQView() {
             </div>
 
             {state.ppn && (
-              <div className="flex flex-col items-end animate-fadeIn">
+              <div className="hidden sm:flex flex-col items-end animate-fadeIn">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">PPN 11%</span>
                 <span className="text-sm font-mono font-semibold text-blueprint-200">
                   {formatRp(ppnAmount)}
@@ -1268,7 +1358,7 @@ export function BoQView() {
               </div>
             )}
 
-            <div className="flex flex-col items-end pl-3 border-l border-blueprint-800">
+            <div className="flex flex-col items-end pl-2 sm:pl-3 border-l border-blueprint-800 min-w-0">
               <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300 font-bold">Total RAB</span>
               <span className="text-base sm:text-xl font-mono font-extrabold text-white tracking-tight">
                 {formatRp(grandTotal)}
@@ -1279,6 +1369,15 @@ export function BoQView() {
 
         </div>
       </div>
+
+      {historyTarget && activeLibraryId && (
+        <ChangeHistoryModal
+          docId={activeLibraryId}
+          itemKey={historyTarget.itemKey}
+          itemLabel={historyTarget.itemLabel}
+          onClose={closeHistory}
+        />
+      )}
 
       {/* Shared Wall Reduction Modal */}
       {sharedWallModalOpen && (

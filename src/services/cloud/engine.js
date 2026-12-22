@@ -18,6 +18,7 @@ import { SyncChannel, UNKNOWN_BASE } from './syncChannel.js';
 import { WorkspaceClient } from './workspace.js';
 import { AccessClient } from './access.js';
 import { BackupClient } from './backup.js';
+import { HistoryClient } from './history.js';
 import {
   importLegacyProjects,
   isLocalMigrationDone,
@@ -249,6 +250,7 @@ export class SyncEngine {
       root: this.root,
     });
     this.backups = new BackupClient({ workspace: this.workspace, limits: this.limits });
+    this.history = new HistoryClient({ workspace: this.workspace, limits: this.limits });
     this.workspace.updatePresence({ docId: this.session?.docId || null });
     this.stopPresence = this.workspace.startPresence((online) => this.#onConnection(online));
     this.#refreshStatus();
@@ -689,6 +691,8 @@ export class SyncEngine {
       onBeforeWrite: ({ first, base, patch }) => {
         if (first) this.#autoCheckpoint(docId, base);
         noteEdit('boq', patch);
+        // Riwayat per item: tulisan terpisah & best-effort (tidak pernah menahan perubahan dokumen).
+        this.history?.record(docId, base, patch);
       },
       onRemote: (event) => this.#onBoqRemote(session, event),
     }).init({ base: bases.boq, local: this.trees.boq, canWrite: this.canWrite });
@@ -790,6 +794,10 @@ export class SyncEngine {
     }
 
     if (event.kind === 'initial') {
+      if (this.canWrite && !session.historyPruned) {
+        session.historyPruned = true;
+        this.history?.prune(session.docId).catch(() => {});
+      }
       const wasLoading = session.loading;
       session.loading = false;
       session.verify = false;
@@ -1092,6 +1100,9 @@ export class SyncEngine {
         [this.workspace.abs(paths.project(sourceId))]: null,
         [this.workspace.abs(paths.doc(sourceId))]: null,
       });
+      // Riwayat item draf ikut dibuang — tulisan terpisah agar penggabungan tetap berhasil walau
+      // aturan database di server belum mengenal `itemHistory`.
+      this.driver.write({ [this.workspace.abs(paths.itemHistory(sourceId))]: null }).catch(() => {});
     }
     this.calcStore.renameScope(targetId);
     this.openProject(targetId);
@@ -1196,6 +1207,19 @@ export class SyncEngine {
     const report = await importLegacyProjects(this.workspace, projects, { source: 'file backup', respectTombstones: false });
     this.workspace.logActivity({ type: 'library.import', detail: `${report.created.length} baru, ${report.updated.length} diperbarui` });
     return report;
+  }
+
+  /* ================================================================ Riwayat perubahan */
+
+  /**
+   * Riwayat perubahan dokumen (terbaru di depan). Dengan `itemKey` hanya riwayat item itu.
+   * @returns {() => void} berhenti berlangganan
+   */
+  watchChangeHistory(docId, callback, onError, { itemKey } = {}) {
+    this.#requireReady();
+    return itemKey === undefined
+      ? this.history.watchDoc(docId, callback, onError)
+      : this.history.watchItem(docId, itemKey, callback, onError);
   }
 
   /* ================================================================ Backup terjadwal */

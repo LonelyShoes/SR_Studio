@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   History,
   X,
@@ -17,8 +17,10 @@ import {
   ShieldCheck,
   Loader2,
   AlertCircle,
+  ListChecks,
 } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
+import { ChangeHistoryModal } from '../boq/ChangeHistoryModal';
 import { LIMITS } from '../../services/cloud/config';
 import { formatRp } from '../../utils/formatters';
 
@@ -40,6 +42,8 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
   const [comparedRevId, setComparedRevId] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [showChanges, setShowChanges] = useState(false);
+  const closeChanges = useCallback(() => setShowChanges(false), []);
   const projectId = project?.id;
 
   // Isi snapshot revisi berukuran besar → dimuat dari cloud hanya saat modal dibuka.
@@ -150,6 +154,16 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>Perubahan tersimpan otomatis & realtime. Cadangan otomatis dibuat sebelum sesi edit; simpan versi manual kapan saja.</span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowChanges(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold font-display transition-all"
+            title="Siapa mengubah item apa, kapan, dari berapa ke berapa"
+          >
+            <ListChecks className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Riwayat perubahan item</span>
+          </button>
 
           {!isTakingSnapshot ? (
             <button
@@ -486,6 +500,9 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
         </div>
 
       </div>
+      {showChanges && (
+        <ChangeHistoryModal docId={currentProject.id} title={currentProject.name} onClose={closeChanges} />
+      )}
     </div>
   );
 }

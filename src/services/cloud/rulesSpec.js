@@ -15,6 +15,10 @@
  *   - Editor proyek → menyunting proyek itu (dokumen, revisi, membuang draf ke Sampah).
  *     Membuat proyek baru butuh peran default Editor (proyek baru belum punya pengecualian).
  *   - Peninjau → hanya membaca; menulis presence & log aktivitas miliknya saja.
+ *   - Riwayat perubahan per item (`itemHistory/<proyek>`): dibaca semua anggota; ditulis Editor
+ *     proyek itu untuk entri MILIKNYA sendiri. Entri yang lebih tua dari masa simpan boleh dihapus
+ *     siapa pun yang bisa menyunting proyek itu (pembersihan otomatis); seluruh riwayat sebuah draf
+ *     boleh dibuang Editor-nya.
  *   - Master → akses penuh: anggota, izin proyek, hapus/pulihkan proyek, Sampah.
  *   - Pemilik (email terverifikasi = OWNER_EMAIL) boleh mengangkat dirinya menjadi Master
  *     pertama tanpa bantuan siapa pun.
@@ -23,6 +27,8 @@
 export const DEFAULT_OWNER_EMAIL = 'muhrafi118b@gmail.com';
 export const WORKSPACE_ROLES = Object.freeze(['master', 'editor', 'viewer']);
 export const PROJECT_ROLES = Object.freeze(['editor', 'viewer']);
+/** Masa simpan riwayat perubahan per item (180 hari). Sama dengan LIMITS.itemHistoryRetentionMs. */
+export const ITEM_HISTORY_RETENTION_MS = 180 * 24 * 60 * 60 * 1000;
 
 const quote = (text) => `'${String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
@@ -66,6 +72,19 @@ export function buildRules({ ownerEmail = DEFAULT_OWNER_EMAIL } = {}) {
             },
           },
           revisions: { ...memberRead, ...editable },
+          itemHistory: {
+            ...memberRead,
+            $id: {
+              '.indexOn': ['ref'],
+              // Seluruh riwayat sebuah DRAF (atau proyek yang sudah tidak ada) boleh dibuang Editor-nya,
+              // mis. saat draf dilebur ke proyek tersimpan.
+              '.write': `${canEdit()} && !newData.exists() && (!${W}.child('projects').child($id).exists() || ${W}.child('projects').child($id).child('status').val() == 'draft')`,
+              $entry: {
+                '.write': `${canEdit()} && (((!data.exists() || data.child('by').child('uid').val() == auth.uid) && (!newData.exists() || newData.child('by').child('uid').val() == auth.uid)) || (!newData.exists() && data.child('at').val() < now - ${ITEM_HISTORY_RETENTION_MS}))`,
+                '.validate': "newData.hasChildren(['at', 'by', 'ref', 'op']) && newData.child('at').isNumber() && newData.child('at').val() <= now && newData.child('ref').isString() && newData.child('ref').val().length <= 300 && (!newData.child('snapshot').exists() || (newData.child('snapshot').isString() && newData.child('snapshot').val().length <= 200000))",
+              },
+            },
+          },
           revisionData: { ...memberRead, ...editable },
           tombstones: { ...memberRead, ...editable },
           // Editor hanya boleh MENAMBAH entri sampah (saat membuang draf); memulihkan & menghapus

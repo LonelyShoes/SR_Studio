@@ -97,6 +97,26 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.3.0 (undo/redo & riwayat per item) — urutan
+
+Rilis ini **menambah Security Rules** untuk cabang `itemHistory` (riwayat perubahan per item).
+
+1. `npm run check` (termasuk uji aturan) — `database.rules.json` sudah dibangun ulang dari `rulesSpec.js`.
+2. **Publish aturan lebih dulu** (Firebase Console → Realtime Database → Rules, atau `firebase deploy --only database`
+   dari folder berisi `firebase.json` `{"database":{"rules":"database.rules.json"}}`). Aturan baru hanya
+   *menambah* cabang; aplikasi 4.2.0 tidak terpengaruh.
+3. Deploy aplikasi (`vercel --prod`, Git, atau drag & drop `dist/` / zip).
+
+Urutan terbalik juga aman: selama aturan lama masih aktif, perubahan dokumen tetap tersimpan normal — hanya catatan
+riwayat milik Editor yang ditolak server (diabaikan diam-diam), dan panel riwayat menampilkan pesan bahwa aturan
+belum diperbarui. Undo/redo tidak bergantung pada aturan.
+
+Periksa setelah publish (Rules Playground): anggota bisa *read* `/sr_studio_v3/<ws>/itemHistory/<proyek>`;
+Editor bisa *write* entri baru dengan `by/uid` = UID-nya sendiri, tetapi tidak bisa mengubah entri orang lain.
+
+**Rollback 4.3.0:** deploy ulang aplikasi 4.2.0 (`e40bf74`). Aturan 4.3.0 boleh tetap aktif (hanya menambah cabang),
+atau publish kembali `git show e40bf74:database.rules.json`. Data `itemHistory` bisa dihapus dari Console.
+
 ## Backup di luar database (opsional, disarankan)
 
 Backup otomatis di aplikasi tersimpan di database yang sama. Untuk salinan terpisah:

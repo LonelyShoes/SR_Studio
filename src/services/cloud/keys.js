@@ -43,6 +43,9 @@ export const paths = Object.freeze({
   trash: 'trash',
   trashed: (id) => `trash/${encodeKey(id)}`,
   trashData: (id) => `trashData/${encodeKey(id)}`,
+  // Riwayat perubahan per item: entri push-id per dokumen (lihat history.js).
+  itemHistory: (id) => `itemHistory/${encodeKey(id)}`,
+  itemHistoryEntry: (id, entryId) => `itemHistory/${encodeKey(id)}/${encodeKey(entryId)}`,
   tombstones: 'tombstones',
   tombstone: (id) => `tombstones/${encodeKey(id)}`,
   presence: 'presence',

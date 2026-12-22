@@ -45,6 +45,24 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.3.0 — 2026-12-22 · Undo/redo & riwayat perubahan per item
+- **Undo/redo** di tab BoQ: tombol di bilah bawah, `Ctrl+Z` dan `Ctrl+Y` / `Ctrl+Shift+Z`. Hanya membatalkan
+  suntingan **sendiri**: bila pengguna lain sudah mengubah field yang sama sesudahnya, field itu dilewati dan
+  dijelaskan lewat notifikasi. Ketikan beruntun pada satu kolom = satu langkah; label tombol menyebut apa yang dibatalkan
+  (mis. *Volume "Galian Tanah"*). Kolom pencarian & isian di dalam modal tetap memakai undo bawaan browser.
+- **Riwayat perubahan per item** (cloud, 180 hari): siapa, kapan, dan nilai dari → ke untuk item, kategori, data proyek,
+  dan PPN. Ikon jam di setiap baris RAB (riwayat item) dan di bilah bawah (riwayat proyek, dengan filter). Tombol
+  **Kembalikan / Pulihkan** membalik satu perubahan (termasuk membuat ulang item/kategori yang dihapus) dan bisa
+  di-undo lagi. Dari Library → *Riwayat Versi* → *Riwayat perubahan item* (hanya-baca, juga untuk Peninjau).
+- Security Rules baru: `itemHistory` terbaca semua anggota; Editor proyek hanya menulis entri miliknya; entri lewat
+  masa simpan dan seluruh riwayat draf boleh dibersihkan Editor; Master tetap penuh. Riwayat ikut terhapus saat proyek
+  dihapus permanen atau draf dilebur ke proyek tersimpan.
+- Perbaikan tampilan HP di tab BoQ: bilah bawah dipadatkan dan halaman tidak lagi melebar ke samping.
+- Uji: 168 unit test (undo kolaboratif, ringkasan perubahan, aturan `itemHistory`) + uji browser 31/31
+  (undo/redo, konflik, riwayat & pengembalian, Editor, Peninjau, HP); uji peran 20/20 & backup 11/11 tetap lulus.
+
+**Urutan rilis 4.3.0:** publish `database.rules.json` lalu deploy aplikasi (urutan terbalik pun aman — lihat DEPLOY.md).
+
 ### 4.2.0 — 2026-12-22 · Backup otomatis terjadwal
 - **Backup workspace otomatis** sekali sehari (hanya bila ada perubahan) oleh perangkat Master yang membuka aplikasi;
   disimpan 14 backup otomatis + 5 manual terakhir di `backups`/`backupData` (hanya Master — aturan 4.1.0 sudah

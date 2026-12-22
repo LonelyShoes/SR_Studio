@@ -27,6 +27,19 @@
             ".write": "((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || (auth != null && (root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'editor' || (!root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).exists() && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor'))))"
           }
         },
+        "itemHistory": {
+          ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))",
+          "$id": {
+            ".indexOn": [
+              "ref"
+            ],
+            ".write": "((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || (auth != null && (root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'editor' || (!root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).exists() && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor')))) && !newData.exists() && (!root.child('sr_studio_v3').child($ws).child('projects').child($id).exists() || root.child('sr_studio_v3').child($ws).child('projects').child($id).child('status').val() == 'draft')",
+            "$entry": {
+              ".write": "((auth != null && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master') || (auth != null && (root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).val() == 'editor' || (!root.child('sr_studio_v3').child($ws).child('projectAccess').child($id).child(auth.uid).exists() && root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor')))) && (((!data.exists() || data.child('by').child('uid').val() == auth.uid) && (!newData.exists() || newData.child('by').child('uid').val() == auth.uid)) || (!newData.exists() && data.child('at').val() < now - 15552000000))",
+              ".validate": "newData.hasChildren(['at', 'by', 'ref', 'op']) && newData.child('at').isNumber() && newData.child('at').val() <= now && newData.child('ref').isString() && newData.child('ref').val().length <= 300 && (!newData.child('snapshot').exists() || (newData.child('snapshot').isString() && newData.child('snapshot').val().length <= 200000))"
+            }
+          }
+        },
         "revisionData": {
           ".read": "(auth != null && (root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'master' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'editor' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'viewer' || root.child('sr_studio_v3').child($ws).child('members').child(auth.uid).child('role').val() == 'client'))",
           "$id": {

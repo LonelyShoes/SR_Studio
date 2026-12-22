@@ -9,7 +9,7 @@
  * lingkungan build (termasuk metadata deployment Vercel) ke dalam bundle publik.
  */
 
-import { DEFAULT_OWNER_EMAIL } from './rulesSpec.js';
+import { DEFAULT_OWNER_EMAIL, ITEM_HISTORY_RETENTION_MS } from './rulesSpec.js';
 
 const orDefault = (value, fallback) => (typeof value === 'string' && value.trim() ? value.trim() : fallback);
 
@@ -93,6 +93,10 @@ export const LIMITS = Object.freeze({
   manualBackups: 5,
   backupIntervalMs: 24 * 60 * 60 * 1000,
   backupCheckMs: 60 * 60 * 1000,
+  // Riwayat perubahan per item: edit beruntun digabung 2 menit, disimpan 180 hari.
+  historyCoalesceMs: 2 * 60 * 1000,
+  historyFeed: 150,
+  itemHistoryRetentionMs: ITEM_HISTORY_RETENTION_MS,
 });
 
 /**

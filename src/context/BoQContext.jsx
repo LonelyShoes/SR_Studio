@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   blankState,
   calcTotals,
@@ -27,6 +27,8 @@ import {
   setStoredDisplayName,
 } from '../services/cloud/identity';
 import { localStore } from '../services/storage/localStore';
+import { UndoHistory, applyDocPatch, treeOf } from './undoHistory';
+import { describeRecords, revertPatch } from '../services/cloud/changes';
 
 const BoQContext = createContext(null);
 
@@ -156,21 +158,46 @@ export function BoQProvider({ children }) {
   stateRef.current = state;
   docIdRef.current = activeDocId;
 
-  const mutate = useCallback((producer) => setStateRaw((prev) => ensureOrder(producer(prev))), []);
+  // Undo/redo: hanya edit lokal lewat `mutate` yang dicatat (data dari server & pergantian dokumen
+  // tidak), sehingga undo membatalkan pekerjaan pengguna ini sendiri. Lihat undoHistory.js.
+  const [undoHistory] = useState(() => new UndoHistory());
+  const txCounter = useRef(0);
+
+  const mutate = useCallback(
+    (producer) => {
+      const tx = ++txCounter.current;
+      setStateRaw((prev) => {
+        const next = ensureOrder(producer(prev));
+        if (next !== prev) undoHistory.record(tx, treeOf(prev), treeOf(next));
+        return next;
+      });
+    },
+    [undoHistory]
+  );
 
   /** Mengubah state sekaligus mencerminkannya ke engine saat itu juga (dipakai sebelum operasi cloud). */
-  const mutateNow = useCallback((producer) => {
-    const next = ensureOrder(producer(stateRef.current));
-    stateRef.current = next;
-    setStateRaw(next);
-    engine.setLocalBoq(next, docIdRef.current);
-  }, []);
+  const mutateNow = useCallback(
+    (producer) => {
+      const prev = stateRef.current;
+      const next = ensureOrder(producer(prev));
+      if (next !== prev) undoHistory.record(++txCounter.current, treeOf(prev), treeOf(next));
+      stateRef.current = next;
+      setStateRaw(next);
+      engine.setLocalBoq(next, docIdRef.current);
+    },
+    [undoHistory]
+  );
 
   const handleDocChange = useCallback(
     (docId, info) => {
       setActiveDocId(docId);
       docIdRef.current = docId;
       const linkTo = (id) => (prev) => ({ ...prev, project: { ...prev.project, libraryId: id } });
+
+      // Riwayat undo milik dokumen sebelumnya tidak berlaku lagi untuk isi yang baru dimuat.
+      if (info.reason === 'open' || info.reason === 'reset' || (info.reason === 'deleted' && !info.keepLocal)) {
+        undoHistory.clear();
+      }
 
       switch (info.reason) {
         case 'open': {
@@ -219,7 +246,7 @@ export function BoQProvider({ children }) {
           setStateRaw(linkTo(null));
       }
     },
-    [showToast]
+    [showToast, undoHistory]
   );
 
   // Jembatan dipasang saat render agar engine selalu memanggil versi terbaru.
@@ -451,6 +478,72 @@ export function BoQProvider({ children }) {
     mutate((prev) => actions.revertSharedWallReduction(prev, itemKeys).state);
     showToast(`Volume ${count} item BoQ dikembalikan ke volume penuh.`, 'info');
   };
+
+  /* ---------------------------------------------------------------- Undo / redo & riwayat */
+
+  const canEditRef = useRef(canEdit);
+  canEditRef.current = canEdit;
+
+  const stepHistory = useCallback(
+    (direction) => {
+      if (!canEditRef.current) return;
+      const result =
+        direction === 'undo' ? undoHistory.takeUndo(treeOf(stateRef.current)) : undoHistory.takeRedo(treeOf(stateRef.current));
+      if (!result) return;
+      setStateRaw((prev) => applyDocPatch(prev, result.patch));
+      const verb = direction === 'undo' ? 'Dibatalkan' : 'Diulang';
+      if (result.skipped > 0) {
+        const all = result.skipped === result.total;
+        const detail = all
+          ? 'Tidak ada yang diubah karena'
+          : `${result.skipped} dari ${result.total} perubahan dilewati karena`;
+        showToast(`${verb}: ${result.label}. ${detail} sudah diubah pengguna lain sesudahnya.`, 'info');
+      } else {
+        showToast(`${verb}: ${result.label}`, 'info');
+      }
+    },
+    [undoHistory, showToast]
+  );
+  const undo = useCallback(() => stepHistory('undo'), [stepHistory]);
+  const redo = useCallback(() => stepHistory('redo'), [stepHistory]);
+
+  /**
+   * Mengembalikan satu entri riwayat perubahan (cloud) — berlaku seperti edit biasa, jadi bisa
+   * dibatalkan lagi dengan undo. Aturan yang sama dengan edit manual tetap berlaku (harga satuan
+   * item standar & kategori standar hanya untuk Master).
+   */
+  const revertChange = (entry) =>
+    requireEditAccess(
+      () => {
+        const current = treeOf(stateRef.current);
+        let record = entry;
+        if (!isMaster && entry.kind === 'item' && entry.op === 'update' && (entry.changes?.harga || entry.changes?.hargaDefault)) {
+          const item = stateRef.current.categories.flatMap((cat) => cat.items).find((it) => it.key === entry.itemKey);
+          if (item && !item.custom) {
+            const { harga, hargaDefault, ...rest } = entry.changes;
+            void harga;
+            void hargaDefault;
+            if (Object.keys(rest).length === 0) {
+              showToast('Harga satuan standar hanya dapat diubah oleh Master Studio.', 'error');
+              return;
+            }
+            record = { ...entry, changes: rest };
+          }
+        }
+        if (!isMaster && entry.kind === 'category' && entry.op === 'add' && entry.snapshot?.custom !== true) {
+          showToast('Kategori standar hanya dapat dihapus oleh Master.', 'error');
+          return;
+        }
+        const result = revertPatch(record, current);
+        if (!result?.patch) {
+          showToast(result?.reason || 'Perubahan ini tidak dapat dikembalikan.', 'info');
+          return;
+        }
+        mutate((prev) => applyDocPatch(prev, result.patch));
+        showToast(`Dikembalikan: ${describeRecords([record])}`, 'success');
+      },
+      { label: 'mengembalikan perubahan' }
+    );
 
   /* ---------------------------------------------------------------- Antrian kalkulator */
 
@@ -799,6 +892,10 @@ export function BoQProvider({ children }) {
     updateItemPrice,
     updateCustomItem,
     deleteOrResetItem,
+    undo,
+    redo,
+    undoHistory,
+    revertChange,
     applySharedWallReduction,
     revertSharedWallReduction,
     queueCalculatedItems,
@@ -869,6 +966,12 @@ export function BoQProvider({ children }) {
   };
 
   return <BoQContext.Provider value={contextValue}>{children}</BoQContext.Provider>;
+}
+
+/** Keadaan tombol undo/redo (berlangganan riwayat undo dokumen aktif). */
+export function useUndoState() {
+  const { undoHistory } = useBoQ();
+  return useSyncExternalStore(undoHistory.subscribe, undoHistory.getSnapshot);
 }
 
 export function useBoQ() {

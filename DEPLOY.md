@@ -97,6 +97,18 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.16.1 (pustaka Excel aman, CI & uji browser di repo) — urutan
+
+Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi.
+
+- `xlsx` kini rilis resmi SheetJS **0.20.3** dari `https://cdn.sheetjs.com/` (npm hanya punya 0.18.5 yang rentan:
+  Prototype Pollution & ReDoS). `npm ci` di Vercel/CI mengunduh tarball itu (terkunci integritasnya di package-lock).
+- `npm audit --omit=dev`: **0 kerentanan** (`websocket-driver` 0.8.3, Vite 6.4.6). Sisa temuan hanya alat
+  pengembangan (Vitest/esbuild server dev; perbaikannya butuh Vitest versi mayor).
+- CI GitHub Actions (lint, unit test, build, 16 suite uji browser) aktif di setiap push.
+
+**Rollback 4.16.1:** deploy ulang `5cd0bf7` (4.16.0).
+
 ## Rilis 4.16.0 (RAB ringan di HP) — urutan
 
 Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi. Desktop/tablet (≥ 640 px) tetap memakai

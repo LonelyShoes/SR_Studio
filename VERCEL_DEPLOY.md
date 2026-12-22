@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.16.1 — 2026-12-23 · Pustaka Excel aman, CI & uji browser di repo
+- Pustaka Excel diganti ke rilis resmi SheetJS 0.20.3 (perbaikan Prototype Pollution & ReDoS); fungsi impor/ekspor Excel
+  tetap sama. `npm audit` untuk dependensi aplikasi: 0 kerentanan.
+- **CI** (`.github/workflows/ci.yml`): setiap push & PR menjalankan lint, unit test, build, dan **16 suite uji browser**
+  (Chrome di runner Linux) — lulus di GitHub.
+- Uji browser kini di repo (`e2e/`, `npm run test:e2e`).
+- Vercel ↔ GitHub: variabel Preview sudah disiapkan; penghubungan otomatis menunggu *Login Connection* GitHub di akun
+  Vercel (lihat DEPLOY.md, "Menghubungkan Git").
+
+**Urutan rilis 4.16.1:** cukup deploy aplikasi.
+
 ### 4.16.0 — 2026-12-23 · RAB ringan di HP
 - Layar HP (< 640 px): setiap kategori RAB tampil sebagai **daftar ketuk** (uraian, volume × harga satuan, jumlah, AHSP,
   kode) tanpa kolom input; kategori besar dibagi **30 item per halaman** ("Tampilkan 30 item lagi").

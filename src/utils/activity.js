@@ -18,6 +18,9 @@ const DESCRIBERS = {
   'edit.schedule': (entry) => `memperbarui jadwal/progres ${quote(entry.projectName)} (${entry.count || 1} perubahan)`,
   'edit.calc': (entry) => `mengisi kalkulator untuk ${quote(entry.projectName)} (${entry.count || 1} isian)`,
   'otp.redeem': (entry) => `memakai Kode OTP${entry.detail ? ` untuk ${entry.detail}` : ''}`,
+  'backup.create': (entry) => `membuat backup workspace${entry.detail ? ` (${entry.detail})` : ''}`,
+  'backup.restore': (entry) =>
+    `memulihkan ${quote(entry.projectName)} dari backup${entry.detail ? ` ${entry.detail}` : ''}`,
   'library.import': (entry) => `mengimpor file backup Library${entry.detail ? ` (${entry.detail})` : ''}`,
 };
 

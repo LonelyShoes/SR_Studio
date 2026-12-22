@@ -17,6 +17,7 @@ import { Outbox, replayOutbox } from './outbox.js';
 import { SyncChannel, UNKNOWN_BASE } from './syncChannel.js';
 import { WorkspaceClient } from './workspace.js';
 import { AccessClient } from './access.js';
+import { BackupClient } from './backup.js';
 import {
   importLegacyProjects,
   isLocalMigrationDone,
@@ -191,6 +192,7 @@ export class SyncEngine {
     clearTimeout(this.cacheTimer);
     clearTimeout(this.retryTimer);
     clearTimeout(this.reconcileTimer);
+    clearInterval(this.backupTimer);
     this.#stopSession({ flush: true });
     for (const unsubscribe of this.unsubscribers.splice(0)) unsubscribe();
     this.trashUnsubscribe?.();
@@ -246,6 +248,7 @@ export class SyncEngine {
       limits: this.limits,
       root: this.root,
     });
+    this.backups = new BackupClient({ workspace: this.workspace, limits: this.limits });
     this.workspace.updatePresence({ docId: this.session?.docId || null });
     this.stopPresence = this.workspace.startPresence((online) => this.#onConnection(online));
     this.#refreshStatus();
@@ -316,6 +319,7 @@ export class SyncEngine {
         if (docId !== this.session?.docId) this.workspace.recomputeSummary(docId).catch(() => {});
       }
       if (isMaster) this.workspace.pruneActivity().catch(() => {});
+      this.#startBackupSchedule();
     } catch (error) {
       console.error('[SR Studio] Bootstrap sinkronisasi gagal:', error);
       this.#emit({ phase: 'error', error: error?.message || String(error) });
@@ -1192,6 +1196,68 @@ export class SyncEngine {
     const report = await importLegacyProjects(this.workspace, projects, { source: 'file backup', respectTombstones: false });
     this.workspace.logActivity({ type: 'library.import', detail: `${report.created.length} baru, ${report.updated.length} diperbarui` });
     return report;
+  }
+
+  /* ================================================================ Backup terjadwal */
+
+  /**
+   * Perangkat Master memeriksa jadwal backup saat tersambung dan setiap `backupCheckMs`.
+   * Peran dibaca ulang tiap kali, jadi pengguna yang baru diangkat menjadi Master ikut serta.
+   */
+  #startBackupSchedule() {
+    if (this.backupTimer) return;
+    const run = () => {
+      if (this.disposed || !this.ready || !this.online || this.getIdentity().role !== 'master') return;
+      this.backups
+        .maybeAutoBackup()
+        .then((result) => {
+          if (result) this.#emit({ lastAutoBackupAt: Date.now() });
+        })
+        .catch((error) => console.warn('[SR Studio] Backup otomatis gagal (dicoba lagi nanti):', error));
+    };
+    run();
+    this.backupTimer = setInterval(run, this.limits.backupCheckMs);
+  }
+
+  watchBackups(callback, onError) {
+    this.#requireReady();
+    return this.backups.watchBackups(callback, onError);
+  }
+
+  async createBackup(note) {
+    this.#requireReady();
+    this.commit();
+    const result = await this.backups.create({ auto: false, note: note || 'Backup manual' });
+    this.workspace.logActivity({ type: 'backup.create', detail: `${result.projectCount} proyek` });
+    return result;
+  }
+
+  async exportBackupFile(backupId) {
+    this.#requireReady();
+    return this.backups.exportFile(backupId);
+  }
+
+  /**
+   * Memulihkan satu proyek dari backup. Bila proyek itu sedang dibuka, pemulihan tiba seperti
+   * suntingan pengguna lain (digabung realtime); isi sebelumnya tersimpan sebagai revisi otomatis.
+   */
+  async restoreBackupProject(backupId, projectId, { backupAt } = {}) {
+    this.#requireReady();
+    if (projectId === this.session?.docId) this.commit();
+    const result = await this.backups.restoreProject(backupId, projectId, { backupAt });
+    this.workspace.logActivity({
+      type: 'backup.restore',
+      projectId,
+      projectName: result.name,
+      detail: backupAt ? new Date(backupAt).toLocaleString('id-ID') : null,
+    });
+    if (this.cacheRecords.has(projectId)) this.loadRevisions(projectId).catch(() => {});
+    return result;
+  }
+
+  async deleteBackup(backupId) {
+    this.#requireReady();
+    await this.backups.delete(backupId);
   }
 
   /* ================================================================ Izin per proyek */

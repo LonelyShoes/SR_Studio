@@ -15,6 +15,9 @@ dist/
 *.log
 npm-debug.log*
 
+# Backup data cloud lokal (npm run backup:cloud)
+/backups/
+
 # Script uji coba lokal
 scratch/
 

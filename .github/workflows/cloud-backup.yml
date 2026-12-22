@@ -1,0 +1,55 @@
+# Backup harian data cloud SR Studio di LUAR Firebase (baca-saja), disimpan sebagai artefak.
+#
+# Aktifkan dengan menambahkan Secrets repo (Settings → Secrets and variables → Actions):
+#   SR_BACKUP_EMAIL      email akun backup (anggota workspace, cukup peran Peninjau)
+#   SR_BACKUP_PASSWORD   sandi akun tersebut
+#   FIREBASE_API_KEY     sama dengan VITE_FIREBASE_API_KEY
+#   BACKUP_PASSPHRASE    sandi enkripsi berkas backup (WAJIB — artefak bisa diunduh kolaborator repo)
+# Tanpa secrets di atas, job berhenti dengan pesan dan tidak melakukan apa pun.
+name: Backup cloud harian
+
+on:
+  schedule:
+    - cron: '0 19 * * *' # 02.00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SR_EMAIL: ${{ secrets.SR_BACKUP_EMAIL }}
+      SR_PASSWORD: ${{ secrets.SR_BACKUP_PASSWORD }}
+      VITE_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Periksa konfigurasi
+        id: config
+        run: |
+          if [ -z "$SR_EMAIL" ] || [ -z "$SR_PASSWORD" ] || [ -z "$VITE_FIREBASE_API_KEY" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::notice::Backup cloud belum dikonfigurasi (secrets belum lengkap) — dilewati."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+        if: steps.config.outputs.ready == 'true'
+      - run: npm run backup:cloud
+        if: steps.config.outputs.ready == 'true'
+      - uses: actions/upload-artifact@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          name: sr-studio-backup-${{ github.run_number }}
+          path: backups/*.enc.json
+          retention-days: 30
+          if-no-files-found: error

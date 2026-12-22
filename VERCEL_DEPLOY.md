@@ -45,6 +45,18 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.2.0 — 2026-12-22 · Backup otomatis terjadwal
+- **Backup workspace otomatis** sekali sehari (hanya bila ada perubahan) oleh perangkat Master yang membuka aplikasi;
+  disimpan 14 backup otomatis + 5 manual terakhir di `backups`/`backupData` (hanya Master — aturan 4.1.0 sudah
+  menutupnya, tidak perlu publish aturan). Kunci transaksi mencegah dua perangkat Master membackup bersamaan.
+- Library → **Backup Otomatis** (Master): daftar backup, *Backup sekarang*, unduh sebagai JSON (bisa *Import JSON*),
+  **pulihkan per proyek** (isi saat ini disimpan dulu sebagai revisi otomatis) atau buat kembali proyek yang sudah dihapus.
+- Backup di luar database: `npm run backup:cloud` (baca-saja, opsional terenkripsi AES-256-GCM) dan workflow harian
+  GitHub Actions `cloud-backup.yml` (aktif setelah secrets diisi — lihat DEPLOY.md).
+- Uji: 143 unit test (termasuk backup & aturan aksesnya) + uji browser backup 11/11 lewat harness e2e.
+
+**Urutan rilis 4.2.0:** cukup deploy aplikasi. Tidak ada perubahan Security Rules.
+
 ### 4.1.0 — 2026-12-13 · Peran per proyek (Master / Editor / Peninjau)
 - Peran default anggota: **Master**, **Editor**, **Peninjau**; Master dapat memberi/membatasi akses **per proyek**
   (Library → tombol *Akses* di kartu proyek). Library menampilkan lencana peran Anda di tiap proyek.

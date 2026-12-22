@@ -88,6 +88,11 @@ export const LIMITS = Object.freeze({
   flushDebounceMs: 350,
   flushMaxWaitMs: 1500,
   presenceHeartbeatMs: 60 * 1000,
+  // Backup otomatis workspace (Master): sekali per hari bila ada perubahan, simpan 14 terakhir.
+  autoBackups: 14,
+  manualBackups: 5,
+  backupIntervalMs: 24 * 60 * 60 * 1000,
+  backupCheckMs: 60 * 60 * 1000,
 });
 
 /**

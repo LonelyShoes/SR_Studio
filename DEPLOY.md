@@ -86,6 +86,32 @@ hanya sementara):
 deploy ulang commit `339dadf`. Anggota yang sudah dimigrasikan menjadi `viewer`/`editor` tidak dikenali aturan 4.0 —
 ubah kembali perannya ke `client` di Console bila rollback.
 
+## Rilis 4.2.0 (backup otomatis) — urutan
+
+Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup untuk selain Master oleh aturan 4.1.0.
+
+1. `npm run check` lalu deploy aplikasi (`vercel --prod`, Git, atau drag & drop `dist/` / zip).
+2. Buka aplikasi dengan akun Master: backup otomatis pertama dibuat dalam beberapa detik. Periksa di
+   Library → **Backup Otomatis**.
+
+**Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
+(bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
+
+## Backup di luar database (opsional, disarankan)
+
+Backup otomatis di aplikasi tersimpan di database yang sama. Untuk salinan terpisah:
+
+- **Manual / lokal (baca-saja):** `SR_EMAIL=... SR_PASSWORD=... npm run backup:cloud` → `backups/sr-studio-backup-<waktu>.json`
+  (format file backup Library, dipulihkan lewat *Import JSON*). Tambahkan `BACKUP_PASSPHRASE=...` untuk
+  mengenkripsi (AES-256-GCM, berkas `.enc.json`); buka dengan
+  `BACKUP_PASSPHRASE=... npm run backup:cloud -- --decrypt <berkas.enc.json>`.
+  PowerShell: `$env:SR_EMAIL='...'; $env:SR_PASSWORD='...'; npm run backup:cloud`.
+- **Terjadwal harian (GitHub Actions):** `.github/workflows/cloud-backup.yml` berjalan pukul 02.00 WIB dan
+  menyimpan berkas terenkripsi sebagai artefak (30 hari). Aktifkan dengan Secrets repo `SR_BACKUP_EMAIL`,
+  `SR_BACKUP_PASSWORD`, `FIREBASE_API_KEY`, `BACKUP_PASSPHRASE`. Sebaiknya buat **akun khusus backup** berperan
+  Peninjau (cukup untuk membaca proyek). Tanpa secrets, job hanya melewatkan diri. Simpan passphrase di tempat aman —
+  tanpa itu artefak tidak bisa dibuka.
+
 ## Opsi A — Vercel (direkomendasikan)
 
 **Lewat CLI** (proyek sudah tertaut ke `sr-studio`):

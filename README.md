@@ -14,7 +14,7 @@ pengguna tanpa tombol sinkron.
 | BoQ / RAB | Database harga satuan (Perwali Kota Semarang TA 2026), item & kategori kustom, PPN, multi-unit kavling |
 | Kalkulator | Pondasi, beton, pembesian (cutting stock 12 m), atap & rangka baja ringan, dinding, lantai, plafond, kusen, MEP, sanitasi, infrastruktur |
 | Kurva S | Jadwal per kategori, bobot mingguan, progres aktual vs rencana — tersimpan **per proyek** |
-| Library | Arsip proyek di cloud, riwayat versi + rollback, komparasi dua proyek, duplikasi, Sampah (pulihkan 30 hari) |
+| Library | Arsip proyek di cloud, riwayat versi + rollback, komparasi dua proyek, duplikasi, Sampah (pulihkan 30 hari), backup workspace otomatis harian (Master) dengan pemulihan per proyek |
 | Dokumen | Cetak SPH/RAB resmi, jadwal, BOM material, ekspor Excel multi-sheet berumus |
 | Realtime | Edit bersama per-field, indikator siapa yang online & membuka proyek apa, log aktivitas |
 | Offline | PWA: aplikasi & Library tetap terbuka tanpa internet; perubahan terkirim saat tersambung lagi |
@@ -46,6 +46,7 @@ UI React ──setState──▶ SyncEngine ──▶ SyncChannel (BoQ │ jadwa
 | `docs/<id>/boq` | Dokumen RAB hidup (proyek, kategori, item, antrian kalkulator) |
 | `docs/<id>/schedule` · `docs/<id>/calc` | Jadwal Kurva S · isian kalkulator |
 | `revisions/<id>` + `revisionData/<id>` | Indeks riwayat versi + isi snapshot |
+| `backups/<id>` + `backupData/<id>/<proyek>` | Backup workspace harian (indeks + isi per proyek), hanya Master |
 | `trash/<id>` + `trashData/<id>` | Proyek terhapus (dapat dipulihkan Master) |
 | `tombstones/<id>` | Penanda agar proyek terhapus tidak muncul lagi dari data lama |
 | `presence/<sesi>` · `activity/<id>` | Pengguna online · log aktivitas |

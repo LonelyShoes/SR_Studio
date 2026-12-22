@@ -22,6 +22,7 @@ import { HistoryClient } from './history.js';
 import { PriceListClient } from './priceLists.js';
 import { FieldReportClient } from './fieldReports.js';
 import { ProcurementClient } from './procurement.js';
+import { DocumentsClient } from './documents.js';
 import {
   importLegacyProjects,
   isLocalMigrationDone,
@@ -258,6 +259,7 @@ export class SyncEngine {
     this.priceLists = new PriceListClient({ workspace: this.workspace });
     this.fieldReports = new FieldReportClient({ workspace: this.workspace });
     this.procurement = new ProcurementClient({ workspace: this.workspace });
+    this.documents = new DocumentsClient({ workspace: this.workspace });
     this.workspace.updatePresence({ docId: this.session?.docId || null });
     this.stopPresence = this.workspace.startPresence((online) => this.#onConnection(online));
     this.#refreshStatus();
@@ -1333,6 +1335,43 @@ export class SyncEngine {
       this.workspace.logActivity({ type: kind, projectId: docId, projectName: this.#entryName(docId), detail: detail || null });
     }
     return result;
+  }
+
+  /* ================================================================ Kop surat & penomoran */
+
+  watchCompany(callback, onError) {
+    this.#requireReady();
+    return this.documents.watchCompany(callback, onError);
+  }
+
+  async saveCompany(company) {
+    this.#requireReady();
+    await this.documents.saveCompany(company);
+    this.workspace.logActivity({ type: 'settings.company', detail: company?.name || null });
+  }
+
+  watchDocCounters(callback, onError) {
+    this.#requireReady();
+    return this.documents.watchCounters(callback, onError);
+  }
+
+  setNextDocNumber(type, year, next) {
+    this.#requireReady();
+    return this.documents.setNextNumber(type, year, next);
+  }
+
+  /** Menerbitkan nomor dokumen baru (butuh koneksi: penghitung dinaikkan lewat transaksi server). */
+  async issueDocNumber({ type, company, projectId, projectName, date }) {
+    this.#requireReady();
+    if (!this.online) throw new Error('Menerbitkan nomor butuh koneksi internet.');
+    const issued = await this.documents.issueNumber({ type, company, projectId, projectName, date });
+    this.workspace.logActivity({ type: 'doc.number', projectId: projectId || undefined, projectName: projectName || undefined, detail: issued.number });
+    return issued;
+  }
+
+  watchIssuedDocs(callback, onError, options) {
+    this.#requireReady();
+    return this.documents.watchIssued(callback, onError, options);
   }
 
   /* ================================================================ Backup terjadwal */

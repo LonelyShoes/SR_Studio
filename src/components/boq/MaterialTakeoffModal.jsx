@@ -1,5 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
+import { Letterhead } from '../document/Letterhead';
+import { useCompanyProfile, useIssuedDocs } from '../../hooks/useCompanyProfile';
+import { engine } from '../../context/cloudStore';
 import { 
   calculateMaterialTakeoff 
 } from '../../utils/materialTakeoff';
@@ -21,8 +24,30 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
     grandTotal, 
     materialTakeoffModalOpen, 
     setMaterialTakeoffModalOpen,
-    setActiveTab
+    setActiveTab,
+    activeLibraryId,
+    activeProject,
+    isMaster,
+    sessionRole,
+    showToast
   } = useBoQ();
+  const { company } = useCompanyProfile();
+  const issued = useIssuedDocs(activeLibraryId && activeProject && activeProject.status !== 'draft' ? activeLibraryId : null);
+  const spoNumber = issued.find((entry) => entry.type === 'spo')?.number || '';
+  const canIssueSpo = Boolean(activeLibraryId && activeProject && activeProject.status !== 'draft') && (isMaster || sessionRole === 'editor');
+  const [issuingSpo, setIssuingSpo] = useState(false);
+  const issueSpo = async () => {
+    setIssuingSpo(true);
+    try {
+      const result = await engine.issueDocNumber({ type: 'spo', company, projectId: activeLibraryId, projectName: state.project?.name || '' });
+      showToast(`Nomor SPO diterbitkan: ${result.number}`, 'success');
+    } catch (error) {
+      const message = String(error?.message || error);
+      showToast(/PERMISSION_DENIED/i.test(message) ? 'Ditolak server: menerbitkan nomor butuh peran Editor/Master.' : message, 'error');
+    } finally {
+      setIssuingSpo(false);
+    }
+  };
 
   const isModalVisible = isOpen !== undefined ? isOpen : materialTakeoffModalOpen;
   const handleClose = onClose || (() => setMaterialTakeoffModalOpen(false));
@@ -134,6 +159,17 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                 <span>2. Surat Pesanan Bahan (SPO Supplier)</span>
               </button>
             </div>
+
+            {documentMode === 'po' && canIssueSpo && (
+              <button
+                type="button"
+                onClick={issueSpo}
+                disabled={issuingSpo}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition-all disabled:opacity-60"
+              >
+                <span>{spoNumber ? 'Terbitkan No. SPO baru' : 'Terbitkan No. SPO'}</span>
+              </button>
+            )}
 
             {/* Ke tab Pengadaan (penawaran, pesanan, penerimaan per material) */}
             <button
@@ -268,45 +304,24 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
         <div className="takeoff-modal-body flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100/80">
           <div className="takeoff-paper-sheet bg-white p-6 sm:p-10 rounded-2xl shadow-sm border border-slate-300 mx-auto max-w-4xl font-sans text-slate-900">
             
-            {/* Kop Surat Dokumen Resmi */}
-            <div className="border-b-2 border-slate-900 pb-3 mb-5 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <img 
-                  src="/LOGO-Model_1.jpg" 
-                  alt="SR Studio Logo" 
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/icon.png';
-                  }}
-                  className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded shrink-0"
-                />
-                <div>
-                  <h1 className="font-heading font-black text-base sm:text-lg tracking-tight text-slate-950 uppercase leading-none">
-                    SR STUDIO
-                  </h1>
-                  <p className="text-[10px] sm:text-[11px] font-bold tracking-wide text-slate-800 uppercase mt-0.5">
-                    ARCHITECTURE DESIGN &bull; CIVIL CONTRACTOR &bull; COST ESTIMATOR
-                  </p>
-                  <p className="text-[10px] text-slate-600 leading-tight mt-0.5">
-                    Perencanaan Arsitektur, Pengawasan Konstruksi & Pengadaan Logistik Proyek
-                  </p>
-                </div>
-              </div>
-
-              <div className="text-right shrink-0">
-                <span className="inline-block px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-slate-900 text-white tracking-wider mb-1">
-                  {documentMode === 'bom' ? 'DOKUMEN LOGISTIK BOM' : 'SURAT PESANAN BAHAN (SPO)'}
-                </span>
-                <p className="text-xs font-mono font-bold text-slate-900">
-                  No: {documentMode === 'bom' ? `BOM/SR/${yearNow}/001` : `SPO/SR/${yearNow}/001`}
-                </p>
-                <p className="text-[10px] text-slate-500 font-mono">
-                  Tanggal: {projectDate}
-                </p>
-              </div>
+            {/* Kop surat dari profil perusahaan */}
+            <div className="mb-5">
+              <Letterhead
+                company={company}
+                compact
+                aside={
+                  <>
+                    <span className="inline-block px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-slate-900 text-white tracking-wider mb-1">
+                      {documentMode === 'bom' ? 'DOKUMEN LOGISTIK BOM' : 'SURAT PESANAN BAHAN (SPO)'}
+                    </span>
+                    {documentMode === 'po' && <p className="text-xs font-mono font-bold text-slate-900">No: {spoNumber || '-'}</p>}
+                    <p className="text-[10px] text-slate-500 font-mono">Tanggal: {projectDate}</p>
+                  </>
+                }
+              />
             </div>
 
-            {/* Judul Utama Dokumen */}
+                        {/* Judul Utama Dokumen */}
             <div className="text-center my-4">
               <h1 className="text-lg sm:text-xl font-heading font-extrabold uppercase tracking-wide text-slate-950">
                 {documentMode === 'bom' 

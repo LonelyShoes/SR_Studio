@@ -29,6 +29,7 @@ import {
   Users,
   X,
   HardHat,
+  FileSignature,
 } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { describeSyncPhase, useCloud } from '../../context/cloudStore';
@@ -37,6 +38,7 @@ import { ProjectRevisionModal } from './ProjectRevisionModal';
 import { ProjectAccessModal } from './ProjectAccessModal';
 import { BackupModal } from './BackupModal';
 import { PriceListManagerModal } from '../pricelist/PriceListManagerModal';
+import { CompanyProfileModal } from '../document/CompanyProfileModal';
 import { ImportRabModal } from '../boq/ImportRabModal';
 import { ROLE_LABELS } from '../../services/cloud/identity';
 import { formatRp } from '../../utils/formatters';
@@ -364,6 +366,8 @@ export function LibraryView() {
   const closeBackup = useCallback(() => setBackupOpen(false), []);
   const [priceListsOpen, setPriceListsOpen] = useState(false);
   const closePriceLists = useCallback(() => setPriceListsOpen(false), []);
+  const [companyOpen, setCompanyOpen] = useState(false);
+  const closeCompany = useCallback(() => setCompanyOpen(false), []);
   const [importRabOpen, setImportRabOpen] = useState(false);
   const closeImportRab = useCallback(() => setImportRabOpen(false), []);
 
@@ -485,6 +489,16 @@ export function LibraryView() {
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-indigo-600" />
             <span className="hidden sm:inline">Daftar Harga</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCompanyOpen(true)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
+            title="Kop surat, logo, penanda tangan & penomoran dokumen"
+            aria-label="Kop & Nomor Surat"
+          >
+            <FileSignature className="w-3.5 h-3.5 text-amber-600" />
+            <span className="hidden sm:inline">Kop &amp; Nomor</span>
           </button>
           {isMaster && (
             <button
@@ -760,6 +774,7 @@ export function LibraryView() {
 
       {backupOpen && isMaster && <BackupModal onClose={closeBackup} />}
       {priceListsOpen && <PriceListManagerModal onClose={closePriceLists} />}
+      {companyOpen && <CompanyProfileModal onClose={closeCompany} />}
       {importRabOpen && <ImportRabModal defaultMode="new" onClose={closeImportRab} onImported={() => setActiveTab('boq')} />}
       {revisionProject && <ProjectRevisionModal project={revisionProject} isOpen onClose={() => setRevisionProjectId(null)} />}
     </div>

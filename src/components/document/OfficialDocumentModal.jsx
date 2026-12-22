@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import {
   Printer,
@@ -6,7 +6,17 @@ import {
   Layers,
   FileText,
   TrendingUp,
+  Download,
+  Hash,
+  Loader2,
 } from 'lucide-react';
+import { engine } from '../../context/cloudStore';
+import { Letterhead } from './Letterhead';
+import { logoSrc, useCompanyProfile, useIssuedDocs } from '../../hooks/useCompanyProfile';
+import { DEFAULT_LOGO_URL } from '../../utils/company';
+import { fetchAsDataUrl, fileSafe, loadPdfLib } from '../../utils/pdf/pdfBase';
+import { buildSphPdf } from '../../utils/pdf/sphPdf';
+import { CompanyProfileModal } from './CompanyProfileModal';
 import { formatRp, formatNumber, toRoman, terbilang } from '../../utils/formatters';
 import { costLines } from '../../utils/costs';
 
@@ -19,7 +29,21 @@ export function OfficialDocumentModal() {
     grandTotal,
     scheduleConfig,
     totals,
+    activeLibraryId,
+    activeProject,
+    sessionRole,
+    isMaster,
+    showToast,
   } = useBoQ();
+  const { company } = useCompanyProfile();
+  const isSavedProject = Boolean(activeLibraryId && activeProject && activeProject.status !== 'draft');
+  const issued = useIssuedDocs(isSavedProject ? activeLibraryId : null);
+  const latestSph = issued.find((entry) => entry.type === 'sph') || null;
+  // Menerbitkan nomor butuh peran default Editor/Master (sama dengan Security Rules penghitung).
+  const canIssue = isSavedProject && (isMaster || sessionRole === 'editor');
+  const [issuing, setIssuing] = useState(false);
+  const [companyOpen, setCompanyOpen] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
   // Komponen biaya di bawah sub total (biaya umum, kontingensi, diskon, DPP, PPN, pembulatan).
   const extraLines = costLines(totals).filter((line) => line.key !== 'subtotal');
   const signed = (amount) => `${amount < 0 ? '−' : ''}${formatRp(Math.abs(amount))}`;
@@ -33,9 +57,20 @@ export function OfficialDocumentModal() {
   const [onlyFilledCategories, setOnlyFilledCategories] = useState(true);
 
   // Form input metadata surat
-  const [docNumber, setDocNumber] = useState('024/SPH-EST/SR-STU/VIII/2026');
-  const [leadEstimator, setLeadEstimator] = useState('Muhammad Rafi F., S.Ars.');
-  const [leadTitle, setLeadTitle] = useState('Principal Architect & Lead Estimator');
+  // null = ikut nilai bawaan (nomor terbit terakhir proyek / penanda tangan dari profil perusahaan).
+  const [docNumberEdit, setDocNumber] = useState(null);
+  const [leadEstimatorEdit, setLeadEstimator] = useState(null);
+  const [leadTitleEdit, setLeadTitle] = useState(null);
+  const docNumber = docNumberEdit ?? latestSph?.number ?? '';
+  const leadEstimator = leadEstimatorEdit ?? company.signerName;
+  const leadTitle = leadTitleEdit ?? company.signerTitle;
+
+  // Dibuka ulang / berganti proyek → kembali ke nilai bawaan.
+  useEffect(() => {
+    setDocNumber(null);
+    setLeadEstimator(null);
+    setLeadTitle(null);
+  }, [documentModalOpen, activeLibraryId]);
 
   if (!documentModalOpen) return null;
 
@@ -126,9 +161,51 @@ export function OfficialDocumentModal() {
     window.print();
   };
 
+  const issueNumber = async () => {
+    setIssuing(true);
+    try {
+      const result = await engine.issueDocNumber({ type: 'sph', company, projectId: activeLibraryId, projectName: state.project.name || '' });
+      setDocNumber(null);
+      showToast(`Nomor SPH diterbitkan: ${result.number}`, 'success');
+    } catch (error) {
+      const message = String(error?.message || error);
+      showToast(/PERMISSION_DENIED/i.test(message) ? 'Ditolak server: menerbitkan nomor butuh peran Editor/Master.' : message, 'error');
+    } finally {
+      setIssuing(false);
+    }
+  };
+
+  const downloadPdf = async () => {
+    setPdfBusy(true);
+    try {
+      const lib = await loadPdfLib();
+      const logoData = company.logo || (await fetchAsDataUrl(DEFAULT_LOGO_URL).catch(() => null));
+      const doc = buildSphPdf(lib, {
+        company,
+        logoData,
+        project: state.project,
+        categories: displayedCategories,
+        detailCategories: categoriesWithCost,
+        subtotal,
+        extraLines,
+        grandTotal,
+        number: docNumber,
+        signerName: leadEstimator,
+        signerTitle: leadTitle,
+        options: { terms: showTerms, signatures: showSignatures, details: printMode === 'dossier' && includeBoQDetails },
+      });
+      doc.save(`SPH_${fileSafe(state.project.name)}${docNumber ? `_${fileSafe(docNumber)}` : ''}.pdf`);
+      showToast('PDF SPH diunduh.', 'success');
+    } catch (error) {
+      showToast(`Gagal membuat PDF: ${error?.message || error}`, 'error');
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   // Format tanggal Indonesia
   const formatDateIndonesia = (dateStr) => {
-    if (!dateStr) return 'Semarang, 27 Agustus 2026';
+    if (!dateStr) return '-';
     try {
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return dateStr;
@@ -198,6 +275,17 @@ export function OfficialDocumentModal() {
               </button>
             </div>
 
+            {/* PDF langsung (bukan cetak browser) */}
+            <button
+              type="button"
+              onClick={downloadPdf}
+              disabled={pdfBusy}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-900/40 transition-all disabled:opacity-60"
+            >
+              {pdfBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              <span>Unduh PDF</span>
+            </button>
+
             {/* Print Button */}
             <button
               type="button"
@@ -205,7 +293,7 @@ export function OfficialDocumentModal() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-900/40 transition-all transform hover:-translate-y-0.5"
             >
               <Printer className="w-4 h-4" />
-              <span>Cetak / Simpan PDF</span>
+              <span>Cetak</span>
             </button>
 
             {/* Close Button */}
@@ -227,6 +315,9 @@ export function OfficialDocumentModal() {
             <span className="text-[10px] font-mono uppercase font-bold text-slate-400">
               Opsi Lampiran Berkas:
             </span>
+            <button type="button" onClick={() => setCompanyOpen(true)} className="px-2 py-0.5 rounded-md border border-slate-600 text-slate-200 hover:text-white hover:border-slate-400 text-[11px] font-semibold">
+              Kop & penanda tangan…
+            </button>
 
             {/* Checkbox Lampiran 1 (BoQ Details) - Active in Dossier mode */}
             {printMode === 'dossier' && (
@@ -297,38 +388,8 @@ export function OfficialDocumentModal() {
 
             {/* ==================== LEMBAR 1: SURAT PENAWARAN HARGA (SPH) RESMI ==================== */}
             <div>
-              {/* Kop Surat Resmi SR Studio */}
-              <div className="pb-2 border-b-2 border-slate-950">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="shrink-0 flex items-center">
-                    <img 
-                      src="/LOGO-Model_1.jpg" 
-                      alt="SR Studio Logo" 
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = '/icon.png';
-                      }}
-                      className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded"
-                    />
-                  </div>
-
-                  <div className="text-right flex-1 pl-2">
-                    <h1 className="font-heading text-xl sm:text-2xl font-black tracking-tight text-slate-950 uppercase leading-none">
-                      SR STUDIO
-                    </h1>
-                    <p className="text-[11px] sm:text-xs font-bold tracking-wide text-slate-800 uppercase mt-0.5">
-                      ARCHITECTURE DESIGN &bull; CIVIL CONTRACTOR &bull; COST ESTIMATOR
-                    </p>
-                    <p className="text-[10px] text-slate-600 leading-tight mt-0.5">
-                      Studio Perancangan Bangunan, Pengawasan Konstruksi & Penyusunan Rencana Anggaran Biaya (RAB)
-                    </p>
-                    <p className="text-[9.5px] sm:text-[10px] font-mono text-slate-600 mt-1">
-                      Semarang, Jawa Tengah &bull; WhatsApp: +62 858-6825-2639 &bull; Email: muhrafi118b@gmail.com
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-1.5 pt-0.5 border-t border-slate-950"></div>
-              </div>
+              {/* Kop surat dari profil perusahaan */}
+              <Letterhead company={company} />
 
               {/* Informasi Formal Surat */}
               <div className="pt-3 pb-2 space-y-2">
@@ -340,8 +401,22 @@ export function OfficialDocumentModal() {
                         type="text" 
                         value={docNumber} 
                         onChange={(e) => setDocNumber(e.target.value)}
+                        placeholder="(belum ada nomor)"
+                        aria-label="Nomor surat"
                         className="font-mono font-semibold text-slate-900 border-b border-dashed border-slate-300 focus:border-slate-800 focus:outline-none bg-transparent text-[11px]"
                       />
+                      {canIssue && (
+                        <button
+                          type="button"
+                          onClick={issueNumber}
+                          disabled={issuing}
+                          className="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                          title={latestSph ? `Nomor terakhir proyek ini: ${latestSph.number}` : 'Terbitkan nomor urut berikutnya'}
+                        >
+                          {issuing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Hash className="w-3 h-3" />}
+                          {latestSph ? 'Terbitkan nomor baru' : 'Terbitkan nomor'}
+                        </button>
+                      )}
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span className="w-16 text-slate-500 font-mono">Lampiran :</span>
@@ -361,7 +436,7 @@ export function OfficialDocumentModal() {
 
                   <div className="text-right text-[11px] shrink-0">
                     <span className="font-medium text-slate-700">
-                      Semarang, {formatDateIndonesia(state.project.date)}
+                      {company.city}, {formatDateIndonesia(state.project.date)}
                     </span>
                   </div>
                 </div>
@@ -531,13 +606,14 @@ export function OfficialDocumentModal() {
 
                     <div className="flex flex-col justify-between h-20 sm:h-24">
                       <div>
-                        <p className="text-slate-600 text-[10px]">Semarang, {formatDateIndonesia(state.project.date)}</p>
+                        <p className="text-slate-600 text-[10px]">{company.city}, {formatDateIndonesia(state.project.date)}</p>
                         <p className="font-bold text-slate-950 uppercase text-[10.5px]">
-                          SR STUDIO ARCHITECTURE
+                          {company.name}
                         </p>
                       </div>
 
                       <div>
+                        {company.signature && <img src={company.signature} alt="Tanda tangan" className="h-12 mx-auto object-contain -mb-1" />}
                         <input 
                           type="text" 
                           value={leadEstimator} 
@@ -571,8 +647,8 @@ export function OfficialDocumentModal() {
                 <div className="pb-3 border-b-2 border-slate-900 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <img 
-                      src="/icon.png" 
-                      alt="SR Studio" 
+                      src={logoSrc(company)} 
+                      alt={company.name} 
                       className="w-10 h-10 object-contain"
                     />
                     <div>
@@ -800,7 +876,7 @@ export function OfficialDocumentModal() {
                   </div>
 
                   <div>
-                    <p className="text-slate-600 text-[10px]">Semarang, {formatDateIndonesia(state.project.date)}</p>
+                    <p className="text-slate-600 text-[10px]">{company.city}, {formatDateIndonesia(state.project.date)}</p>
                     <p className="font-bold text-slate-950 uppercase mt-0.5">PELAKSANA / ESTIMATOR</p>
                     <div className="h-14"></div>
                     <p className="font-bold text-slate-950 underline">{leadEstimator}</p>
@@ -821,6 +897,7 @@ export function OfficialDocumentModal() {
 
       </div>
 
+      {companyOpen && <CompanyProfileModal onClose={() => setCompanyOpen(false)} />}
     </div>
   );
 }

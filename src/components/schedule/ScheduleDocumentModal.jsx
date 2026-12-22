@@ -6,6 +6,8 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { toRoman } from '../../utils/formatters';
+import { Letterhead } from '../document/Letterhead';
+import { useCompanyProfile } from '../../hooks/useCompanyProfile';
 import { useCalculatorValues } from '../../hooks/usePersistentCalculatorState';
 import { SCHEDULE_KEYS, readProgress, weeklyActualFromReports } from '../../utils/scheduleAnalytics';
 
@@ -33,6 +35,7 @@ function getY(percentage) {
 }
 
 function ScheduleDocumentModalContent() {
+  const { company } = useCompanyProfile();
   const {
     state,
     subtotal,
@@ -250,38 +253,8 @@ function ScheduleDocumentModalContent() {
           {/* A4 Landscape Paper Sheet (297mm width) */}
           <div className="schedule-paper-sheet mx-auto w-full max-w-[297mm] bg-white shadow-2xl rounded-xl px-7 py-6 border border-paper-300 text-slate-900 font-sans leading-normal min-h-fit mb-10">
 
-            {/* 1. KOP SURAT RESMI SR STUDIO */}
-            <div className="pb-2 border-b-2 border-slate-950">
-              <div className="flex items-center justify-between gap-3">
-                <div className="shrink-0 flex items-center">
-                  <img
-                    src="/LOGO-Model_1.jpg"
-                    alt="SR Studio Logo"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = '/icon.png';
-                    }}
-                    className="w-14 h-14 object-contain rounded"
-                  />
-                </div>
-
-                <div className="text-right flex-1 pl-2">
-                  <h1 className="font-heading text-xl font-black tracking-tight text-slate-950 uppercase leading-none">
-                    SR STUDIO
-                  </h1>
-                  <p className="text-[10px] font-bold tracking-wide text-slate-800 uppercase mt-0.5">
-                    ARCHITECTURE DESIGN &bull; CIVIL CONTRACTOR &bull; COST ESTIMATOR
-                  </p>
-                  <p className="text-[9px] text-slate-600 leading-tight mt-0.5">
-                    Studio Perancangan Bangunan, Pengawasan Konstruksi & Penyusunan Rencana Anggaran Biaya (RAB)
-                  </p>
-                  <p className="text-[8.5px] font-mono text-slate-500 mt-0.5">
-                    Semarang, Jawa Tengah &bull; WhatsApp: +62 858-6825-2639 &bull; Email: muhrafi118b@gmail.com
-                  </p>
-                </div>
-              </div>
-              <div className="mt-1.5 pt-0.5 border-t border-slate-950"></div>
-            </div>
+            {/* 1. KOP SURAT (profil perusahaan) */}
+            <Letterhead company={company} compact />
 
             {/* 2. INFORMASI ADMINISTRASI PROYEK */}
             <div className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between text-[10px] border-b border-slate-300 gap-2">
@@ -505,16 +478,16 @@ function ScheduleDocumentModalContent() {
                 {/* Pihak 2: Konsultan Perencana & Estimator */}
                 <div className="flex flex-col justify-between h-20">
                   <div>
-                    <p className="text-slate-600 text-[9px]">Semarang, {new Date(startDateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                    <p className="text-slate-600 text-[9px]">{company.city}, {new Date(startDateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                     <p className="font-bold text-slate-950 uppercase text-[9.5px]">
-                      SR STUDIO ARCHITECTURE
+                      {company.name}
                     </p>
                   </div>
                   <div>
                     <p className="font-bold text-slate-950 underline text-[10.5px]">
-                      Muhammad Rafi F., S.Ars.
+                      {company.signerName}
                     </p>
-                    <p className="text-[9px] text-slate-500 mt-0.5">Principal Architect & Lead Estimator</p>
+                    <p className="text-[9px] text-slate-500 mt-0.5">{company.signerTitle}</p>
                   </div>
                 </div>
 

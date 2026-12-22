@@ -55,6 +55,12 @@ export const paths = Object.freeze({
   // Pengadaan material per proyek (penawaran, pesanan, penerimaan per material BOM).
   procurementAll: (id) => `procurement/${encodeKey(id)}`,
   procurementOf: (id, mat) => `procurement/${encodeKey(id)}/${encodeKey(mat)}`,
+  // Profil perusahaan (kop surat) & penomoran dokumen (lihat documents.js).
+  companySettings: 'settings/company',
+  docCounters: 'docCounters',
+  docCounter: (type, year) => `docCounters/${encodeKey(type)}/${encodeKey(String(year))}`,
+  issuedDocs: 'issuedDocs',
+  issuedDoc: (id) => `issuedDocs/${encodeKey(id)}`,
   tombstones: 'tombstones',
   tombstone: (id) => `tombstones/${encodeKey(id)}`,
   presence: 'presence',

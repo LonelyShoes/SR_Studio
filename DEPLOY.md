@@ -97,6 +97,25 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.11.0 (kop surat, penomoran, PDF langsung) — urutan
+
+Rilis ini **mengubah Security Rules**: cabang baru `settings/company` (Master), `docCounters` (naik tepat 1; Editor/Master),
+`issuedDocs` (register tambah-saja, `.indexOn: projectId`).
+
+1. `npm run check` — `database.rules.json` sudah dibangun ulang.
+2. **Publish aturan lebih dulu**, lalu deploy aplikasi. Tanpa aturan baru, menyimpan kop & menerbitkan nomor ditolak server
+   (dokumen tetap tampil dengan kop bawaan).
+
+Catatan:
+- Kop bawaan = kop lama yang tertanam (SR STUDIO, Semarang, dst.), jadi dokumen tidak berubah sampai Master mengubah profil.
+- PDF dibuat di perangkat dengan jsPDF 4.2 + jspdf-autotable 5 (MIT), dimuat terpisah saat tombol *Unduh PDF* ditekan
+  (±130 kB gzip). Chunk PDF diperiksa tidak memakai `eval`/`new Function` (aman dengan CSP `script-src 'self'`).
+- Menerbitkan nomor butuh koneksi (transaksi server) dan peran default Editor/Master.
+- `npm audit`: `xlsx` (rencana no. 22) dan `websocket-driver` turunan `@firebase/database` (transport Node; peramban memakai
+  WebSocket bawaan) — keduanya sudah ada sebelumnya, bukan dari rilis ini.
+
+**Rollback 4.11.0:** deploy ulang `82aca51` (4.10.0). Aturan 4.11.0 boleh tetap aktif.
+
 ## Rilis 4.10.0 (pengadaan dari BOM) — urutan
 
 Rilis ini **mengubah Security Rules**: cabang baru `procurement` (dibaca anggota; dikelola Editor proyek; Tim Lapangan

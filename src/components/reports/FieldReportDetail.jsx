@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle2, Loader2, Pencil, Printer, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Download, Loader2, Pencil, Printer, Trash2, X } from 'lucide-react';
+import { Letterhead } from '../document/Letterhead';
+import { useCompanyProfile } from '../../hooks/useCompanyProfile';
+import { DEFAULT_LOGO_URL } from '../../utils/company';
+import { fetchAsDataUrl, fileSafe, loadPdfLib } from '../../utils/pdf/pdfBase';
+import { buildFieldReportPdf } from '../../utils/pdf/fieldReportPdf';
 import { engine } from '../../context/cloudStore';
 import { WORKFORCE_ROLES, workforceTotal } from '../../services/cloud/fieldReports';
 import { categoryPlanPct } from '../../utils/scheduleAnalytics';
@@ -20,7 +25,9 @@ const Text = ({ value }) => <p className="text-[12px] leading-relaxed whitespace
 /**
  * Lembar laporan lapangan (lihat & cetak A4). Dirender di luar <main> (portal) agar ikut tercetak.
  */
-export function FieldReportDetail({ docId, report, project, categories, canManage, canApply, applied, onApply, onEdit, onDelete, onClose }) {
+export function FieldReportDetail({ docId, report, project, categories, canManage, canApply, applied, onApply, onEdit, onDelete, onClose, showToast }) {
+  const { company } = useCompanyProfile();
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [photos, setPhotos] = useState(null);
   const [photoError, setPhotoError] = useState('');
   const hasPhotos = report.photos.length > 0;
@@ -49,6 +56,21 @@ export function FieldReportDetail({ docId, report, project, categories, canManag
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  const downloadPdf = async () => {
+    setPdfBusy(true);
+    try {
+      const lib = await loadPdfLib();
+      const logoData = company.logo || (await fetchAsDataUrl(DEFAULT_LOGO_URL).catch(() => null));
+      const doc = buildFieldReportPdf(lib, { company, logoData, project, report, categories, photos: photos || {} });
+      doc.save(`Laporan_${report.type === 'mingguan' ? 'Mingguan' : 'Harian'}_${report.date}_${fileSafe(project.name)}.pdf`);
+      showToast?.('PDF laporan diunduh.', 'success');
+    } catch (error) {
+      showToast?.(`Gagal membuat PDF: ${error?.message || error}`, 'error');
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   const isWeekly = report.type === 'mingguan';
   const opnameRows = isWeekly ? categories.filter((cat) => report.opname[cat.id] !== undefined) : [];
   const total = isWeekly ? opnameTotal(categories, report.opname) : null;
@@ -65,7 +87,15 @@ export function FieldReportDetail({ docId, report, project, categories, canManag
       <div className="official-modal-card w-full max-w-[820px]" role="dialog" aria-modal="true" aria-label={`Laporan lapangan ${longDate(report.date)}`}>
         <div className="no-print sticky top-0 z-10 flex flex-wrap items-center gap-1.5 bg-slate-900 text-white px-3 py-2.5 sm:rounded-t-2xl">
           <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">
-            <Printer className="w-3.5 h-3.5" /> Cetak / PDF
+            <Printer className="w-3.5 h-3.5" /> Cetak
+          </button>
+          <button
+            type="button"
+            onClick={downloadPdf}
+            disabled={pdfBusy || (hasPhotos && photos === null && !photoError)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 text-xs font-semibold"
+          >
+            {pdfBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />} Unduh PDF
           </button>
           {canApply && isWeekly && total !== null && (
             <button
@@ -94,6 +124,7 @@ export function FieldReportDetail({ docId, report, project, categories, canManag
 
         <div className="official-modal-body bg-slate-200/60 sm:rounded-b-2xl sm:p-4">
           <article className="official-paper-sheet bg-white text-slate-900 shadow-xl mx-auto p-5 sm:p-8 space-y-4">
+            <Letterhead company={company} compact />
             <header className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-slate-900 pb-2">
               <div>
                 <h3 className="font-heading text-lg font-bold uppercase tracking-wide">{isWeekly ? 'Laporan Mingguan' : 'Laporan Harian'}</h3>

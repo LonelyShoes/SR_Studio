@@ -240,6 +240,7 @@ export function FieldReportsView() {
           onEdit={() => setEditing({ report: viewing, type: viewing.type })}
           onDelete={() => remove(viewing)}
           onClose={closeDetail}
+          showToast={showToast}
         />
       )}
     </div>

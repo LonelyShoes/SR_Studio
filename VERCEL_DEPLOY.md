@@ -45,6 +45,22 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.11.0 — 2026-12-22 · Kop surat, penomoran & PDF langsung
+- **Kop surat & profil perusahaan** (Library → *Kop & Nomor*; Master mengubah, anggota melihat): nama, tagline, deskripsi,
+  alamat, kota tanggal surat, telepon, email, website, NPWP, **logo** dan **gambar tanda tangan** (diunggah, diperkecil
+  otomatis), nama & jabatan penanda tangan — dipakai SPH, jadwal, BOM/SPO, dan laporan lapangan.
+- **Penomoran surat**: pola dengan token `{nomor}` `{kode}` `{bulan}` (romawi) `{bulan2}` `{tahun}` `{tahun2}`, jumlah digit,
+  kode per jenis (SPH, SPO, Jadwal, Laporan). Tombol **Terbitkan nomor** di SPH & SPO memakai penghitung server per jenis &
+  tahun (transaksi — dua orang tidak pernah mendapat nomor sama); Master dapat mengatur nomor awal. **Register nomor**
+  mencatat semua nomor terbit (tanggal, dokumen, proyek, penerbit).
+- **PDF langsung** (tanpa dialog cetak browser): SPH 1 halaman atau proposal lengkap dengan Lampiran I rincian RAB, dan
+  laporan lapangan dengan tabel cuaca/tenaga, opname, foto, dan kolom tanda tangan — kop & penomoran halaman otomatis.
+- Uji: 249 unit test (termasuk isi PDF) + uji browser dokumen 21/21; pengadaan 18/18, laporan lapangan 24/24, Kurva S
+  lanjutan 13/13, komponen biaya 13/13, impor 13/13, daftar harga 20/20, AHSP 20/20, undo/riwayat 31/31, peran 20/20,
+  backup 11/11.
+
+**Urutan rilis 4.11.0:** publish Security Rules dulu, lalu deploy aplikasi.
+
 ### 4.10.0 — 2026-12-22 · Pengadaan dari BOM
 - **Tab Pengadaan**: setiap material BOM punya catatan pengadaan —
   - **Perbandingan penawaran pemasok**: harga per satuan, total untuk kebutuhan penuh, selisih vs harga RAB, yang

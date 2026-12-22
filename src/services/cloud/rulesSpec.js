@@ -21,6 +21,9 @@
  *     Lapangan proyek itu, diubah/dihapus hanya oleh penulisnya atau Master.
  *   - Pengadaan (`procurement/<proyek>/<material>`): dibaca semua anggota; dikelola Editor proyek itu;
  *     Tim Lapangan proyek mencatat penerimaan material (milik sendiri).
+ *   - Kop surat (`settings/company`): dibaca anggota, ditulis Master. Penomoran dokumen: penghitung
+ *     `docCounters/<jenis>/<tahun>` hanya naik tepat 1 (Editor/Master; Master boleh mengatur), register
+ *     `issuedDocs` hanya bisa ditambah (atas nama sendiri).
  *   - Riwayat perubahan per item (`itemHistory/<proyek>`): dibaca semua anggota; ditulis Editor
  *     proyek itu untuk entri MILIKNYA sendiri. Entri yang lebih tua dari masa simpan boleh dihapus
  *     siapa pun yang bisa menyunting proyek itu (pembersihan otomatis); seluruh riwayat sebuah draf
@@ -106,6 +109,32 @@ export function buildRules({ ownerEmail = DEFAULT_OWNER_EMAIL } = {}) {
                   '.validate': "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 700000",
                 },
               },
+            },
+          },
+          settings: {
+            ...memberRead,
+            company: {
+              '.write': isMaster,
+              '.validate': "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 120",
+              logo: { '.validate': "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 400000" },
+              signature: { '.validate': "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 300000" },
+            },
+          },
+          docCounters: {
+            ...memberRead,
+            $type: {
+              $year: {
+                '.write': `(${isMaster} || (auth != null && ${role} == 'editor'))`,
+                '.validate': `newData.isNumber() && newData.val() >= 1 && newData.val() <= 999999 && (${isMaster} || (!data.exists() && newData.val() == 1) || (data.exists() && newData.val() == data.val() + 1))`,
+              },
+            },
+          },
+          issuedDocs: {
+            ...memberRead,
+            '.indexOn': ['projectId'],
+            $doc: {
+              '.write': `(${isMaster} || (auth != null && ${role} == 'editor' && !data.exists()))`,
+              '.validate': "newData.hasChildren(['type', 'number', 'by']) && newData.child('type').isString() && newData.child('number').isString() && newData.child('by').child('uid').val() == auth.uid",
             },
           },
           procurement: {

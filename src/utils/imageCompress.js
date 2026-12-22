@@ -48,7 +48,8 @@ async function decode(file) {
  * @param {File|Blob} file
  * @returns {Promise<{ dataUrl: string, w: number, h: number, size: number }>}
  */
-export async function compressImage(file, { maxEdge = PHOTO_MAX_EDGE, quality = 0.75, maxChars = PHOTO_MAX_CHARS } = {}) {
+export async function compressImage(file, { maxEdge = PHOTO_MAX_EDGE, quality = 0.75, maxChars = PHOTO_MAX_CHARS, type = 'image/jpeg' } = {}) {
+  const png = type === 'image/png';
   if (!file || !/^image\//.test(file.type || '')) throw new Error('Berkas bukan gambar.');
   const source = await decode(file);
   const naturalW = source.naturalWidth || source.width;
@@ -62,14 +63,17 @@ export async function compressImage(file, { maxEdge = PHOTO_MAX_EDGE, quality = 
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext('2d');
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, width, height);
+      // PNG mempertahankan latar transparan (logo, tanda tangan); JPEG diberi latar putih.
+      if (!png) {
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+      }
       context.drawImage(source, 0, 0, width, height);
-      const dataUrl = canvas.toDataURL('image/jpeg', q);
-      if (dataUrl.startsWith('data:image/jpeg') && dataUrl.length <= maxChars) {
+      const dataUrl = canvas.toDataURL(type, q);
+      if (dataUrl.startsWith(`data:${type}`) && dataUrl.length <= maxChars) {
         return { dataUrl, w: width, h: height, size: dataUrlBytes(dataUrl) };
       }
-      if (q > 0.5) q = Math.round((q - 0.12) * 100) / 100;
+      if (!png && q > 0.5) q = Math.round((q - 0.12) * 100) / 100;
       else edge = Math.round(edge * 0.8);
     }
   } finally {

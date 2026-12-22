@@ -31,6 +31,8 @@ const DESCRIBERS = {
   'procurement.quote': (entry) => `mencatat penawaran pemasok${entry.detail ? ` (${entry.detail})` : ''} untuk ${quote(entry.projectName)}`,
   'procurement.order': (entry) => `mencatat pesanan material${entry.detail ? ` (${entry.detail})` : ''} untuk ${quote(entry.projectName)}`,
   'procurement.receipt': (entry) => `mencatat penerimaan material${entry.detail ? ` (${entry.detail})` : ''} di ${quote(entry.projectName)}`,
+  'settings.company': (entry) => `memperbarui kop surat & profil perusahaan${entry.detail ? ` (${entry.detail})` : ''}`,
+  'doc.number': (entry) => `menerbitkan nomor ${entry.detail || 'dokumen'}${entry.projectName ? ` untuk ${quote(entry.projectName)}` : ''}`,
   'library.import': (entry) => `mengimpor file backup Library${entry.detail ? ` (${entry.detail})` : ''}`,
 };
 

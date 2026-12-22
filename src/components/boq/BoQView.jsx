@@ -3,6 +3,9 @@ import { engine, useCloud } from '../../context/cloudStore';
 import { getSessionId } from '../../services/cloud/identity';
 import { editingByRow } from '../../utils/collab';
 import { initialsOf } from '../../utils/activity';
+import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
+import { MobileItemList } from './MobileItemList';
+import { ItemEditSheet } from './ItemEditSheet';
 import { useBoQ, useUndoState } from '../../context/BoQContext';
 import { ChangeHistoryModal } from './ChangeHistoryModal';
 import { AhspPickerModal } from './AhspPickerModal';
@@ -262,6 +265,23 @@ export function BoQView() {
     engine.setPresence({ focus: key, focusAt: key ? Date.now() : null });
   }, []);
   useEffect(() => () => engine.setPresence({ focus: null, focusAt: null }), []);
+
+  // HP: daftar item ringan + lembar sunting satu item (bukan tabel ratusan input).
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const [sheet, setSheet] = useState(null); // { catId, itemKey }
+  const sheetCat = sheet ? (state?.categories || []).find((cat) => cat.id === sheet.catId) : null;
+  const sheetItem = sheetCat?.items?.find((item) => item.key === sheet.itemKey) || null;
+  const openSheet = (cat, item) => {
+    setSheet({ catId: cat.id, itemKey: item.key });
+    setFocusRow(`${cat.id}/${item.key}`);
+  };
+  const closeSheet = useCallback(() => {
+    setSheet(null);
+    setFocusRow(null);
+  }, [setFocusRow]);
+  useEffect(() => {
+    if (sheet && !sheetItem) closeSheet();
+  }, [sheet, sheetItem, closeSheet]);
   const undoState = useUndoState();
 
   const isMaster = Boolean(cloudConfig?.isMasterDevice);
@@ -348,7 +368,7 @@ export function BoQView() {
     // Baris baru ada setelah kategori terbuka & saringan bersih dirender → cari beberapa kali, gulir sekali.
     let tries = 0;
     const seek = setInterval(() => {
-      const row = document.querySelector(`tr[data-row-key="${CSS.escape(flashRow)}"]`);
+      const row = document.querySelector(`[data-row-key="${CSS.escape(flashRow)}"]`);
       tries += 1;
       if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
       if (row || tries >= 20) clearInterval(seek);
@@ -1218,7 +1238,10 @@ export function BoQView() {
                     </span>
                   </div>
 
-                  {/* Table */}
+                  {isPhone ? (
+                    <MobileItemList cat={cat} items={visibleItems} editing={editing} remoteRows={remoteRows} flashRow={flashRow} onOpen={(item) => openSheet(cat, item)} />
+                  ) : (
+                  /* Table */
                   <div className="overflow-x-auto custom-scrollbar">
                     <table className="w-full text-left text-xs border-collapse min-w-[700px]">
                       <thead>
@@ -1434,6 +1457,7 @@ export function BoQView() {
                       </tbody>
                     </table>
                   </div>
+                  )}
 
                   {/* Inline Add Item Input */}
                   <div className="p-3 bg-paper-50 border-t border-paper-200 flex items-center gap-2">
@@ -1607,6 +1631,21 @@ export function BoQView() {
       {priceListModal === 'apply' && <ApplyPriceListModal onClose={closePriceListModal} onManage={() => setPriceListModal('manage')} />}
       {priceListModal === 'manage' && <PriceListManagerModal onClose={closePriceListModal} initialListId={state?.project?.priceList} />}
       {ahspPicker && <AhspPickerModal initialCategory={ahspPicker.category} onClose={closeAhspPicker} onAdded={handleAhspAdded} />}
+      {sheetItem && (
+        <ItemEditSheet
+          cat={sheetCat}
+          item={sheetItem}
+          canEditPrice={isMaster || sheetItem.custom}
+          hasHistory={Boolean(activeLibraryId)}
+          onVolume={(value) => updateItemVolume(sheetCat.id, sheetItem.key, value)}
+          onPrice={(value) => updateItemPrice(sheetCat.id, sheetItem.key, value)}
+          onCustom={(uraian, satuan) => updateCustomItem(sheetCat.id, sheetItem.key, uraian, satuan)}
+          onAhsp={() => setAhspEditor({ catId: sheetCat.id, itemKey: sheetItem.key })}
+          onHistory={() => setHistoryTarget({ itemKey: sheetItem.key, itemLabel: sheetItem.uraian })}
+          onReset={() => deleteOrResetItem(sheetCat.id, sheetItem.key)}
+          onClose={closeSheet}
+        />
+      )}
       {ahspEditor && <AhspEditorModal catId={ahspEditor.catId} itemKey={ahspEditor.itemKey} onClose={closeAhspEditor} />}
 
       {historyTarget && activeLibraryId && (

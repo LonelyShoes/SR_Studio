@@ -45,6 +45,19 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.16.0 — 2026-12-23 · RAB ringan di HP
+- Layar HP (< 640 px): setiap kategori RAB tampil sebagai **daftar ketuk** (uraian, volume × harga satuan, jumlah, AHSP,
+  kode) tanpa kolom input; kategori besar dibagi **30 item per halaman** ("Tampilkan 30 item lagi").
+- Mengetuk item membuka **lembar sunting** satu item: volume (keyboard angka), harga (atau analisa AHSP), uraian & satuan
+  item kustom, riwayat perubahan, kosongkan/hapus. Pada proyek uji yang dibuka penuh: 758 input di desktop → 36 di HP.
+- Penanda "sedang diedit", sorotan perubahan orang lain, dan lompatan dari pencarian (halaman otomatis diperluas) tetap
+  berfungsi di daftar HP. Desktop/tablet tidak berubah.
+- Uji: 261 unit test + uji browser RAB HP 9/9; pencarian 11/11, kolaborasi 11/11, permintaan akses 16/16, tautan 15/15,
+  dokumen 21/21, pengadaan 18/18, laporan 24/24, Kurva S lanjutan 13/13, komponen biaya 13/13, impor 13/13,
+  daftar harga 20/20, AHSP 20/20, undo/riwayat 31/31, peran 20/20, backup 11/11.
+
+**Urutan rilis 4.16.0:** cukup deploy aplikasi.
+
 ### 4.15.0 — 2026-12-23 · Pencarian lintas proyek & item
 - **Pencarian global** (Ctrl/⌘+K atau tombol *Cari proyek & item*): modul, proyek (nama, klien, lokasi), dan **item
   pekerjaan di semua proyek** — semua kata harus cocok (tanpa membedakan huruf besar/aksen), awal kata diprioritaskan.

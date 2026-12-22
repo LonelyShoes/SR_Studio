@@ -97,6 +97,13 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.16.0 (RAB ringan di HP) — urutan
+
+Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi. Desktop/tablet (≥ 640 px) tetap memakai
+tabel yang sama.
+
+**Rollback 4.16.0:** deploy ulang `da54e63` (4.15.0).
+
 ## Rilis 4.15.0 (pencarian lintas proyek & item) — urutan
 
 Tidak ada perubahan Security Rules. Cukup `npm run check` lalu deploy aplikasi. Isi proyek lain untuk pencarian item

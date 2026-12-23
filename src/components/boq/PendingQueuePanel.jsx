@@ -134,7 +134,7 @@ export function PendingQueuePanel() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-terracotta-200/80 mb-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-terracotta-500 text-white flex items-center justify-center shadow-sm">
+          <div className="w-8 h-8 shrink-0 rounded-lg bg-terracotta-500 text-white flex items-center justify-center shadow-sm">
             <Inbox className="w-4 h-4" />
           </div>
           <div>

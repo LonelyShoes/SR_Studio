@@ -7,6 +7,7 @@ import { PROCUREMENT_STATUS, buildProcurementRows, procurementSheetRows, procure
 import { canReportRole, ROLE_LABELS } from '../../services/cloud/identity';
 import { MaterialProcurementModal } from './MaterialProcurementModal';
 import { baseQtyText, deltaText, deltaTone, formatRupiah, priceText, qtyText } from './procurementFormat';
+import { formatNumber } from '../../utils/formatters';
 
 const loadXlsx = () => import('xlsx');
 
@@ -39,6 +40,14 @@ function StatusChip({ status }) {
  * Tab Pengadaan: kebutuhan material dari BOM → penawaran pemasok, pesanan, penerimaan di lokasi.
  */
 export function ProcurementView() {
+  return (
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-16">
+      <ProcurementViewContent />
+    </div>
+  );
+}
+
+function ProcurementViewContent() {
   const { state, activeLibraryId: docId, activeProject, activeRole, authUser, canEdit, showToast, setActiveTab } = useBoQ();
   const isSaved = Boolean(docId && activeProject && activeProject.status !== 'draft');
   const { records, loading, error } = useProcurement(isSaved ? docId : null);
@@ -136,7 +145,7 @@ export function ProcurementView() {
             sub={summary.orderedBudget > 0 ? (summary.savings >= 0 ? 'lebih hemat dari RAB' : 'lebih mahal dari RAB') : 'belum ada pesanan'}
             tone={summary.orderedBudget > 0 ? (summary.savings >= 0 ? 'text-emerald-700' : 'text-rose-700') : 'text-paper-900'}
           />
-          <Stat icon={PackageCheck} label="Diterima" value={formatRupiah(summary.receivedValue)} sub={summary.orderedValue > 0 ? `${receivedPct.toFixed(0)}% dari nilai pesanan` : '—'} />
+          <Stat icon={PackageCheck} label="Diterima" value={formatRupiah(summary.receivedValue)} sub={summary.orderedValue > 0 ? `${formatNumber(receivedPct, 0)}% dari nilai pesanan` : '—'} />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

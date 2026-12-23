@@ -759,7 +759,7 @@ export function BoQView() {
               </span>
               <p className="text-xs text-emerald-400 mt-0.5 font-mono leading-tight">
                 {state.project.clusterTypology === 'shared'
-                  ? `Deret ${rowUnits} unit · Hemat batas ~${boundarySavingsPercent.toFixed(0)}%`
+                  ? `Deret ${rowUnits} unit · Hemat batas ~${formatNumber(boundarySavingsPercent, 0)}%`
                   : 'Setiap unit mandiri dengan dinding & struktur sendiri'}
               </p>
             </div>
@@ -1096,7 +1096,7 @@ export function BoQView() {
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold font-display shadow-sm transition-all"
             >
               <Download className="w-3.5 h-3.5" />
-              Download Excel
+              Unduh Excel
             </button>
           </div>
 
@@ -1170,13 +1170,13 @@ export function BoQView() {
 
                     {/* Progress indicator */}
                     <div className="flex items-center gap-2 mt-1">
-                      <div className="w-20 bg-paper-200 h-1.5 rounded-full overflow-hidden shrink-0">
+                      <div className="w-10 sm:w-20 bg-paper-200 h-1.5 rounded-full overflow-hidden shrink-0">
                         <div 
                           className="bg-emerald-500 h-full rounded-full transition-all duration-300"
                           style={{ width: `${progressPct}%` }}
                         />
                       </div>
-                      <span className="text-xs font-mono text-paper-600">
+                      <span className="text-xs font-mono text-paper-600 whitespace-nowrap">
                         <b>{catFilledCount}</b> / {totalItems} item terisi
                       </span>
                     </div>
@@ -1281,7 +1281,7 @@ export function BoQView() {
                                   {editors ? (
                                     <span className="inline-flex -space-x-1" role="status" aria-label={`Sedang diedit oleh ${editors.map((e) => e.name).join(', ')}`} title={`Sedang diedit oleh ${editors.map((e) => e.name).join(', ')}`}>
                                       {editors.slice(0, 2).map((editor) => (
-                                        <span key={editor.sessionId} className="w-5 h-5 rounded-full text-xs font-bold text-white flex items-center justify-center ring-2 ring-white" style={{ backgroundColor: editor.color }}>
+                                        <span key={editor.sessionId} className="w-5 h-5 shrink-0 rounded-full text-xs font-bold text-white flex items-center justify-center ring-2 ring-white" style={{ backgroundColor: editor.color }}>
                                           {initialsOf(editor.name)}
                                         </span>
                                       ))}

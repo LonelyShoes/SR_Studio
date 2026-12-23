@@ -4,7 +4,6 @@ import { parseNum, formatRp } from '../../utils/formatters';
 import { roofBoqItems, roofCost, roofQuantities } from '../../utils/calc/roof';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import {
-  ArrowLeft,
   Home,
   Send,
   Layers,
@@ -16,9 +15,10 @@ import { StructurePreview } from '../structure3d/StructurePreview';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { CalcHeader } from './CalcHeader';
 
 export function RoofCalculator() {
-  const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
+  const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_rf_cluster_mode', 'multiplied');
   const [activeMode, setActiveMode] = usePersistentState('sr_calc_rf_active_mode', 'standard'); // 'standard' | 'studio'
 
@@ -110,69 +110,43 @@ export function RoofCalculator() {
   return (
     <div className="space-y-6 pb-28 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
       
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-4 sm:p-7 border border-slate-800 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-72 sm:w-80 h-72 sm:h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="relative z-10 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-mono font-bold tracking-wide truncate">
-              <Home className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">ROOF STRUCTURE & STEEL TRUSS</span>
-            </div>
+      <CalcHeader
+        icon={Home}
+        title="Kalkulator Rangka Atap Baja Ringan & Genteng"
+        description="Hitung otomatis luas bidang miring atap, kebutuhan batang Truss C75, Reng R.32, genteng metal/beton, nok, lisplang, dan langsung transfer ke BoQ Divisi V."
+      >
+        {/* Mode Switcher Buttons */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setActiveMode('standard')}
+            className={`px-4 py-2 rounded-xl text-xs font-heading font-bold transition-all flex items-center gap-2 ${
+              activeMode === 'standard'
+                ? 'bg-amber-500 text-slate-950 shadow-md'
+                : 'bg-slate-800 text-slate-300 hover:text-white border border-slate-700'
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+            <span>Mode Standar (Kalkulator Luas)</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('boq')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all shadow-sm shrink-0 active:scale-95"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke BoQ</span>
-            </button>
-          </div>
-
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-white">
-              Kalkulator Rangka Atap Baja Ringan & Genteng
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
-              Hitung otomatis luas bidang miring atap, kebutuhan batang Truss C75, Reng R.32, genteng metal/beton, nok, lisplang, dan langsung transfer ke BoQ Divisi V.
-            </p>
-          </div>
-
-          {/* Mode Switcher Buttons */}
-          <div className="flex items-center gap-2 pt-2 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setActiveMode('standard')}
-              className={`px-4 py-2 rounded-xl text-xs font-heading font-bold transition-all flex items-center gap-2 ${
-                activeMode === 'standard'
-                  ? 'bg-amber-500 text-slate-950 shadow-md'
-                  : 'bg-slate-800 text-slate-300 hover:text-white border border-slate-700'
-              }`}
-            >
-              <Layers className="w-4 h-4" />
-              <span>Mode Standar (Kalkulator Luas)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveMode('studio')}
-              className={`px-4 py-2 rounded-xl text-xs font-heading font-bold transition-all flex items-center gap-2 ${
-                activeMode === 'studio'
-                  ? 'bg-cyan-500 text-slate-950 shadow-md'
-                  : 'bg-slate-800 text-slate-300 hover:text-white border border-slate-700'
-              }`}
-            >
-              <Compass className="w-4 h-4" />
-              <span>Studio Rangka Kuda-Kuda Kreatif (3D Interaktif)</span>
-              <span className="text-xs font-mono px-1.5 py-0.2 rounded bg-cyan-950/60 text-cyan-300 font-bold border border-cyan-400/40">
-                BARU
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setActiveMode('studio')}
+            className={`px-4 py-2 rounded-xl text-xs font-heading font-bold transition-all flex items-center gap-2 ${
+              activeMode === 'studio'
+                ? 'bg-cyan-500 text-slate-950 shadow-md'
+                : 'bg-slate-800 text-slate-300 hover:text-white border border-slate-700'
+            }`}
+          >
+            <Compass className="w-4 h-4" />
+            <span>Studio Rangka Kuda-Kuda Kreatif (3D Interaktif)</span>
+            <span className="text-xs font-mono px-1.5 py-0.2 rounded bg-cyan-950/60 text-cyan-300 font-bold border border-cyan-400/40">
+              BARU
+            </span>
+          </button>
         </div>
-      </div>
+      </CalcHeader>
 
       {/* RENDER MODE STUDIO VS MODE STANDAR */}
       {activeMode === 'studio' ? (
@@ -959,7 +933,7 @@ checked={sendSekrup}
             <div className="pt-2 text-xs text-slate-500 leading-relaxed border-t border-slate-100 flex items-start gap-1.5">
               <Info className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <span>
-                Kebutuhan batang Truss C75 dan Reng R.32 dihitung berdasarkan pedoman SNI baja ringan dengan faktor cadangan (*waste*) 5%.
+                Kebutuhan batang Truss C75 dan Reng R.32 dihitung berdasarkan pedoman SNI baja ringan dengan faktor cadangan (waste) 5%.
               </span>
             </div>
           </div>

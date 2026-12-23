@@ -329,7 +329,7 @@ export function ProjectComparisonModal({
                     {metrics.diffTotal > 0 && <TrendingUp className="w-3.5 h-3.5" />}
                     {metrics.diffTotal === 0 && <Minus className="w-3.5 h-3.5" />}
                     <span>{metrics.diffTotal < 0 ? '-' : metrics.diffTotal > 0 ? '+' : ''}{formatRp(Math.abs(metrics.diffTotal))}</span>
-                    <span className="text-xs">({metrics.pctTotal.toFixed(1)}%)</span>
+                    <span className="text-xs">({formatNumber(metrics.pctTotal, 1)}%)</span>
                   </span>
                 </div>
               </div>
@@ -497,7 +497,7 @@ export function ProjectComparisonModal({
                                   ? 'bg-rose-100 text-rose-800'
                                   : 'bg-slate-100 text-slate-600'
                             }`}>
-                              {cat.pct > 0 ? `+${cat.pct.toFixed(1)}%` : `${cat.pct.toFixed(1)}%`}
+                              {cat.pct > 0 ? `+${formatNumber(cat.pct, 1)}%` : `${formatNumber(cat.pct, 1)}%`}
                             </span>
                           </td>
                           <td className="p-3 text-center text-slate-400">

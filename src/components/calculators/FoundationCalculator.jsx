@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import { formatNumber, parseNum } from '../../utils/formatters';
 import {
-  ArrowLeft,
   Building2,
   Send,
   Plus,
@@ -23,10 +22,10 @@ import {
 } from '../../utils/foundationCalc';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { CalcHeader } from './CalcHeader';
 
 export function FoundationCalculator() {
   const { 
-    setActiveTab, 
     queueCalculatedItems, 
     showToast, 
     clusterUnits, 
@@ -451,37 +450,11 @@ export function FoundationCalculator() {
   return (
     <div className="space-y-6 pb-28 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
 
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-4 sm:p-7 border border-slate-800 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-72 sm:w-80 h-72 sm:h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="relative z-10 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold tracking-wide truncate">
-              <Building2 className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">FOUNDATION & SUBSTRUCTURE</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('boq')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all shadow-sm shrink-0 active:scale-95"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke BoQ</span>
-            </button>
-          </div>
-
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-white">
-              Kalkulator Kebutuhan Pondasi
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
-              Perhitungan volume batu kali, footplat (cakar ayam), dan borepile beserta kebutuhan besi beton, semen, pasir, dan galian tanah.
-            </p>
-          </div>
-        </div>
-      </div>
+      <CalcHeader
+        icon={Building2}
+        title="Kalkulator Kebutuhan Pondasi"
+        description="Perhitungan volume batu kali, footplat (cakar ayam), dan borepile beserta kebutuhan besi beton, semen, pasir, dan galian tanah."
+      />
 
       {/* REUSABLE CLUSTER MULTIPLIER TOOLBAR */}
       <ClusterMultiplierBar 
@@ -495,7 +468,7 @@ export function FoundationCalculator() {
       {/* SUB-CALCULATOR SELECTOR TABS */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-3">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Pilih Jenis Pondasi
           </h2>
@@ -537,7 +510,7 @@ export function FoundationCalculator() {
           {/* Dimensi */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Dimensi & Profil Trapesium Batu Kali
               </h2>
@@ -620,13 +593,13 @@ export function FoundationCalculator() {
               <div className="mt-5 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-300/80 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">🤝</span>
+                    <span className="w-5 h-5 shrink-0 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">🤝</span>
                     <span className="text-xs font-heading font-bold text-emerald-950 uppercase tracking-wide">
                       Parameter Jalur Pondasi Batas Kavling (Shared Foundation)
                     </span>
                   </div>
                   <span className="text-xs font-mono text-emerald-800 font-bold">
-                    Deret: {rowN} Unit / Blok · Rasio Batas: {(sharedRatio * 100).toFixed(1)}%
+                    Deret: {rowN} Unit / Blok · Rasio Batas: {formatNumber(sharedRatio * 100, 1)}%
                   </span>
                 </div>
 
@@ -665,7 +638,7 @@ export function FoundationCalculator() {
                       <div className="flex justify-between font-mono text-emerald-700 font-bold pt-1 border-t border-emerald-100 text-xs">
                         <span>🎉 Penghematan Jalur Galian & Pasangan:</span>
                         <span className="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-black">
-                          - {bkPanjangHemat.toFixed(1)} m ({((bkPanjangHemat / (bkBasePanjang * effectiveMultiplier)) * 100).toFixed(0)}%)
+                          - {bkPanjangHemat.toFixed(1)} m ({formatNumber((bkPanjangHemat / (bkBasePanjang * effectiveMultiplier)) * 100, 0)}%)
                         </span>
                       </div>
                     )}
@@ -678,7 +651,7 @@ export function FoundationCalculator() {
           {/* Galian & Lapisan Tambahan */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Galian & Lapisan Dasar Pondasi (Opsional)
               </h2>
@@ -779,7 +752,7 @@ export function FoundationCalculator() {
           {/* Hasil Kebutuhan */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Kebutuhan Material Hasil Perhitungan
               </h2>
@@ -849,11 +822,11 @@ export function FoundationCalculator() {
           {/* OPSIONAL: HARGA SATUAN BATU KALI */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                 <span>Harga Satuan Bahan Batu Kali</span>
                 <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
-                  opsional (default 0)
+                  opsional
                 </span>
               </h2>
             </div>
@@ -945,7 +918,7 @@ export function FoundationCalculator() {
           {/* Kirim ke BoQ */}
           <div className="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-dashed border-emerald-400 p-5 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">06</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">06</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-emerald-900">
                 Kirim Batu Kali ke BoQ Tools
               </h2>
@@ -1026,7 +999,7 @@ export function FoundationCalculator() {
           {/* Input Footplat Form */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Tambah Tipe Footplat
               </h2>
@@ -1211,7 +1184,7 @@ export function FoundationCalculator() {
                         <span>Footplat Batas Kavling (Berhimpitan)</span>
                         {clusterTypology === 'shared' && (
                           <span className="text-xs font-mono bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded font-bold">
-                            Hemat {(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%
+                            Hemat {formatNumber(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100, 0)}%
                           </span>
                         )}
                       </div>
@@ -1229,7 +1202,7 @@ export function FoundationCalculator() {
                       <span>💡 Mengapa jumlah footplat batas berkurang di Dinding Bersama?</span>
                     </div>
                     <p className="text-xs leading-relaxed text-emerald-800">
-                      Pada cluster <strong>1 Dinding Bersama</strong>, titik cakar ayam di as perbatasan tanah hanya dibuat <strong>1 titik bersama untuk menopang kolom bersama</strong> (tidak dibuat dobel). Volume beton dan besi tulangan untuk titik batas ini dihemat hingga <strong>{(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%</strong> se-cluster.
+                      Pada cluster <strong>1 Dinding Bersama</strong>, titik cakar ayam di as perbatasan tanah hanya dibuat <strong>1 titik bersama untuk menopang kolom bersama</strong> (tidak dibuat dobel). Volume beton dan besi tulangan untuk titik batas ini dihemat hingga <strong>{formatNumber(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100, 0)}%</strong> se-cluster.
                     </p>
                   </div>
                 )}
@@ -1300,7 +1273,7 @@ export function FoundationCalculator() {
           {fpTotals.has && (
             <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
               <div className="flex items-center gap-2.5 mb-4">
-                <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+                <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
                 <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                   Total Kebutuhan Material Footplat
                 </h2>
@@ -1342,11 +1315,11 @@ export function FoundationCalculator() {
           {fpTotals.has && (
             <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
               <div className="flex items-center gap-2.5 mb-2">
-                <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+                <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
                 <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                   <span>Harga Satuan Bahan Footplat</span>
                   <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
-                    opsional (default 0)
+                    opsional
                   </span>
                 </h2>
               </div>
@@ -1449,7 +1422,7 @@ export function FoundationCalculator() {
           {fpTotals.has && (
             <div className="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-dashed border-emerald-400 p-5 shadow-sm">
               <div className="flex items-center gap-2.5 mb-2">
-                <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
+                <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
                 <h2 className="font-heading text-base font-bold uppercase tracking-wide text-emerald-900">
                   Kirim Footplat ke BoQ Tools
                 </h2>
@@ -1526,7 +1499,7 @@ export function FoundationCalculator() {
           {/* Input Borepile Form */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Tambah Tipe Titik Borepile
               </h2>
@@ -1679,7 +1652,7 @@ export function FoundationCalculator() {
           {bpTotals.has && (
             <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
               <div className="flex items-center gap-2.5 mb-4">
-                <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+                <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
                 <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                   Total Kebutuhan Material Borepile
                 </h2>
@@ -1716,11 +1689,11 @@ export function FoundationCalculator() {
           {bpTotals.has && (
             <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
               <div className="flex items-center gap-2.5 mb-2">
-                <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+                <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
                 <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                   <span>Harga Satuan Bahan Borepile</span>
                   <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
-                    opsional (default 0)
+                    opsional
                   </span>
                 </h2>
               </div>
@@ -1799,7 +1772,7 @@ export function FoundationCalculator() {
           {bpTotals.has && (
             <div className="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-dashed border-emerald-400 p-5 shadow-sm">
               <div className="flex items-center gap-2.5 mb-2">
-                <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
+                <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
                 <h2 className="font-heading text-base font-bold uppercase tracking-wide text-emerald-900">
                   Kirim Borepile ke BoQ Tools
                 </h2>

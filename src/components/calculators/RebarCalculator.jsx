@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import { formatNumber, parseNum, calcRebarWeightPerM } from '../../utils/formatters';
 import {
-  ArrowLeft,
   Send,
   Plus,
   Trash2,
@@ -22,6 +21,7 @@ import { buildRebarElement } from '../../utils/calc/rebar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { CalcHeader } from './CalcHeader';
 
 /**
  * First-Fit Decreasing (FFD) Cutting Stock Algorithm
@@ -126,7 +126,6 @@ export function calculateFFD(cuts, standardLength = 12, lapFactor = 40) {
 
 export function RebarCalculator() {
   const {
-    setActiveTab,
     queueCalculatedItems,
     showToast,
     clusterUnits,
@@ -441,37 +440,11 @@ export function RebarCalculator() {
   return (
     <div className="space-y-6 pb-28 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
 
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-4 sm:p-7 border border-slate-800 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-72 sm:w-80 h-72 sm:h-80 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-mono font-bold tracking-wide truncate">
-              <Scissors className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">REINFORCING REBAR & CUTTING-STOCK</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('boq')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all shadow-sm shrink-0 active:scale-95"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke BoQ</span>
-            </button>
-          </div>
-
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-white">
-              Kalkulator Kebutuhan Tulangan
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
-              Hitung tulangan pokok, sengkang/begel, stek/anchor, dan kawat bendrat lengkap dengan optimasi pemotongan (Cutting-Stock FFD 12m).
-            </p>
-          </div>
-        </div>
-      </div>
+      <CalcHeader
+        icon={Scissors}
+        title="Kalkulator Kebutuhan Tulangan"
+        description="Hitung tulangan pokok, sengkang/begel, stek/anchor, dan kawat bendrat lengkap dengan optimasi pemotongan (Cutting-Stock FFD 12m)."
+      />
 
       {/* REUSABLE CLUSTER MULTIPLIER TOOLBAR */}
       <ClusterMultiplierBar
@@ -485,7 +458,7 @@ export function RebarCalculator() {
       {/* 01. INPUT ELEMEN STRUKTUR */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Tambah Elemen Struktur Tulangan
           </h2>
@@ -594,7 +567,7 @@ export function RebarCalculator() {
                     <span>Tulangan Batas Kavling (Berhimpitan)</span>
                     {clusterTypology === 'shared' && (
                       <span className="text-xs font-mono bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded font-bold">
-                        Hemat {(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%
+                        Hemat {formatNumber(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100, 0)}%
                       </span>
                     )}
                   </div>
@@ -612,7 +585,7 @@ export function RebarCalculator() {
                   <span>💡 Mengapa jumlah besi elemen batas ini berkurang di Dinding Bersama?</span>
                 </div>
                 <p className="text-xs leading-relaxed text-emerald-800">
-                  Karena dinding batas dibangun <strong>1 bidang bersama di as tengah</strong>, maka jalur sloof dan kolom praktis perbatasan tidak dibangun rangkap dua. Kebutuhan besi tulangan pokok dan begel untuk elemen ini otomatis dihemat hingga <strong>{(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%</strong> se-cluster.
+                  Karena dinding batas dibangun <strong>1 bidang bersama di as tengah</strong>, maka jalur sloof dan kolom praktis perbatasan tidak dibangun rangkap dua. Kebutuhan besi tulangan pokok dan begel untuk elemen ini otomatis dihemat hingga <strong>{formatNumber(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100, 0)}%</strong> se-cluster.
                 </p>
               </div>
             )}
@@ -875,7 +848,7 @@ export function RebarCalculator() {
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+            <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
             <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
               Rekapitulasi Kebutuhan Besi Tulangan
             </h2>
@@ -1007,7 +980,7 @@ export function RebarCalculator() {
                   </span>
                 </h2>
                 <p className="text-xs text-paper-600">
-                  Diagram pola pemotongan lonjor 12m untuk meminimalkan limbah potongan pendek (*waste*) di lapangan.
+                  Diagram pola pemotongan lonjor 12m untuk meminimalkan limbah potongan pendek (waste) di lapangan.
                 </p>
               </div>
             </div>
@@ -1242,11 +1215,11 @@ export function RebarCalculator() {
       {/* 03. OPSIONAL: HARGA BAHAN YANG AKAN DIBELI */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Bahan yang Akan Dibeli</span>
             <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
-              opsional untuk diisi (default 0)
+              opsional
             </span>
           </h2>
         </div>
@@ -1311,7 +1284,7 @@ export function RebarCalculator() {
       {/* 04. KIRIM HASIL KE BOQ TOOLS */}
       <div className="rounded-2xl bg-gradient-to-br from-indigo-50 to-slate-50 border-2 border-dashed border-indigo-400 p-5 shadow-sm">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-indigo-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-indigo-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-indigo-900">
             Kirim Hasil ke BoQ Tools
           </h2>

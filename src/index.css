@@ -38,8 +38,12 @@
     button {
       min-width: 44px;
     }
-    button > svg:only-child {
+    /* :only-child tidak menghitung teks polos, jadi margin auto pada tombol flex akan menjauhkan ikon dari teksnya. */
+    button:not(.flex):not(.inline-flex) > svg:only-child {
       margin-inline: auto;
+    }
+    button:has(> svg:only-child) {
+      justify-content: center;
     }
     input[type='checkbox'],
     input[type='radio'] {

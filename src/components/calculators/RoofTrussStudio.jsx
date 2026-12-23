@@ -1598,7 +1598,7 @@ export function RoofTrussStudio() {
         
         <div className="flex items-center justify-between pb-3 border-b border-paper-200">
           <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+            <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
             <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
               Kebutuhan Material Hasil Rancangan Kuda-Kuda & Aksesoris Atap
             </h2>

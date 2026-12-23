@@ -52,7 +52,7 @@ export function MobileItemList({ cat, items, editing, remoteRows, flashRow, onOp
                 <span className="w-6 shrink-0 text-center font-mono text-xs text-paper-500 pt-0.5">
                   {editors ? (
                     <span className="inline-flex" role="status" aria-label={`Sedang diedit oleh ${editors.map((e) => e.name).join(', ')}`}>
-                      <span className="w-5 h-5 rounded-full text-xs font-bold text-white flex items-center justify-center" style={{ backgroundColor: editors[0].color }}>
+                      <span className="w-5 h-5 shrink-0 rounded-full text-xs font-bold text-white flex items-center justify-center" style={{ backgroundColor: editors[0].color }}>
                         {initialsOf(editors[0].name)}
                       </span>
                     </span>

@@ -782,7 +782,7 @@ export function Navbar() {
             {/* Modal Header */}
             <div className="p-4 sm:p-4.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-400 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 shrink-0 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-400 flex items-center justify-center font-bold">
                   <LayoutGrid className="w-4 h-4" />
                 </div>
                 <div>

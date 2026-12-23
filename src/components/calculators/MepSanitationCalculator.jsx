@@ -3,7 +3,6 @@ import { useBoQ } from '../../context/BoQContext';
 import { formatNumber, parseNum } from '../../utils/formatters';
 import { mepBoqItems, mepCircuit, mepTotals, sanitationBoqItems, sanitationTotals } from '../../utils/calc/mepSanitation';
 import {
-  ArrowLeft,
   Send,
   Plus,
   Trash2,
@@ -17,9 +16,10 @@ import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { CalcHeader } from './CalcHeader';
 
 export function MepSanitationCalculator({ initialMode = 'mep' }) {
-  const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
+  const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
 
   // Mode switcher: 'mep' (Elektrikal) | 'sanitasi' (Plumbing)
   const [activeMode, setActiveMode] = usePersistentState('sr_calc_mep_active_mode', initialMode);
@@ -249,39 +249,11 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   return (
     <div className="space-y-6 pb-28 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
 
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-4 sm:p-7 border border-slate-800 shadow-2xl">
-        <div className={`absolute -top-24 -right-24 w-72 sm:w-80 h-72 sm:h-80 ${activeMode === 'mep' ? 'bg-amber-500/15' : 'bg-sky-500/15'} rounded-full blur-3xl pointer-events-none transition-all duration-500`} />
-
-        <div className="relative z-10 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className={`inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full ${activeMode === 'mep' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' : 'bg-sky-500/10 border-sky-500/20 text-sky-400'} text-xs font-mono font-bold tracking-wide truncate`}>
-              {activeMode === 'mep' ? <Zap className="w-3.5 h-3.5 shrink-0" /> : <Droplets className="w-3.5 h-3.5 shrink-0" />}
-              <span className="truncate">{activeMode === 'mep' ? 'ELECTRICAL & MEP TOPOLOGY' : 'PLUMBING & SANITATION'}</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('boq')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all shadow-sm shrink-0 active:scale-95"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke BoQ</span>
-            </button>
-          </div>
-
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-white">
-              {activeMode === 'mep' ? 'Kalkulator Elektrikal (MEP)' : 'Kalkulator Plumbing & Sanitasi'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
-              {activeMode === 'mep'
-                ? 'Kebutuhan kabel & pipa konduit dihitung dari topologi titik ke panel (feeder + span + dropper vertikal) secara akurat.'
-                : 'Dihitung dari panjang jalur jaringan pipa (air bersih, kotor, bekas), titik saniter, dan jarak ke septic tank/biofil.'}
-            </p>
-          </div>
-        </div>
-      </div>
+      <CalcHeader
+        icon={activeMode === 'mep' ? Zap : Droplets}
+        title={activeMode === 'mep' ? 'Kalkulator Elektrikal (MEP)' : 'Kalkulator Plumbing & Sanitasi'}
+        description={activeMode === 'mep' ? 'Kebutuhan kabel & pipa konduit dihitung dari topologi titik ke panel (feeder + span + dropper vertikal) secara akurat.' : 'Dihitung dari panjang jalur jaringan pipa (air bersih, kotor, bekas), titik saniter, dan jarak ke septic tank/biofil.'}
+      />
 
       {/* Mode Switcher Tabs */}
       <div className="flex gap-2 bg-white p-2 rounded-3xl border border-paper-300 shadow-xs">
@@ -334,7 +306,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
            * ========================================================================= */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">
+              <span className="w-6 h-6 shrink-0 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">
                 <HelpCircle className="w-3.5 h-3.5" />
               </span>
               <div>
@@ -497,7 +469,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-xs">
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
                 <span className="font-mono font-bold text-amber-900 text-xs block mb-1.5 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded bg-amber-700 text-white flex items-center justify-center text-xs">①</span>
+                  <span className="w-5 h-5 shrink-0 rounded bg-amber-700 text-white flex items-center justify-center text-xs">①</span>
                   Jarak Feeder (Home-Run)
                 </span>
                 <p className="text-amber-800 text-xs leading-relaxed">
@@ -507,7 +479,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
 
               <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
                 <span className="font-mono font-bold text-sky-900 text-xs block mb-1.5 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded bg-sky-700 text-white flex items-center justify-center text-xs">②</span>
+                  <span className="w-5 h-5 shrink-0 rounded bg-sky-700 text-white flex items-center justify-center text-xs">②</span>
                   Jarak Span (Looping Antar Titik)
                 </span>
                 <p className="text-sky-800 text-xs leading-relaxed">
@@ -517,7 +489,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
 
               <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
                 <span className="font-mono font-bold text-indigo-900 text-xs block mb-1.5 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded bg-indigo-600 text-white flex items-center justify-center text-xs">③/④</span>
+                  <span className="w-5 h-5 shrink-0 rounded bg-indigo-600 text-white flex items-center justify-center text-xs">③/④</span>
                   Drop Turun Saklar & Stop Kontak
                 </span>
                 <p className="text-indigo-800 text-xs leading-relaxed">
@@ -530,7 +502,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* KONFIGURASI BERTINGKAT & CLUSTER ELEKTRIKAL */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">
+              <span className="w-6 h-6 shrink-0 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">
                 <Building className="w-3.5 h-3.5" />
               </span>
               <div>
@@ -589,7 +561,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 01. INPUT GRUP SIRKUIT LISTRIK */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Konfigurasi Grup Sirkuit Listrik (Grup Panel MCB)
               </h2>
@@ -794,7 +766,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-display font-semibold text-xs shadow-sm transition-all"
                 >
                   <Plus className="w-4 h-4" />
-                  + Tambah Grup Sirkuit ke Daftar
+                  Tambah Grup Sirkuit ke Daftar
                 </button>
 
                 <div className="text-xs text-amber-900/80 font-mono flex items-center gap-1.5">
@@ -873,7 +845,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 02. REKAPITULASI MATERIAL ELEKTRIKAL */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-6 h-6 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Rekapitulasi Kebutuhan Material Elektrikal (MEP)
               </h2>
@@ -951,11 +923,11 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 03. HARGA SATUAN BAHAN MEP */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                 <span>Harga Satuan Bahan Elektrikal (MEP)</span>
                 <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
-                  opsional untuk diisi (default 0)
+                  opsional
                 </span>
               </h2>
             </div>
@@ -1176,7 +1148,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 04. KIRIM HASIL MEP KE BOQ */}
           <div className="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-dashed border-amber-400 p-5 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-amber-950">
                 Kirim Hasil ke BoQ (Kategori MEP)
               </h2>
@@ -1310,7 +1282,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
            * ========================================================================= */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">
+              <span className="w-6 h-6 shrink-0 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">
                 <HelpCircle className="w-3.5 h-3.5" />
               </span>
               <div>
@@ -1418,7 +1390,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 01. JARINGAN AIR BERSIH & TITIK SANITER */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Jaringan Pipa Air Bersih & Titik Saniter
               </h2>
@@ -1568,7 +1540,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 02. AIR KOTOR, AIR BEKAS & SEPTIC TANK */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Saluran Air Kotor, Air Bekas & Septic Tank
               </h2>
@@ -1630,7 +1602,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 03. PIPA RISER TEGAK, TOREN & BOOSTER PUMP */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">
+              <span className="w-6 h-6 shrink-0 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">
                 <Building className="w-3.5 h-3.5" />
               </span>
               <div>
@@ -1761,7 +1733,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 04. REKAPITULASI SANITASI */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-6 h-6 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
                 Rekapitulasi Kebutuhan Pipa & Saniter
               </h2>
@@ -1839,11 +1811,11 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 04. HARGA SATUAN BAHAN SANITASI */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                 <span>Harga Satuan Bahan Plumbing & Sanitasi</span>
                 <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
-                  opsional untuk diisi (default 0)
+                  opsional
                 </span>
               </h2>
             </div>
@@ -2053,7 +2025,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* 05. KIRIM HASIL SANITASI KE BOQ */}
           <div className="rounded-2xl bg-gradient-to-br from-sky-50 to-cyan-50 border-2 border-dashed border-sky-400 p-5 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-6 h-6 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
+              <span className="w-6 h-6 shrink-0 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-sky-950">
                 Kirim Hasil ke BoQ (Kategori Sanitasi)
               </h2>

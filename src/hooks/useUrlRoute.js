@@ -37,7 +37,8 @@ export function useUrlRoute({ ready, projectId, tab, hasProject, openProject, ca
       current.openProject(route.projectId);
       targetProject = route.projectId;
     }
-    if (route.tab && route.tab !== current.tab) {
+    // Membuka proyek memilih tab bawaan peran, jadi tab pada tautan harus diterapkan lagi walau sama dengan tab semula.
+    if (route.tab && (route.tab !== current.tab || targetProject !== current.projectId)) {
       if (current.canOpenTab(route.tab, targetProject)) {
         fromUrl.current = true;
         current.showTab(route.tab);

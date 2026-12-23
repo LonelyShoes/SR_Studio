@@ -6,7 +6,6 @@ import { formatNumber } from '../../utils/formatters';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import {
-  ArrowLeft,
   Grid,
   Send,
   Package,
@@ -14,9 +13,10 @@ import {
 } from 'lucide-react';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { CalcHeader } from './CalcHeader';
 
 export function FloorCalculator() {
-  const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
+  const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
 
   const [luas, setLuas] = usePersistentState('sr_calc_fl_luas', '');
   const [currentCat, setCurrentCat] = usePersistentState('sr_calc_fl_cat', 'interior');
@@ -102,37 +102,11 @@ export function FloorCalculator() {
   return (
     <div className="space-y-6 pb-28 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
       
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-4 sm:p-7 border border-slate-800 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-72 sm:w-80 h-72 sm:h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="relative z-10 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-mono font-bold tracking-wide truncate">
-              <Grid className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">FLOOR TILE & FINISHING</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('boq')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all shadow-sm shrink-0 active:scale-95"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke BoQ</span>
-            </button>
-          </div>
-
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-white">
-              Kalkulator Lantai Keramik & Granit
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
-              Kebutuhan jumlah keping, dus karton, spesi konvensional, mortar perekat instan, nat semen warna, waterproofing area basah, dan step nosing tangga.
-            </p>
-          </div>
-        </div>
-      </div>
+      <CalcHeader
+        icon={Grid}
+        title="Kalkulator Lantai Keramik & Granit"
+        description="Kebutuhan jumlah keping, dus karton, spesi konvensional, mortar perekat instan, nat semen warna, waterproofing area basah, dan step nosing tangga."
+      />
 
       {/* REUSABLE CLUSTER MULTIPLIER TOOLBAR */}
       <ClusterMultiplierBar 
@@ -146,7 +120,7 @@ export function FloorCalculator() {
       {/* 01. LUAS AREA */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-3">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Luas Area Pemasangan
           </h2>
@@ -174,7 +148,7 @@ export function FloorCalculator() {
       {/* 02. PILIH JENIS & UKURAN KERAMIK */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Jenis & Ukuran Keramik
           </h2>
@@ -234,7 +208,7 @@ export function FloorCalculator() {
       {/* 03. HASIL KEBUTUHAN MATERIAL */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6 space-y-6">
         <div className="flex items-center gap-2.5">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Kebutuhan Material Hasil Perhitungan
           </h2>
@@ -277,7 +251,7 @@ export function FloorCalculator() {
                 {Array.from({ length: iconCount }).map((_, i) => (
                   <div 
                     key={i} 
-                    className="w-5 h-5 rounded bg-amber-700 border border-amber-800/40 shadow-xs flex items-center justify-center text-xs text-white font-mono"
+                    className="w-5 h-5 shrink-0 rounded bg-amber-700 border border-amber-800/40 shadow-xs flex items-center justify-center text-xs text-white font-mono"
                     title={`Dus #${i + 1}`}
                   >
                     📦
@@ -369,7 +343,7 @@ export function FloorCalculator() {
       {/* 03. PLINT LANTAI, AREA BASAH & AKSESORIS BERTINGKAT */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6 space-y-4">
         <div className="flex items-center gap-2.5">
-          <span className="w-6 h-6 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Plint Lantai, Proteksi Area Basah & Aksesoris Tangga
           </h2>
@@ -628,11 +602,11 @@ export function FloorCalculator() {
       {/* OPSIONAL: HARGA SATUAN BAHAN */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Satuan Bahan</span>
             <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
-              opsional untuk diisi (default 0)
+              opsional
             </span>
           </h2>
         </div>
@@ -746,7 +720,7 @@ export function FloorCalculator() {
       {/* 05. KIRIM KE BOQ */}
       <div className="rounded-3xl bg-gradient-to-br from-amber-50/80 via-white to-orange-50/80 border-2 border-dashed border-amber-400/80 p-5 sm:p-6 shadow-sm">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-amber-900">
             Kirim Hasil ke BoQ Tools
           </h2>

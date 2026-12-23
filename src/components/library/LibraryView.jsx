@@ -44,7 +44,7 @@ import { useAccessRequests } from '../../hooks/useAccessRequests';
 import { getAccess } from '../../context/cloudStore';
 import { ImportRabModal } from '../boq/ImportRabModal';
 import { ROLE_LABELS } from '../../services/cloud/identity';
-import { formatRp } from '../../utils/formatters';
+import { formatTanggal, formatRp } from '../../utils/formatters';
 import { formatRelativeTime, initialsOf } from '../../utils/activity';
 import { exportBoQToExcel } from '../../utils/exportExcel';
 import { confirmDialog } from '../../utils/confirm';
@@ -106,7 +106,7 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
               )}
               <span className="text-xs font-mono text-paper-500 flex items-center gap-1">
                 <Calendar className="w-3 h-3 text-paper-400" />
-                {project.date}
+                {formatTanggal(project.date)}
               </span>
               <button
                 type="button"
@@ -160,9 +160,9 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
             <Layers className="w-3.5 h-3.5 text-paper-400 shrink-0" />
             <span>{project.filledItemsCount || 0} item terisi</span>
           </div>
-          <div className="flex items-center gap-1.5 text-paper-600 text-xs" title={formatDateTime(project.updatedAt)}>
+          <div className="col-span-2 flex items-center gap-1.5 text-paper-600 text-xs" title={formatDateTime(project.updatedAt)}>
             <Clock className="w-3 h-3 text-paper-400 shrink-0" />
-            <span className="truncate">
+            <span className="min-w-0">
               {formatRelativeTime(project.updatedAt)}
               {project.updatedBy?.name ? ` • ${project.updatedBy.name}` : ''}
             </span>
@@ -262,8 +262,8 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
             onClick={onExport}
             disabled={exporting}
             className="p-2 rounded-lg border border-paper-300 hover:border-emerald-500 hover:bg-emerald-50 text-emerald-700 transition-colors disabled:opacity-50"
-            title="Download Excel proyek ini"
-            aria-label="Download Excel"
+            title="Unduh Excel proyek ini"
+            aria-label="Unduh Excel"
           >
             {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
           </button>
@@ -521,7 +521,7 @@ export function LibraryView() {
           Kembali ke BoQ / RAB
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={() => setPriceListsOpen(true)}
@@ -530,7 +530,7 @@ export function LibraryView() {
             aria-label="Daftar Harga"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-indigo-600" />
-            <span className="hidden sm:inline">Daftar Harga</span>
+            <span>Daftar Harga</span>
           </button>
           <button
             type="button"
@@ -540,7 +540,7 @@ export function LibraryView() {
             aria-label="Kop & Nomor Surat"
           >
             <FileSignature className="w-3.5 h-3.5 text-amber-600" />
-            <span className="hidden sm:inline">Kop &amp; Nomor</span>
+            <span>Kop &amp; Nomor</span>
           </button>
           {isMaster && (
             <button
@@ -550,7 +550,7 @@ export function LibraryView() {
               title="Backup otomatis harian & pemulihan proyek dari backup"
             >
               <DatabaseBackup className="w-3.5 h-3.5 text-emerald-600" />
-              <span className="hidden sm:inline">Backup Otomatis</span>
+              <span>Backup Otomatis</span>
             </button>
           )}
           <button
@@ -560,7 +560,7 @@ export function LibraryView() {
             title="Unduh file backup seluruh proyek Library (.json)"
           >
             <Download className="w-3.5 h-3.5 text-amber-600" />
-            <span className="hidden sm:inline">Backup JSON</span>
+            <span>Backup JSON</span>
           </button>
 
           {canCreate && (
@@ -572,7 +572,7 @@ export function LibraryView() {
               aria-label="Impor RAB Excel"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-              <span className="hidden sm:inline">Impor RAB Excel</span>
+              <span>Impor RAB Excel</span>
             </button>
           )}
           <label
@@ -580,7 +580,7 @@ export function LibraryView() {
             title="Impor file backup Library (.json)"
           >
             <Upload className="w-3.5 h-3.5 text-blueprint-600" />
-            <span className="hidden sm:inline">Import JSON</span>
+            <span>Impor JSON</span>
             <input type="file" accept=".json,application/json" className="sr-only" onChange={handleImportFile} />
           </label>
         </div>
@@ -633,15 +633,12 @@ export function LibraryView() {
       {/* Hero */}
       <div className="flex flex-wrap items-end justify-between gap-4 p-6 rounded-2xl bg-slate-900 text-white shadow-blueprint mb-6">
         <div>
-          <span className="inline-block text-xs font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 mb-2 font-semibold">
-            Arsip & Manajemen Proyek • {savedCount} proyek{draftCount > 0 ? ` • ${draftCount} draf` : ''}
-          </span>
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-tight flex items-center gap-2.5">
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2.5">
             <FolderArchive className="w-7 h-7 text-amber-400" />
-            Library Hasil RAB
+            Library RAB
           </h1>
           <p className="text-xs text-slate-300 mt-1 max-w-xl">
-            Semua proyek tersimpan di cloud dan terbarui langsung di setiap perangkat. Buka kapan saja untuk merevisi;
+            {savedCount} proyek{draftCount > 0 ? `, ${draftCount} draf` : ''}. Semua proyek tersimpan di cloud dan terbarui langsung di setiap perangkat. Buka kapan saja untuk merevisi;
             setiap perubahan otomatis tersinkron.
           </p>
         </div>

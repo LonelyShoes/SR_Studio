@@ -5,7 +5,7 @@ import {
   X,
   TrendingUp,
 } from 'lucide-react';
-import { toRoman } from '../../utils/formatters';
+import { formatNumber, toRoman } from '../../utils/formatters';
 import { Letterhead } from '../document/Letterhead';
 import { useCompanyProfile } from '../../hooks/useCompanyProfile';
 import { useCalculatorValues } from '../../hooks/usePersistentCalculatorState';
@@ -270,7 +270,7 @@ function ScheduleDocumentModalContent() {
                         {cat.name.toUpperCase()}
                       </td>
                       <td className="py-0.5 px-1.5 text-right border-r border-slate-300 font-mono font-bold text-slate-900">
-                        {cat.weight.toFixed(2)}%
+                        {formatNumber(cat.weight, 2)}%
                       </td>
                       {scheduleData.weeks.map(w => {
                         const isActive = w.weekNum >= cat.startWeek && w.weekNum <= cat.endWeek;

@@ -13,6 +13,13 @@ export function formatNumber(n, decimals = 0) {
   });
 }
 
+/** "2026-12-01" → "1 Desember 2026"; teks lain dikembalikan apa adanya. */
+export function formatTanggal(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+  if (!match) return value || '-';
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 export function toRoman(num) {
   const map = [
     [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"],

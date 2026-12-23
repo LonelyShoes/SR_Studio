@@ -17,9 +17,10 @@ import {
   Calendar,
   Layers,
 } from 'lucide-react';
-import { formatRp, toRoman } from '../../utils/formatters';
+import { formatTanggal, formatNumber, formatRp, toRoman } from '../../utils/formatters';
 import { costLines, ppnLabel } from '../../utils/costs';
 import { exportBoQToExcel } from '../../utils/exportExcel';
+import { DashboardStart } from './DashboardStart';
 
 // Palet warna arsitektural untuk slice chart & legend
 const PALETTE = [
@@ -162,7 +163,8 @@ export function DashboardView() {
     const innerR = 60;
 
     return activeCategories.map(cat => {
-      const sliceAngle = (cat.subtotal / subtotal) * 360;
+      // Busur 360° penuh berawal & berakhir di titik yang sama sehingga tidak tergambar.
+      const sliceAngle = Math.min((cat.subtotal / subtotal) * 360, 359.99);
       const startAngle = cumulativeAngle;
       const endAngle = cumulativeAngle + sliceAngle;
       cumulativeAngle = endAngle;
@@ -204,6 +206,8 @@ export function DashboardView() {
     return activeCategories.find(c => c.id === hoveredCatId);
   }, [hoveredCatId, activeCategories]);
 
+  const isEmpty = filledItemsCount === 0 && subtotal <= 0;
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28">
 
@@ -219,60 +223,40 @@ export function DashboardView() {
           }}
         />
 
-        {/* Ambient Glows */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-blueprint-500/20 rounded-full blur-3xl pointer-events-none" />
-
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
 
           {/* Brand & Project Info */}
           <div className="space-y-3 max-w-2xl">
-            <div className="flex items-center gap-3">
-              <img
-                src="/icon.png"
-                alt="SR Studio"
-                className="w-10 h-10 object-contain rounded-xl bg-white/10 p-1.5 border border-white/20 shadow-inner backdrop-blur-md"
-              />
-              <div>
-                <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/30 font-semibold">
-                  Executive Dashboard TA 2026
-                </span>
-                <p className="text-xs text-slate-300 font-sans">
-                  SR Studio Architecture, Engineering & Construction Cost Intelligence
-                </p>
-              </div>
-            </div>
-
             <h1 className="text-2xl sm:text-4xl font-heading font-black tracking-tight text-white">
-              {state.project.name || 'Ringkasan Anggaran Biaya Proyek'}
+              {state.project.name || 'Proyek baru'}
             </h1>
 
             {/* Project Metadata Tags */}
             <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-slate-300 pt-1">
               <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-lg backdrop-blur-sm border border-white/10">
                 <User className="w-3.5 h-3.5 text-amber-400" />
-                <span>Klien: <strong className="text-white">{state.project.client || 'Belum Ditentukan'}</strong></span>
+                <span>Klien: <strong className="text-white">{state.project.client || 'belum diisi'}</strong></span>
               </span>
               <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-lg backdrop-blur-sm border border-white/10">
                 <MapPin className="w-3.5 h-3.5 text-blueprint-300" />
-                <span>Lokasi: <strong className="text-white">{state.project.location || 'Semarang, Jawa Tengah'}</strong></span>
+                <span>Lokasi: <strong className="text-white">{state.project.location || 'belum diisi'}</strong></span>
               </span>
               <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-lg backdrop-blur-sm border border-white/10">
                 <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Tanggal: <strong className="text-white">{state.project.date || '-'}</strong></span>
+                <span>Tanggal: <strong className="text-white">{formatTanggal(state.project.date)}</strong></span>
               </span>
             </div>
           </div>
 
           {/* Quick Action Buttons */}
-          <div className="flex flex-wrap lg:flex-col gap-2.5 shrink-0">
+          {!isEmpty && (<div className="flex flex-wrap lg:flex-col gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setDocumentModalOpen(true)}
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold font-sans shadow-lg shadow-amber-500/25 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
             >
               <Printer className="w-4 h-4" />
-              Cetak SPH / PDF Berkop
+              Cetak SPH
             </button>
 
             <button
@@ -281,7 +265,7 @@ export function DashboardView() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold font-sans border border-white/15 backdrop-blur-sm transition-all"
             >
               <FileSpreadsheet className="w-4 h-4 text-blueprint-300" />
-              Kelola Rincian BoQ
+              Buka RAB
             </button>
 
             <button
@@ -290,7 +274,7 @@ export function DashboardView() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/40 text-emerald-200 text-xs font-semibold font-sans border border-emerald-500/30 backdrop-blur-sm transition-all"
             >
               <TrendingUp className="w-4 h-4 text-emerald-400" />
-              Kurva S & Jadwal Proyek
+              Kurva S & jadwal
             </button>
 
             <button
@@ -299,21 +283,22 @@ export function DashboardView() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium font-sans border border-white/10 transition-all"
             >
               <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-              Export ke Excel (.xlsx)
+              Unduh Excel
             </button>
-          </div>
+          </div>)}
 
         </div>
       </div>
 
-      {/* ==================== EXECUTIVE KPI CARDS ==================== */}
+      {isEmpty ? <DashboardStart /> : (<>
+      {/* ==================== ANGKA UTAMA ==================== */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
 
         {/* KPI 1: Grand Total */}
         <div className="rounded-2xl bg-white border border-paper-300 p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="flex items-center justify-between text-paper-500 mb-2">
             <span className="text-xs font-mono uppercase tracking-wider font-semibold text-paper-600">Total Nilai Proyek</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
               <Coins className="w-4 h-4" />
             </div>
           </div>
@@ -333,7 +318,7 @@ export function DashboardView() {
         <div className="rounded-2xl bg-white border border-paper-300 p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="flex items-center justify-between text-paper-500 mb-2">
             <span className="text-xs font-mono uppercase tracking-wider font-semibold text-paper-600">Divisi Dominan</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
               <Layers className="w-4 h-4" />
             </div>
           </div>
@@ -343,7 +328,7 @@ export function DashboardView() {
           <div className="mt-2 flex items-center justify-between text-xs text-paper-500 pt-2 border-t border-paper-100">
             <span>Alokasi Anggaran:</span>
             <strong className="text-blue-600 font-mono font-bold">
-              {dominantCategory ? `${dominantCategory.weight.toFixed(1)}%` : '0%'}
+              {dominantCategory ? `${formatNumber(dominantCategory.weight, 1)}%` : '0%'}
             </strong>
           </div>
         </div>
@@ -352,7 +337,7 @@ export function DashboardView() {
         <div className="rounded-2xl bg-white border border-paper-300 p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="flex items-center justify-between text-paper-500 mb-2">
             <span className="text-xs font-mono uppercase tracking-wider font-semibold text-paper-600">Kelengkapan RAB</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
@@ -369,14 +354,14 @@ export function DashboardView() {
         <div className="rounded-2xl bg-white border border-paper-300 p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="flex items-center justify-between text-paper-500 mb-2">
             <span className="text-xs font-mono uppercase tracking-wider font-semibold text-paper-600">Bahan vs Tenaga Kerja</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
               <Hammer className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-center gap-2 font-mono text-sm font-bold text-paper-900 mt-1">
-            <span className="text-blue-600">Mat: {materialPercent.toFixed(0)}%</span>
+            <span className="text-blue-600">Bahan: {formatNumber(materialPercent, 0)}%</span>
             <span className="text-paper-300">/</span>
-            <span className="text-amber-600">Upah: {labourPercent.toFixed(0)}%</span>
+            <span className="text-amber-600">Upah: {formatNumber(labourPercent, 0)}%</span>
           </div>
           {/* Mini progress ratio */}
           <div className="w-full h-2 rounded-full bg-paper-200 mt-2 overflow-hidden flex">
@@ -384,7 +369,7 @@ export function DashboardView() {
             <div className="bg-amber-500 h-full transition-all duration-500" style={{ width: `${labourPercent}%` }} />
           </div>
           <div className="mt-2 flex items-center justify-between text-xs text-paper-500 pt-1">
-            <span>Est. Bahan: {formatRp(materialCost)}</span>
+            <span>Perkiraan bahan: {formatRp(materialCost)}</span>
           </div>
         </div>
 
@@ -406,8 +391,8 @@ export function DashboardView() {
                   Visualisasi sebaran alokasi biaya seluruh kategori pekerjaan
                 </p>
               </div>
-              <span className="text-xs font-mono text-paper-400 font-medium">
-                {activeCategories.length} Divisi Aktif
+              <span className="shrink-0 whitespace-nowrap text-xs font-mono text-paper-600 font-medium">
+                {activeCategories.length} divisi aktif
               </span>
             </div>
 
@@ -439,10 +424,11 @@ export function DashboardView() {
                           fill={slice.color.bg}
                           opacity={hoveredCatId && !isHovered ? 0.5 : 1}
                           stroke="#ffffff"
-                          strokeWidth="2"
+                          strokeWidth={donutPaths.length > 1 ? 2 : 0}
                           className="transition-all duration-200 cursor-pointer hover:opacity-85 hover:scale-105 transform origin-center"
                           onMouseEnter={() => setHoveredCatId(slice.id)}
                           onMouseLeave={() => setHoveredCatId(null)}
+                          onClick={() => setHoveredCatId(slice.id)}
                         />
                       );
                     })}
@@ -456,7 +442,7 @@ export function DashboardView() {
                           {activeHoveredCat.name}
                         </span>
                         <span className="font-heading text-lg font-black text-paper-900 leading-tight">
-                          {activeHoveredCat.weight.toFixed(1)}%
+                          {formatNumber(activeHoveredCat.weight, 1)}%
                         </span>
                         <span className="text-xs font-mono text-paper-600 font-semibold mt-0.5">
                           {formatRp(activeHoveredCat.subtotal)}
@@ -465,13 +451,10 @@ export function DashboardView() {
                     ) : (
                       <>
                         <span className="text-xs uppercase font-mono font-bold tracking-wider text-paper-500">
-                          Total Proyek
+                          Sub total
                         </span>
                         <span className="font-heading text-base font-black text-paper-900 leading-tight">
                           {formatRp(subtotal)}
-                        </span>
-                        <span className="text-xs text-paper-400 font-sans mt-0.5">
-                          Hover segmen
                         </span>
                       </>
                     )}
@@ -483,11 +466,15 @@ export function DashboardView() {
                   {activeCategories.map((cat) => {
                     const isHovered = hoveredCatId === cat.id;
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={cat.id}
                         onMouseEnter={() => setHoveredCatId(cat.id)}
                         onMouseLeave={() => setHoveredCatId(null)}
-                        className={`flex items-center justify-between p-2 rounded-xl text-xs transition-all cursor-pointer ${
+                        onFocus={() => setHoveredCatId(cat.id)}
+                        onBlur={() => setHoveredCatId(null)}
+                        onClick={() => setHoveredCatId(cat.id)}
+                        className={`w-full text-left flex items-center justify-between p-2 rounded-xl text-xs transition-all cursor-pointer ${
                           isHovered ? 'bg-paper-100 ring-1 ring-paper-300' : 'hover:bg-paper-50'
                         }`}
                       >
@@ -502,13 +489,13 @@ export function DashboardView() {
                         </div>
                         <div className="text-right shrink-0">
                           <span className="font-mono font-bold text-paper-900 block">
-                            {cat.weight.toFixed(1)}%
+                            {formatNumber(cat.weight, 1)}%
                           </span>
                           <span className="text-xs font-mono text-paper-500">
                             {formatRp(cat.subtotal)}
                           </span>
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -518,7 +505,7 @@ export function DashboardView() {
           </div>
 
           <div className="mt-4 pt-3 border-t border-paper-200 text-xs text-paper-500 flex items-center justify-between">
-            <span>Standar Analisa: Perwali Semarang TA 2026</span>
+            <span>Persentase terhadap sub total</span>
             <span className="font-mono font-bold text-paper-700">Subtotal: {formatRp(subtotal)}</span>
           </div>
         </div>
@@ -530,15 +517,12 @@ export function DashboardView() {
               <div>
                 <h2 className="text-base font-heading font-bold text-paper-900 flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-amber-600" />
-                  Top 7 Item Pekerjaan Termahal
+                  7 item pekerjaan termahal
                 </h2>
                 <p className="text-xs text-paper-500">
-                  Analisis Pareto 80/20 untuk evaluasi efisiensi biaya (*Value Engineering*)
+                  Item yang paling berpengaruh bila ingin menekan biaya
                 </p>
               </div>
-              <span className="text-xs font-mono uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">
-                Prioritas Biaya
-              </span>
             </div>
 
             {topItems.length === 0 ? (
@@ -571,7 +555,7 @@ export function DashboardView() {
                             {formatRp(it.total)}
                           </span>
                           <span className="text-xs font-mono text-amber-600 font-semibold ml-1.5">
-                            ({it.weight.toFixed(1)}%)
+                            ({formatNumber(it.weight, 1)}%)
                           </span>
                         </div>
                       </div>
@@ -617,16 +601,6 @@ export function DashboardView() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setDocumentModalOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-xl transition-all"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Cetak Format SPH Resmi
-            </button>
-          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -636,7 +610,7 @@ export function DashboardView() {
                 <th className="py-2.5 px-3 w-12 text-center">No</th>
                 <th className="py-2.5 px-3">Uraian Divisi Pekerjaan</th>
                 <th className="py-2.5 px-3 text-center">Item Terisi</th>
-                <th className="py-2.5 px-3 w-32">Visual Bobot</th>
+                <th className="py-2.5 px-3 w-32">Porsi</th>
                 <th className="py-2.5 px-3 text-right">Bobot (%)</th>
                 <th className="py-2.5 px-3 text-right">Sub Total Biaya</th>
               </tr>
@@ -666,7 +640,7 @@ export function DashboardView() {
                       </div>
                     </td>
                     <td className="py-3 px-3 text-right font-mono font-bold text-paper-700">
-                      {cat.weight.toFixed(2)}%
+                      {formatNumber(cat.weight, 2)}%
                     </td>
                     <td className="py-3 px-3 text-right font-mono font-bold text-paper-900">
                       {formatRp(cat.subtotal)}
@@ -681,7 +655,7 @@ export function DashboardView() {
                   Sub Total Proyek :
                 </td>
                 <td className="py-3 px-3 text-right text-blueprint-700">
-                  100.00%
+                  100,00%
                 </td>
                 <td className="py-3 px-3 text-right text-paper-900 text-sm">
                   {formatRp(subtotal)}
@@ -700,7 +674,7 @@ export function DashboardView() {
               ))}
               <tr className="bg-blueprint-50 font-bold font-mono border-t-2 border-blueprint-600 text-blueprint-900 text-sm">
                 <td colSpan={5} className="py-3.5 px-3 text-right uppercase tracking-wider">
-                  Grand Total Final :
+                  Total akhir :
                 </td>
                 <td className="py-3.5 px-3 text-right text-base text-blueprint-700">
                   {formatRp(grandTotal)}
@@ -710,6 +684,7 @@ export function DashboardView() {
           </table>
         </div>
       </div>
+      </>)}
 
     </div>
   );

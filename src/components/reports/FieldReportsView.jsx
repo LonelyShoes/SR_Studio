@@ -35,6 +35,14 @@ function Stat({ icon: Icon, label, value, tone = 'text-paper-900', className = '
  * Dibuat Editor/Master atau Tim Lapangan proyek; diubah/dihapus oleh penulisnya atau Master.
  */
 export function FieldReportsView() {
+  return (
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-16">
+      <FieldReportsViewContent />
+    </div>
+  );
+}
+
+function FieldReportsViewContent() {
   const { state, activeLibraryId: activeDocId, activeProject, activeRole, isMaster, authUser, canEdit, scheduleConfig, showToast, setActiveTab } = useBoQ();
   const isSaved = Boolean(activeDocId && activeProject && activeProject.status !== 'draft');
   const { reports, loading, error } = useFieldReports(isSaved ? activeDocId : null);

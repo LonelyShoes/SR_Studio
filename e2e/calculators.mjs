@@ -85,8 +85,8 @@ try {
   await openTab('plafon');
   await page.getByPlaceholder('mis. 4').first().fill('5');
   await page.getByPlaceholder('mis. 3').first().fill('4');
-  await page.getByRole('button', { name: '+ Tambah Segmen' }).click();
-  await page.getByRole('button', { name: '+ Tambah Ruangan ke Daftar' }).click();
+  await page.getByRole('button', { name: 'Tambah Segmen' }).click();
+  await page.getByRole('button', { name: 'Tambah Ruangan ke Daftar' }).click();
   await page.waitForTimeout(400);
   const ceilingText = norm(await page.locator('main').innerText());
   check('Plafond: ruangan 5×4 m tercatat (20 m², 8 lembar gypsum)', /20[,.]00 m²|20 m²/.test(ceilingText) && /\b8\b/.test(ceilingText), ceilingText.slice(0, 200));

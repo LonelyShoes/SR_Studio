@@ -82,7 +82,7 @@ export function StructuralCrossSectionVisualizer({
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800 shrink-0">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-400/30">
+          <div className="w-7 h-7 shrink-0 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-400/30">
             <Compass className="w-4 h-4" />
           </div>
           <div>

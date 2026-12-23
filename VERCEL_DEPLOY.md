@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.26.0 — 2026-12-23 · Tampilan seragam & Dashboard untuk proyek baru
+- Perbaikan tautan: membuka `#/proyek/<id>/dashboard` langsung kini membuka Dashboard; sebelumnya selalu berakhir di RAB.
+- Dashboard: proyek tanpa volume menampilkan tiga langkah awal, bukan tabel nol. Lokasi kosong tertulis "belum diisi" (dulu tertulis "Semarang, Jawa Tengah"). Donat dengan satu divisi kini tergambar, dan porsinya bisa dilihat lewat ketukan atau keyboard.
+- Kurva S: "Reset Standar" menjadi "Susun ulang jadwal" dan bertanya dulu, karena juga menghapus realisasi mingguan.
+- Kepala 11 kalkulator memakai satu komponen; label Inggris yang terpotong di HP dihapus. Laporan dan Pengadaan selebar halaman lain. Tombol alat Library berlabel di HP.
+- HP: ikon dan teks pada tombol lebar kembali berdampingan (sebelumnya terpisah jauh).
+- Persentase memakai koma, tanggal Dashboard dan Library memakai nama bulan, tanda bintang mentah dihapus.
+
+**Urutan rilis 4.26.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `79c0bd0` (4.25.1).
+
 ### 4.25.1 — 2026-12-23 · Panel cluster dilipat
 - 9 kalkulator: panel "Cluster & multi-unit" terlipat sehingga isian pertama langsung terlihat di HP. Ringkasannya tetap menyebut jumlah unit, jenis dinding, dan pengali volume; pilihan buka/tutup diingat per perangkat.
 

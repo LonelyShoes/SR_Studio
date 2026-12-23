@@ -176,6 +176,69 @@ try {
     await page.context().close();
   }
 
+  /* ------------------------------------------------------------ Kerapian halaman (4.26.0) */
+  {
+    const page = await open({ width: 390, height: 844 }, 'dashboard');
+    await page.getByText('Proporsi Anggaran per Divisi').waitFor({ timeout: 15000 }).catch(() => {});
+    check('Tautan /dashboard membuka Dashboard, bukan RAB', /\/dashboard$/.test(page.url()) && (await page.getByText('Proporsi Anggaran per Divisi').count()) === 1, page.url());
+    const main = page.locator('main');
+    check('Lokasi kosong tidak diisi kota karangan', /Lokasi: belum diisi/.test(norm(await main.innerText())));
+    const arc = await page.locator('main svg[viewBox="0 0 220 220"] path').first().boundingBox();
+    check('Donat satu divisi tetap tergambar', arc !== null && arc.width > 100, JSON.stringify(arc));
+    await main.getByRole('button', { name: /Pekerjaan Persiapan/ }).tap();
+    const center = page.locator('main svg[viewBox="0 0 220 220"] + div');
+    check('HP: ketuk divisi menampilkan porsinya di tengah donat', /Pekerjaan Persiapan 100,0%/i.test(norm(await center.innerText())), norm(await center.innerText()));
+
+    const pages = ['dinding', 'pondasi', 'beton', 'besi', 'atap', 'lantai', 'plafon', 'pintu-jendela', 'mep', 'sanitasi', 'infrastruktur'];
+    const messy = [];
+    for (const slug of [...pages, 'laporan', 'pengadaan', 'library', 'kurva-s', 'rab', 'dashboard']) {
+      await page.evaluate((next) => { window.location.hash = `#/proyek/proj_e2e_a/${next}`; }, slug);
+      if (pages.includes(slug)) await page.getByRole('button', { name: 'Kembali ke BoQ', exact: true }).waitFor({ timeout: 15000 });
+      else await page.getByRole('button', { name: 'Kembali ke BoQ', exact: true }).waitFor({ state: 'detached', timeout: 15000 });
+      await page.locator('main h1, main h2').first().waitFor({ timeout: 15000 });
+      const found = await page.evaluate(() => {
+        const text = document.querySelector('main').innerText;
+        const out = [];
+        if (document.documentElement.scrollWidth > window.innerWidth) out.push('geser mendatar');
+        if (/\*[A-Za-z][^*\n]*\*/.test(text)) out.push('tanda bintang mentah');
+        const h1 = document.querySelector('main h1');
+        for (const button of document.querySelectorAll('main button')) {
+          const icon = button.querySelector(':scope > svg:only-child');
+          const text = [...button.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
+          if (!icon || !text || !button.offsetParent) continue;
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          if (range.getBoundingClientRect().left - icon.getBoundingClientRect().right > 24) out.push(`ikon jauh dari teks "${text.textContent.trim()}"`);
+        }
+        if (h1 && !h1.classList.contains('sr-only') && h1.scrollWidth > h1.clientWidth + 1) out.push('judul terpotong');
+        return out;
+      });
+      if (found.length) messy.push(`${slug}: ${found.join(', ')}`);
+    }
+    check('HP: 17 halaman tanpa geser mendatar, bintang mentah, atau judul terpotong', messy.length === 0, messy.join(' | '));
+
+    await goTab(page, 'kurva-s');
+    await page.getByRole('button', { name: 'Susun ulang jadwal' }).click();
+    const ask = page.getByRole('alertdialog');
+    await ask.waitFor({ timeout: 8000 });
+    check('Susun ulang jadwal: bertanya dulu & menyebut realisasi terhapus', /realisasi mingguan .* dihapus/.test(norm(await ask.innerText())));
+    await ask.getByRole('button', { name: 'Batal' }).click();
+    await page.context().close();
+
+    const fresh = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+    const blank = await fresh.newPage();
+    blank.on('pageerror', (error) => problems.push(String(error).slice(0, 200)));
+    await blank.goto('http://localhost:4205/?as=master', { waitUntil: 'load' });
+    await blank.getByRole('button', { name: /^Dashboard/ }).first().click();
+    const start = blank.getByRole('region', { name: 'Mulai menyusun RAB' });
+    await start.waitFor({ timeout: 15000 });
+    check('Dashboard kosong: tiga langkah awal, tanpa tabel nol', (await start.getByRole('listitem').count()) === 3 && (await blank.locator('main table').count()) === 0);
+    await start.getByRole('button', { name: 'Buka RAB' }).click();
+    await blank.waitForURL(/\/rab$/, { timeout: 10000 }).catch(() => {});
+    check('Langkah awal membuka RAB', /\/rab$/.test(blank.url()), blank.url());
+    await fresh.close();
+  }
+
   check('Tanpa galat halaman & tanpa dialog bawaan browser', problems.length === 0, problems.join(' | '));
 } catch (error) {
   check('skenario selesai tanpa pengecualian', false, String(error).slice(0, 600));

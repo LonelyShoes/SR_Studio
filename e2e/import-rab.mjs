@@ -91,7 +91,7 @@ try {
 
   /* ------------------------------------------------------------ Ekspor → impor sebagai proyek baru */
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
-  await page.getByRole('button', { name: 'Download Excel' }).click();
+  await page.getByRole('button', { name: 'Unduh Excel' }).click();
   const exported = path.join(TMP, 'rab-ekspor.xlsx');
   await (await downloadPromise).saveAs(exported);
 

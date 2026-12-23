@@ -109,7 +109,7 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-3 py-2">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Pratinjau struktur</p>
-          <h3 className="truncate text-sm font-bold text-white" title={model.title}>
+          <h3 className="text-sm font-bold text-white" title={model.title}>
             {model.title}
           </h3>
         </div>

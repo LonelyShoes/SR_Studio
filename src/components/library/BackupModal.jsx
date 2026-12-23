@@ -60,7 +60,7 @@ export function BackupModal({ onClose }) {
       const data = await engine.exportBackupFile(backup.id);
       downloadJson(`sr-studio-backup-${fileStamp(backup.at)}.json`, data);
       return data;
-    }, (data) => `File backup (${data.length} proyek) diunduh. Bisa dipulihkan lewat "Import JSON".`);
+    }, (data) => `File backup (${data.length} proyek) diunduh. Bisa dipulihkan lewat "Impor JSON".`);
 
   const restore = async (backup, project) => {
     const exists = library.some((entry) => entry.id === project.id);

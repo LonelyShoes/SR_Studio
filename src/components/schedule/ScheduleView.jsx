@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import {
-  TrendingUp,
   Clock,
   Printer,
   RotateCcw,
@@ -13,7 +12,7 @@ import {
   CalendarDays,
   Percent,
 } from 'lucide-react';
-import { formatRp, toRoman } from '../../utils/formatters';
+import { formatNumber, formatRp, toRoman } from '../../utils/formatters';
 import { ScheduleAdvanced } from './ScheduleAdvanced';
 import { SCurveChart, SCurveLegend } from './SCurveChart';
 import { useCalculatorValues } from '../../hooks/usePersistentCalculatorState';
@@ -21,6 +20,7 @@ import { SCHEDULE_KEYS, overallActualSeries, paymentSchedule, readCosts, readPro
 import { finishWeek, weeksElapsed } from '../../utils/sCurve';
 import { useFieldReports } from '../../hooks/useFieldReports';
 import { engine } from '../../context/cloudStore';
+import { confirmDialog } from '../../utils/confirm';
 
 export function ScheduleView() {
   const {
@@ -230,11 +230,6 @@ export function ScheduleView() {
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-mono">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>TIME SCHEDULE & S-CURVE GENERATOR TA 2026</span>
-            </div>
-
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-white">
               Kurva S & Jadwal Pelaksanaan Proyek
             </h1>
@@ -263,17 +258,19 @@ export function ScheduleView() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-900/40 transition-all transform hover:-translate-y-0.5"
             >
               <Printer className="w-4 h-4" />
-              <span>Cetak Time Schedule & Kurva S</span>
+              <span>Cetak Jadwal & Kurva S</span>
             </button>
 
             <button
               type="button"
-              onClick={resetScheduleToDefault}
+              onClick={async () => {
+                if (await confirmDialog({ title: 'Susun ulang jadwal?', message: 'Rentang minggu tiap divisi dikembalikan ke urutan standar, dan realisasi mingguan yang sudah diisi di tabel jadwal dihapus.', confirmLabel: 'Susun ulang', danger: true })) resetScheduleToDefault();
+              }}
               className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all"
-              title="Reset ke urutan sekuensial standar konstruksi"
+              title="Kembalikan rentang minggu tiap divisi ke urutan standar"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Standar</span>
+              <span>Susun ulang jadwal</span>
             </button>
 
             <button
@@ -282,7 +279,7 @@ export function ScheduleView() {
               className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
-              <span>Edit BoQ</span>
+              <span>Buka RAB</span>
             </button>
           </div>
         </div>
@@ -295,7 +292,7 @@ export function ScheduleView() {
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-paper-300 shadow-sm relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Durasi Proyek</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
@@ -336,7 +333,7 @@ export function ScheduleView() {
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-paper-300 shadow-sm relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Target Waktu (PHO)</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
               <CalendarDays className="w-4 h-4" />
             </div>
           </div>
@@ -366,7 +363,7 @@ export function ScheduleView() {
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-paper-300 shadow-sm relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Progres Fisik</span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
               <Percent className="w-4 h-4" />
             </div>
           </div>
@@ -376,14 +373,14 @@ export function ScheduleView() {
               <div>
                 <span className="text-xs text-slate-600 block uppercase font-mono">Rencana</span>
                 <span className="text-xl sm:text-2xl font-black font-mono text-blue-600">
-                  {(latestDeviasi || currentWeek)?.planCum.toFixed(2)}%
+                  {formatNumber((latestDeviasi || currentWeek)?.planCum, 2)}%
                 </span>
               </div>
               <span className="text-slate-300 text-xl font-light">/</span>
               <div>
                 <span className="text-xs text-slate-600 block uppercase font-mono">Aktual</span>
                 <span className="text-xl sm:text-2xl font-black font-mono text-emerald-700">
-                  {latestDeviasi ? `${latestDeviasi.actualCum.toFixed(2)}%` : '–'}
+                  {latestDeviasi ? `${formatNumber(latestDeviasi.actualCum, 2)}%` : '–'}
                 </span>
               </div>
             </div>
@@ -429,14 +426,14 @@ export function ScheduleView() {
             ) : latestDeviasi.deviasi > 0 ? (
               <div>
                 <span className="text-xl sm:text-2xl font-black font-mono text-emerald-700">
-                  +{latestDeviasi.deviasi.toFixed(2)}%
+                  +{formatNumber(latestDeviasi.deviasi, 2)}%
                 </span>
                 <p className="text-xs text-emerald-700 font-semibold mt-0.5">Proyek Lebih Cepat (Ahead)</p>
               </div>
             ) : latestDeviasi.deviasi < 0 ? (
               <div>
                 <span className="text-xl sm:text-2xl font-black font-mono text-rose-600">
-                  {latestDeviasi.deviasi.toFixed(2)}%
+                  {formatNumber(latestDeviasi.deviasi, 2)}%
                 </span>
                 <p className="text-xs text-rose-700 font-semibold mt-0.5">Proyek Terlambat (Behind)</p>
               </div>
@@ -540,7 +537,7 @@ export function ScheduleView() {
 
                     {/* Bobot % */}
                     <td className="py-2 px-2.5 border-r border-slate-200 text-right font-mono font-bold text-blue-600 sticky left-[250px] bg-white z-10">
-                      {cat.weight.toFixed(2)}%
+                      {formatNumber(cat.weight, 2)}%
                     </td>
 
                     {/* Start & End Week Selectors */}
@@ -583,7 +580,7 @@ export function ScheduleView() {
                         >
                           {isActive ? (
                             <div className="py-1 rounded bg-blue-500/20 text-blue-700 border border-blue-500/30">
-                              {cat.weeklyWeight.toFixed(2)}%
+                              {formatNumber(cat.weeklyWeight, 2)}%
                             </div>
                           ) : (
                             <span>-</span>
@@ -610,7 +607,7 @@ export function ScheduleView() {
                 <td className="border-r border-slate-300 bg-slate-100"></td>
                 {scheduleData.weeks.map(w => (
                   <td key={w.weekNum} className="py-2 px-1 text-center font-mono text-slate-800 border-r border-slate-300 text-xs">
-                    {w.planWeekly.toFixed(2)}%
+                    {formatNumber(w.planWeekly, 2)}%
                   </td>
                 ))}
               </tr>
@@ -626,7 +623,7 @@ export function ScheduleView() {
                 <td className="border-r border-slate-300 bg-blue-50"></td>
                 {scheduleData.weeks.map(w => (
                   <td key={w.weekNum} className="py-2 px-1 text-center font-mono font-black text-blue-700 border-r border-slate-300 text-xs">
-                    {w.planCum.toFixed(2)}%
+                    {formatNumber(w.planCum, 2)}%
                   </td>
                 ))}
               </tr>
@@ -669,7 +666,7 @@ export function ScheduleView() {
                 <td className="border-r border-slate-300 bg-emerald-100/70"></td>
                 {scheduleData.weeks.map(w => (
                   <td key={w.weekNum} className="py-2 px-1 text-center font-mono font-black text-emerald-800 border-r border-slate-300 text-xs">
-                    {w.actualCum !== null ? `${w.actualCum.toFixed(2)}%` : '-'}
+                    {w.actualCum !== null ? `${formatNumber(w.actualCum, 2)}%` : '-'}
                   </td>
                 ))}
               </tr>
@@ -682,7 +679,7 @@ export function ScheduleView() {
                 <td className="py-2 px-2.5 text-right font-mono sticky left-[250px] bg-slate-200 z-10 border-r border-slate-300">
                   {latestDeviasi ? (
                     <span className={latestDeviasi.deviasi >= 0 ? 'text-emerald-700 font-black' : 'text-rose-700 font-black'}>
-                      {latestDeviasi.deviasi >= 0 ? `+${latestDeviasi.deviasi.toFixed(2)}%` : `${latestDeviasi.deviasi.toFixed(2)}%`}
+                      {latestDeviasi.deviasi >= 0 ? `+${formatNumber(latestDeviasi.deviasi, 2)}%` : `${formatNumber(latestDeviasi.deviasi, 2)}%`}
                     </span>
                   ) : '-'}
                 </td>
@@ -698,7 +695,7 @@ export function ScheduleView() {
                         : 'text-rose-700 bg-rose-100/50'
                     }`}
                   >
-                    {w.deviasi !== null ? (w.deviasi >= 0 ? `+${w.deviasi.toFixed(2)}%` : `${w.deviasi.toFixed(2)}%`) : '-'}
+                    {w.deviasi !== null ? (w.deviasi >= 0 ? `+${formatNumber(w.deviasi, 2)}%` : `${formatNumber(w.deviasi, 2)}%`) : '-'}
                   </td>
                 ))}
               </tr>

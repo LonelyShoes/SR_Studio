@@ -85,7 +85,7 @@ try {
 
   // Excel: lembar Rekapitulasi memuat komponen dengan rumus.
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
-  await page.getByRole('button', { name: 'Download Excel' }).click();
+  await page.getByRole('button', { name: 'Unduh Excel' }).click();
   const file = path.join(TMP, 'costs-export.xlsx');
   await (await downloadPromise).saveAs(file);
   const rekap = XLSX.read(readFileSync(file)).Sheets.Rekapitulasi;

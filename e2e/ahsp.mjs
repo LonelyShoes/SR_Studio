@@ -171,7 +171,7 @@ try {
   /* -------------------------------------------------------------- Ekspor Excel */
   await page.waitForTimeout(2000);
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
-  await page.getByRole('button', { name: 'Download Excel' }).click();
+  await page.getByRole('button', { name: 'Unduh Excel' }).click();
   const download = await downloadPromise;
   const file = path.join(TMP, 'ahsp-export.xlsx');
   await download.saveAs(file);

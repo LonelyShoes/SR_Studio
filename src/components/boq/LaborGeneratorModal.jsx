@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Briefcase,
 } from 'lucide-react';
+import { formatNumber } from '../../utils/formatters';
 
 export default function LaborGeneratorModal({ isOpen, onClose }) {
   const { state, applyLaborTakeoff, showToast } = useBoQ();
@@ -137,7 +138,7 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
               </span>
               <div className="my-2">
                 <span className="font-mono text-xl sm:text-2xl font-black text-emerald-300 tracking-tight">
-                  {laborRatio.toFixed(1)}% <span className="text-xs font-sans text-slate-400">dari total</span>
+                  {formatNumber(laborRatio, 1)}% <span className="text-xs font-sans text-slate-400">dari total</span>
                 </span>
               </div>
               <span className="text-xs text-slate-400 font-mono">

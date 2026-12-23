@@ -239,7 +239,7 @@ export function OfficialDocumentModal() {
                 </span>
               </h2>
               <p className="text-[10px] sm:text-[11px] text-slate-400">
-                Pilih format 1 lembar ringkas atau berkas proposal lengkap (*Dossier*) untuk tender resmi.
+                Pilih format 1 lembar ringkas atau berkas proposal lengkap untuk tender resmi.
               </p>
             </div>
           </div>
@@ -479,7 +479,7 @@ export function OfficialDocumentModal() {
                             {cat.name.toUpperCase()}
                           </td>
                           <td className="py-0.8 px-2.5 text-right font-mono text-slate-600 border-r border-slate-300 text-[10px]">
-                            {weightPct.toFixed(2)}%
+                            {formatNumber(weightPct, 2)}%
                           </td>
                           <td className="py-0.8 px-3 text-right font-mono font-bold text-slate-950">
                             {formatRp(cat.subtotal)}
@@ -814,7 +814,7 @@ export function OfficialDocumentModal() {
                             {cat.name}
                           </td>
                           <td className="py-1 px-1.5 text-right font-bold text-slate-900 border-r border-slate-300">
-                            {cat.weight.toFixed(2)}%
+                            {formatNumber(cat.weight, 2)}%
                           </td>
                           {scheduleWeeklySummary.map(w => {
                             const isWorking = w.weekNum >= cat.startWeek && w.weekNum <= cat.endWeek;
@@ -843,7 +843,7 @@ export function OfficialDocumentModal() {
                         </td>
                         {scheduleWeeklySummary.map(w => (
                           <td key={w.weekNum} className="py-1 px-1 text-center border-r border-slate-300 text-slate-800">
-                            {w.planWeekly.toFixed(1)}%
+                            {formatNumber(w.planWeekly, 1)}%
                           </td>
                         ))}
                       </tr>
@@ -858,7 +858,7 @@ export function OfficialDocumentModal() {
                         </td>
                         {scheduleWeeklySummary.map(w => (
                           <td key={w.weekNum} className="py-1.5 px-1 text-center border-r border-slate-300 font-black">
-                            {w.planCum.toFixed(1)}%
+                            {formatNumber(w.planCum, 1)}%
                           </td>
                         ))}
                       </tr>

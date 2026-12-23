@@ -7,7 +7,6 @@ import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { StructurePreview } from '../structure3d/StructurePreview';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import {
-  ArrowLeft,
   Layers,
   Plus,
   Trash2,
@@ -17,10 +16,10 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { CalcHeader } from './CalcHeader';
 
 export function ConcreteCalculator() {
   const {
-    setActiveTab,
     queueCalculatedItems,
     showToast,
     clusterUnits,
@@ -171,37 +170,11 @@ export function ConcreteCalculator() {
   return (
     <div className="space-y-6 pb-28 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
 
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-4 sm:p-7 border border-slate-800 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-72 sm:w-80 h-72 sm:h-80 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-mono font-bold tracking-wide truncate">
-              <Layers className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">CONCRETE STRUCTURE & MIX</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('boq')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all shadow-sm shrink-0 active:scale-95"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke BoQ</span>
-            </button>
-          </div>
-
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-white">
-              Kalkulator Campuran & Struktur Beton
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
-              Hitung kebutuhan sloof, kolom, balok, pelat lantai bertingkat (bondek/wiremesh), serta tangga beton presisi SNI 03-2834.
-            </p>
-          </div>
-        </div>
-      </div>
+      <CalcHeader
+        icon={Layers}
+        title="Kalkulator Campuran & Struktur Beton"
+        description="Hitung kebutuhan sloof, kolom, balok, pelat lantai bertingkat (bondek/wiremesh), serta tangga beton presisi SNI 03-2834."
+      />
 
       {/* REUSABLE CLUSTER MULTIPLIER TOOLBAR */}
       <ClusterMultiplierBar
@@ -215,7 +188,7 @@ export function ConcreteCalculator() {
       {/* 01. PILIH MUTU BETON */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Pilih Mutu Beton
           </h2>
@@ -248,7 +221,7 @@ export function ConcreteCalculator() {
       {/* 02. INPUT DIMENSI ELEMEN STRUKTUR */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-2.5">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Dimensi Elemen Beton
           </h2>
@@ -651,7 +624,7 @@ export function ConcreteCalculator() {
                       <span>Struktur Batas Kavling (Berhimpitan)</span>
                       {clusterTypology === 'shared' && (
                         <span className="text-xs font-mono bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded font-bold">
-                          Hemat {(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%
+                          Hemat {formatNumber(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100, 0)}%
                         </span>
                       )}
                     </div>
@@ -673,7 +646,7 @@ export function ConcreteCalculator() {
                   </p>
                   <div className="font-mono text-xs bg-white/80 p-2 rounded-lg border border-emerald-200 mt-1 space-y-0.5 text-paper-800">
                     <div>&bull; <strong>Dinding Ganda (2 dinding)</strong>: Elemen batas dibangun rangkap 2 (dikali {effectiveMultiplier} unit penuh).</div>
-                    <div>&bull; <strong>Dinding Bersama (1 dinding)</strong>: Untuk deret {rowN} unit, volume cor elemen batas ini hanya dihitung <strong>{((rowN + 1) / (2 * rowN) * 100).toFixed(1)}%</strong> karena dipakai bersama tetangga sebelah.</div>
+                    <div>&bull; <strong>Dinding Bersama (1 dinding)</strong>: Untuk deret {rowN} unit, volume cor elemen batas ini hanya dihitung <strong>{formatNumber((rowN + 1) / (2 * rowN) * 100, 1)}%</strong> karena dipakai bersama tetangga sebelah.</div>
                   </div>
                 </div>
               )}
@@ -768,7 +741,7 @@ export function ConcreteCalculator() {
       {/* 03. HASIL KEBUTUHAN BAHAN */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-2.5">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Kebutuhan Material Hasil Campuran Beton
           </h2>
@@ -892,7 +865,7 @@ export function ConcreteCalculator() {
       {/* 03. ESTIMASI HARGA SATUAN BAHAN */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-blueprint-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-blueprint-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Estimasi Harga Satuan Bahan Beton & Cetakan</span>
             <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
@@ -981,7 +954,7 @@ export function ConcreteCalculator() {
       {/* 04. KIRIM KE BOQ */}
       <div className="rounded-3xl bg-gradient-to-br from-blueprint-50 to-indigo-50 border-2 border-dashed border-blueprint-400 p-5 sm:p-6 shadow-sm">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-blueprint-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-blueprint-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-blueprint-900">
             Kirim Hasil Perhitungan ke BoQ (Divisi III - Struktur)
           </h2>

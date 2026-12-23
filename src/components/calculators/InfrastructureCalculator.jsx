@@ -3,7 +3,6 @@ import { useBoQ } from '../../context/BoQContext';
 import { formatNumber, parseNum, formatRp } from '../../utils/formatters';
 import { infrastructureBoqItems, infrastructureCost, infrastructureQuantities } from '../../utils/calc/infrastructure';
 import {
-  ArrowLeft,
   Send,
   Route,
   Trees,
@@ -12,9 +11,10 @@ import {
 } from 'lucide-react';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { CalcHeader } from './CalcHeader';
 
 export function InfrastructureCalculator() {
-  const { setActiveTab, queueCalculatedItems, showToast } = useBoQ();
+  const { queueCalculatedItems, showToast } = useBoQ();
 
   // ==================== 1. JALAN PAVING & KANSTIN ====================
   const [pavingPanjang, setPavingPanjang] = usePersistentState('sr_calc_inf_paving_p', '50'); // meter
@@ -112,37 +112,11 @@ export function InfrastructureCalculator() {
   return (
     <div className="space-y-6 pb-28 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
       
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-4 sm:p-7 border border-slate-800 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-72 sm:w-80 h-72 sm:h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="relative z-10 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold tracking-wide truncate">
-              <Trees className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">CLUSTER INFRASTRUCTURE & SITE WORKS</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('boq')}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition-all shrink-0"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Ke BoQ</span>
-            </button>
-          </div>
-
-          <div className="max-w-2xl">
-            <h1 className="font-heading text-2xl sm:text-3xl font-black tracking-tight text-white uppercase">
-              Infrastruktur Kawasan Cluster
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
-              Kalkulasi pekerjaan luar kavling (*site works*): perkerasan jalan paving block & kanstin, drainase U-ditch precast depan kavling, pagar kawasan, dan gerbang / pos keamanan.
-            </p>
-          </div>
-        </div>
-      </div>
+      <CalcHeader
+        icon={Trees}
+        title="Kalkulator Infrastruktur Kawasan"
+        description="Kalkulasi pekerjaan luar kavling: perkerasan jalan paving block & kanstin, drainase U-ditch precast depan kavling, pagar kawasan, dan gerbang / pos keamanan."
+      />
 
       {/* Grid Konten 3 Kolom Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -152,7 +126,7 @@ export function InfrastructureCalculator() {
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-paper-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 shrink-0 rounded-xl bg-amber-500/20 text-amber-600 flex items-center justify-center font-bold">
                   <Route className="w-4 h-4" />
                 </div>
                 <div>
@@ -270,7 +244,7 @@ export function InfrastructureCalculator() {
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-paper-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-600 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 shrink-0 rounded-xl bg-sky-500/20 text-sky-600 flex items-center justify-center font-bold">
                   <Droplets className="w-4 h-4" />
                 </div>
                 <div>
@@ -364,7 +338,7 @@ export function InfrastructureCalculator() {
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-paper-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-600 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 shrink-0 rounded-xl bg-indigo-500/20 text-indigo-600 flex items-center justify-center font-bold">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
@@ -490,7 +464,7 @@ export function InfrastructureCalculator() {
       {/* ==================== HARGA SATUAN ESTIMASI ==================== */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Satuan Pekerjaan Infrastruktur</span>
             <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
@@ -597,7 +571,7 @@ export function InfrastructureCalculator() {
       <div className="rounded-3xl bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/80 border-2 border-dashed border-emerald-400/80 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
+            <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
             <div>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-emerald-950">
                 Kirim Pekerjaan Infrastruktur ke BoQ Tools

@@ -109,12 +109,12 @@ try {
   check('Pengaturan termin tersimpan', JSON.parse((await calcDoc(page, 'proj_e2e_a')).sr_calc_sched_terms || '{}').advance === 10);
 
   // Cetak jadwal memakai progres yang sama.
-  await page.getByRole('button', { name: /Cetak Time Schedule/ }).first().click();
+  await page.getByRole('button', { name: /Cetak Jadwal/ }).first().click();
   await page.getByRole('dialog', { name: 'Pratinjau dokumen jadwal' }).waitFor({ timeout: 8000 });
   const printed = page.getByRole('dialog', { name: 'Pratinjau dokumen jadwal' });
   if (await printed.count()) {
     const printedText = (await printed.innerText()).replace(/\s+/g, ' ');
-    check('Cetak jadwal memuat progres dari laporan per pekerjaan', printedText.includes(expectedTotal.toFixed(2)), printedText.slice(0, 120));
+    check('Cetak jadwal memuat progres dari laporan per pekerjaan', printedText.includes(expectedTotal.toFixed(2).replace('.', ',')), printedText.slice(0, 120));
     await page.keyboard.press('Escape');
   } else {
     check('Cetak jadwal memuat progres dari laporan per pekerjaan', false, 'tombol cetak tidak ditemukan');

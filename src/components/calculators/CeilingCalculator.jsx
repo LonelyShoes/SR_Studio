@@ -3,7 +3,6 @@ import { useBoQ } from '../../context/BoQContext';
 import { formatNumber, parseNum } from '../../utils/formatters';
 import { ceilingBoqItems, ceilingRoomQuantities, ceilingSegmentTotals, ceilingSummary } from '../../utils/calc/ceiling';
 import {
-  ArrowLeft,
   Send,
   Plus,
   Trash2,
@@ -15,9 +14,10 @@ import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { CalcHeader } from './CalcHeader';
 
 export function CeilingCalculator() {
-  const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
+  const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_cl_cluster_mode', 'multiplied'); // 'multiplied' | 'single'
 
   // Rooms list
@@ -208,37 +208,11 @@ export function CeilingCalculator() {
   return (
     <div className="space-y-6 pb-28 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
 
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-4 sm:p-7 border border-slate-800 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-72 sm:w-80 h-72 sm:h-80 bg-teal-500/15 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="relative z-10 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-mono font-bold tracking-wide truncate">
-              <LayoutTemplate className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">CEILING & GYPSUM FRAME</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('boq')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all shadow-sm shrink-0 active:scale-95"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke BoQ</span>
-            </button>
-          </div>
-
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-white">
-              Kalkulator Kebutuhan Plafond
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
-              Hitung penutup (gypsum/GRC), rangka hollow galvalum, penggantung (kawat / lis hollow baja ringan), skrup, dan compound.
-            </p>
-          </div>
-        </div>
-      </div>
+      <CalcHeader
+        icon={LayoutTemplate}
+        title="Kalkulator Kebutuhan Plafond"
+        description="Hitung penutup (gypsum/GRC), rangka hollow galvalum, penggantung (kawat / lis hollow baja ringan), skrup, dan compound."
+      />
 
       {/* REUSABLE CLUSTER MULTIPLIER TOOLBAR */}
       <ClusterMultiplierBar 
@@ -252,7 +226,7 @@ export function CeilingCalculator() {
       {/* 01. TAMBAH RUANGAN / AREA PLAFOND */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-teal-800 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-teal-800 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Tambah Ruangan / Area Plafond (Multi-Segmen L/U)
           </h2>
@@ -298,7 +272,7 @@ export function CeilingCalculator() {
                 className="w-full p-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
-                + Tambah Segmen
+                Tambah Segmen
               </button>
             </div>
           </div>
@@ -676,7 +650,7 @@ export function CeilingCalculator() {
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white font-display font-semibold text-xs shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" />
-            + Tambah Ruangan ke Daftar
+            Tambah Ruangan ke Daftar
           </button>
         </form>
 
@@ -753,7 +727,7 @@ export function CeilingCalculator() {
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded-md bg-teal-800 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+            <span className="w-6 h-6 shrink-0 rounded-md bg-teal-800 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
             <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
               Rekapitulasi Kebutuhan Material & Kemasan
             </h2>
@@ -890,7 +864,7 @@ export function CeilingCalculator() {
       {/* 03. PENGATURAN KEMASAN PEMBELIAN */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-paper-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Pengaturan Isi Kemasan Pembelian Toko
           </h2>
@@ -961,11 +935,11 @@ export function CeilingCalculator() {
       {/* 04. OPSIONAL: HARGA SATUAN BAHAN */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Satuan Bahan Plafond</span>
             <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
-              opsional untuk diisi (default 0)
+              opsional
             </span>
           </h2>
         </div>
@@ -1114,7 +1088,7 @@ export function CeilingCalculator() {
       {/* 05. KIRIM HASIL KE BOQ TOOLS */}
       <div className="rounded-3xl bg-gradient-to-br from-teal-50/80 via-white to-slate-50/80 border-2 border-dashed border-teal-400/80 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-teal-800 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-teal-800 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-teal-950">
             Kirim Hasil ke BoQ Tools
           </h2>

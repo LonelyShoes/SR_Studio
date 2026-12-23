@@ -6,7 +6,6 @@ import { formatNumber, parseNum } from '../../utils/formatters';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import {
-  ArrowLeft,
   Send,
   Settings2,
   RotateCcw,
@@ -16,10 +15,10 @@ import {
 } from 'lucide-react';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { CalcHeader } from './CalcHeader';
 
 export function WallCalculator() {
   const {
-    setActiveTab,
     queueCalculatedItems,
     showToast,
     clusterUnits,
@@ -117,37 +116,11 @@ export function WallCalculator() {
   return (
     <div className="space-y-6 pb-28 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
 
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-4 sm:p-7 border border-slate-800 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-72 sm:w-80 h-72 sm:h-80 bg-orange-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-mono font-bold tracking-wide truncate">
-              <Layers className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">WALL & MASONRY STRUCTURE</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('boq')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-xs border border-slate-700 transition-all shadow-sm shrink-0 active:scale-95"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke BoQ</span>
-            </button>
-          </div>
-
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-white">
-              Kalkulator Material Dinding & Plesteran
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed mt-1 sm:mt-1.5">
-              Kebutuhan semen spesi, pasir pasang, bata merah/hebel, mortar instan, plesteran, acian, dan cat tembok (1 sisi & 2 sisi).
-            </p>
-          </div>
-        </div>
-      </div>
+      <CalcHeader
+        icon={Layers}
+        title="Kalkulator Material Dinding & Plesteran"
+        description="Kebutuhan semen spesi, pasir pasang, bata merah/hebel, mortar instan, plesteran, acian, dan cat tembok (1 sisi & 2 sisi)."
+      />
 
       {/* REUSABLE CLUSTER MULTIPLIER TOOLBAR */}
       <ClusterMultiplierBar
@@ -161,7 +134,7 @@ export function WallCalculator() {
       {/* 01. INPUT LUAS & PILIH JENIS BATA */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-4">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Input Luas & Pasangan Bata
           </h2>
@@ -224,13 +197,13 @@ export function WallCalculator() {
           <div className="mt-5 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-300/80 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">🤝</span>
+                <span className="w-5 h-5 shrink-0 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">🤝</span>
                 <span className="text-xs font-heading font-bold text-emerald-950 uppercase tracking-wide">
                   Parameter Dinding Pembatas Bersama (Shared / Party Wall)
                 </span>
               </div>
               <span className="text-xs font-mono text-emerald-800 font-bold">
-                Deret: {rowN} Unit / Blok · Rasio Batas: {(sharedWallRatio * 100).toFixed(1)}%
+                Deret: {rowN} Unit / Blok · Rasio Batas: {formatNumber(sharedWallRatio * 100, 1)}%
               </span>
             </div>
 
@@ -269,7 +242,7 @@ export function WallCalculator() {
                   <div className="flex justify-between font-mono text-emerald-700 font-bold pt-1 border-t border-emerald-100 text-xs">
                     <span>🎉 Penghematan Pasangan Bata:</span>
                     <span className="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-black">
-                      - {luasHematBata.toFixed(1)} m² ({((luasHematBata / (baseLuas * effectiveMultiplier)) * 100).toFixed(0)}%)
+                      - {luasHematBata.toFixed(1)} m² ({formatNumber((luasHematBata / (baseLuas * effectiveMultiplier)) * 100, 0)}%)
                     </span>
                   </div>
                 )}
@@ -328,7 +301,7 @@ export function WallCalculator() {
       {/* 02. STATS PASANGAN BATA & SPESI */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-4">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             {jenisBata === 'merah' ? 'Bata Merah & Spesi Pasangan' : 'Bata Ringan & Mortar Perekat'}
           </h2>
@@ -394,7 +367,7 @@ export function WallCalculator() {
       {/* 03. PLESTERAN, ACIAN, & CAT */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6 space-y-5">
         <div className="flex items-center gap-2.5">
-          <span className="w-6 h-6 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-paper-900 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
             Plesteran, Acian, dan Pengecatan (1 Sisi & 2 Sisi)
           </h2>
@@ -530,11 +503,11 @@ export function WallCalculator() {
       {/* 04. HARGA SATUAN BAHAN */}
       <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm mb-6">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Satuan Bahan</span>
             <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
-              opsional untuk diisi (default 0)
+              opsional
             </span>
           </h2>
         </div>
@@ -711,7 +684,7 @@ export function WallCalculator() {
       {/* 06. KIRIM KE BOQ DENGAN OPSI LENGKAP 1 SISI & 2 SISI */}
       <div className="rounded-2xl bg-gradient-to-br from-terracotta-50 to-orange-50 border-2 border-dashed border-terracotta-400 p-5 shadow-sm">
         <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-6 h-6 rounded-md bg-terracotta-700 text-white font-mono text-xs font-bold flex items-center justify-center">06</span>
+          <span className="w-6 h-6 shrink-0 rounded-md bg-terracotta-700 text-white font-mono text-xs font-bold flex items-center justify-center">06</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-terracotta-900">
             Kirim Hasil ke BoQ Tools (Pilih 1 Sisi atau 2 Sisi)
           </h2>

@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sampleDxf } from '../src/utils/calc/dxfSample.js';
-import { HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
+import { ACTION_TIMEOUT, HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
 
 process.on('uncaughtException', (error) => {
   if (error?.name !== 'TargetClosedError') throw error;
@@ -32,7 +32,7 @@ const problems = [];
 const openPage = async (options) => {
   const context = await browser.newContext(options);
   const page = await context.newPage();
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(ACTION_TIMEOUT);
   page.on('pageerror', (error) => problems.push(String(error).slice(0, 200)));
   page.on('console', (message) => {
     if (message.type() === 'error' && !/PERMISSION_DENIED/.test(message.text())) problems.push(message.text().slice(0, 200));

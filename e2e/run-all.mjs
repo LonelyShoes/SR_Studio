@@ -85,7 +85,10 @@ for (const name of suites) {
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   console.log(`${ok ? '✓' : '✗'} ${name.padEnd(18)} ${lines.length - failed.length}/${lines.length} cek · ${seconds} dtk`);
   if (!ok) {
-    const detail = failed.length ? failed : output.split('\n').filter(Boolean).slice(-25);
+    // Tiap FAIL disertai cek terakhir yang lulus dan rinciannya (mis. elemen yang ditunggu Playwright).
+    const blocks = output.split(/\n(?=PASS|FAIL)/);
+    const context = blocks.flatMap((block, i) => (block.startsWith('FAIL') ? [block.replace(/\s+/g, ' ').trim(), ...(i ? [`  setelah: ${blocks[i - 1].split('\n')[0]}`] : [])] : []));
+    const detail = failed.length ? context : output.split('\n').filter(Boolean).slice(-25);
     console.log(detail.map((line) => `    ${line}`).join('\n'));
     annotate(`e2e: ${name}`, detail.map((line) => line.slice(0, 400)));
   }

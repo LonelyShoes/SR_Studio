@@ -15,6 +15,9 @@ export const HARNESS_DIR = path.join(ROOT, 'dist-e2e');
 export const TMP = path.join(ROOT, 'e2e', '.tmp');
 mkdirSync(TMP, { recursive: true });
 
+/** Batas tunggu satu aksi (ms). Server CI menggambar 3D tanpa GPU dengan sedikit inti, jadi diberi waktu lebih. */
+export const ACTION_TIMEOUT = process.env.CI ? 30000 : 10000;
+
 export function launchOptions() {
   const channel = process.env.E2E_CHANNEL ?? 'msedge';
   return { headless: !process.env.E2E_HEADED, ...(channel && channel !== 'bundled' ? { channel } : {}) };

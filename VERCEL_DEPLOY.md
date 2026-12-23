@@ -45,6 +45,11 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.25.1 — 2026-12-23 · Panel cluster dilipat
+- 9 kalkulator: panel "Cluster & multi-unit" terlipat sehingga isian pertama langsung terlihat di HP. Ringkasannya tetap menyebut jumlah unit, jenis dinding, dan pengali volume; pilihan buka/tutup diingat per perangkat.
+
+**Urutan rilis 4.25.1:** cukup deploy aplikasi. **Rollback:** deploy ulang `10fdcb7` (4.25.0).
+
 ### 4.25.0 — 2026-12-23 · Bilah hasil kalkulator, menu satu baris, dialog konfirmasi
 - 11 kalkulator: bilah bawah menampilkan bahan utama, jumlah bahan lain, perkiraan biaya, dan tombol **Kirim ke BoQ**. Bilah hilang saat tombol kirim utama terlihat.
 - Menu desktop satu baris: 6 halaman utama + satu menu **Kalkulator** (3 kelompok). Mode "Semua Tab" dihapus; BOM dan Excel pindah dari header ke menu ⋮ (di halaman RAB tetap ada).

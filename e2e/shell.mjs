@@ -74,6 +74,24 @@ try {
   const sent = await queue(phone);
   check('Kirim dari bilah: 4 bahan masuk antrean, jumlah sama dengan bilah', sent.length === 4 && sent.some((item) => item.label === 'Bata Merah Standar' && item.jumlah === 7000), JSON.stringify(sent.map((i) => [i.label, i.jumlah])));
 
+  /* Panel cluster terlipat: isian pertama langsung terlihat, pengali aktif tetap terbaca. */
+  await phone.evaluate(() => window.scrollTo(0, 0));
+  const luas = phone.getByPlaceholder('mis. 45');
+  const panel = phone.locator('[data-panel="cluster"]');
+  const toggle = panel.getByRole('button', { name: /Cluster & multi-unit/ });
+  const [luasBox, barBox] = [await luas.boundingBox(), await bar.boundingBox()];
+  check('HP: isian pertama terlihat tanpa menggulir', luasBox.y + luasBox.height <= barBox.y, `isian ${Math.round(luasBox.y)}–${Math.round(luasBox.y + luasBox.height)}, bilah ${Math.round(barBox.y)}`);
+  await luas.fill('100');
+  await toggle.click();
+  await panel.getByRole('button', { name: '×4', exact: true }).click();
+  await toggle.click();
+  await phone.waitForTimeout(400);
+  const folded = norm(await panel.innerText());
+  check('Panel cluster terlipat tetap menyebut pengali; hasil ikut dikalikan', /4 unit · dinding ganda · volume ×4/.test(folded) && /28\.000 Buah/.test(norm(await bar.innerText())), `${folded} | ${norm(await bar.innerText())}`);
+  await toggle.click();
+  await panel.getByRole('button', { name: '×1', exact: true }).click();
+  await toggle.click();
+
   const missing = [];
   for (const slug of ['pondasi', 'beton', 'besi', 'atap', 'lantai', 'plafon', 'pintu-jendela', 'mep', 'sanitasi', 'infrastruktur']) {
     // Tunggu judul halaman berganti lalu bilahnya muncul (halaman 3D lambat di runner CI).

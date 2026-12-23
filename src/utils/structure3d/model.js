@@ -55,6 +55,7 @@ export const LAYERS = {
   ground: 'Tanah & lapisan',
   frame: 'Rangka',
   covering: 'Penutup atap',
+  accessories: 'Aksesoris atap',
   context: 'Konteks',
 };
 
@@ -238,7 +239,7 @@ function memberDims(vertical, L, a, b) {
 /** Lengkapi model: lapisan yang ada, tampilan bawaan, dan ringkasan jumlah bagian. */
 function finalize(model) {
   const layers = [...new Set(model.parts.map((part) => part.layer))];
-  const display = { concrete: 'solid', rebar: true, formwork: true, ground: true, frame: true, covering: true, context: true, dims: true, ...model.display };
+  const display = { shell: 'solid', rebar: true, formwork: true, ground: true, frame: true, covering: true, accessories: true, context: true, dims: true, ...model.display };
   return { labels: [], legend: [], stats: {}, note: '', ...model, layers, display, partCount: model.parts.length };
 }
 
@@ -527,7 +528,7 @@ export function footplatModel(params = {}) {
     parts,
     dims,
     cut: { axis: 'z', from: 'max' },
-    display: { concrete: 'transparent' },
+    display: { shell: 'transparent' },
     legend,
     stats: { ...stats, top },
   });
@@ -669,7 +670,7 @@ export function borepileModel(params = {}) {
       dim([-(D / 2 + 0.6), -depth, D / 2 + 0.6], [-(D / 2 + 0.6), 0, D / 2 + 0.6], [-1, 0, 0], 0.25, fmtLen(depth)),
     ],
     cut: { axis: 'z', from: 'max' },
-    display: { concrete: 'transparent' },
+    display: { shell: 'transparent' },
     legend: [
       { mat: 'concrete', label: 'Beton', value: fmtVol(volume) },
       { mat: 'rebar', label: `Utama ${nMain} ${barName(dmMm, true)}`, value: fmtLen(lenMain) },
@@ -759,7 +760,7 @@ export function rebarCageModel(params = {}) {
     parts,
     dims,
     cut: vertical ? { axis: 'y', from: 'max' } : { axis: 'x', from: 'min' },
-    display: { concrete: 'transparent' },
+    display: { shell: 'transparent' },
     legend,
     stats: { mainBars: n, mainLength: lenMain, stirrups: nStir, stirrupLength: lenStir, anchors: anchor ? n : 0, anchorLength: lenAnchor },
   });
@@ -769,7 +770,8 @@ export function rebarCageModel(params = {}) {
 
 /**
  * Rangka atap 3D dari studio kuda-kuda: `geometry` = roofTrussGeometry, `takeoff` = roofTrussTakeoff.
- * Kuda-kuda dipasang tiap S sepanjang P; reng, penutup, nok, lisplang, talang mengikuti hasil hitungannya.
+ * Kuda-kuda profil C75 dipasang tiap S sepanjang P lengkap dengan ikatan angin, reng, penutup (bawaan tembus pandang
+ * agar rangka terlihat), nok, lisplang, talang, serta ring balok + dinding sebagai konteks — mengikuti hitungan studio.
  */
 export function roofTrussModel(params = {}) {
   const { geometry, takeoff } = params;
@@ -780,88 +782,127 @@ export function roofTrussModel(params = {}) {
   const S = num(params.S, 1.2);
   const mono = params.trussType === 'monopitch';
   const rad = geometry.rad;
+  const pitch = (rad * 180) / Math.PI;
   const H = geometry.H;
   const drop = O * Math.tan(rad);
   const zs = Array.from({ length: takeoff.trussCount }, (_, k) => Math.min(P, k * S));
+  const zEnd = zs[zs.length - 1] || P;
   const offsets = zs.map((z) => [0, 0, z]);
-  const size = [0.075, 0.035];
+  const C75 = [0.075, 0.035];
   const roleName = { top: 'Batang atas (top chord)', bottom: 'Batang bawah (bottom chord)', web: 'Batang pengisi (web)' };
-  const parts = ['top', 'bottom', 'web'].map((role) => ({
-    id: `truss-${role}`,
-    kind: 'beams',
-    items: geometry.members.filter((m) => m.role === role).map((m) => ({ from: [m.x1, m.y1, 0], to: [m.x2, m.y2, 0] })),
-    size,
-    mat: 'truss',
-    layer: 'frame',
-    offsets,
-    info: { title: roleName[role], lines: [`${takeoff.trussCount} kuda-kuda @ ${fmtLen(S)}`, `C75 total ${takeoff.c75Batang} batang (6 m)`] },
-  }));
+  const parts = ['top', 'bottom', 'web'].map((role) => {
+    const members = geometry.members.filter((m) => m.role === role);
+    const perTruss = members.reduce((sum, m) => sum + m.len, 0);
+    return {
+      id: `truss-${role}`,
+      kind: 'beams',
+      profile: 'C',
+      items: members.map((m) => ({ from: [m.x1, m.y1, 0], to: [m.x2, m.y2, 0] })),
+      size: C75,
+      mat: 'truss',
+      layer: 'frame',
+      offsets,
+      info: { title: `${roleName[role]} · C75`, lines: [`${fmtLen(perTruss)} per kuda-kuda × ${takeoff.trussCount} kuda-kuda`, `Total C75 ${takeoff.c75Batang} batang 6 m (termasuk ikatan angin)`] },
+    };
+  });
 
-  const slopes = mono
+  const slopes = (mono
     ? [{ from: [-O, -drop], to: [L + O, H + drop] }]
     : [
         { from: [-O, -drop], to: [L / 2, H] },
         { from: [L + O, -drop], to: [L / 2, H] },
-      ];
+      ]
+  ).map((slope) => {
+    const dx = slope.to[0] - slope.from[0];
+    const dy = slope.to[1] - slope.from[1];
+    const length = Math.hypot(dx, dy);
+    const dir = [dx / length, dy / length];
+    const normal = dir[0] >= 0 ? [-dir[1], dir[0]] : [dir[1], -dir[0]];
+    const at = (s, k = 0) => [slope.from[0] + dir[0] * s + normal[0] * k, slope.from[1] + dir[1] * s + normal[1] * k];
+    return { ...slope, length, normal, at };
+  });
+
+  // Ikatan angin: 4 lajur memanjang + X-bracing di bentang pertama (takeoff studio: 4 × P + 4 diagonal).
+  const under = -(C75[0] / 2 + C75[1] / 2);
+  const bracing = [];
+  const longitudinal = mono
+    ? [slopes[0].at(slopes[0].length / 3, under), slopes[0].at((slopes[0].length * 2) / 3, under)]
+    : slopes.map((slope) => slope.at(slope.length / 2, under));
+  longitudinal.push([L / 3, -under], [(L * 2) / 3, -under]);
+  for (const [x, y] of longitudinal) bracing.push({ from: [x, y, 0], to: [x, y, zEnd], up: [0, 1, 0] });
+  const bay = Math.min(S, zEnd);
+  const xPairs = mono ? [[0.15, 0.5], [0.5, 0.85]] : [[0.2, 0.8]];
+  for (const slope of slopes) {
+    for (const [f1, f2] of xPairs) {
+      const a = slope.at(slope.length * f1, under);
+      const b = slope.at(slope.length * f2, under);
+      const up = [slope.normal[0], slope.normal[1], 0];
+      bracing.push({ from: [a[0], a[1], 0], to: [b[0], b[1], bay], up }, { from: [b[0], b[1], 0], to: [a[0], a[1], bay], up });
+    }
+  }
+  parts.push({ id: 'bracing', kind: 'beams', profile: 'C', items: bracing, size: C75, mat: 'truss', layer: 'frame', info: { title: 'Ikatan angin & pengaku · C75', lines: [`4 lajur × ${fmtLen(zEnd)} + X-bracing di bentang ujung`] } });
+
   const zA = -0.6;
   const zB = P + 0.6;
   const rengItems = [];
   const panels = [];
   const fascia = [];
   for (const slope of slopes) {
-    const dx = slope.to[0] - slope.from[0];
-    const dy = slope.to[1] - slope.from[1];
-    const length = Math.hypot(dx, dy);
-    const dir = [dx / length, dy / length];
-    const normal = dir[0] >= 0 ? [-dir[1], dir[0]] : [dir[1], -dir[0]];
-    const at = (s, k) => [slope.from[0] + dir[0] * s + normal[0] * k, slope.from[1] + dir[1] * s + normal[1] * k];
     const lines = Math.ceil(takeoff.slopeLength / takeoff.rengSpacing) + 1;
     for (let j = 0; j < lines; j += 1) {
-      const [x, y] = at(Math.min(j * takeoff.rengSpacing, length - 0.02), 0.06);
-      rengItems.push({ from: [x, y, zA], to: [x, y, zB], up: [normal[0], normal[1], 0] });
+      const [x, y] = slope.at(Math.min(j * takeoff.rengSpacing, slope.length - 0.02), 0.06);
+      rengItems.push({ from: [x, y, zA], to: [x, y, zB], up: [slope.normal[0], slope.normal[1], 0] });
     }
-    const [x0, y0] = at(0, 0.095);
-    const [x1, y1] = at(length, 0.095);
+    const [x0, y0] = slope.at(0, 0.095);
+    const [x1, y1] = slope.at(slope.length, 0.095);
     panels.push([[x0, y0, zA], [x0, y0, zB], [x1, y1, zB], [x1, y1, zA]]);
-    const [fx, fy] = at(0, 0.02);
+    const [fx, fy] = slope.at(0, 0.02);
     fascia.push({ from: [fx, fy, zA], to: [fx, fy, zB], up: [0, 1, 0] });
-    for (const z of [zA, zB]) fascia.push({ from: [...at(0, 0.02), z], to: [...at(length, 0.02), z], up: [normal[0], normal[1], 0] });
+    for (const z of [zA, zB]) fascia.push({ from: [...slope.at(0, 0.02), z], to: [...slope.at(slope.length, 0.02), z], up: [slope.normal[0], slope.normal[1], 0] });
   }
   parts.push({ id: 'reng', kind: 'beams', items: rengItems, size: [0.032, 0.045], mat: 'reng', layer: 'frame', info: { title: `Reng R32 jarak ${fmtCm(takeoff.rengSpacing)}`, lines: [`${takeoff.totalRengLines} jalur × ${fmtLen(takeoff.effectiveRoofLength)}`, `${takeoff.rengBatang} batang (6 m)`] } });
   const cover = COVERINGS[params.coveringType] || 'roofMetal';
   panels.forEach((points, i) => parts.push({ id: `cover-${i}`, kind: 'panel', points, thickness: 0.012, mat: cover, layer: 'covering', info: { title: MATERIALS[cover].label, lines: [`Luas penutup ${fmtArea(takeoff.roofArea)}`] } }));
+  const legend = [
+    { mat: 'truss', label: 'C75 kuda-kuda + ikatan', value: `${takeoff.c75Batang} btg` },
+    { mat: 'reng', label: 'Reng R32', value: `${takeoff.rengBatang} btg` },
+    { mat: cover, label: MATERIALS[cover].label, value: fmtArea(takeoff.roofArea) },
+  ];
   if (!mono && takeoff.ridgeMeters > 0) {
     const half = Math.min(takeoff.ridgeMeters, zB - zA) / 2;
-    const mid = (zA + zB) / 2;
-    parts.push({ id: 'ridge', kind: 'cylinder', radius: 0.09, length: half * 2, axis: 'z', at: [L / 2, H + 0.115, mid], mat: 'ridge', layer: 'covering', info: { title: `Nok ${takeoff.nokTypeName || ''}`.trim(), lines: [`${fmtLen(takeoff.ridgeMeters)} → ${takeoff.nokPieces} ${takeoff.nokUnitLabel || 'buah'}`] } });
+    parts.push({ id: 'ridge', kind: 'cylinder', radius: 0.09, length: half * 2, axis: 'z', at: [L / 2, H + 0.115, (zA + zB) / 2], mat: 'ridge', layer: 'accessories', info: { title: `Nok ${takeoff.nokTypeName || ''}`.trim(), lines: [`${fmtLen(takeoff.ridgeMeters)} → ${takeoff.nokPieces} ${takeoff.nokUnitLabel || 'buah'}`] } });
+    legend.push({ mat: 'ridge', label: 'Nok', value: `${takeoff.nokPieces} ${takeoff.nokUnitLabel || 'bh'}` });
   }
   if (takeoff.lisplangLembar > 0) {
-    parts.push({ id: 'fascia', kind: 'beams', items: fascia, size: [0.2, 0.02], mat: 'fascia', layer: 'covering', info: { title: `Lisplang ${takeoff.lisplangTypeName || ''}`.trim(), lines: [`${fmtLen(takeoff.lisplangMeters)} → ${takeoff.lisplangLembar} ${takeoff.lisplangUnitLabel || 'lembar'}`] } });
+    parts.push({ id: 'fascia', kind: 'beams', items: fascia, size: [0.2, 0.02], mat: 'fascia', layer: 'accessories', info: { title: `Lisplang ${takeoff.lisplangTypeName || ''}`.trim(), lines: [`${fmtLen(takeoff.lisplangMeters)} → ${takeoff.lisplangLembar} ${takeoff.lisplangUnitLabel || 'lembar'}`] } });
+    legend.push({ mat: 'fascia', label: 'Lisplang', value: `${takeoff.lisplangLembar} ${takeoff.lisplangUnitLabel || 'lbr'}` });
   }
   if (takeoff.talangMeters > 0) {
     const eaves = slopes.map((slope) => [slope.from[0] + (slope.from[0] < L / 2 ? -0.07 : 0.07), slope.from[1] - 0.06]);
     const sides = params.talangLoc === 'front_only' || params.talangLoc === 'back_only' || mono ? eaves.slice(0, 1) : eaves;
     const each = Math.min(zB - zA, takeoff.talangMeters / sides.length);
-    parts.push({ id: 'gutter', kind: 'beams', items: sides.map(([x, y]) => ({ from: [x, y, zA], to: [x, y, zA + each], up: [0, 1, 0] })), size: [0.1, 0.12], mat: 'gutter', layer: 'covering', info: { title: `Talang ${takeoff.talangTypeName || ''}`.trim(), lines: [`${fmtLen(takeoff.talangMeters)} → ${takeoff.talangBatang} batang`] } });
+    parts.push({ id: 'gutter', kind: 'beams', items: sides.map(([x, y]) => ({ from: [x, y, zA], to: [x, y, zA + each], up: [0, 1, 0] })), size: [0.1, 0.12], mat: 'gutter', layer: 'accessories', info: { title: `Talang ${takeoff.talangTypeName || ''}`.trim(), lines: [`${fmtLen(takeoff.talangMeters)} → ${takeoff.talangBatang} batang`] } });
+    legend.push({ mat: 'gutter', label: 'Talang', value: `${takeoff.talangBatang} btg` });
   }
-  parts.push({ id: 'walls', kind: 'box', size: [L, 3, P], at: [L / 2, -1.5, P / 2], mat: 'wall', layer: 'context', edges: true, info: { title: 'Bangunan (konteks)', lines: [`Bentang ${fmtLen(L)} × panjang ${fmtLen(P)}`] } });
+  parts.push({ id: 'ringbalk', kind: 'box', size: [0.15, 0.2, P + 0.15], at: [0, -0.1, P / 2], offsets: [[0, 0, 0], [L, 0, 0]], mat: 'concrete', layer: 'context', info: { title: 'Ring balok (tumpuan kuda-kuda)', lines: ['Konteks — tidak dihitung di studio'] } });
+  parts.push({ id: 'walls', kind: 'box', size: [L, 2.8, P], at: [L / 2, -1.6, P / 2], mat: 'wall', layer: 'context', edges: true, info: { title: 'Bangunan (konteks)', lines: [`Bentang ${fmtLen(L)} × panjang ${fmtLen(P)}`] } });
+  const typeName = { fink: 'Fink', howe: 'Howe', pratt: 'Pratt', king_post: 'King post', queen_post: 'Queen post', monopitch: 'Monopitch (sandar)' }[params.trussType] || 'kuda-kuda';
   return finalize({
     type: 'roofTruss',
-    title: `Rangka ${String(params.trussType || '').replace('_', ' ')} bentang ${fmtLen(L)} · ${takeoff.trussCount} kuda-kuda @ ${fmtLen(S)}`,
+    title: `Rangka ${typeName} · bentang ${fmtLen(L)} · ${formatNumber(pitch, 0)}° · ${takeoff.trussCount} kuda-kuda @ ${fmtLen(S)}`,
     parts,
     dims: [
-      dim([0, 0, zA], [L, 0, zA], [0, 0, -1], 0.6, `bentang ${fmtLen(L)}`),
+      // Bentang, tinggi & sudut di gevel depan (menghadap kamera pada tampilan awal).
+      dim([0, 0, zB], [L, 0, zB], [0, 0, 1], 0.6, `bentang ${fmtLen(L)}`),
       dim([L + O, -drop, 0], [L + O, -drop, P], [1, 0, 0], 0.6, `panjang ${fmtLen(P)}`),
-      dim([mono ? L : L / 2, 0, zA], [mono ? L : L / 2, H, zA], [0, 0, -1], 0.9, `tinggi ${fmtLen(H)}`),
+      dim([mono ? L : L / 2, 0, zB], [mono ? L : L / 2, H, zB], [0, 0, 1], 0.9, `tinggi ${fmtLen(H)}`),
     ],
+    labels: [{ at: [mono ? L : L / 2, H + 0.55, zB], text: `${formatNumber(pitch, 0)}°` }],
     cut: { axis: 'z', from: 'min' },
-    display: { context: true },
-    legend: [
-      { mat: 'truss', label: 'C75', value: `${takeoff.c75Batang} btg` },
-      { mat: 'reng', label: 'Reng R32', value: `${takeoff.rengBatang} btg` },
-      { mat: cover, label: MATERIALS[cover].label, value: fmtArea(takeoff.roofArea) },
-    ],
-    stats: { trusses: takeoff.trussCount, rengLines: rengItems.length, c75: takeoff.c75Batang },
+    shell: { layer: 'covering', label: 'Penutup' },
+    display: { shell: 'transparent', context: true },
+    legend,
+    stats: { trusses: takeoff.trussCount, rengLines: rengItems.length, c75: takeoff.c75Batang, bracing: bracing.length },
   });
 }
 
@@ -922,8 +963,8 @@ export function roofModel(params = {}) {
   } else {
     parts.push({ id: 'roof', kind: 'box', size: [2 * X, 0.12, 2 * Z], at: [0, 0.06, 0], mat: 'concrete', layer: 'covering', edges: true, info: { title: 'Atap datar (dak beton)', lines: [`${fmtArea(4 * X * Z)}`] } });
   }
-  if (ridgeItems.length) parts.push({ id: 'ridge', kind: 'beams', items: ridgeItems, size: [0.09, 0.16], mat: 'ridge', layer: 'covering', info: { title: 'Nok / bubungan', lines: [calc.nokQty ? `${formatNumber(calc.nokQty, 0)} keping` : ''].filter(Boolean) } });
-  if (fasciaItems.length) parts.push({ id: 'fascia', kind: 'beams', items: fasciaItems, size: [0.2, 0.02], mat: 'fascia', layer: 'covering', info: { title: 'Lisplang', lines: [calc.lisplangQty ? `${formatNumber(calc.lisplangQty, 0)} lembar` : ''].filter(Boolean) } });
+  if (ridgeItems.length) parts.push({ id: 'ridge', kind: 'beams', items: ridgeItems, size: [0.09, 0.16], mat: 'ridge', layer: 'accessories', info: { title: 'Nok / bubungan', lines: [calc.nokQty ? `${formatNumber(calc.nokQty, 0)} keping` : ''].filter(Boolean) } });
+  if (fasciaItems.length) parts.push({ id: 'fascia', kind: 'beams', items: fasciaItems, size: [0.2, 0.02], mat: 'fascia', layer: 'accessories', info: { title: 'Lisplang', lines: [calc.lisplangQty ? `${formatNumber(calc.lisplangQty, 0)} lembar` : ''].filter(Boolean) } });
   const typeName = { pelana: 'pelana', limasan: 'limasan', miring: 'miring (sandar)', datar: 'datar' }[type] || type;
   return finalize({
     type: 'roof',
@@ -936,6 +977,7 @@ export function roofModel(params = {}) {
     ],
     labels: type === 'datar' ? [] : [{ at: [0, ridgeY + 0.5, 0], text: `${formatNumber(pitch, 0)}°` }],
     cut: { axis: 'x', from: 'min' },
+    shell: { layer: 'covering', label: 'Penutup' },
     legend: [
       { mat: cover, label: calc.coveringDesc || MATERIALS[cover].label, value: calc.coveringQty ? `${formatNumber(calc.coveringQty, 0)} ${calc.coveringUnit || ''}`.trim() : fmtArea(calc.slopedArea || 0) },
       ...(calc.nokQty ? [{ mat: 'ridge', label: 'Nok', value: `${formatNumber(calc.nokQty, 0)} keping` }] : []),

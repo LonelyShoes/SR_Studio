@@ -80,6 +80,7 @@ export function RoofTrussStudio() {
 
   // Tab View Kanvas: 'elevation' (Tampak Muka Elevasi Rangka 2D) | 'plan' (Tampak Atas Denah Kuda-Kuda & Talang Air)
   const [activeViewTab, setActiveViewTab] = usePersistentState('sr_calc_rts_view_tab', 'elevation');
+  const canvasTab = activeViewTab === 'plan' ? 'plan' : 'elevation';
 
   // Mode Skala Kanvas: 'fixed' (Skala CAD Tetap - Bebas Pusing) | 'fit' (Auto-Fit Lebar)
   const [viewMode, setViewMode] = usePersistentState('sr_calc_rts_view_mode', 'fixed');
@@ -800,6 +801,12 @@ export function RoofTrussStudio() {
 
       </div>
 
+      {/* ==================== PRATINJAU 3D RANGKA ATAP — standar sama dengan mode luas ==================== */}
+      <StructurePreview
+        type="roofTruss"
+        params={{ geometry: trussGeometry, takeoff: materialTakeoff, L, O, P, S, trussType, coveringType, talangLoc }}
+      />
+
       {/* ==================== REAL-TIME INTERACTIVE SVG BLUEPRINT CANVAS ==================== */}
       <div className="rounded-3xl bg-slate-950 border border-slate-800 p-5 sm:p-7 shadow-2xl text-white space-y-4 overflow-hidden relative">
         
@@ -811,7 +818,7 @@ export function RoofTrussStudio() {
               type="button"
               onClick={() => setActiveViewTab('elevation')}
               className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-bold ${
-                activeViewTab === 'elevation'
+                canvasTab === 'elevation'
                   ? 'bg-cyan-600 text-white shadow-xs'
                   : 'text-slate-400 hover:text-white'
               }`}
@@ -823,7 +830,7 @@ export function RoofTrussStudio() {
               type="button"
               onClick={() => setActiveViewTab('plan')}
               className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-bold ${
-                activeViewTab === 'plan'
+                canvasTab === 'plan'
                   ? 'bg-cyan-600 text-white shadow-xs'
                   : 'text-slate-400 hover:text-white'
               }`}
@@ -831,20 +838,8 @@ export function RoofTrussStudio() {
               <span>🏠 Tampak Atas 2D (Layout Kuda-Kuda & Talang Air)</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveViewTab('3d')}
-              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 font-bold ${
-                activeViewTab === '3d'
-                  ? 'bg-amber-400 text-slate-950 shadow-xs'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <span>🧊 3D Rangka Atap</span>
-            </button>
           </div>
 
-          {activeViewTab !== '3d' && (
           <div className="flex items-center gap-3 text-xs font-mono flex-wrap">
             {/* View Mode Toggle: Skala Tetap vs Auto-Fit */}
             <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-[10.5px]">
@@ -879,7 +874,7 @@ export function RoofTrussStudio() {
 
             {/* Hover Info Tooltip Bar */}
             <div className="h-8 flex items-center">
-              {activeViewTab === 'elevation' ? (
+              {canvasTab === 'elevation' ? (
                 hoveredMember ? (
                   <div className="px-3 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-cyan-400 inline-block shrink-0" />
@@ -904,23 +899,12 @@ export function RoofTrussStudio() {
               )}
             </div>
           </div>
-          )}
         </div>
-
-        {/* ========================================================= */}
-        {/* VIEW 3: 3D RANGKA ATAP (kuda-kuda @ jarak, reng, penutup) */}
-        {/* ========================================================= */}
-        {activeViewTab === '3d' && (
-          <StructurePreview
-            type="roofTruss"
-            params={{ geometry: trussGeometry, takeoff: materialTakeoff, L, O, P, S, trussType, coveringType, talangLoc }}
-          />
-        )}
 
         {/* ========================================================= */}
         {/* VIEW 1: ELEVASI MUKA 2D (ELEVATION VIEW)                  */}
         {/* ========================================================= */}
-        {activeViewTab === 'elevation' && (
+        {canvasTab === 'elevation' && (
           <div className="w-full overflow-x-auto custom-scrollbar flex items-center justify-center bg-slate-900/60 rounded-2xl border border-slate-800/80 p-2">
             <svg 
               viewBox={`0 ${minTopY} ${elevSvgWidth} ${elevViewHeight}`} 
@@ -1136,7 +1120,7 @@ export function RoofTrussStudio() {
         {/* ========================================================= */}
         {/* VIEW 2: DENAH TAMPAK ATAS 2D (TOP-DOWN PLAN VIEW)         */}
         {/* ========================================================= */}
-        {activeViewTab === 'plan' && (
+        {canvasTab === 'plan' && (
           <div className="w-full overflow-x-auto custom-scrollbar flex items-center justify-center bg-slate-900/60 rounded-2xl border border-slate-800/80 p-2">
             <svg 
               viewBox={`0 0 ${planSvgWidth} ${planSvgHeight}`} 

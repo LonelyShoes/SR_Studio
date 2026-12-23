@@ -160,7 +160,7 @@ export function RoofCalculator() {
               }`}
             >
               <Compass className="w-4 h-4" />
-              <span>Studio Rangka Kuda-Kuda Kreatif (2D Interaktif)</span>
+              <span>Studio Rangka Kuda-Kuda Kreatif (3D Interaktif)</span>
               <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-950/60 text-cyan-300 font-bold border border-cyan-400/40">
                 BARU
               </span>

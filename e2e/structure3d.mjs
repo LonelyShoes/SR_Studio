@@ -92,7 +92,7 @@ try {
   await preview(page).getByRole('button', { name: 'Tembus' }).click();
   await preview(page).getByRole('button', { name: 'Tulangan' }).click();
   await settle(page);
-  check('Mode beton tembus pandang + lapisan tulangan', (await viewer(page).getAttribute('data-concrete')) === 'transparent' && (await preview(page).getByRole('button', { name: 'Tulangan' }).getAttribute('aria-pressed')) === 'true');
+  check('Mode beton tembus pandang + lapisan tulangan', (await viewer(page).getAttribute('data-shell')) === 'transparent' && (await preview(page).getByRole('button', { name: 'Tulangan' }).getAttribute('aria-pressed')) === 'true');
   await preview(page).getByLabel('Potong penampang').fill('50');
   await settle(page);
   check('Potong penampang 50%', (await viewer(page).getAttribute('data-cut')) === '0.50');
@@ -143,11 +143,12 @@ try {
   await settle(page, 800);
   check('Atap standar: model atap pelana', (await preview(page).getAttribute('data-sr3d-preview')) === 'roof' && /pelana/.test(await preview(page).locator('h3').innerText()));
   await page.getByRole('button', { name: /Studio Rangka Kuda-Kuda Kreatif/ }).click();
-  await page.getByRole('button', { name: /3D Rangka Atap/ }).click();
+  await waitRendered(page);
   await settle(page, 1500);
   const truss = await stats(page);
-  check('Studio kuda-kuda 3D: 11 kuda-kuda @1,2 m (12 m)', (await preview(page).getAttribute('data-sr3d-preview')) === 'roofTruss' && truss.trusses === 11, JSON.stringify(truss));
-  await page.getByRole('button', { name: /Tampak Muka 2D/ }).click();
+  check('Studio kuda-kuda: pratinjau 3D langsung tampil (tanpa tab) — 11 kuda-kuda @1,2 m + 8 ikatan angin', (await preview(page).getAttribute('data-sr3d-preview')) === 'roofTruss' && truss.trusses === 11 && truss.bracing === 8, JSON.stringify(truss));
+  check('Studio kuda-kuda: penutup tembus pandang agar rangka terlihat', (await viewer(page).getAttribute('data-shell')) === 'transparent' && (await preview(page).getByText('Penutup:').count()) === 1);
+  check('Studio kuda-kuda: gambar tampak muka 2D tetap ada di bawahnya', (await page.getByRole('button', { name: /Tampak Muka 2D/ }).count()) === 1 && (await page.getByRole('button', { name: /3D Rangka Atap/ }).count()) === 0);
 
   check('Tanpa galat halaman (desktop)', problems.length === 0, problems.join(' | '));
   await context.close();

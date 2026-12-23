@@ -56,7 +56,7 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MATERIALS } from '../../utils/structure3d/model.js';
 
-const CLIPPABLE = new Set(['concrete', 'formwork', 'ground', 'covering', 'context']);
+const CLIPPABLE = new Set(['concrete', 'formwork', 'ground', 'covering', 'accessories', 'context']);
 const FOV = 38;
 const VIEWS = {
   iso: { az: 0.72, pol: 1.02 },
@@ -387,6 +387,36 @@ function panelGeometry(part) {
 }
 
 const UNIT_BOX = () => new BoxGeometry(1, 1, 1);
+
+/**
+ * Profil kanal C berbibir (baja ringan C75) dalam kotak satuan: panjang sepanjang x, badan (web) sepanjang y,
+ * sayap sepanjang z. Tebal & bibir dilebihkan sedikit agar terbaca pada jarak pandang normal.
+ */
+function unitChannelGeometry() {
+  const t = 0.09;
+  const lip = 0.22;
+  const outline = [
+    [-0.5, -0.5],
+    [0.5, -0.5],
+    [0.5, -0.5 + lip],
+    [0.5 - t, -0.5 + lip],
+    [0.5 - t, -0.5 + t],
+    [-0.5 + t, -0.5 + t],
+    [-0.5 + t, 0.5 - t],
+    [0.5 - t, 0.5 - t],
+    [0.5 - t, 0.5 - lip],
+    [0.5, 0.5 - lip],
+    [0.5, 0.5],
+    [-0.5, 0.5],
+  ];
+  const shape = new Shape();
+  outline.forEach(([x, y], i) => (i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y)));
+  shape.closePath();
+  const geometry = new ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false });
+  geometry.translate(0, 0, -0.5);
+  geometry.rotateY(Math.PI / 2);
+  return geometry;
+}
 const Z_AXIS = new Vector3(0, 0, 1);
 const Y_AXIS = new Vector3(0, 1, 0);
 
@@ -583,7 +613,7 @@ export class StructureEngine {
         geometry = panelGeometry(part);
         break;
       case 'beams':
-        geometry = UNIT_BOX();
+        geometry = part.profile === 'C' ? unitChannelGeometry() : UNIT_BOX();
         matrices = (offsets || [[0, 0, 0]]).flatMap((offset) => part.items.map((item) => beamMatrix(item, part.size, offset)));
         break;
       case 'stones': {
@@ -719,7 +749,9 @@ export class StructureEngine {
   }
 
   applyDisplay() {
-    const { concreteMode = 'solid', layers = {}, cut = 0, dims = true } = this.display || {};
+    const { shellMode = 'solid', layers = {}, cut = 0, dims = true } = this.display || {};
+    // "Kulit" = lapisan yang bisa padat/tembus/sembunyi: beton (bawaan) atau penutup atap.
+    const shellLayer = this.model?.shell?.layer || 'concrete';
     const cutActive = cut > 0.001 && this.bounds && this.model?.cut;
     if (cutActive) {
       const { axis, from } = this.model.cut;
@@ -740,9 +772,9 @@ export class StructureEngine {
       const clipped = cutActive && CLIPPABLE.has(layer);
       material.clippingPlanes = clipped ? [this.clipPlane] : null;
       material.side = clipped ? DoubleSide : baseSide ?? FrontSide;
-      if (layer === 'concrete' && concreteMode === 'transparent') {
+      if (layer === shellLayer && shellMode === 'transparent') {
         material.transparent = true;
-        material.opacity = 0.24;
+        material.opacity = shellLayer === 'covering' ? 0.3 : 0.24;
         material.depthWrite = false;
       } else {
         material.transparent = baseTransparent;
@@ -756,12 +788,12 @@ export class StructureEngine {
       const layer = object.userData?.layer;
       if (!layer) return;
       if (layer === 'dims') object.visible = dims;
-      else if (layer === 'concrete') object.visible = concreteMode !== 'hidden' && layers.concrete !== false;
+      else if (layer === shellLayer) object.visible = shellMode !== 'hidden';
       else object.visible = layers[layer] !== false;
-      if (object.isLineSegments && object.userData.edgeOf && layer === 'concrete') object.visible = object.visible && concreteMode === 'solid';
+      if (object.isLineSegments && object.userData.edgeOf && layer === shellLayer) object.visible = object.visible && shellMode === 'solid';
     });
     for (const label of this.labels) label.hidden = label.tone === 'dim' ? !dims : false;
-    this.host.dataset.concrete = concreteMode;
+    this.host.dataset.shell = shellMode;
     this.host.dataset.cut = cutActive ? cut.toFixed(2) : '0';
   }
 

@@ -97,6 +97,19 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.20.0 (pratinjau 3D studio kuda-kuda setara mode luas) — urutan
+
+Tidak ada perubahan Security Rules maupun data. Cukup `npm run check` lalu deploy aplikasi.
+
+- Studio kuda-kuda: pratinjau 3D kini kartu sendiri yang langsung tampil di atas gambar 2D (seperti mode luas),
+  bukan tab tersembunyi; nilai tab "3d" lama yang tersimpan di perangkat jatuh ke tampak muka 2D.
+- Model rangka: batang C75 berprofil kanal C berbibir, 8 batang ikatan angin (4 lajur memanjang + X di bentang ujung,
+  sesuai hitungan studio), ring balok sebagai konteks, label sudut, legenda lengkap (C75, reng, penutup, nok, lisplang,
+  talang). Penutup atap menjadi "kulit" Padat/Tembus/Sembunyi (bawaan Tembus agar rangka terlihat); nok, lisplang,
+  talang di lapisan baru "Aksesoris atap" — juga di mode luas.
+
+**Rollback 4.20.0:** deploy ulang `76bdf67` (4.19.0).
+
 ## Rilis 4.19.0 (pratinjau struktur 3D interaktif) — urutan
 
 Tidak ada perubahan Security Rules maupun data. Cukup `npm run check` lalu deploy aplikasi.

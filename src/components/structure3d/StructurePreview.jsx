@@ -21,7 +21,7 @@ const VIEW_BUTTONS = [
   ['side', 'Samping'],
   ['top', 'Atas'],
 ];
-const CONCRETE_MODES = [
+const SHELL_MODES = [
   ['solid', 'Padat'],
   ['transparent', 'Tembus'],
   ['hidden', 'Sembunyi'],
@@ -29,7 +29,7 @@ const CONCRETE_MODES = [
 
 const layerDefaults = (model) => {
   const display = model?.display || {};
-  return Object.fromEntries(Object.keys(LAYERS).filter((key) => key !== 'concrete').map((key) => [key, display[key] !== false]));
+  return Object.fromEntries(Object.keys(LAYERS).map((key) => [key, display[key] !== false]));
 };
 
 /** Jika pustaka 3D gagal dimuat/dibuat, jatuh ke gambar 2D tanpa merusak halaman. */
@@ -66,7 +66,7 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
   const shownModel = useDeferredValue(model);
   const [mode, setModeState] = useState(readMode);
   const [failed, setFailed] = useState(false);
-  const [concreteMode, setConcreteMode] = useState(model?.display.concrete || 'solid');
+  const [shellMode, setShellMode] = useState(model?.display.shell || 'solid');
   const [layers, setLayers] = useState(() => layerDefaults(model));
   const [cut, setCut] = useState(0);
   const [dims, setDims] = useState(true);
@@ -76,12 +76,12 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
   // Jenis elemen berganti (mis. sloof → kolom): kembali ke tampilan bawaan jenis itu.
   if (model?.type !== modelType) {
     setModelType(model?.type);
-    setConcreteMode(model?.display.concrete || 'solid');
+    setShellMode(model?.display.shell || 'solid');
     setLayers(layerDefaults(model));
     setCut(0);
   }
 
-  const display = useMemo(() => ({ concreteMode, layers, cut, dims }), [concreteMode, layers, cut, dims]);
+  const display = useMemo(() => ({ shellMode, layers, cut, dims }), [shellMode, layers, cut, dims]);
   if (!model) return null;
 
   const setMode = (next) => {
@@ -93,9 +93,11 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
     }
   };
   const show3d = mode === '3d' && !failed;
-  const hasConcrete = model.layers.includes('concrete');
-  const otherLayers = model.layers.filter((layer) => layer !== 'concrete' && LAYERS[layer]);
-  const concreteLabel = model.type === 'batukali' ? 'Pasangan' : 'Beton';
+  // "Kulit" yang bisa padat/tembus/sembunyi: beton (bawaan), pasangan batu, atau penutup atap.
+  const shellLayer = model.shell?.layer || 'concrete';
+  const hasShell = model.layers.includes(shellLayer);
+  const otherLayers = model.layers.filter((layer) => layer !== shellLayer && LAYERS[layer]);
+  const shellLabel = model.shell?.label || (model.type === 'batukali' ? 'Pasangan' : 'Beton');
 
   return (
     <div
@@ -133,11 +135,11 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
                 </button>
               ))}
             </div>
-            {hasConcrete && (
-              <div role="group" aria-label={`Tampilan ${concreteLabel.toLowerCase()}`} className="flex items-center gap-1 sm:ml-1">
-                <span className="text-slate-400">{concreteLabel}:</span>
-                {CONCRETE_MODES.map(([key, label]) => (
-                  <button key={key} type="button" aria-pressed={concreteMode === key} onClick={() => setConcreteMode(key)} className={chip(concreteMode === key)}>
+            {hasShell && (
+              <div role="group" aria-label={`Tampilan ${shellLabel.toLowerCase()}`} className="flex items-center gap-1 sm:ml-1">
+                <span className="text-slate-400">{shellLabel}:</span>
+                {SHELL_MODES.map(([key, label]) => (
+                  <button key={key} type="button" aria-pressed={shellMode === key} onClick={() => setShellMode(key)} className={chip(shellMode === key)}>
                     {label}
                   </button>
                 ))}

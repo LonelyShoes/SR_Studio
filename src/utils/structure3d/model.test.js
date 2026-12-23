@@ -175,11 +175,30 @@ describe('atap', () => {
     expect(buildStructureModel('roofTruss', {})).toBeNull();
   });
 
+  it('studio kuda-kuda: standar sama dengan mode luas — profil C75, ikatan angin, penutup tembus, legenda lengkap', () => {
+    const dims = { L: 8, alpha: 30, O: 0.8, P: 12, S: 1.2, trussType: 'howe' };
+    const geometry = roofTrussGeometry(dims);
+    const takeoff = roofTrussTakeoff({ ...dims, coveringType: 'spandek', nokMode: 'auto', nokType: 'spandek', lisplangActive: true, lisplangMode: 'auto', lisplangType: 'grc_single', lisplangSisiDepan: true, lisplangSisiBelakang: true, lisplangSisiKiri: true, lisplangSisiKanan: true, talangActive: true, talangType: 'pvc_kotak', talangLoc: 'both_eaves', trussGeometry: geometry });
+    const model = buildStructureModel('roofTruss', { ...dims, coveringType: 'spandek', talangLoc: 'both_eaves', geometry, takeoff });
+    expect(['truss-top', 'truss-bottom', 'truss-web', 'bracing'].every((id) => part(model, id).profile === 'C')).toBe(true);
+    expect(model.stats.bracing).toBe(8); // 4 lajur memanjang + X di bentang ujung (2 diagonal × 2 bidang)
+    expect(part(model, 'bracing').items.filter((item) => item.from[2] === 0 && item.to[2] > 11)).toHaveLength(4);
+    expect(model.shell).toEqual({ layer: 'covering', label: 'Penutup' });
+    expect(model.display.shell).toBe('transparent');
+    expect(['ridge', 'fascia', 'gutter'].every((id) => part(model, id).layer === 'accessories')).toBe(true);
+    expect(part(model, 'ringbalk').offsets).toHaveLength(2);
+    expect(model.labels[0].text).toBe('30°');
+    expect(model.legend.map((item) => item.label)).toEqual(['C75 kuda-kuda + ikatan', 'Reng R32', 'Spandek', 'Nok', 'Lisplang', 'Talang']);
+    expect(model.title).toContain('Howe');
+  });
+
   it('atap standar: pelana 2 bidang + nok; limasan 4 bidang + nok & 4 jurai; persegi → piramida', () => {
     const base = { lVal: 12, wVal: 8, oVal: 0.8, pVal: 30, coveringType: 'metal_pasir' };
     const pelana = buildStructureModel('roof', { ...base, roofType: 'pelana', calc: roofQuantities({ ...base, roofType: 'pelana', clusterApplyMode: 'single', clusterUnits: 1, lisplangMode: 'auto', nokMode: 'auto' }) });
     expect(pelana.parts.filter((p) => p.layer === 'covering' && p.kind === 'panel')).toHaveLength(2);
     expect(part(pelana, 'ridge').items).toHaveLength(1);
+    expect(part(pelana, 'ridge').layer).toBe('accessories');
+    expect(pelana.shell.layer).toBe('covering');
     const limasan = buildStructureModel('roof', { ...base, roofType: 'limasan' });
     expect(limasan.parts.filter((p) => p.kind === 'panel' && p.layer === 'covering')).toHaveLength(4);
     expect(part(limasan, 'ridge').items).toHaveLength(5);

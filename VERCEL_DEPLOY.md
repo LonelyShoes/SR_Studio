@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.20.0 — 2026-12-23 · Pratinjau 3D studio kuda-kuda setara mode luas
+- Studio Rangka Kuda-Kuda kini langsung menampilkan **pratinjau 3D** (kartu yang sama dengan mode luas) di atas gambar
+  tampak muka/atas 2D; tombol mode menjadi "Studio Rangka Kuda-Kuda Kreatif (3D Interaktif)".
+- Rangka lebih nyata: batang **C75 berprofil kanal C**, **ikatan angin** (4 lajur memanjang + X-bracing di bentang
+  ujung, sesuai jumlah C75 yang dihitung), reng R32, ring balok & dinding sebagai konteks, label sudut kemiringan.
+- **Penutup: Padat/Tembus/Sembunyi** (bawaan Tembus di studio agar rangka terlihat); nok, lisplang, talang di lapisan
+  **Aksesoris atap**; legenda lengkap C75, reng, penutup, nok, lisplang, talang. Mode luas memakai kontrol yang sama.
+- Uji: 350 unit test + 19 suite uji browser.
+
+**Urutan rilis 4.20.0:** cukup deploy aplikasi.
+
 ### 4.19.0 — 2026-12-23 · Pratinjau struktur 3D interaktif
 - **Pratinjau 3D** di kalkulator pondasi (batu kali, footplat, bore pile), cor beton (sloof, balok, kolom, pelat, tangga),
   tulangan besi (rangka + stek), atap standar, dan tab baru **3D Rangka Atap** di studio kuda-kuda. Model mengikuti isian

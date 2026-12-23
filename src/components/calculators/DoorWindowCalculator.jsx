@@ -14,6 +14,9 @@ import {
 } from 'lucide-react';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { BahanOnlyNote } from './WorkItemsPanel';
 import { CalcHeader } from './CalcHeader';
 
 const INITIAL_OPENINGS = [
@@ -28,6 +31,7 @@ const INITIAL_OPENINGS = [
 
 export function DoorWindowCalculator() {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
+  const harga = useProjectCatalog();
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_dw_cluster_mode', 'multiplied');
 
   const [openings, setOpenings] = usePersistentState('sr_calc_dw_openings', INITIAL_OPENINGS);
@@ -38,12 +42,13 @@ export function DoorWindowCalculator() {
   const [glassType, setGlassType] = usePersistentState('sr_calc_dw_glass_type', 'kaca_5mm');     // 'kaca_5mm' | 'kaca_rayban' | 'kaca_tempered'
 
   // Harga Satuan (Perwali Semarang 2026 Defaults)
-  const [hargaKusen, setHargaKusen] = usePersistentState('sr_calc_dw_harga_kusen', '199880');  // Rp / m' (Kusen Aluminium 3")
-  const [hargaKaca, setHargaKaca] = usePersistentState('sr_calc_dw_harga_kaca', '125600');    // Rp / m2 (Kaca 5mm)
-  const [hargaKunci, setHargaKunci] = usePersistentState('sr_calc_dw_harga_kunci', '72700');   // Rp / bh (Kunci Tanam)
-  const [hargaEngselPintu, setHargaEngselPintu] = usePersistentState('sr_calc_dw_harga_engsel_pintu', '76900'); // Rp / bh (Engsel 4")
-  const [hargaEngselJendela, setHargaEngselJendela] = usePersistentState('sr_calc_dw_harga_engsel_jendela', '55000'); // Rp / set (Casement 8")
-  const [hargaDoorCloser, setHargaDoorCloser] = usePersistentState('sr_calc_dw_harga_door_closer', '164600');     // Rp / set
+  const [kusenDispatchUnit, setKusenDispatchUnit] = usePersistentState('sr_calc_dw_kusen_unit', 'meter'); // 'meter' | 'batang'
+  const [hargaKusen, setHargaKusen] = useCalcPrice('sr_calc_dw_harga_kusen', harga.catalog, kusenProfile === 'kayu' ? null : [kusenProfile === 'alum_4' ? 'M.640' : 'M.639', 'm', kusenDispatchUnit === 'batang' ? 6 : 1], String({ alum_3: 199880, alum_4: 220380, kayu: 185000 }[kusenProfile] * (kusenDispatchUnit === 'batang' ? 6 : 1)));  // Rp / m' (Kusen Aluminium 3")
+  const [hargaKaca, setHargaKaca] = useCalcPrice('sr_calc_dw_harga_kaca', harga.catalog, { kaca_5mm: ['M.623', 'm2'], kaca_tempered: ['M.629', 'm2'] }[glassType], { kaca_5mm: '125600', kaca_rayban: '145000', kaca_tempered: '400000' }[glassType]);    // Rp / m2 (Kaca 5mm)
+  const [hargaKunci, setHargaKunci] = useCalcPrice('sr_calc_dw_harga_kunci', harga.catalog, ['M.637', 'buah'], '72700');   // Rp / bh (Kunci Tanam)
+  const [hargaEngselPintu, setHargaEngselPintu] = useCalcPrice('sr_calc_dw_harga_engsel_pintu', harga.catalog, ['M.609', 'buah'], '76900'); // Rp / bh (Engsel 4")
+  const [hargaEngselJendela, setHargaEngselJendela] = useCalcPrice('sr_calc_dw_harga_engsel_jendela', harga.catalog, ['M.602', 'set'], '55000'); // Rp / set (Casement 8")
+  const [hargaDoorCloser, setHargaDoorCloser] = useCalcPrice('sr_calc_dw_harga_door_closer', harga.catalog, ['M.596', 'set'], '164600');     // Rp / set
 
   // Checkbox pemilihan pengiriman ke BoQ
   const [sendKusen, setSendKusen] = usePersistentState('sr_calc_dw_send_kusen', true);
@@ -54,7 +59,6 @@ export function DoorWindowCalculator() {
   const [sendDoorCloser, setSendDoorCloser] = usePersistentState('sr_calc_dw_send_door_closer', false);
 
   // Opsi Satuan Pasaran Toko
-  const [kusenDispatchUnit, setKusenDispatchUnit] = usePersistentState('sr_calc_dw_kusen_unit', 'meter'); // 'meter' | 'batang'
 
   // New Opening Form Modal State
   const [newCode, setNewCode] = useState('');
@@ -126,8 +130,8 @@ export function DoorWindowCalculator() {
 
   // Estimasi Biaya
   const totalCost = useMemo(() => {
-    return doorWindowCost({ hargaKusen, hargaKaca, hargaKunci, hargaEngselPintu, hargaEngselJendela, hargaDoorCloser, sendKusen, sendKaca, sendKunci, sendEngselPintu, sendEngselJendela, sendDoorCloser, totals });
-  }, [totals, hargaKusen, hargaKaca, hargaKunci, hargaEngselPintu, hargaEngselJendela, hargaDoorCloser, sendKusen, sendKaca, sendKunci, sendEngselPintu, sendEngselJendela, sendDoorCloser]);
+    return doorWindowCost({ hargaKusen, hargaKaca, hargaKunci, hargaEngselPintu, hargaEngselJendela, hargaDoorCloser, sendKusen, sendKaca, sendKunci, sendEngselPintu, sendEngselJendela, sendDoorCloser, kusenDispatchUnit, totals });
+  }, [kusenDispatchUnit, totals, hargaKusen, hargaKaca, hargaKunci, hargaEngselPintu, hargaEngselJendela, hargaDoorCloser, sendKusen, sendKaca, sendKunci, sendEngselPintu, sendEngselJendela, sendDoorCloser]);
 
   // Selected item detail for preview
   const selectedItem = openings.find(item => item.id === selectedId) || openings[0];
@@ -189,16 +193,16 @@ export function DoorWindowCalculator() {
               {/* Kusen Selector */}
               <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs">
                 {[
-                  { id: 'alum_3', label: 'Aluminium 3"', price: '199880' },
-                  { id: 'alum_4', label: 'Aluminium 4"', price: '220380' },
-                  { id: 'kayu', label: 'Kayu Kamper', price: '185000' }
+                  { id: 'alum_3', label: 'Aluminium 3"' },
+                  { id: 'alum_4', label: 'Aluminium 4"' },
+                  { id: 'kayu', label: 'Kayu Kamper' }
                 ].map(item => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => {
                       setKusenProfile(item.id);
-                      setHargaKusen(item.price);
+                      setHargaKusen('');
                     }}
                     className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                       kusenProfile === item.id 
@@ -217,16 +221,16 @@ export function DoorWindowCalculator() {
               <span className="text-xs font-bold text-slate-500 uppercase">Pilihan Kaca:</span>
               <div className="flex gap-2">
                 {[
-                  { id: 'kaca_5mm', label: 'Kaca Polos 5mm', price: '125600' },
-                  { id: 'kaca_rayban', label: 'Kaca Rayban 5mm', price: '145000' },
-                  { id: 'kaca_tempered', label: 'Kaca Tempered 8mm', price: '400000' }
+                  { id: 'kaca_5mm', label: 'Kaca Polos 5mm' },
+                  { id: 'kaca_rayban', label: 'Kaca Rayban 5mm' },
+                  { id: 'kaca_tempered', label: 'Kaca Tempered 8mm' }
                 ].map(g => (
                   <button
                     key={g.id}
                     type="button"
                     onClick={() => {
                       setGlassType(g.id);
-                      setHargaKaca(g.price);
+                      setHargaKaca('');
                     }}
                     className={`px-2.5 py-1 rounded-lg border font-mono text-xs transition-all ${
                       glassType === g.id 
@@ -620,6 +624,7 @@ export function DoorWindowCalculator() {
 
             {/* Tombol Kirim ke BoQ */}
             <div className="pt-2">
+                <BahanOnlyNote topik="kusen, kaca, dan aksesori pintu" />
               <button
                 type="button"
                 onClick={handleSendToBoQ}

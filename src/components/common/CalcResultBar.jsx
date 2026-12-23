@@ -7,7 +7,7 @@ const withoutClusterNote = (label) => String(label || '').replace(/\s*\[[^\]]*\]
 
 /**
  * Bilah hasil di bawah layar kalkulator. Taruh TEPAT SETELAH tombol kirim utama: bilah tampil selama tombol itu di
- * luar layar dan hilang begitu terlihat. `items` = daftar bahan yang sama dengan yang dikirim `onSend`.
+ * luar layar dan hilang begitu terlihat. `items` = daftar item yang sama dengan yang dikirim `onSend`.
  */
 export function CalcResultBar({ items, onSend }) {
   const anchorRef = useRef(null);
@@ -24,7 +24,7 @@ export function CalcResultBar({ items, onSend }) {
 
   const [first, ...rest] = items;
   const total = items.reduce((sum, item) => sum + (Number(item.jumlah) || 0) * (Number(item.harga) || 0), 0);
-  const details = [rest.length > 0 && `+${rest.length} bahan lain`, total > 0 && `± ${formatRp(total)}`].filter(Boolean).join(' · ');
+  const details = [rest.length > 0 && `+${rest.length} ${first?.ahsp ? 'item' : 'bahan'} lain`, total > 0 && `± ${formatRp(total)}`].filter(Boolean).join(' · ');
 
   return (
     <>
@@ -48,7 +48,7 @@ export function CalcResultBar({ items, onSend }) {
                     {details && <p className="truncate text-slate-300">{details}</p>}
                   </>
                 ) : (
-                  <p className="text-slate-300">Isi ukuran dan centang bahan untuk melihat hasil.</p>
+                  <p className="text-slate-300">Isi ukuran dan centang yang akan dikirim untuk melihat hasil.</p>
                 )}
               </div>
               <button

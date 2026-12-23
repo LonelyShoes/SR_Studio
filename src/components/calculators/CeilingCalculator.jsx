@@ -14,10 +14,16 @@ import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { useWorkItems } from '../../hooks/useWorkItems';
+import { WorkItemsPanel } from './WorkItemsPanel';
+import { ceilingWork, clusterNote } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 
 export function CeilingCalculator() {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
+  const harga = useProjectCatalog();
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_cl_cluster_mode', 'multiplied'); // 'multiplied' | 'single'
 
   // Rooms list
@@ -67,15 +73,15 @@ export function CeilingCalculator() {
   const [rollTapeM, setRollTapeM] = usePersistentState('sr_calc_cl_roll_tape', '75');
 
   // Optional Material Prices (Rp)
-  const [hargaPenutup, setHargaPenutup] = usePersistentState('sr_calc_cl_harga_penutup', ''); // Rp/lembar
-  const [hargaRangka, setHargaRangka] = usePersistentState('sr_calc_cl_harga_rangka', ''); // Rp/btg 4m
-  const [hargaPenggantungKawat, setHargaPenggantungKawat] = usePersistentState('sr_calc_cl_harga_kawat', ''); // Rp/kg
-  const [hargaPenggantungHollow, setHargaPenggantungHollow] = usePersistentState('sr_calc_cl_harga_gantung_hollow', ''); // Rp/btg 4m
-  const [hargaSkrupDus, setHargaSkrupDus] = usePersistentState('sr_calc_cl_harga_skrup', ''); // Rp/dus
-  const [hargaFischerBox, setHargaFischerBox] = usePersistentState('sr_calc_cl_harga_fischer', ''); // Rp/box
-  const [hargaCompoundSak, setHargaCompoundSak] = usePersistentState('sr_calc_cl_harga_compound', ''); // Rp/sak
-  const [hargaTapeRoll, setHargaTapeRoll] = usePersistentState('sr_calc_cl_harga_tape', ''); // Rp/roll
-  const [hargaLisBatang, setHargaLisBatang] = usePersistentState('sr_calc_cl_harga_lis', ''); // Rp/btg
+  const [hargaPenutup, setHargaPenutup] = useCalcPrice('sr_calc_cl_harga_penutup', harga.catalog, jenisPenutup === 'gypsum' ? ['M.539', 'lbr'] : null); // Rp/lembar
+  const [hargaRangka, setHargaRangka] = useCalcPrice('sr_calc_cl_harga_rangka', harga.catalog, ['M.132', 'btg']); // Rp/btg 4m
+  const [hargaPenggantungKawat, setHargaPenggantungKawat] = useCalcPrice('sr_calc_cl_harga_kawat', harga.catalog, null); // Rp/kg
+  const [hargaPenggantungHollow, setHargaPenggantungHollow] = useCalcPrice('sr_calc_cl_harga_gantung_hollow', harga.catalog, ['M.132', 'btg']); // Rp/btg 4m
+  const [hargaSkrupDus, setHargaSkrupDus] = useCalcPrice('sr_calc_cl_harga_skrup', harga.catalog, null); // Rp/dus
+  const [hargaFischerBox, setHargaFischerBox] = useCalcPrice('sr_calc_cl_harga_fischer', harga.catalog, null); // Rp/box
+  const [hargaCompoundSak, setHargaCompoundSak] = useCalcPrice('sr_calc_cl_harga_compound', harga.catalog, null); // Rp/sak
+  const [hargaTapeRoll, setHargaTapeRoll] = useCalcPrice('sr_calc_cl_harga_tape', harga.catalog, null); // Rp/roll
+  const [hargaLisBatang, setHargaLisBatang] = useCalcPrice('sr_calc_cl_harga_lis', harga.catalog, ['M.222', 'm', 4]); // Rp/btg
 
   // BoQ Checkbox Selection
   const [sendPenutup, setSendPenutup] = usePersistentState('sr_calc_cl_send_penutup', true);
@@ -185,7 +191,22 @@ export function CeilingCalculator() {
 
   // Send to BoQ Queue Handler
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildItems = () => (daftarRuangan.length === 0 ? [] : ceilingBoqItems({ clusterApplyMode, jenisPenutup, hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang, sendPenutup, sendRangka, sendPenggantung, sendSkrup, sendFischer, sendCompound, sendTape, sendLis, summary, clusterUnits }));
+  const buildBahan = (pilih = {}) => (daftarRuangan.length === 0 ? [] : ceilingBoqItems({ clusterApplyMode, jenisPenutup, hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang, sendPenutup, sendRangka, sendPenggantung, sendSkrup, sendFischer, sendCompound, sendTape, sendLis, summary, clusterUnits, ...pilih }));
+  const ringkasan = (rooms) => ceilingSummary({ daftarRuangan: rooms, dusSkrupPcs, boxFischerPcs, beratKawatPerM, sakCompoundKg, rollTapeM, hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang });
+  const mult = clusterApplyMode === 'multiplied' ? Math.max(1, clusterUnits || 1) : 1;
+  const kerja = useWorkItems({
+    specs: ceilingWork({ rooms: daftarRuangan, multiplier: mult, note: clusterNote(mult) }),
+    // Tabel AHSP mencakup papan gypsum & rangka; lis, compound, dan tape tetap bahan. Ruangan berpenutup lain seluruhnya bahan.
+    extras: [
+      ...buildBahan({ summary: ringkasan(daftarRuangan.filter((r) => r.jenisPenutup === 'gypsum')), sendPenutup: false, sendRangka: false, sendPenggantung: false, sendSkrup: false, sendFischer: false, sendCompound: true, sendTape: true, sendLis: true }),
+      ...[...new Set(daftarRuangan.map((r) => r.jenisPenutup))].filter((jenis) => jenis !== 'gypsum').flatMap((jenis) =>
+        buildBahan({ summary: ringkasan(daftarRuangan.filter((r) => r.jenisPenutup === jenis)), jenisPenutup: jenis, hargaPenutup: jenisPenutup === jenis ? hargaPenutup : '', sendPenutup: true, sendRangka: true, sendPenggantung: true, sendSkrup: true, sendFischer: true, sendCompound: true, sendTape: true, sendLis: true }).map((item) => ({ ...item, label: `${item.label} — ruangan ${jenis.toUpperCase()}` }))
+      ),
+    ],
+    bahan: buildBahan(),
+    price: harga,
+  });
+  const buildItems = () => kerja.items;
 
   const handleSendToBoQ = () => {
     if (daftarRuangan.length === 0) {
@@ -944,7 +965,7 @@ export function CeilingCalculator() {
           </h2>
         </div>
         <p className="text-xs text-paper-600 mb-4 ml-8.5">
-          Isi estimasi harga satuan bahan untuk langsung menghitung perkiraan biaya dan diteruskan ke BoQ.
+          Harga bahan mengikuti daftar harga proyek dan dipakai saat dikirim sebagai bahan. Ketik angka lain bila perlu; kosongkan untuk kembali ke daftar.
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-xs font-mono">
@@ -1096,6 +1117,8 @@ export function CeilingCalculator() {
         <p className="text-xs text-teal-900/80 mb-4 ml-8.5">
           Centang item kebutuhan plafond yang ingin diteruskan ke antrian usulan volume BoQ.
         </p>
+        <WorkItemsPanel kerja={kerja} noTableNote={daftarRuangan.length > 0 && 'Baru plafon gypsum yang ada di tabel AHSP yang dimuat, jadi ruangan ini dikirim sebagai bahan.'}>
+
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 bg-white p-4 rounded-xl border border-teal-200">
           {summary.totalLembar > 0 && (
@@ -1225,6 +1248,7 @@ export function CeilingCalculator() {
           )}
         </div>
 
+        </WorkItemsPanel>
         <button
           type="button"
           onClick={handleSendToBoQ}

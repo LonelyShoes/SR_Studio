@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
+import { PriceSourceNote } from './PriceSourceNote';
 
 /** Kepala halaman semua kalkulator: judul, penjelasan singkat, dan jalan kembali ke RAB. `children` = pilihan mode. */
 export function CalcHeader({ icon: Icon, title, description, children }) {
@@ -22,6 +23,7 @@ export function CalcHeader({ icon: Icon, title, description, children }) {
         </button>
       </div>
       <p className="mt-1.5 max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-300 sm:pl-9">{description}</p>
+      <PriceSourceNote />
       {children && <div className="mt-4 sm:pl-9">{children}</div>}
     </div>
   );

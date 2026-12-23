@@ -244,6 +244,8 @@ function normalizeQueueItem(raw, index) {
   };
   if (isOrder(raw.order)) entry.order = raw.order;
   if (typeof raw.trace === 'string' && raw.trace) entry.trace = raw.trace;
+  const analysis = normalizeAnalysis(raw.ahsp);
+  if (analysis) entry.ahsp = analysis;
   if (isRecord(raw.extra)) entry.extra = raw.extra;
   return entry;
 }

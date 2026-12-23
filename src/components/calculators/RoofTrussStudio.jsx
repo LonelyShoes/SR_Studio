@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
 import { useBoQ } from '../../context/BoQContext';
 import { formatNumber, parseNum } from '../../utils/formatters';
 import { NOK_TYPES, LISPLANG_TYPES, TALANG_TYPES, roofTrussBoqItems, roofTrussGeometry, roofTrussTakeoff } from '../../utils/calc/roofTruss';
@@ -23,6 +25,7 @@ export function RoofTrussStudio() {
     showToast, 
     clusterUnits, 
   } = useBoQ();
+  const harga = useProjectCatalog();
 
   // ==================== PARAMETER GEOMETRI KUDA-KUDA ====================
   const [span, setSpan] = usePersistentState('sr_calc_rts_span', '8.0');                 // Bentang bersih L (meter)
@@ -41,7 +44,7 @@ export function RoofTrussStudio() {
   const [nokMode, setNokMode] = usePersistentState('sr_calc_rts_nok_mode', 'auto');         // 'auto' | 'manual'
   const [nokType, setNokType] = usePersistentState('sr_calc_rts_nok_type', 'metal_pasir'); // key of NOK_TYPES
   const [nokManual, setNokManual] = usePersistentState('sr_calc_rts_nok_manual', '13.2');   // meter lari manual
-  const [hargaNok, setHargaNok] = usePersistentState('sr_calc_rts_h_nok', '25700');         // Rp / m' atau keping
+  const [hargaNok, setHargaNok] = useCalcPrice('sr_calc_rts_h_nok', harga.catalog, coveringType === 'metal_pasir' ? ['M.231', 'buah'] : null, '25700');         // Rp / m' atau keping
 
   // ==================== 2. LISPLANG GRC / KAYU ====================
   const [lisplangActive, setLisplangActive] = usePersistentState('sr_calc_rts_lisplang_active', true);
@@ -52,23 +55,23 @@ export function RoofTrussStudio() {
   const [lisplangSisiBelakang, setLisplangSisiBelakang] = usePersistentState('sr_calc_rts_lisplang_belakang', true);
   const [lisplangSisiKiri, setLisplangSisiKiri] = usePersistentState('sr_calc_rts_lisplang_kiri', true);
   const [lisplangSisiKanan, setLisplangSisiKanan] = usePersistentState('sr_calc_rts_lisplang_kanan', true);
-  const [hargaLisplang, setHargaLisplang] = usePersistentState('sr_calc_rts_h_lisplang', '65000'); // Rp / lembar atau batang
+  const [hargaLisplang, setHargaLisplang] = useCalcPrice('sr_calc_rts_h_lisplang', harga.catalog, null, '65000'); // Rp / lembar atau batang
 
   // ==================== 3. TALANG AIR HUJAN / SENG JURAI ====================
   const [talangActive, setTalangActive] = usePersistentState('sr_calc_rts_talang_active', true);
   const [talangType, setTalangType] = usePersistentState('sr_calc_rts_talang_type', 'pvc_kotak');
   const [talangLoc, setTalangLoc] = usePersistentState('sr_calc_rts_talang_loc', 'both_eaves'); // 'both_eaves' | 'front_only' | 'back_only' | 'manual'
   const [talangManual, setTalangManual] = usePersistentState('sr_calc_rts_talang_manual', '24.0');
-  const [hargaTalang, setHargaTalang] = usePersistentState('sr_calc_rts_h_talang', '85000'); // Rp / batang
+  const [hargaTalang, setHargaTalang] = useCalcPrice('sr_calc_rts_h_talang', harga.catalog, null, '85000'); // Rp / batang
 
   // ==================== 4. SEKRUP / BAUT ROOFING ====================
   const [sekrupUnit, setSekrupUnit] = usePersistentState('sr_calc_rts_sekrup_unit', 'buah'); // 'buah' | 'dus'
-  const [hargaSekrup, setHargaSekrup] = usePersistentState('sr_calc_rts_h_sekrup', '450');    // Rp / pcs
+  const [hargaSekrup, setHargaSekrup] = useCalcPrice('sr_calc_rts_h_sekrup', harga.catalog, null, '450');    // Rp / pcs
 
   // Harga Material Rangka & Penutup (Rp)
-  const [hargaC75, setHargaC75] = usePersistentState('sr_calc_rts_h_c75', '99700');     // Rp / Batang (6m)
-  const [hargaReng, setHargaReng] = usePersistentState('sr_calc_rts_h_reng', '45000');    // Rp / Batang (6m)
-  const [hargaPenutup, setHargaPenutup] = usePersistentState('sr_calc_rts_h_penutup', '35000'); // Rp / m2
+  const [hargaC75, setHargaC75] = useCalcPrice('sr_calc_rts_h_c75', harga.catalog, ['M.436', 'btg'], '99700');     // Rp / Batang (6m)
+  const [hargaReng, setHargaReng] = useCalcPrice('sr_calc_rts_h_reng', harga.catalog, ['M.440', 'm', 6], '45000');    // Rp / Batang (6m)
+  const [hargaPenutup, setHargaPenutup] = useCalcPrice('sr_calc_rts_h_penutup', harga.catalog, coveringType === 'metal_pasir' ? ['M.161', 'm2'] : null, '35000'); // Rp / m2
 
   // Checkbox dispatch ke BoQ
   const [sendC75, setSendC75] = usePersistentState('sr_calc_rts_send_c75', true);

@@ -16,6 +16,11 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { useWorkItems } from '../../hooks/useWorkItems';
+import { WorkItemsPanel } from './WorkItemsPanel';
+import { clusterNote, concreteWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 
 export function ConcreteCalculator() {
@@ -27,6 +32,7 @@ export function ConcreteCalculator() {
     clusterTypology,
     clusterRowUnits
   } = useBoQ();
+  const harga = useProjectCatalog();
 
   const [currentMutu, setCurrentMutu] = usePersistentState('sr_calc_cc_mutu', 'K250');
   // 'sloof' | 'kolom' | 'balok' | 'pelat' | 'tangga' | 'volume'
@@ -81,12 +87,12 @@ export function ConcreteCalculator() {
   const [agregatDispatchUnit, setAgregatDispatchUnit] = usePersistentState('sr_calc_cc_agregat_unit', 'm3'); // 'm3' | 'rit'
 
   // Optional custom unit prices (Rp)
-  const [hargaSemen, setHargaSemen] = usePersistentState('sr_calc_cc_harga_semen', '');
-  const [hargaPasir, setHargaPasir] = usePersistentState('sr_calc_cc_harga_pasir', '');
-  const [hargaKerikil, setHargaKerikil] = usePersistentState('sr_calc_cc_harga_kerikil', '');
-  const [hargaBondek, setHargaBondek] = usePersistentState('sr_calc_cc_harga_bondek', '125000'); // Rp / m2
-  const [hargaWiremesh, setHargaWiremesh] = usePersistentState('sr_calc_cc_harga_wiremesh', '550000'); // Rp / lembar M8
-  const [hargaBekisting, setHargaBekisting] = usePersistentState('sr_calc_cc_harga_bekisting', '165000'); // Rp / m2
+  const [hargaSemen, setHargaSemen] = useCalcPrice('sr_calc_cc_harga_semen', harga.catalog, ['M.52', 'sak']);
+  const [hargaPasir, setHargaPasir] = useCalcPrice('sr_calc_cc_harga_pasir', harga.catalog, ['M.42', 'm3', agregatDispatchUnit === 'rit' ? 6 : 1]);
+  const [hargaKerikil, setHargaKerikil] = useCalcPrice('sr_calc_cc_harga_kerikil', harga.catalog, ['M.35', 'm3', agregatDispatchUnit === 'rit' ? 6 : 1]);
+  const [hargaBondek, setHargaBondek] = useCalcPrice('sr_calc_cc_harga_bondek', harga.catalog, null, '125000'); // Rp / m2
+  const [hargaWiremesh, setHargaWiremesh] = useCalcPrice('sr_calc_cc_harga_wiremesh', harga.catalog, null, '550000'); // Rp / lembar M8
+  const [hargaBekisting, setHargaBekisting] = useCalcPrice('sr_calc_cc_harga_bekisting', harga.catalog, null, '165000'); // Rp / m2
 
   // Add Element
   const handleAddElement = (e) => {
@@ -146,7 +152,19 @@ export function ConcreteCalculator() {
 
   // Dispatch to BoQ
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildItems = () => (totalVolume <= 0 ? [] : concreteBoqItems({ currentMutu, sendSemen, sendPasir, sendKerikil, sendBondek, sendWiremesh, sendBekisting, agregatDispatchUnit, hargaSemen, hargaPasir, hargaKerikil, hargaBondek, hargaWiremesh, hargaBekisting, effectiveMultiplier, totalBondek, totalWiremesh, totalBekisting, semenZak, pasirM3, kerikilM3, clusterTypology }));
+  const buildBahan = (pilih = {}) => (totalVolume <= 0 ? [] : concreteBoqItems({ currentMutu, sendSemen, sendPasir, sendKerikil, sendBondek, sendWiremesh, sendBekisting, agregatDispatchUnit, hargaSemen, hargaPasir, hargaKerikil, hargaBondek, hargaWiremesh, hargaBekisting, effectiveMultiplier, totalBondek, totalWiremesh, totalBekisting, semenZak, pasirM3, kerikilM3, clusterTypology, ...pilih }));
+  const kerja = useWorkItems({
+    specs: concreteWork({
+      elements,
+      mutu: currentMutu,
+      totalsFor: (part) => concreteTotals({ currentMutu, elements: part, clusterApplyMode, clusterUnits, clusterTypology, clusterRowUnits }),
+      note: clusterNote(effectiveMultiplier),
+    }),
+    extras: buildBahan({ sendSemen: false, sendPasir: false, sendKerikil: false, sendBekisting: false, sendBondek: true, sendWiremesh: true }),
+    bahan: buildBahan(),
+    price: harga,
+  });
+  const buildItems = () => kerja.items;
 
   const handleSendToBoQ = () => {
     if (totalVolume <= 0) {
@@ -874,7 +892,7 @@ export function ConcreteCalculator() {
           </h2>
         </div>
         <p className="text-xs text-paper-600 mb-4 ml-8.5">
-          Tentukan estimasi harga satuan sebelum mengirim ke BoQ. Jika dikosongkan, BoQ akan menggunakan harga master.
+          Harga bahan mengikuti daftar harga proyek dan dipakai saat dikirim sebagai bahan. Ketik angka lain bila perlu; kosongkan untuk kembali ke daftar.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs font-mono">
@@ -967,6 +985,8 @@ export function ConcreteCalculator() {
             </span>
           )}
         </p>
+        <WorkItemsPanel kerja={kerja}>
+
 
         <div className="space-y-2.5 mb-5 bg-white p-4 rounded-2xl border border-blueprint-200">
           <label className="flex items-center gap-3 cursor-pointer text-xs font-semibold text-paper-800">
@@ -1057,6 +1077,7 @@ export function ConcreteCalculator() {
           </div>
         </div>
 
+        </WorkItemsPanel>
         <button
           type="button"
           onClick={handleSendToBoQ}

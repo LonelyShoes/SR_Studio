@@ -64,6 +64,7 @@ try {
 
   /* ------------------------------------------------------------ kirim pertama */
   await openTab('beton');
+  await page.getByRole('group', { name: 'Kirim ke RAB sebagai' }).getByRole('button', { name: 'Bahan' }).click();
   await page.getByRole('button', { name: /Sloof Dasar/ }).click();
   await addSloof(10);
   await page.getByRole('button', { name: /Kirim.*BoQ/ }).last().click();

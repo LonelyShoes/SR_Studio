@@ -9,6 +9,7 @@
 
 import { analysisResources } from './ahsp.js';
 import { ceilQty, floorQty } from './calc/rounding.js';
+import { formatNumber } from './formatters.js';
 
 // Berat jenis besi beton per meter lari: (d^2 / 162) kg/m
 export const REBAR_WEIGHT_PER_METER = {
@@ -461,6 +462,20 @@ function resolveDynamicPrice(matName, unit, defaultPrice, activePriceMap) {
  * Satuan baku untuk penggabungan BOM: "m3"/"M3"/"m^3" → "m³", "m2" → "m²" (spasi dibuang), sehingga material
  * yang sama dari jalur berbeda (SNI, AHSP, belanja langsung) tidak muncul dua kali.
  */
+/** Pos pekerjaan asal bahan/HOK: "Dinding: Plesteran (200 m²)". */
+export function positionLabel(categoryName, uraian, volume, satuan) {
+  const division = String(categoryName || '').replace(/^\s*[IVXLC]+\.\s*/, '').replace(/^pekerjaan\s+/i, '').trim();
+  const amount = formatNumber(volume, 3).replace(/(,\d*?)0+$/, '$1').replace(/,$/, '');
+  return `${division ? `${division}: ` : ''}${uraian} (${amount} ${canonicalUnit(satuan)})`;
+}
+
+/** Keterangan Pos untuk BOM & HOK: catatan kemasan + SEMUA pos asalnya, tanpa pengulangan. */
+export function positionNote({ note, sources } = {}) {
+  const positions = [...new Set(sources || [])].join('; ');
+  if (!positions) return note || '';
+  return note ? `${note} (Pos: ${positions})` : positions;
+}
+
 export function canonicalUnit(unit) {
   const raw = String(unit ?? '').trim();
   const compact = raw.replace(/\s+/g, '').toLowerCase();
@@ -688,6 +703,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
 
       const uraianTrimmed = uraianStr.trim();
       const satTrimmed = (typeof item.satuan === 'string' ? item.satuan : (item.satuan?.satuan || String(item.satuan || ''))).trim();
+      const position = positionLabel(cat.name, uraianTrimmed, vol, satTrimmed);
       const uraianLower = uraianTrimmed.toLowerCase();
       const satLower = satTrimmed.toLowerCase();
 
@@ -696,7 +712,6 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
       // =========================================================================
       const resources = item.ahsp ? analysisResources(item.ahsp, vol) : [];
       if (resources.length > 0) {
-        const source = `${uraianTrimmed} (${vol} ${satTrimmed}, AHSP)`;
         for (const res of resources) {
           const target = res.kind === 'upah' ? laborAggregated : aggregated;
           const unit = res.kind === 'upah' ? 'OH' : canonicalUnit(res.satuan) || 'unit';
@@ -714,7 +729,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
           const cur = target.get(key);
           cur.quantity += res.quantity;
           cur.estimatedCost += res.cost;
-          cur.sources.push(source);
+          cur.sources.push(position);
         }
         return; // Selesai untuk pekerjaan beranalisa
       }
@@ -739,7 +754,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
         const cur = laborAggregated.get(key);
         cur.quantity += vol;
         cur.estimatedCost += laborCost;
-        cur.sources.push(`${uraianTrimmed} (${vol} ${satTrimmed})`);
+        cur.sources.push(position);
         return; // Selesai untuk tenaga kerja
       }
 
@@ -782,7 +797,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
           const cur = aggregated.get(key);
           cur.quantity += qty;
           cur.estimatedCost += cost;
-          cur.sources.push(`${uraianTrimmed} (${vol} ${satTrimmed})`);
+          cur.sources.push(position);
         });
 
         // B. Dekomposisi alokasi upah tenaga kerja SNI
@@ -805,7 +820,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
           const cur = laborAggregated.get(key);
           cur.quantity += hok;
           cur.estimatedCost += cost;
-          cur.sources.push(`${uraianTrimmed} (${vol} ${satTrimmed})`);
+          cur.sources.push(position);
         });
 
         return; // Selesai untuk pekerjaan komposit
@@ -833,7 +848,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
         const cur = aggregated.get(key);
         cur.quantity += direct.quantity;
         cur.estimatedCost += direct.estimatedCost;
-        cur.sources.push(`${uraianTrimmed} (${vol} ${satTrimmed})`);
+        cur.sources.push(position);
       }
     });
   });

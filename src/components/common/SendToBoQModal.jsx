@@ -50,7 +50,7 @@ export function SendToBoQModal() {
             <div>
               <h3 className="font-heading text-lg font-bold tracking-wide">Data Terkirim ke BoQ</h3>
               <p className="text-xs text-blueprint-200">
-                {items.length} usulan volume material berhasil dimasukkan ke antrian BoQ.
+                {items.length} usulan volume berhasil dimasukkan ke antrian BoQ.
               </p>
             </div>
           </div>
@@ -65,7 +65,7 @@ export function SendToBoQModal() {
         {/* Content list */}
         <div className="p-5 max-h-60 overflow-y-auto custom-scrollbar border-b border-paper-300 bg-paper-100/50">
           <p className="text-xs font-mono font-semibold uppercase text-paper-700 mb-2.5 flex items-center justify-between">
-            <span>Daftar Material yang Dikirim:</span>
+            <span>Daftar yang Dikirim:</span>
             <span className="text-xs text-paper-500 font-sans normal-case font-normal">({items.length} item)</span>
           </p>
           <div className="space-y-2">
@@ -73,7 +73,7 @@ export function SendToBoQModal() {
               <div key={idx} className="flex items-center justify-between p-2.5 bg-white rounded-lg border border-paper-300 text-xs shadow-sm hover:border-blueprint-300 transition-colors">
                 <div>
                   <p className="font-semibold text-paper-900">{item.label}</p>
-                  <p className="text-xs text-paper-600 font-sans">{item.source}</p>
+                  <p className="text-xs text-paper-600 font-sans">{item.source}{item.ahsp ? ' · item pekerjaan (AHSP)' : ''}</p>
                 </div>
                 <div className="text-right shrink-0">
                   <span className="font-mono font-bold text-blueprint-700 bg-blueprint-50 px-2 py-0.5 rounded border border-blueprint-200">

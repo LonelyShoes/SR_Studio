@@ -22,6 +22,11 @@ import {
 } from '../../utils/foundationCalc';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { useWorkItems } from '../../hooks/useWorkItems';
+import { WorkItemsPanel } from './WorkItemsPanel';
+import { borepileWork, clusterNote, footplatWork, stoneFoundationWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 
 export function FoundationCalculator() {
@@ -33,6 +38,7 @@ export function FoundationCalculator() {
     clusterTypology, 
     clusterRowUnits 
   } = useBoQ();
+  const harga = useProjectCatalog();
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_fd_cluster_mode', 'multiplied');
 
   const [activeSub, setActiveSub] = usePersistentState('sr_calc_fd_active_sub', 'batukali'); // 'batukali' | 'footplat' | 'borepile'
@@ -64,16 +70,16 @@ export function FoundationCalculator() {
   const [bkSendUrugKembali] = usePersistentState('sr_calc_fd_bk_send_urug_kembali', false);
 
   // Batu Kali optional prices
-  const [bkHargaBatu, setBkHargaBatu] = usePersistentState('sr_calc_fd_bk_harga_batu', '');
-  const [bkHargaSemen, setBkHargaSemen] = usePersistentState('sr_calc_fd_bk_harga_semen', '');
-  const [bkHargaPasir, setBkHargaPasir] = usePersistentState('sr_calc_fd_bk_harga_pasir', '');
-  const [bkHargaGalian, setBkHargaGalian] = usePersistentState('sr_calc_fd_bk_harga_galian', '85000');
-  const [bkHargaUrug, setBkHargaUrug] = usePersistentState('sr_calc_fd_bk_harga_urug', '285000');
-  const [bkHargaAan, setBkHargaAan] = usePersistentState('sr_calc_fd_bk_harga_aan', '395000');
-  const [bkHargaUrugKembali, setBkHargaUrugKembali] = usePersistentState('sr_calc_fd_bk_harga_urug_kembali', '35000');
+  const [bkBahanUnit, setBkBahanUnit] = usePersistentState('sr_calc_fd_bk_bahan_unit', 'm3'); // 'm3' | 'rit'
+  const [bkHargaBatu, setBkHargaBatu] = useCalcPrice('sr_calc_fd_bk_harga_batu', harga.catalog, ['M.31', 'm3', bkBahanUnit === 'rit' ? 5 : 1]);
+  const [bkHargaSemen, setBkHargaSemen] = useCalcPrice('sr_calc_fd_bk_harga_semen', harga.catalog, ['M.52', 'sak']);
+  const [bkHargaPasir, setBkHargaPasir] = useCalcPrice('sr_calc_fd_bk_harga_pasir', harga.catalog, ['M.47', 'm3', bkBahanUnit === 'rit' ? 6 : 1]);
+  const [bkHargaGalian, setBkHargaGalian] = useCalcPrice('sr_calc_fd_bk_harga_galian', harga.catalog, null, '85000');
+  const [bkHargaUrug, setBkHargaUrug] = useCalcPrice('sr_calc_fd_bk_harga_urug', harga.catalog, ['M.45', 'm3'], '285000');
+  const [bkHargaAan, setBkHargaAan] = useCalcPrice('sr_calc_fd_bk_harga_aan', harga.catalog, null, '395000');
+  const [bkHargaUrugKembali, setBkHargaUrugKembali] = useCalcPrice('sr_calc_fd_bk_harga_urug_kembali', harga.catalog, null, '35000');
 
   // Opsi Satuan Pasaran Toko
-  const [bkBahanUnit, setBkBahanUnit] = usePersistentState('sr_calc_fd_bk_bahan_unit', 'm3'); // 'm3' | 'rit'
   const [fpBesiDispatchUnit, setFpBesiDispatchUnit] = usePersistentState('sr_calc_fd_fp_besi_unit', 'batang'); // 'batang' | 'kg'
 
   /* ==================== FOOTPLAT STATE ==================== */
@@ -117,14 +123,14 @@ export function FoundationCalculator() {
   const [fpSendUrug] = usePersistentState('sr_calc_fd_fp_send_urug', false);
 
   // Footplat optional prices
-  const [fpHargaBeton, setFpHargaBeton] = usePersistentState('sr_calc_fd_fp_harga_beton', '');
-  const [fpHargaBesi, setFpHargaBesi] = usePersistentState('sr_calc_fd_fp_harga_besi', '');
-  const [fpHargaSemen, setFpHargaSemen] = usePersistentState('sr_calc_fd_fp_harga_semen', '');
-  const [fpHargaPasir, setFpHargaPasir] = usePersistentState('sr_calc_fd_fp_harga_pasir', '');
-  const [fpHargaKerikil, setFpHargaKerikil] = usePersistentState('sr_calc_fd_fp_harga_kerikil', '285000');
-  const [fpHargaGalian, setFpHargaGalian] = usePersistentState('sr_calc_fd_fp_harga_galian', '85000');
-  const [fpHargaLK, setFpHargaLK] = usePersistentState('sr_calc_fd_fp_harga_lk', '750000');
-  const [fpHargaUrug, setFpHargaUrug] = usePersistentState('sr_calc_fd_fp_harga_urug', '285000');
+  const [fpHargaBeton, setFpHargaBeton] = useCalcPrice('sr_calc_fd_fp_harga_beton', harga.catalog, null);
+  const [fpHargaBesi, setFpHargaBesi] = useCalcPrice('sr_calc_fd_fp_harga_besi', harga.catalog, [parseNum(fpDiaX) >= 12 ? 'M.445' : 'M.444', 'kg', fpBesiDispatchUnit === 'batang' ? 10.66 : 1]);
+  const [fpHargaSemen, setFpHargaSemen] = useCalcPrice('sr_calc_fd_fp_harga_semen', harga.catalog, ['M.52', 'sak']);
+  const [fpHargaPasir, setFpHargaPasir] = useCalcPrice('sr_calc_fd_fp_harga_pasir', harga.catalog, ['M.42', 'm3']);
+  const [fpHargaKerikil, setFpHargaKerikil] = useCalcPrice('sr_calc_fd_fp_harga_kerikil', harga.catalog, ['M.35', 'm3'], '285000');
+  const [fpHargaGalian, setFpHargaGalian] = useCalcPrice('sr_calc_fd_fp_harga_galian', harga.catalog, null, '85000');
+  const [fpHargaLK, setFpHargaLK] = useCalcPrice('sr_calc_fd_fp_harga_lk', harga.catalog, null, '750000');
+  const [fpHargaUrug, setFpHargaUrug] = useCalcPrice('sr_calc_fd_fp_harga_urug', harga.catalog, ['M.45', 'm3'], '285000');
 
   /* ==================== BOREPILE STATE ==================== */
   const [bpList, setBpList] = usePersistentState('sr_calc_fd_bp_list', []);
@@ -148,12 +154,12 @@ export function FoundationCalculator() {
   const [bpSendSpoil, setBpSendSpoil] = useState(false);
 
   // Borepile optional prices
-  const [bpHargaBeton, setBpHargaBeton] = useState('');
-  const [bpHargaBesi, setBpHargaBesi] = useState('');
-  const [bpHargaSemen, setBpHargaSemen] = useState('');
-  const [bpHargaPasir, setBpHargaPasir] = useState('');
-  const [bpHargaKerikil, setBpHargaKerikil] = useState('285000');
-  const [bpHargaSpoil, setBpHargaSpoil] = useState('65000');
+  const [bpHargaBeton, setBpHargaBeton] = useCalcPrice('sr_calc_fd_bp_harga_beton', harga.catalog, null);
+  const [bpHargaBesi, setBpHargaBesi] = useCalcPrice('sr_calc_fd_bp_harga_besi', harga.catalog, ['M.445', 'kg']);
+  const [bpHargaSemen, setBpHargaSemen] = useCalcPrice('sr_calc_fd_bp_harga_semen', harga.catalog, ['M.52', 'sak']);
+  const [bpHargaPasir, setBpHargaPasir] = useCalcPrice('sr_calc_fd_bp_harga_pasir', harga.catalog, ['M.42', 'm3']);
+  const [bpHargaKerikil, setBpHargaKerikil] = useCalcPrice('sr_calc_fd_bp_harga_kerikil', harga.catalog, ['M.35', 'm3'], '285000');
+  const [bpHargaSpoil, setBpHargaSpoil] = useCalcPrice('sr_calc_fd_bp_harga_spoil', harga.catalog, null, '65000');
 
   /* ==================== BATU KALI CALCULATION ==================== */
   const effectiveMultiplier = calcEffectiveMultiplier(clusterApplyMode, clusterUnits);
@@ -173,7 +179,7 @@ export function FoundationCalculator() {
   }), [bkPanjangEffective, bkLebarAtas, bkLebarBawah, bkTinggi, bkRasio, bkTGalian, bkGalianDalam, bkGalianLebar, bkTUrug, bkUrugTebal, bkTAan, bkAanTebal]);
 
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildBatuKaliItems = () => {
+  const bahanBatuKali = (semua = false) => {
     if (!bkCalc.has || bkCalc.batuM3 <= 0) return [];
     const clusterSuffix = effectiveMultiplier > 1
       ? (clusterTypology === 'shared'
@@ -182,7 +188,7 @@ export function FoundationCalculator() {
       : '';
 
     const items = [];
-    if (bkSendBatu && bkCalc.batuM3 > 0) {
+    if ((semua || bkSendBatu) && bkCalc.batuM3 > 0) {
       if (bkBahanUnit === 'rit') {
         const ritBatu = +(bkCalc.batuM3 / 5).toFixed(1);
         items.push({
@@ -204,10 +210,10 @@ export function FoundationCalculator() {
         });
       }
     }
-    if (bkSendSemen && bkCalc.semenZak > 0) {
+    if ((semua || bkSendSemen) && bkCalc.semenZak > 0) {
       items.push({ category: 'tanah_pondasi', label: `Semen Portland (Pasangan Batu Kali)${clusterSuffix}`, satuan: 'Sak', jumlah: bkCalc.semenZak, harga: parseNum(bkHargaSemen) || 65000, source: 'Kalkulator Pondasi (Batu Kali)' });
     }
-    if (bkSendPasir && bkCalc.pasirM3 > 0) {
+    if ((semua || bkSendPasir) && bkCalc.pasirM3 > 0) {
       if (bkBahanUnit === 'rit') {
         const ritPasir = +(bkCalc.pasirM3 / 6).toFixed(1);
         items.push({
@@ -229,20 +235,29 @@ export function FoundationCalculator() {
         });
       }
     }
-    if (bkSendGalian && bkCalc.volGalian !== undefined && bkCalc.volGalian > 0) {
+    if ((semua || bkSendGalian) && bkCalc.volGalian !== undefined && bkCalc.volGalian > 0) {
       items.push({ category: 'tanah_pondasi', label: `Galian Tanah Pondasi${clusterSuffix}`, satuan: 'm³', jumlah: +bkCalc.volGalian.toFixed(3), harga: parseNum(bkHargaGalian) || 85000, source: 'Kalkulator Pondasi (Batu Kali)' });
     }
-    if (bkSendUrug && bkCalc.volUrug !== undefined && bkCalc.volUrug > 0) {
+    if ((semua || bkSendUrug) && bkCalc.volUrug !== undefined && bkCalc.volUrug > 0) {
       items.push({ category: 'tanah_pondasi', label: `Urugan Pasir Bawah Pondasi${clusterSuffix}`, satuan: 'm³', jumlah: +bkCalc.volUrug.toFixed(3), harga: parseNum(bkHargaUrug) || 285000, source: 'Kalkulator Pondasi (Batu Kali)' });
     }
-    if (bkSendAan && bkCalc.volAan !== undefined && bkCalc.volAan > 0) {
+    if ((semua || bkSendAan) && bkCalc.volAan !== undefined && bkCalc.volAan > 0) {
       items.push({ category: 'tanah_pondasi', label: `Aanstamping / Batu Kosong${clusterSuffix}`, satuan: 'm³', jumlah: +bkCalc.volAan.toFixed(3), harga: parseNum(bkHargaAan) || 395000, source: 'Kalkulator Pondasi (Batu Kali)' });
     }
-    if (bkSendUrugKembali && bkCalc.volUrugKembali !== undefined && bkCalc.volUrugKembali > 0) {
+    if ((semua || bkSendUrugKembali) && bkCalc.volUrugKembali !== undefined && bkCalc.volUrugKembali > 0) {
       items.push({ category: 'tanah_pondasi', label: `Urugan Tanah Kembali${clusterSuffix}`, satuan: 'm³', jumlah: +bkCalc.volUrugKembali.toFixed(3), harga: parseNum(bkHargaUrugKembali) || 35000, source: 'Kalkulator Pondasi (Batu Kali)' });
     }
     return items;
   };
+
+  // Campuran 1:3 dan 1:6 tidak punya tabel AHSP: pasangan batunya dikirim sebagai bahan.
+  const kerjaBatuKali = useWorkItems({
+    specs: stoneFoundationWork({ calc: bkCalc, rasio: bkRasio, galianDalam: bkGalianDalam, note: clusterNote(effectiveMultiplier) }),
+    extras: ['4', '5'].includes(String(bkRasio)) ? [] : bahanBatuKali(true).filter((item) => /^(Batu Belah|Semen|Pasir Pasang)/.test(item.label)),
+    bahan: bahanBatuKali(),
+    price: harga,
+  });
+  const buildBatuKaliItems = () => kerjaBatuKali.items;
 
   const handleSendBatuKali = () => {
     if (!bkCalc.has || bkCalc.batuM3 <= 0) {
@@ -291,7 +306,7 @@ export function FoundationCalculator() {
   }, [fpList, clusterTypology, clusterApplyMode, effectiveMultiplier, fpTotals.totalVol]);
 
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildFootplatItems = () => {
+  const bahanFootplat = (semua = false) => {
     if (!fpTotals.has || fpTotals.totalVol <= 0) return [];
     const pBeton = parseNum(fpHargaBeton);
     const pSemen = parseNum(fpHargaSemen);
@@ -304,19 +319,19 @@ export function FoundationCalculator() {
       : '';
 
     const items = [];
-    if (fpSendBeton && fpTotals.totalVol > 0) {
+    if ((semua || fpSendBeton) && fpTotals.totalVol > 0) {
       items.push({ category: 'tanah_pondasi', label: `Cor Beton Footplat${clusterSuffix}`, satuan: 'm³', jumlah: +fpTotals.totalVol.toFixed(3), harga: pBeton, source: 'Kalkulator Pondasi (Footplat)' });
     }
-    if (fpSendSemen && fpTotals.semenZak > 0) {
+    if ((semua || fpSendSemen) && fpTotals.semenZak > 0) {
       items.push({ category: 'tanah_pondasi', label: `Semen Portland (Footplat)${clusterSuffix}`, satuan: 'Sak', jumlah: fpTotals.semenZak, harga: pSemen, source: 'Kalkulator Pondasi (Footplat)' });
     }
-    if (fpSendPasir && fpTotals.pasirM3 > 0) {
+    if ((semua || fpSendPasir) && fpTotals.pasirM3 > 0) {
       items.push({ category: 'tanah_pondasi', label: `Pasir Beton (Footplat)${clusterSuffix}`, satuan: 'm³', jumlah: +fpTotals.pasirM3.toFixed(3), harga: pPasir, source: 'Kalkulator Pondasi (Footplat)' });
     }
-    if (fpSendKerikil && fpTotals.kerikilM3 > 0) {
+    if ((semua || fpSendKerikil) && fpTotals.kerikilM3 > 0) {
       items.push({ category: 'tanah_pondasi', label: `Kerikil / Split (Footplat)${clusterSuffix}`, satuan: 'm³', jumlah: +fpTotals.kerikilM3.toFixed(3), harga: parseNum(fpHargaKerikil) || 285000, source: 'Kalkulator Pondasi (Footplat)' });
     }
-    if (fpSendBesi && fpTotals.totalBesi > 0) {
+    if ((semua || fpSendBesi) && fpTotals.totalBesi > 0) {
       if (fpBesiDispatchUnit === 'batang') {
         const btgLonjor = ceilQty(fpTotals.totalBesi / 10.66);
         items.push({
@@ -338,17 +353,30 @@ export function FoundationCalculator() {
         });
       }
     }
-    if (fpSendGalian && fpTotals.volGalian !== undefined && fpTotals.volGalian > 0) {
+    if ((semua || fpSendGalian) && fpTotals.volGalian !== undefined && fpTotals.volGalian > 0) {
       items.push({ category: 'tanah_pondasi', label: `Galian Tanah Footplat${clusterSuffix}`, satuan: 'm³', jumlah: +fpTotals.volGalian.toFixed(3), harga: parseNum(fpHargaGalian) || 85000, source: 'Kalkulator Pondasi (Footplat)' });
     }
-    if (fpSendLK && fpTotals.volLK !== undefined && fpTotals.volLK > 0) {
+    if ((semua || fpSendLK) && fpTotals.volLK !== undefined && fpTotals.volLK > 0) {
       items.push({ category: 'tanah_pondasi', label: `Lantai Kerja Footplat${clusterSuffix}`, satuan: 'm³', jumlah: +fpTotals.volLK.toFixed(3), harga: parseNum(fpHargaLK) || 750000, source: 'Kalkulator Pondasi (Footplat)' });
     }
-    if (fpSendUrug && fpTotals.volUrug !== undefined && fpTotals.volUrug > 0) {
+    if ((semua || fpSendUrug) && fpTotals.volUrug !== undefined && fpTotals.volUrug > 0) {
       items.push({ category: 'tanah_pondasi', label: `Urugan Pasir Bawah Footplat${clusterSuffix}`, satuan: 'm³', jumlah: +fpTotals.volUrug.toFixed(3), harga: parseNum(fpHargaUrug) || 285000, source: 'Kalkulator Pondasi (Footplat)' });
     }
     return items;
   };
+
+  const kerjaFootplat = useWorkItems({
+    specs: footplatWork({
+      list: fpList,
+      totalsFor: (part) => calcFootplatTotals({ fpList: part, clusterApplyMode, clusterTypology, effectiveMultiplier, sharedRatio, tGalian: fpTGalian, galianDalam: fpGalianDalam, tLK: fpTLK, lkTebal: fpLKTebal, tUrug: fpTUrug, urugTebal: fpUrugTebal }),
+      ulir: parseNum(fpDiaX) >= 12,
+      galianDalam: fpGalianDalam,
+      note: clusterNote(effectiveMultiplier),
+    }),
+    bahan: bahanFootplat(),
+    price: harga,
+  });
+  const buildFootplatItems = () => kerjaFootplat.items;
 
   const handleSendFootplat = () => {
     if (!fpTotals.has || fpTotals.totalVol <= 0) {
@@ -386,7 +414,7 @@ export function FoundationCalculator() {
   const bpTotals = useMemo(() => calcBorepileTotals(bpList), [bpList]);
 
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildBorepileItems = () => {
+  const bahanBorepile = (semua = false) => {
     if (bpList.length === 0 || !bpTotals.has || bpTotals.totalVol <= 0) return [];
     const pBeton = parseNum(bpHargaBeton);
     const pBesi = parseNum(bpHargaBesi);
@@ -397,19 +425,19 @@ export function FoundationCalculator() {
     const clusterSuffix = mult > 1 ? ` [x${mult} Unit Cluster]` : '';
 
     const items = [];
-    if (bpSendBeton && bpTotals.totalVol > 0) {
+    if ((semua || bpSendBeton) && bpTotals.totalVol > 0) {
       items.push({ category: 'tanah_pondasi', label: `Cor Beton Borepile${clusterSuffix}`, satuan: 'm³', jumlah: +(bpTotals.totalVol * mult).toFixed(3), harga: pBeton, source: 'Kalkulator Pondasi (Borepile)' });
     }
-    if (bpSendSemen && bpTotals.semenZak > 0) {
+    if ((semua || bpSendSemen) && bpTotals.semenZak > 0) {
       items.push({ category: 'tanah_pondasi', label: `Semen Portland (Borepile)${clusterSuffix}`, satuan: 'Sak', jumlah: ceilQty(bpTotals.semenZak * mult), harga: pSemen, source: 'Kalkulator Pondasi (Borepile)' });
     }
-    if (bpSendPasir && bpTotals.pasirM3 > 0) {
+    if ((semua || bpSendPasir) && bpTotals.pasirM3 > 0) {
       items.push({ category: 'tanah_pondasi', label: `Pasir Beton (Borepile)${clusterSuffix}`, satuan: 'm³', jumlah: +(bpTotals.pasirM3 * mult).toFixed(3), harga: pPasir, source: 'Kalkulator Pondasi (Borepile)' });
     }
-    if (bpSendKerikil && bpTotals.kerikilM3 > 0) {
+    if ((semua || bpSendKerikil) && bpTotals.kerikilM3 > 0) {
       items.push({ category: 'tanah_pondasi', label: `Kerikil / Split (Borepile)${clusterSuffix}`, satuan: 'm³', jumlah: +(bpTotals.kerikilM3 * mult).toFixed(3), harga: parseNum(bpHargaKerikil) || 285000, source: 'Kalkulator Pondasi (Borepile)' });
     }
-    if (bpSendBesi && bpTotals.totalBesi > 0) {
+    if ((semua || bpSendBesi) && bpTotals.totalBesi > 0) {
       const diaU = parseInt(bpDiaUtama, 10) || 16;
       const wtM = (diaU * diaU) / 162;
       const wtLonjor = wtM * 12 || 18.9;
@@ -424,11 +452,19 @@ export function FoundationCalculator() {
         source: 'Kalkulator Pondasi (Standar Lonjor Toko 12m)'
       });
     }
-    if (bpSendSpoil && bpTotals.volSpoil > 0) {
+    if ((semua || bpSendSpoil) && bpTotals.volSpoil > 0) {
       items.push({ category: 'tanah_pondasi', label: `Buang Tanah Bor (Spoil)${clusterSuffix}`, satuan: 'm³', jumlah: +(bpTotals.volSpoil * mult).toFixed(3), harga: parseNum(bpHargaSpoil) || 65000, source: 'Kalkulator Pondasi (Borepile)' });
     }
     return items;
   };
+
+  const kerjaBorepile = useWorkItems({
+    specs: borepileWork({ list: bpList, multiplier: effectiveMultiplier, note: clusterNote(effectiveMultiplier) }),
+    extras: bahanBorepile(true).filter((item) => /^Buang Tanah/.test(item.label)),
+    bahan: bahanBorepile(),
+    price: harga,
+  });
+  const buildBorepileItems = () => kerjaBorepile.items;
 
   const handleSendBorepile = () => {
     if (bpList.length === 0 || !bpTotals.has || bpTotals.totalVol <= 0) {
@@ -923,6 +959,8 @@ export function FoundationCalculator() {
                 Kirim Batu Kali ke BoQ Tools
               </h2>
             </div>
+        <WorkItemsPanel kerja={kerjaBatuKali}>
+
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 bg-white p-3.5 rounded-xl border border-emerald-200">
               <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">
@@ -967,6 +1005,7 @@ export function FoundationCalculator() {
               </div>
             </div>
 
+        </WorkItemsPanel>
             <button
               type="button"
               onClick={handleSendBatuKali}
@@ -1427,6 +1466,8 @@ export function FoundationCalculator() {
                   Kirim Footplat ke BoQ Tools
                 </h2>
               </div>
+        <WorkItemsPanel kerja={kerjaFootplat}>
+
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 bg-white p-3.5 rounded-xl border border-emerald-200">
                 <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">
@@ -1471,6 +1512,7 @@ export function FoundationCalculator() {
                 </div>
               </div>
 
+        </WorkItemsPanel>
               <button
                 type="button"
                 onClick={handleSendFootplat}
@@ -1777,6 +1819,8 @@ export function FoundationCalculator() {
                   Kirim Borepile ke BoQ Tools
                 </h2>
               </div>
+        <WorkItemsPanel kerja={kerjaBorepile}>
+
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 bg-white p-3.5 rounded-xl border border-emerald-200">
                 <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">
@@ -1800,6 +1844,7 @@ export function FoundationCalculator() {
                 </label>
               </div>
 
+        </WorkItemsPanel>
               <button
                 type="button"
                 onClick={handleSendBorepile}

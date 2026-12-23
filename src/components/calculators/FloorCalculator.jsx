@@ -13,10 +13,16 @@ import {
 } from 'lucide-react';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { useWorkItems } from '../../hooks/useWorkItems';
+import { WorkItemsPanel } from './WorkItemsPanel';
+import { clusterNote, floorWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 
 export function FloorCalculator() {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
+  const harga = useProjectCatalog();
 
   const [luas, setLuas] = usePersistentState('sr_calc_fl_luas', '');
   const [currentCat, setCurrentCat] = usePersistentState('sr_calc_fl_cat', 'interior');
@@ -39,8 +45,8 @@ export function FloorCalculator() {
   const [inNosingWidth, setInNosingWidth] = usePersistentState('sr_calc_fl_nosing_width', '1.0');
   const [sendWaterproofing, setSendWaterproofing] = usePersistentState('sr_calc_fl_send_wp', true);
   const [sendNosing, setSendNosing] = usePersistentState('sr_calc_fl_send_nosing', true);
-  const [hargaWaterproofing, setHargaWaterproofing] = usePersistentState('sr_calc_fl_harga_wp', '285000'); // Rp/Set 25kg
-  const [hargaNosing, setHargaNosing] = usePersistentState('sr_calc_fl_harga_nosing', '45000'); // Rp/m'
+  const [hargaWaterproofing, setHargaWaterproofing] = useCalcPrice('sr_calc_fl_harga_wp', harga.catalog, null, '285000'); // Rp/Set 25kg
+  const [hargaNosing, setHargaNosing] = useCalcPrice('sr_calc_fl_harga_nosing', harga.catalog, null, '45000'); // Rp/m'
 
   // Plint Lantai (Skirting Tile) States
   const [hitungPlint, setHitungPlint] = usePersistentState('sr_calc_fl_hitung_plint', true);
@@ -54,7 +60,6 @@ export function FloorCalculator() {
   const [plintBukaanPintu, setPlintBukaanPintu] = usePersistentState('sr_calc_fl_plint_pintu', '0.9'); // meter bukaan pintu
   const [plintManualMeter, setPlintManualMeter] = usePersistentState('sr_calc_fl_plint_manual', '');
   const [sendPlint, setSendPlint] = usePersistentState('sr_calc_fl_send_plint', true);
-  const [hargaPlint, setHargaPlint] = usePersistentState('sr_calc_fl_harga_plint', '25000'); // Rp/m'
 
   const catData = TILE_DATA[currentCat];
   const sizeKeys = Object.keys(catData.sizes);
@@ -71,15 +76,25 @@ export function FloorCalculator() {
   const maxIcons = 48;
   const iconCount = Math.min(dus, maxIcons);
 
-  // Optional custom unit prices (Rp) - default 0
-  const [hargaKeramik, setHargaKeramik] = usePersistentState('sr_calc_fl_harga_keramik', '');
-  const [hargaSemen, setHargaSemen] = usePersistentState('sr_calc_fl_harga_semen', '');
-  const [hargaPasir, setHargaPasir] = usePersistentState('sr_calc_fl_harga_pasir', '');
-  const [hargaMortar, setHargaMortar] = usePersistentState('sr_calc_fl_harga_mortar', '');
-  const [hargaNat, setHargaNat] = usePersistentState('sr_calc_fl_harga_nat', '');
+  // Harga satuan (Rp): mengikuti daftar harga proyek sampai diketik sendiri.
+  const hargaUbin = { 'interior|30x30': 'M.217', 'interior|40x40': 'M.218', 'dinding|20x20': 'M.216' }[`${currentCat}|${activeSize}`];
+  const hargaPlintRes = { '30x30': ['M.253', 'buah', 1 / 0.3], '40x40': ['M.254', 'buah', 1 / 0.4], '60x60': ['M.255', 'buah', 1 / 0.6] }[activeSize] || null;
+  const [hargaPlint, setHargaPlint] = useCalcPrice('sr_calc_fl_harga_plint', harga.catalog, hargaPlintRes, '25000'); // Rp/m'
+  const [hargaKeramik, setHargaKeramik] = useCalcPrice('sr_calc_fl_harga_keramik', harga.catalog, hargaUbin ? [hargaUbin, 'buah', tile.pcsPerDus] : null);
+  const [hargaSemen, setHargaSemen] = useCalcPrice('sr_calc_fl_harga_semen', harga.catalog, ['M.52', 'sak']);
+  const [hargaPasir, setHargaPasir] = useCalcPrice('sr_calc_fl_harga_pasir', harga.catalog, ['M.47', 'm3']);
+  const [hargaMortar, setHargaMortar] = useCalcPrice('sr_calc_fl_harga_mortar', harga.catalog, null);
+  const [hargaNat, setHargaNat] = useCalcPrice('sr_calc_fl_harga_nat', harga.catalog, ['M.55', 'kg']);
 
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildItems = () => (luasVal <= 0 ? [] : floorBoqItems(quantities, { hargaKeramik, hargaSemen, hargaPasir, hargaMortar, hargaNat, hargaWaterproofing, hargaNosing, hargaPlint, catData, activeSize, tile, sendKeramikPcs, sendKeramikDus, sendSemen, sendPasir, sendMortar, sendNat, mortarUnit, natUnit, hitungPlint, sendPlint, sendWaterproofing, sendNosing }));
+  const buildBahan = (pilih = {}) => (luasVal <= 0 ? [] : floorBoqItems(quantities, { hargaKeramik, hargaSemen, hargaPasir, hargaMortar, hargaNat, hargaWaterproofing, hargaNosing, hargaPlint, catData, activeSize, tile, sendKeramikPcs, sendKeramikDus, sendSemen, sendPasir, sendMortar, sendNat, mortarUnit, natUnit, hitungPlint, sendPlint, sendWaterproofing, sendNosing, ...pilih }));
+  const kerja = useWorkItems({
+    specs: floorWork({ luas: luasVal, kategori: currentCat, ukuran: activeSize, note: clusterNote(quantities.effectiveMultiplier) }),
+    extras: buildBahan({ sendKeramikPcs: false, sendKeramikDus: false, sendSemen: false, sendPasir: false, sendMortar: false, sendNat: false, sendPlint: true, sendWaterproofing: true, sendNosing: true }),
+    bahan: buildBahan(),
+    price: harga,
+  });
+  const buildItems = () => kerja.items;
 
   const handleSendToBoQ = () => {
     if (luasVal <= 0) {
@@ -611,7 +626,7 @@ export function FloorCalculator() {
           </h2>
         </div>
         <p className="text-xs text-paper-600 mb-4 ml-8.5">
-          Isi harga satuan bahan untuk langsung menghitung estimasi anggaran dan diteruskan ke BoQ.
+          Harga bahan mengikuti daftar harga proyek dan dipakai saat dikirim sebagai bahan. Ketik angka lain bila perlu; kosongkan untuk kembali ke daftar.
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono">
@@ -728,6 +743,8 @@ export function FloorCalculator() {
         <p className="text-xs text-amber-800/80 mb-4 ml-8.5">
           Centang item yang ingin dikirimkan sebagai usulan volume ke dalam proyek BoQ Anda.
         </p>
+        <WorkItemsPanel kerja={kerja} noTableNote={luasVal > 0 && 'Ukuran keramik ini belum ada di tabel AHSP yang dimuat (tersedia: lantai 30×30 dan 40×40, dinding 20×20), jadi dikirim sebagai bahan.'}>
+
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 bg-white p-3.5 rounded-xl border border-amber-200">
           <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">
@@ -863,6 +880,7 @@ export function FloorCalculator() {
           )}
         </div>
 
+        </WorkItemsPanel>
         <button
           type="button"
           onClick={handleSendToBoQ}

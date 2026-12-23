@@ -97,6 +97,13 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.27.0 (kalkulator mengirim item pekerjaan) — urutan
+
+1. Deploy aplikasi (`vercel --prod` atau unggah `sr-studio-vercel-dist.zip`). Aturan database tidak berubah.
+2. Antrean kalkulator mendapat field opsional `ahsp`. Klien 4.4 ke atas menyimpannya apa adanya; proyek lama tidak dikonversi.
+
+**Rollback 4.27.0:** deploy ulang `af72867` (4.26.0).
+
 ## Rilis 4.26.0 (tampilan seragam) — urutan
 
 1. Deploy aplikasi (`vercel --prod` atau unggah `sr-studio-vercel-dist.zip`). Aturan database dan data tidak berubah.

@@ -21,6 +21,11 @@ import { buildRebarElement } from '../../utils/calc/rebar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { useWorkItems } from '../../hooks/useWorkItems';
+import { WorkItemsPanel } from './WorkItemsPanel';
+import { clusterNote, rebarWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 
 /**
@@ -133,6 +138,7 @@ export function RebarCalculator() {
     clusterTypology,
     clusterRowUnits
   } = useBoQ();
+  const harga = useProjectCatalog();
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_rb_cluster_mode', 'multiplied');
 
   // Elements list (each element has pokok, sengkang, and optional anchor)
@@ -165,9 +171,9 @@ export function RebarCalculator() {
   const [anchorFaktorLewatan, setAnchorFaktorLewatan] = usePersistentState('sr_calc_rb_anchor_lewatan', '40'); // x D
 
   // Optional Material Prices (Rp/kg)
-  const [hargaPolos, setHargaPolos] = usePersistentState('sr_calc_rb_harga_polos', '');
-  const [hargaUlir, setHargaUlir] = usePersistentState('sr_calc_rb_harga_ulir', '');
-  const [hargaBendrat, setHargaBendrat] = usePersistentState('sr_calc_rb_harga_bendrat', '');
+  const [hargaPolos, setHargaPolos] = useCalcPrice('sr_calc_rb_harga_polos', harga.catalog, ['M.444', 'kg']);
+  const [hargaUlir, setHargaUlir] = useCalcPrice('sr_calc_rb_harga_ulir', harga.catalog, ['M.445', 'kg']);
+  const [hargaBendrat, setHargaBendrat] = useCalcPrice('sr_calc_rb_harga_bendrat', harga.catalog, ['M.466', 'kg']);
   const [koefBendrat] = usePersistentState('sr_calc_rb_koef_bendrat', '0.015'); // 1.5% SNI 7394:2008
 
   // BoQ dispatch mode: 'kg' | 'lonjor'
@@ -303,9 +309,23 @@ export function RebarCalculator() {
     return result;
   }, [elements, effectiveMultiplier, clusterApplyMode, clusterTypology, sharedRatio, combineMainAndStirrupWaste]);
 
+  // Grand totals
+  const grandTotalWeight = useMemo(() => {
+    return groupSummaries.reduce((acc, g) => acc + g.totalBerat, 0);
+  }, [groupSummaries]);
+
+  const grandTotalLonjor = useMemo(() => {
+    return groupSummaries.reduce((acc, g) => acc + g.totalLonjor, 0);
+  }, [groupSummaries]);
+
+  const totalBendratKg = useMemo(() => {
+    const k = parseNum(koefBendrat) || 0.015;
+    return grandTotalWeight * k;
+  }, [grandTotalWeight, koefBendrat]);
+
   // Handle Send to BoQ
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildItems = () => {
+  const buildBahan = () => {
     if (groupSummaries.length === 0) return [];
     const pPolos = parseNum(hargaPolos);
     const pUlir = parseNum(hargaUlir);
@@ -378,6 +398,9 @@ export function RebarCalculator() {
     return itemsToSend;
   };
 
+  const kerja = useWorkItems({ specs: rebarWork({ groups: groupSummaries, note: clusterNote(effectiveMultiplier) }), bahan: buildBahan(), price: harga });
+  const buildItems = () => kerja.items;
+
   const handleSendToBoQ = () => {
     if (groupSummaries.length === 0) {
       showToast("Tambahkan elemen struktur tulangan terlebih dahulu sebelum mengirim ke BoQ.", "warning");
@@ -396,19 +419,6 @@ export function RebarCalculator() {
   };
 
   // Grand totals
-  const grandTotalWeight = useMemo(() => {
-    return groupSummaries.reduce((acc, g) => acc + g.totalBerat, 0);
-  }, [groupSummaries]);
-
-  const grandTotalLonjor = useMemo(() => {
-    return groupSummaries.reduce((acc, g) => acc + g.totalLonjor, 0);
-  }, [groupSummaries]);
-
-  const totalBendratKg = useMemo(() => {
-    const k = parseNum(koefBendrat) || 0.015;
-    return grandTotalWeight * k;
-  }, [grandTotalWeight, koefBendrat]);
-
   const totalBendratCost = useMemo(() => {
     const pBendrat = parseNum(hargaBendrat);
     return totalBendratKg * pBendrat;
@@ -1224,7 +1234,7 @@ export function RebarCalculator() {
           </h2>
         </div>
         <p className="text-xs text-paper-600 mb-4 ml-8.5">
-          Isi estimasi harga per kg untuk langsung menghitung anggaran dan memangkas waktu pengisian di BoQ.
+          Harga bahan mengikuti daftar harga proyek dan dipakai saat dikirim sebagai bahan. Ketik angka lain bila perlu; kosongkan untuk kembali ke daftar.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs font-mono">
@@ -1292,6 +1302,8 @@ export function RebarCalculator() {
         <p className="text-xs text-indigo-900/80 mb-4 ml-8.5">
           Pilih format pengiriman satuan (Kg atau Lonjor 12m) dan centang kelompok tulangan / kawat bendrat yang ingin dimasukkan ke dalam antrian BoQ.
         </p>
+        <WorkItemsPanel kerja={kerja}>
+
 
         {/* Dispatch unit toggle */}
         <div className="flex items-center gap-3 mb-4 bg-white p-3 rounded-xl border border-indigo-200 max-w-sm">
@@ -1391,6 +1403,7 @@ export function RebarCalculator() {
           )}
         </div>
 
+        </WorkItemsPanel>
         <button
           type="button"
           onClick={handleSendToBoQ}

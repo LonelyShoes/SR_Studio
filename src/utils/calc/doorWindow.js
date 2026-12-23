@@ -72,9 +72,9 @@ export function doorWindowTotals({ clusterApplyMode, openings, clusterUnits }) {
 }
 
 /** Perkiraan biaya bahan yang dicentang. */
-export function doorWindowCost({ hargaKusen, hargaKaca, hargaKunci, hargaEngselPintu, hargaEngselJendela, hargaDoorCloser, sendKusen, sendKaca, sendKunci, sendEngselPintu, sendEngselJendela, sendDoorCloser, totals }) {
+export function doorWindowCost({ hargaKusen, hargaKaca, hargaKunci, hargaEngselPintu, hargaEngselJendela, hargaDoorCloser, sendKusen, sendKaca, sendKunci, sendEngselPintu, sendEngselJendela, sendDoorCloser, kusenDispatchUnit, totals }) {
   let cost = 0;
-  if (sendKusen) cost += totals.totalKusenMeter * parseNum(hargaKusen);
+  if (sendKusen) cost += (kusenDispatchUnit === 'batang' ? ceilQty(totals.totalKusenMeter / 6) : totals.totalKusenMeter) * parseNum(hargaKusen);
   if (sendKaca) cost += totals.totalKacaM2 * parseNum(hargaKaca);
   if (sendKunci) cost += totals.totalKunci * parseNum(hargaKunci);
   if (sendEngselPintu) cost += totals.totalEngselPintu * parseNum(hargaEngselPintu);

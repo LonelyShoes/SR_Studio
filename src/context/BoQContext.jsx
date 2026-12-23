@@ -663,7 +663,7 @@ export function BoQProvider({ children }) {
 
   const queueCalculatedItems = (items, resetFormFn = null) => {
     if (!Array.isArray(items) || items.length === 0) {
-      showToast('Tidak ada item bahan yang dipilih untuk dikirim.', 'warning');
+      showToast('Tidak ada item yang dipilih untuk dikirim.', 'warning');
       return;
     }
     // Jejak: isian kalkulator saat ini dicatat sekali per kiriman (dirujuk antrean & item RAB).
@@ -673,7 +673,7 @@ export function BoQProvider({ children }) {
     const queueItems = actions.formatQueueItems(items, { trace });
     mutate((prev) => actions.enqueueItems(prev, queueItems, trace));
     setModalPendingData({ isOpen: true, items: queueItems, resetFn: resetFormFn });
-    showToast(`${queueItems.length} material masuk ke antrian BoQ.`, 'success');
+    showToast(`${queueItems.length} usulan masuk ke antrian BoQ.`, 'success');
   };
 
   const closePendingModal = () => setModalPendingData(null);
@@ -702,12 +702,12 @@ export function BoQProvider({ children }) {
 
   const applyPendingItem = (queueId, target = '__new__') => {
     mutate((prev) => actions.applyPendingItem(prev, queueId, target));
-    showToast('Material berhasil diterapkan ke BoQ.', 'success');
+    showToast('Usulan diterapkan ke BoQ.', 'success');
   };
 
   const applyAllPendingItems = (targetMap = {}) => {
     mutate((prev) => actions.applyAllPendingItems(prev, targetMap));
-    showToast('Semua usulan material diterapkan ke BoQ.', 'success');
+    showToast('Semua usulan diterapkan ke BoQ.', 'success');
   };
 
   const dismissPendingItem = (queueId) => {
@@ -717,7 +717,7 @@ export function BoQProvider({ children }) {
 
   const clearAllPendingItems = () => {
     mutate(actions.clearPendingItems);
-    showToast('Antrian material kalkulator dikosongkan.', 'info');
+    showToast('Antrian kalkulator dikosongkan.', 'info');
   };
 
   /* ---------------------------------------------------------------- Jadwal / Kurva S */

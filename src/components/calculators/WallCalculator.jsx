@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import { WALL_DEFAULTS } from '../../data/calculatorConstants';
-import { wallBoqItems, wallEffectiveArea, wallMaterials, wallSacks } from '../../utils/calc/wall';
+import { wallBoqItems, wallEffectiveArea, wallMaterials, wallRuasArea, wallSacks } from '../../utils/calc/wall';
 import { formatNumber, parseNum } from '../../utils/formatters';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
@@ -14,8 +14,14 @@ import {
   Paintbrush,
 } from 'lucide-react';
 import { ceilQty } from '../../utils/calc/rounding';
+import { clusterNote, wallWork } from '../../utils/calc/workItems';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { useWorkItems } from '../../hooks/useWorkItems';
+import { WorkItemsPanel } from './WorkItemsPanel';
 import { CalcHeader } from './CalcHeader';
+import { WallRuasInput } from './WallRuasInput';
 
 export function WallCalculator() {
   const {
@@ -26,6 +32,7 @@ export function WallCalculator() {
     clusterTypology,
     clusterRowUnits
   } = useBoQ();
+  const harga = useProjectCatalog();
 
   const [luas, setLuas] = usePersistentState('sr_calc_wall_luas', '');
   const [luasPartyWall, setLuasPartyWall] = usePersistentState('sr_calc_wall_luas_party', '');
@@ -33,13 +40,6 @@ export function WallCalculator() {
   const [koef, setKoef] = usePersistentState('sr_calc_wall_koef', { ...WALL_DEFAULTS });
   const [showSettings, setShowSettings] = useState(false);
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_wall_cluster_mode', 'multiplied');
-
-  // Optional custom unit prices (Rp) - default 0
-  const [hargaBata, setHargaBata] = usePersistentState('sr_calc_wall_harga_bata', '');
-  const [hargaMortarSak, setHargaMortarSak] = usePersistentState('sr_calc_wall_harga_mortar_sak', '');
-  const [hargaSemenSak, setHargaSemenSak] = usePersistentState('sr_calc_wall_harga_semen_sak', '');
-  const [hargaPasirM3, setHargaPasirM3] = usePersistentState('sr_calc_wall_harga_pasir_m3', '');
-  const [hargaCatLiter, setHargaCatLiter] = usePersistentState('sr_calc_wall_harga_cat', '');
 
   // Checkbox selection for BoQ dispatch
   const [sendBataPcs, setSendBataPcs] = usePersistentState('sr_calc_wall_send_bata_pcs', true);
@@ -65,9 +65,30 @@ export function WallCalculator() {
   const [sendCatPail, setSendCatPail] = usePersistentState('sr_calc_wall_send_cat_pail', true);
   const [sendCatGalon, setSendCatGalon] = usePersistentState('sr_calc_wall_send_cat_galon', false);
 
+  // Harga satuan (Rp): mengikuti daftar harga proyek sampai diketik sendiri. Bila satu isian melayani dua satuan
+  // sekaligus (mis. buah & m³), harga daftar tidak dipakai dan tiap satuan memakai harga cadangannya.
+  const bataFactor = sendBataVol ? (jenisBata === 'merah' ? 1 / (0.05 * 0.11 * 0.22) : 1 / (0.6 * 0.2 * 0.1)) : 1;
+  const bataResource = sendBataVol && sendBataPcs ? null : [jenisBata === 'merah' ? 'M.59' : 'M.63', 'buah', bataFactor];
+  const catPacks = [sendCatPail && 20, sendCatGalon && 5, (sendCat1Liter || sendCat1Kg || sendCat2Liter || sendCat2Kg) && 1.3].filter(Boolean);
+  const catResource = catPacks.length > 1 ? null : ['M.74', 'kg', catPacks[0] || 1.3];
+  const [hargaBata, setHargaBata] = useCalcPrice('sr_calc_wall_harga_bata', harga.catalog, bataResource);
+  const [hargaMortarSak, setHargaMortarSak] = useCalcPrice('sr_calc_wall_harga_mortar_sak', harga.catalog, ['M.120', 'kg', 40]);
+  const [hargaSemenSak, setHargaSemenSak] = useCalcPrice('sr_calc_wall_harga_semen_sak', harga.catalog, ['M.52', 'sak']);
+  const [hargaPasirM3, setHargaPasirM3] = useCalcPrice('sr_calc_wall_harga_pasir_m3', harga.catalog, ['M.47', 'm3']);
+  const [hargaCatLiter, setHargaCatLiter] = useCalcPrice('sr_calc_wall_harga_cat', harga.catalog, catResource);
+
+  // Luas per unit: diketik langsung, atau dari ukuran ruas dinding dikurangi bukaan.
+  const [caraLuas, setCaraLuas] = usePersistentState('sr_calc_wall_cara_luas', 'langsung'); // 'langsung' | 'ukuran'
+  const [ruas, setRuas] = usePersistentState('sr_calc_wall_ruas', []);
+  const [potongKusen, setPotongKusen] = usePersistentState('sr_calc_wall_potong_kusen', false);
+  const [bukaanLain, setBukaanLain] = usePersistentState('sr_calc_wall_bukaan_lain', '');
+  const [openings] = usePersistentState('sr_calc_dw_openings', null);
+  const ukuran = wallRuasArea({ ruas, openings: potongKusen ? openings : null, bukaanLain, clusterUnits: clusterApplyMode === 'multiplied' ? clusterUnits : 1 });
+  const luasUnit = caraLuas === 'ukuran' ? ukuran.bersih : luas;
+
   // Luas efektif cluster & dinding bersama (utils/calc/wall.js, teruji)
   const { effectiveMultiplier, baseLuas, rowN, sharedWallRatio, luasVal, luasHematBata } = wallEffectiveArea({
-    luas,
+    luas: luasUnit,
     luasPartyWall,
     clusterUnits,
     clusterApplyMode,
@@ -85,7 +106,7 @@ export function WallCalculator() {
   };
 
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildItems = () => (luasVal <= 0 ? [] : wallBoqItems({
+  const buildBahan = () => (luasVal <= 0 ? [] : wallBoqItems({
     calc,
     jenisBata,
     koef,
@@ -94,6 +115,10 @@ export function WallCalculator() {
     prices: { hargaBata, hargaMortarSak, hargaSemenSak, hargaPasirM3, hargaCatLiter },
     send: { sendBataPcs, sendBataVol, sendMortarBata, sendMortarBataSak, sendSemen1Kg, sendSemen1Sak, sendSemen2Kg, sendSemen2Sak, sendPasir1, sendPasir2, sendCat1Liter, sendCat1Kg, sendCat2Liter, sendCat2Kg, sendCatPail, sendCatGalon },
   }));
+
+  const [sisi, setSisi] = usePersistentState('sr_calc_wall_sisi', '2'); // plester, aci & cat 1 atau 2 sisi
+  const kerja = useWorkItems({ specs: luasVal > 0 ? wallWork({ luasVal, jenisBata, sisi, note: clusterNote(effectiveMultiplier) }) : [], bahan: buildBahan(), price: harga });
+  const buildItems = () => kerja.items;
 
   const handleSendToBoQ = () => {
     if (luasVal <= 0) {
@@ -110,6 +135,7 @@ export function WallCalculator() {
 
     queueCalculatedItems(itemsToSend, () => {
       setLuas('');
+      setRuas([]);
     });
   };
 
@@ -143,11 +169,32 @@ export function WallCalculator() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
           {/* Luas Dinding */}
           <div>
-            <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1.5">
+            <div className="mb-3 inline-flex p-1 rounded-xl bg-paper-100 border border-paper-300" role="group" aria-label="Cara mengisi luas dinding">
+              {[['langsung', 'Ketik luas'], ['ukuran', 'Panjang × tinggi']].map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={caraLuas === id} onClick={() => setCaraLuas(id)} className={`px-3 py-2 rounded-lg text-xs font-bold ${caraLuas === id ? 'bg-slate-900 text-white' : 'text-paper-700 hover:text-paper-950'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {caraLuas === 'ukuran' ? (
+              <WallRuasInput
+                ruas={ruas}
+                onChange={setRuas}
+                ukuran={ukuran}
+                openings={openings}
+                potongKusen={potongKusen}
+                onPotongKusen={setPotongKusen}
+                bukaanLain={bukaanLain}
+                onBukaanLain={setBukaanLain}
+              />
+            ) : (
+              <>
+            <label htmlFor="wall-luas" className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1.5">
               Luas Bidang Dinding
             </label>
             <div className="relative max-w-xs">
               <input
+                id="wall-luas"
                 type="number"
                 step="0.01"
                 min="0"
@@ -158,6 +205,8 @@ export function WallCalculator() {
               />
               <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-mono font-bold text-paper-500">m²</span>
             </div>
+              </>
+            )}
           </div>
 
           {/* Segmented Jenis Bata */}
@@ -692,6 +741,20 @@ export function WallCalculator() {
         <p className="text-xs text-terracotta-800/80 mb-4 ml-8.5">
           Centang item yang ingin dimasukkan sebagai usulan volume ke dalam proyek BoQ Anda. Harga satuan yang Anda isi di langkah 04 akan otomatis terbawa ke BoQ.
         </p>
+        <WorkItemsPanel
+          kerja={kerja}
+          options={(
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-paper-900" role="group" aria-label="Plester, aci, dan cat">
+              <span className="font-semibold">Plester, aci, dan cat</span>
+              {['1', '2'].map((n) => (
+                <button key={n} type="button" aria-pressed={String(sisi) === n} onClick={() => setSisi(n)} className={`px-3 py-1.5 rounded-lg border font-bold ${String(sisi) === n ? 'bg-slate-900 border-slate-900 text-white' : 'border-paper-300 text-paper-800'}`}>
+                  {n} sisi
+                </button>
+              ))}
+            </div>
+          )}
+        >
+
 
         <div className="space-y-4 mb-5">
 
@@ -896,6 +959,7 @@ export function WallCalculator() {
 
         </div>
 
+        </WorkItemsPanel>
         <button
           type="button"
           onClick={handleSendToBoQ}

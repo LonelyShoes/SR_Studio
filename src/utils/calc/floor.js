@@ -144,7 +144,7 @@ export function floorBoqItems(q, { hargaKeramik, hargaSemen, hargaPasir, hargaMo
         label: 'Mortar Instan Perekat Keramik (Thin-Bed)',
         satuan: 'Kg',
         jumlah: Math.round(mortarKg),
-        harga: pMortar > 0 ? Math.round(pMortar / 40) : 2375,
+        harga: pMortar > 0 ? pMortar : 2375,
         source: 'Kalkulator Lantai Keramik'
       });
     }

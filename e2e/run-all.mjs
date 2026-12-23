@@ -30,6 +30,7 @@ export const SUITES = [
   'mobile-boq',
   'monitoring',
   'calculators',
+  'calcWork',
   'structure3d',
   'audit',
   'trace',

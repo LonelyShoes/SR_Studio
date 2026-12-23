@@ -62,7 +62,7 @@ try {
   await phone.getByPlaceholder('mis. 45').fill('100');
   await phone.waitForTimeout(400);
   const text = norm(await bar.innerText());
-  check('Bilah memuat hasil & perkiraan biaya', /Bata Merah Standar 7\.000 Buah/.test(text) && /\+3 bahan lain/.test(text) && /Rp/.test(text), text);
+  check('Bilah memuat hasil & perkiraan biaya', /Pasangan Dinding Bata Merah.* 100 m²/.test(text) && /\+3 item lain/.test(text) && /Rp/.test(text), text);
 
   await phone.getByRole('button', { name: 'Kirim yang Dicentang ke BoQ' }).scrollIntoViewIfNeeded();
   await phone.waitForTimeout(500);
@@ -72,7 +72,7 @@ try {
   await phone.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
   await phone.waitForTimeout(2000);
   const sent = await queue(phone);
-  check('Kirim dari bilah: 4 bahan masuk antrean, jumlah sama dengan bilah', sent.length === 4 && sent.some((item) => item.label === 'Bata Merah Standar' && item.jumlah === 7000), JSON.stringify(sent.map((i) => [i.label, i.jumlah])));
+  check('Kirim dari bilah: 4 item pekerjaan masuk antrean, jumlah sama dengan bilah', sent.length === 4 && sent.every((item) => item.ahsp) && sent.some((item) => /Plesteran/.test(item.label) && item.jumlah === 200), JSON.stringify(sent.map((i) => [i.label, i.jumlah])));
 
   /* Panel cluster terlipat: isian pertama langsung terlihat, pengali aktif tetap terbaca. */
   await phone.evaluate(() => window.scrollTo(0, 0));
@@ -87,7 +87,7 @@ try {
   await toggle.click();
   await phone.waitForTimeout(400);
   const folded = norm(await panel.innerText());
-  check('Panel cluster terlipat tetap menyebut pengali; hasil ikut dikalikan', /4 unit · dinding ganda · volume ×4/.test(folded) && /28\.000 Buah/.test(norm(await bar.innerText())), `${folded} | ${norm(await bar.innerText())}`);
+  check('Panel cluster terlipat tetap menyebut pengali; hasil ikut dikalikan', /4 unit · dinding ganda · volume ×4/.test(folded) && / 400 m²/.test(norm(await bar.innerText())), `${folded} | ${norm(await bar.innerText())}`);
   await toggle.click();
   await panel.getByRole('button', { name: '×1', exact: true }).click();
   await toggle.click();

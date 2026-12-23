@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.27.0 — 2026-12-23 · Kalkulator mengirim item pekerjaan
+- Kalkulator mengirim **item pekerjaan** ber-analisa AHSP (upah, bahan, alat) sebagai bawaan; pilihan **Bahan** tetap ada. Hasil tanpa tabel AHSP tetap dikirim sebagai bahan dan ditandai. Bila RAB sudah berisi kiriman jenis lain dari kalkulator yang sama, muncul peringatan hitungan ganda.
+- BOM & HOK (layar, cetak, Excel): kolom **Keterangan Pos** menyebut semua pos pekerjaan beserta volumenya, bukan hanya pos pertama. Tabel HOK kini juga memilikinya.
+- Harga di kalkulator mengikuti daftar harga proyek selama tidak diketik sendiri; ada tombol untuk kembali ke daftar.
+- Kalkulator Dinding: luas bisa dihitung dari panjang × tinggi per ruas, dikurangi bukaan dari kalkulator Kusen dan bukaan lain.
+- Perbaikan: harga mortar satuan kg di kalkulator Lantai tidak lagi dibagi 40; perkiraan biaya kusen per batang memakai jumlah batang.
+- Uji: suite baru `calcWork`.
+
+**Urutan rilis 4.27.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `af72867` (4.26.0).
+
 ### 4.26.0 — 2026-12-23 · Tampilan seragam & Dashboard untuk proyek baru
 - Perbaikan tautan: membuka `#/proyek/<id>/dashboard` langsung kini membuka Dashboard; sebelumnya selalu berakhir di RAB.
 - Dashboard: proyek tanpa volume menampilkan tiga langkah awal, bukan tabel nol. Lokasi kosong tertulis "belum diisi" (dulu tertulis "Semarang, Jawa Tengah"). Donat dengan satu divisi kini tergambar, dan porsinya bisa dilihat lewat ketukan atau keyboard.

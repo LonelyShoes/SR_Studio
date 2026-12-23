@@ -54,6 +54,8 @@ try {
 
   /* ------------------------------------------------------------ Dinding */
   await openTab('dinding');
+  // Rangkaian ini menguji kiriman bahan; mode item pekerjaan diuji di calcWork.mjs.
+  await page.getByRole('group', { name: 'Kirim ke RAB sebagai' }).getByRole('button', { name: 'Bahan' }).click();
   await page.getByPlaceholder('mis. 45').fill('100');
   await page.waitForTimeout(300);
   const wallText = norm(await page.locator('main').innerText());

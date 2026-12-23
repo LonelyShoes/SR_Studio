@@ -139,7 +139,7 @@ export function PendingQueuePanel() {
           </div>
           <div>
             <h3 className="font-heading font-bold text-sm tracking-wide text-terracotta-800 uppercase flex items-center gap-2">
-              <span>Usulan Material dari Kalkulator</span>
+              <span>Usulan dari Kalkulator</span>
               <span className="px-2 py-0.5 rounded-full bg-terracotta-600 text-white font-mono text-xs font-bold">
                 {pendingItems.length}
               </span>
@@ -202,7 +202,7 @@ export function PendingQueuePanel() {
                   )}
                 </div>
                 <div className="flex items-center gap-2 mt-0.5 text-xs text-paper-600 font-sans">
-                  <span>Sumber: <b className="font-medium text-blueprint-700">{p.source}</b></span>
+                  <span>Sumber: <b className="font-medium text-blueprint-700">{p.source}</b>{p.ahsp && ' · item pekerjaan (AHSP)'}</span>
                   {p.harga > 0 && (
                     <span className="font-mono text-emerald-700 font-medium">
                       · Est: Rp {formatNumber(p.harga * p.jumlah)}

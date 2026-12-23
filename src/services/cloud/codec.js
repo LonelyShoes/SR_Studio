@@ -13,7 +13,7 @@
 import { encodeKey, decodeKey } from './keys.js';
 import { isPlainObject, sanitizeTree } from './tree.js';
 import { calcTotals, normalizeProject, normalizeSchedule, normalizeState, PPN_RATE } from '../../utils/normalize.js';
-import { AHSP_SOURCE_LABEL, analysisFromSource, analysisSource } from '../../utils/ahsp.js';
+import { AHSP_SOURCE_LABEL, analysisFromSource, analysisSource, decodeAnalysis, encodeAnalysis } from '../../utils/ahsp.js';
 import { encodeCosts, normalizeCosts } from '../../utils/costs.js';
 import { normalizeItemTrace, normalizeTraces } from '../../utils/calcTrace.js';
 
@@ -71,7 +71,7 @@ const KNOWN = Object.freeze({
     'originalVolume',
     'trace',
   ]),
-  queue: new Set(['order', 'category', 'label', 'satuan', 'jumlah', 'harga', 'source', 'trace']),
+  queue: new Set(['order', 'category', 'label', 'satuan', 'jumlah', 'harga', 'source', 'trace', 'ahsp']),
 });
 
 /** Field tak dikenal sebuah record cloud (atau undefined bila tidak ada). */
@@ -178,6 +178,8 @@ export function stateToDoc(state) {
     };
     if (entry.source) record.source = text(entry.source);
     if (entry.trace) record.trace = text(entry.trace);
+    const analysis = encodeAnalysis(entry.ahsp);
+    if (analysis) record.ahsp = analysis;
     queue[encodeKey(entry.id)] = withExtra(record, entry.extra);
   });
   if (Object.keys(queue).length) doc.queue = queue;
@@ -261,6 +263,8 @@ export function docToState(doc, prevState) {
       order: entry.order,
     };
     if (typeof entry.trace === 'string' && entry.trace) queued.trace = entry.trace;
+    const analysis = decodeAnalysis(entry.ahsp);
+    if (analysis) queued.ahsp = analysis;
     const extra = extraOf(entry, KNOWN.queue);
     if (extra) queued.extra = extra;
     return queued;

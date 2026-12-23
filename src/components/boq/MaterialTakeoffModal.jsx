@@ -4,7 +4,8 @@ import { Letterhead } from '../document/Letterhead';
 import { useCompanyProfile, useIssuedDocs } from '../../hooks/useCompanyProfile';
 import { engine } from '../../context/cloudStore';
 import { 
-  calculateMaterialTakeoff 
+  calculateMaterialTakeoff,
+  positionNote,
 } from '../../utils/materialTakeoff';
 import {
   Package,
@@ -195,7 +196,7 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
             </button>
 
             {/* Close Button */}
-            <button
+            <button aria-label="Tutup rekap bahan"
               type="button"
               onClick={handleClose}
               className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
@@ -418,7 +419,7 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                     <th className="py-2 px-2 text-center w-16 border-r border-slate-300">Satuan</th>
                     <th className="py-2 px-3 text-right w-28 border-r border-slate-300">Harga Satuan</th>
                     <th className="py-2 px-3 text-right w-32 border-r border-slate-300">Total Harga</th>
-                    <th className="py-2 px-3">{documentMode === 'bom' ? 'Pos Pekerjaan' : 'Catatan Pengiriman'}</th>
+                    <th className="py-2 px-3">{documentMode === 'bom' ? 'Keterangan Pos' : 'Catatan Pengiriman'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-300">
@@ -444,9 +445,7 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                         {item.estimatedCost > 0 ? formatRp(item.estimatedCost) : '-'}
                       </td>
                       <td className="py-1.5 px-3 text-[10px] text-slate-600 font-sans">
-                        {item.note && item.sources?.length 
-                          ? `${item.note} (Pos: ${item.sources.slice(0, 1).join(', ')})`
-                          : (item.note || item.sources?.slice(0, 1).join(', ') || '-')}
+                        {(documentMode === 'bom' ? positionNote(item) : item.note || item.sources?.[0]) || '-'}
                       </td>
                     </tr>
                   ))}
@@ -484,7 +483,8 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                       <th className="py-2 px-3 text-right w-28 border-r border-amber-300">Alokasi HOK</th>
                       <th className="py-2 px-2 text-center w-20 border-r border-amber-300">Satuan</th>
                       <th className="py-2 px-3 text-right w-36 border-r border-amber-300">Upah Satuan Dasar</th>
-                      <th className="py-2 px-3 text-right w-36">Total Biaya Upah</th>
+                      <th className="py-2 px-3 text-right w-36 border-r border-amber-300">Total Biaya Upah</th>
+                      <th className="py-2 px-3">Keterangan Pos</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-amber-200">
@@ -503,9 +503,10 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                         <td className="py-1.5 px-3 text-right text-slate-800 border-r border-amber-200">
                           {item.quantity > 0 && item.estimatedCost > 0 ? formatRp(item.estimatedCost / item.quantity) : '-'}
                         </td>
-                        <td className="py-1.5 px-3 text-right font-bold text-amber-950">
+                        <td className="py-1.5 px-3 border-r border-amber-200 text-right font-bold text-amber-950">
                           {item.estimatedCost > 0 ? formatRp(item.estimatedCost) : '-'}
                         </td>
+                        <td className="py-1.5 px-3 text-[10px] text-slate-600 font-sans">{positionNote(item) || '-'}</td>
                       </tr>
                     ))}
                     <tr className="border-t-2 border-amber-900 bg-amber-50 font-bold">
@@ -515,6 +516,7 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                       <td className="py-2 px-3 text-right text-xs font-black text-amber-950">
                         {formatRp(filteredLabor.reduce((s, it) => s + it.estimatedCost, 0))}
                       </td>
+                      <td></td>
                     </tr>
                   </tbody>
                 </table>

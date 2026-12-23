@@ -11,10 +11,16 @@ import {
 } from 'lucide-react';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { useWorkItems } from '../../hooks/useWorkItems';
+import { WorkItemsPanel } from './WorkItemsPanel';
+import { infrastructureWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 
 export function InfrastructureCalculator() {
   const { queueCalculatedItems, showToast } = useBoQ();
+  const harga = useProjectCatalog();
 
   // ==================== 1. JALAN PAVING & KANSTIN ====================
   const [pavingPanjang, setPavingPanjang] = usePersistentState('sr_calc_inf_paving_p', '50'); // meter
@@ -31,10 +37,10 @@ export function InfrastructureCalculator() {
   const [sisiKanstin, setSisiKanstin] = usePersistentState('sr_calc_inf_sisi_kanstin', '2'); // '2' sisi kiri & kanan, atau '1' satu sisi
 
   // Harga Satuan Default (Perwali Semarang TA 2026 / Analisa Pasar)
-  const [hargaPaving, setHargaPaving] = usePersistentState('sr_calc_inf_h_paving', '85000'); // Rp/m² terpasang atau per pcs
-  const [hargaAbuBatu, setHargaAbuBatu] = usePersistentState('sr_calc_inf_h_abu_batu', '320000'); // Rp/m³
-  const [hargaSirtu, setHargaSirtu] = usePersistentState('sr_calc_inf_h_sirtu', '215000'); // Rp/m³ (Perwali M.135)
-  const [hargaKanstin, setHargaKanstin] = usePersistentState('sr_calc_inf_h_kanstin', '42000'); // Rp/buah (40x20x10cm)
+  const [hargaPaving, setHargaPaving] = useCalcPrice('sr_calc_inf_h_paving', harga.catalog, null, '85000'); // Rp/m² terpasang atau per pcs
+  const [hargaAbuBatu, setHargaAbuBatu] = useCalcPrice('sr_calc_inf_h_abu_batu', harga.catalog, null, '320000'); // Rp/m³
+  const [hargaSirtu, setHargaSirtu] = useCalcPrice('sr_calc_inf_h_sirtu', harga.catalog, ['M.135', 'm3'], '215000'); // Rp/m³ (Perwali M.135)
+  const [hargaKanstin, setHargaKanstin] = useCalcPrice('sr_calc_inf_h_kanstin', harga.catalog, null, '42000'); // Rp/buah (40x20x10cm)
 
   // ==================== 2. SALURAN DRAINASE U-DITCH ====================
   const [panjangSaluran, setPanjangSaluran] = usePersistentState('sr_calc_inf_saluran_p', '100'); // meter
@@ -42,9 +48,9 @@ export function InfrastructureCalculator() {
   const [pakaiTutupUditch, setPakaiTutupUditch] = usePersistentState('sr_calc_inf_pakai_tutup', true);
   const [tipeTutup, setTipeTutup] = usePersistentState('sr_calc_inf_tutup_type', 'heavy'); // 'heavy' (bisa dilewati mobil) | 'light' (pejalan kaki)
 
-  const [hargaUditch, setHargaUditch] = usePersistentState('sr_calc_inf_h_uditch', '195000'); // Rp/btg modul 1.2m
-  const [hargaTutupUditch, setHargaTutupUditch] = usePersistentState('sr_calc_inf_h_tutup', '95000'); // Rp/buah modul 0.6m
-  const [hargaGalian, setHargaGalian] = usePersistentState('sr_calc_inf_h_galian', '85000'); // Rp/m³
+  const [hargaUditch, setHargaUditch] = useCalcPrice('sr_calc_inf_h_uditch', harga.catalog, null, '195000'); // Rp/btg modul 1.2m
+  const [hargaTutupUditch, setHargaTutupUditch] = useCalcPrice('sr_calc_inf_h_tutup', harga.catalog, null, '95000'); // Rp/buah modul 0.6m
+  const [hargaGalian, setHargaGalian] = useCalcPrice('sr_calc_inf_h_galian', harga.catalog, null, '85000'); // Rp/m³
 
   // ==================== 3. PAGAR KELILING KAWASAN ====================
   const [panjangPagar, setPanjangPagar] = usePersistentState('sr_calc_inf_pagar_p', '60'); // meter
@@ -57,9 +63,9 @@ export function InfrastructureCalculator() {
   const [includeGerbang, setIncludeGerbang] = usePersistentState('sr_calc_inf_include_gerbang', true);
   const [lebarGerbang, setLebarGerbang] = usePersistentState('sr_calc_inf_gerbang_l', '6.0'); // meter
 
-  const [hargaPagar, setHargaPagar] = usePersistentState('sr_calc_inf_h_pagar', '385000'); // Rp/m' terpasang
-  const [hargaPosSatpam, setHargaPosSatpam] = usePersistentState('sr_calc_inf_h_pos', '18500000'); // Rp/unit
-  const [hargaGerbang, setHargaGerbang] = usePersistentState('sr_calc_inf_h_gerbang', '1200000'); // Rp/m'
+  const [hargaPagar, setHargaPagar] = useCalcPrice('sr_calc_inf_h_pagar', harga.catalog, null, '385000'); // Rp/m' terpasang
+  const [hargaPosSatpam, setHargaPosSatpam] = useCalcPrice('sr_calc_inf_h_pos', harga.catalog, null, '18500000'); // Rp/unit
+  const [hargaGerbang, setHargaGerbang] = useCalcPrice('sr_calc_inf_h_gerbang', harga.catalog, null, '1200000'); // Rp/m'
 
   // ==================== CHECKBOX KIRIM BOQ ====================
   const [sendPaving, setSendPaving] = usePersistentState('sr_calc_inf_send_paving', true);
@@ -94,7 +100,16 @@ export function InfrastructureCalculator() {
 
   // Kirim ke BoQ
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildItems = () => infrastructureBoqItems({ hargaPaving, hargaAbuBatu, hargaSirtu, hargaKanstin, panjangSaluran, tipeTutup, hargaUditch, hargaTutupUditch, hargaGalian, tipePagar, includePosSatpam, tipePos, includeGerbang, lebarGerbang, hargaPagar, hargaPosSatpam, hargaGerbang, sendPaving, sendAbuBatu, sendSirtu, sendKanstin, sendUditch, sendTutupUditch, sendGalianSaluran, sendPagarKawasan, sendPosSatpam, sendGerbangKawasan, calc });
+  const buildBahan = (pilih = {}) => infrastructureBoqItems({ hargaPaving, hargaAbuBatu, hargaSirtu, hargaKanstin, panjangSaluran, tipeTutup, hargaUditch, hargaTutupUditch, hargaGalian, tipePagar, includePosSatpam, tipePos, includeGerbang, lebarGerbang, hargaPagar, hargaPosSatpam, hargaGerbang, sendPaving, sendAbuBatu, sendSirtu, sendKanstin, sendUditch, sendTutupUditch, sendGalianSaluran, sendPagarKawasan, sendPosSatpam, sendGerbangKawasan, calc, ...pilih });
+  const pavingKerja = sendPaving && pavingType === 'bata_6';
+  const kerja = useWorkItems({
+    specs: infrastructureWork({ calc, pavingType }).filter((spec) => (spec.template === 'lain.paving-6' ? sendPaving : sendGalianSaluran)),
+    // Alas pasir sudah termasuk di analisa paving, jadi abu batu tidak dikirim lagi.
+    extras: buildBahan({ sendGalianSaluran: false, ...(pavingKerja ? { sendPaving: false, sendAbuBatu: false } : {}) }),
+    bahan: buildBahan(),
+    price: harga,
+  });
+  const buildItems = () => kerja.items;
 
   const handleSendToBoQ = () => {
     const itemsToSend = buildItems();
@@ -652,6 +667,7 @@ export function InfrastructureCalculator() {
         </div>
 
         {/* Submit Button */}
+        <WorkItemsPanel kerja={kerja} />
         <div className="flex justify-end pt-2">
           <button
             type="button"

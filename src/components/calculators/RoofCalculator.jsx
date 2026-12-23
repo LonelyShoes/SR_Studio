@@ -15,10 +15,24 @@ import { StructurePreview } from '../structure3d/StructurePreview';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { useWorkItems } from '../../hooks/useWorkItems';
+import { WorkItemsPanel } from './WorkItemsPanel';
+import { clusterNote, roofWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
+
+/** Harga penutup atap per jenis (Rp per satuan penutup): kode daftar harga + cadangan. */
+const PENUTUP_ATAP = {
+  metal_pasir: { resource: ['M.161', 'm2'], harga: '30500' },
+  spandek: { resource: ['M.162', 'm2'], harga: '49300' },
+  genteng_beton: { resource: ['M.195', 'buah'], harga: '7900' },
+  genteng_morando: { resource: ['M.199', 'buah'], harga: '5300' },
+};
 
 export function RoofCalculator() {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
+  const harga = useProjectCatalog();
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_rf_cluster_mode', 'multiplied');
   const [activeMode, setActiveMode] = usePersistentState('sr_calc_rf_active_mode', 'standard'); // 'standard' | 'studio'
 
@@ -36,13 +50,13 @@ export function RoofCalculator() {
   // 'metal_pasir' | 'spandek' | 'genteng_beton' | 'genteng_morando'
 
   // Custom Harga Satuan (Rp)
-  const [hargaTrussC75, setHargaTrussC75] = usePersistentState('sr_calc_rf_harga_truss', '99700'); // Rp / Batang (6m)
-  const [hargaRengR32, setHargaRengR32] = usePersistentState('sr_calc_rf_harga_reng', '99700');   // Rp / Batang (6m)
-  const [hargaPenutup, setHargaPenutup] = usePersistentState('sr_calc_rf_harga_penutup', '30500');   // Rp / Satuan
-  const [hargaNok, setHargaNok] = usePersistentState('sr_calc_rf_harga_nok', '25700');           // Rp / Buah
-  const [hargaLisplang, setHargaLisplang] = usePersistentState('sr_calc_rf_harga_lisplang', '65000'); // Rp / Lembar 2.4m
-  const [hargaSekrup, setHargaSekrup] = usePersistentState('sr_calc_rf_harga_sekrup', '450');       // Rp / Baut
-  const [hargaTalang, setHargaTalang] = usePersistentState('sr_calc_rf_harga_talang', '45000');
+  const [hargaTrussC75, setHargaTrussC75] = useCalcPrice('sr_calc_rf_harga_truss', harga.catalog, ['M.436', 'btg'], '99700'); // Rp / Batang (6m)
+  const [hargaRengR32, setHargaRengR32] = useCalcPrice('sr_calc_rf_harga_reng', harga.catalog, ['M.440', 'm', 6], '99700');   // Rp / Batang (6m)
+  const [hargaPenutup, setHargaPenutup] = useCalcPrice('sr_calc_rf_harga_penutup', harga.catalog, PENUTUP_ATAP[coveringType]?.resource, PENUTUP_ATAP[coveringType]?.harga);   // Rp / Satuan
+  const [hargaNok, setHargaNok] = useCalcPrice('sr_calc_rf_harga_nok', harga.catalog, coveringType === 'genteng_beton' ? ['M.230', 'buah'] : ['M.231', 'buah'], '25700');           // Rp / Buah
+  const [hargaLisplang, setHargaLisplang] = useCalcPrice('sr_calc_rf_harga_lisplang', harga.catalog, null, '65000'); // Rp / Lembar 2.4m
+  const [hargaSekrup, setHargaSekrup] = useCalcPrice('sr_calc_rf_harga_sekrup', harga.catalog, null, '450');       // Rp / Baut
+  const [hargaTalang, setHargaTalang] = useCalcPrice('sr_calc_rf_harga_talang', harga.catalog, null, '45000');
 
   // Checkbox pemilihan item untuk dikirim ke BoQ
   const [sendTruss, setSendTruss] = usePersistentState('sr_calc_rf_send_truss', true);
@@ -87,7 +101,14 @@ export function RoofCalculator() {
 
   // Handle Send to BoQ Divisi V (Atap)
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildItems = () => (calc.slopedArea <= 0 ? [] : roofBoqItems({ hargaTrussC75, hargaRengR32, hargaPenutup, hargaNok, hargaLisplang, hargaSekrup, hargaTalang, sendTruss, sendReng, sendCovering, sendNok, sendLisplang, sendSekrup, sekrupDispatchUnit, sendTalang, pVal, calc }));
+  const buildBahan = (pilih = {}) => (calc.slopedArea <= 0 ? [] : roofBoqItems({ hargaTrussC75, hargaRengR32, hargaPenutup, hargaNok, hargaLisplang, hargaSekrup, hargaTalang, sendTruss, sendReng, sendCovering, sendNok, sendLisplang, sendSekrup, sekrupDispatchUnit, sendTalang, pVal, calc, ...pilih }));
+  const kerja = useWorkItems({
+    specs: sendCovering ? roofWork({ coveringType, luas: calc.slopedArea, note: clusterNote(clusterApplyMode === 'multiplied' ? clusterUnits : 1) }) : [],
+    extras: buildBahan({ sendCovering: false }),
+    bahan: buildBahan(),
+    price: harga,
+  });
+  const buildItems = () => kerja.items;
 
   const handleSendToBoQ = () => {
     if (calc.slopedArea <= 0) {
@@ -221,10 +242,7 @@ export function RoofCalculator() {
                     type="button"
                     onClick={() => {
                       setCoveringType(c.id);
-                      if (c.id === 'metal_pasir') setHargaPenutup('30500');
-                      if (c.id === 'spandek') setHargaPenutup('49300');
-                      if (c.id === 'genteng_beton') setHargaPenutup('7900');
-                      if (c.id === 'genteng_morando') setHargaPenutup('5300');
+                      setHargaPenutup('');
                     }}
                     className={`p-2.5 rounded-2xl border text-center transition-all ${
                       coveringType === c.id 
@@ -732,6 +750,7 @@ checked={sendSekrup}
             </div>
 
             {/* Tombol Kirim ke BoQ */}
+            <WorkItemsPanel kerja={kerja} noTableNote="Rangka baja ringan dan penutup ini belum ada di tabel AHSP yang dimuat (tersedia: genteng beton), jadi dikirim sebagai bahan." />
             <div className="pt-2">
               <button
                 type="button"

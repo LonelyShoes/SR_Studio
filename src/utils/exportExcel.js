@@ -1,5 +1,5 @@
 import { toRoman } from './formatters.js';
-import { calculateMaterialTakeoff } from './materialTakeoff.js';
+import { calculateMaterialTakeoff, positionNote } from './materialTakeoff.js';
 import { buildAhspSheet } from './exportAhsp.js';
 import { calculatorStore } from '../hooks/usePersistentCalculatorState.js';
 import { readProgress, weeklyActualFromReports } from './scheduleAnalytics.js';
@@ -482,7 +482,7 @@ async function buildAndDownloadWorkbook(state, options) {
   takeoffData.materials.forEach((mat, mi) => {
     const rowNum = bomSheet.length + 1;
     const unitPrice = mat.quantity > 0 && mat.estimatedCost > 0 ? Math.round(mat.estimatedCost / mat.quantity) : 0;
-    const ket = mat.note && mat.sources?.length ? `${mat.note} (Pos: ${mat.sources.slice(0, 1).join(', ')})` : (mat.note || (mat.sources && mat.sources[0]) || "");
+    const ket = positionNote(mat);
 
     bomSheet.push([
       mi + 1,
@@ -511,7 +511,7 @@ async function buildAndDownloadWorkbook(state, options) {
 
   bomSheet.push([]);
   bomSheet.push(["II. ALOKASI HARI ORANG KERJA (HOK) TENAGA KERJA SNI"]);
-  bomSheet.push(["No", "Klasifikasi Tenaga Kerja", "Satuan", "Volume HOK", "Upah Standar (Rp)", "Total Upah (Rp)", "Deskripsi"]);
+  bomSheet.push(["No", "Klasifikasi Tenaga Kerja", "Satuan", "Volume HOK", "Upah Standar (Rp)", "Total Upah (Rp)", "Keterangan Pos"]);
 
   const laborStartRow = bomSheet.length + 1;
   takeoffData.labor.forEach((lab, li) => {
@@ -525,7 +525,7 @@ async function buildAndDownloadWorkbook(state, options) {
       lab.quantity,
       unitPrice,
       { t: 'n', f: `D${rowNum}*E${rowNum}`, v: lab.estimatedCost, z: '#,##0' },
-      "Tenaga kerja konstruksi standar SNI PUPR"
+      positionNote(lab)
     ]);
   });
 
@@ -549,7 +549,7 @@ async function buildAndDownloadWorkbook(state, options) {
     { wch: 12 },
     { wch: 18 },
     { wch: 22 },
-    { wch: 30 }
+    { wch: 80 }
   ];
   wsBOM["!merges"] = [
     { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },

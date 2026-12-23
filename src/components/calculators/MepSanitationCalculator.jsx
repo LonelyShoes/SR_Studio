@@ -16,10 +16,16 @@ import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
+import { useCalcPrice } from '../../hooks/useCalcPrice';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { useWorkItems } from '../../hooks/useWorkItems';
+import { BahanOnlyNote, WorkItemsPanel } from './WorkItemsPanel';
+import { clusterNote, electricalWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 
 export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
+  const harga = useProjectCatalog();
 
   // Mode switcher: 'mep' (Elektrikal) | 'sanitasi' (Plumbing)
   const [activeMode, setActiveMode] = usePersistentState('sr_calc_mep_active_mode', initialMode);
@@ -50,22 +56,22 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const [cDropSK, setCDropSK] = usePersistentState('sr_calc_mep_c_drop_sk', '2.5');
 
   // Harga satuan bahan MEP (Rp)
-  const [hargaKabel2x15, setHargaKabel2x15] = usePersistentState('sr_calc_mep_h_kabel2x15', '');
-  const [hargaKabel3x15, setHargaKabel3x15] = usePersistentState('sr_calc_mep_h_kabel3x15', '');
-  const [hargaKabel3x25, setHargaKabel3x25] = usePersistentState('sr_calc_mep_h_kabel3x25', '');
-  const [hargaKabel3x4, setHargaKabel3x4] = usePersistentState('sr_calc_mep_h_kabel3x4', '');
-  const [hargaPipaKonduit, setHargaPipaKonduit] = usePersistentState('sr_calc_mep_h_konduit', '');
-  const [hargaSaklarTunggal, setHargaSaklarTunggal] = usePersistentState('sr_calc_mep_h_saklar1', '');
-  const [hargaSaklarGanda, setHargaSaklarGanda] = usePersistentState('sr_calc_mep_h_saklar2', '');
-  const [hargaSaklarTriple, setHargaSaklarTriple] = usePersistentState('sr_calc_mep_h_saklar3', '');
-  const [hargaStopKontak, setHargaStopKontak] = usePersistentState('sr_calc_mep_h_sk', '');
-  const [hargaStopKontakAC, setHargaStopKontakAC] = usePersistentState('sr_calc_mep_h_sk_ac', '');
-  const [hargaFittingLampu, setHargaFittingLampu] = usePersistentState('sr_calc_mep_h_fitting', '');
-  const [hargaLampuLED, setHargaLampuLED] = usePersistentState('sr_calc_mep_h_lampu', '');
-  const [hargaMcbBox, setHargaMcbBox] = usePersistentState('sr_calc_mep_h_mcb_box', '');
-  const [hargaMcbUnit, setHargaMcbUnit] = usePersistentState('sr_calc_mep_h_mcb_unit', '');
-  const [hargaInbowDus, setHargaInbowDus] = usePersistentState('sr_calc_mep_h_inbow', '');
-  const [hargaTDus, setHargaTDus] = usePersistentState('sr_calc_mep_h_tdus', '');
+  const [hargaKabel2x15, setHargaKabel2x15] = useCalcPrice('sr_calc_mep_h_kabel2x15', harga.catalog, ['M.782', 'm']);
+  const [hargaKabel3x15, setHargaKabel3x15] = useCalcPrice('sr_calc_mep_h_kabel3x15', harga.catalog, null);
+  const [hargaKabel3x25, setHargaKabel3x25] = useCalcPrice('sr_calc_mep_h_kabel3x25', harga.catalog, ['M.788', 'm']);
+  const [hargaKabel3x4, setHargaKabel3x4] = useCalcPrice('sr_calc_mep_h_kabel3x4', harga.catalog, null);
+  const [hargaPipaKonduit, setHargaPipaKonduit] = useCalcPrice('sr_calc_mep_h_konduit', harga.catalog, null);
+  const [hargaSaklarTunggal, setHargaSaklarTunggal] = useCalcPrice('sr_calc_mep_h_saklar1', harga.catalog, ['M.669', 'buah']);
+  const [hargaSaklarGanda, setHargaSaklarGanda] = useCalcPrice('sr_calc_mep_h_saklar2', harga.catalog, ['M.670', 'buah']);
+  const [hargaSaklarTriple, setHargaSaklarTriple] = useCalcPrice('sr_calc_mep_h_saklar3', harga.catalog, ['M.671', 'buah']);
+  const [hargaStopKontak, setHargaStopKontak] = useCalcPrice('sr_calc_mep_h_sk', harga.catalog, ['M.890', 'buah']);
+  const [hargaStopKontakAC, setHargaStopKontakAC] = useCalcPrice('sr_calc_mep_h_sk_ac', harga.catalog, ['M.892', 'buah']);
+  const [hargaFittingLampu, setHargaFittingLampu] = useCalcPrice('sr_calc_mep_h_fitting', harga.catalog, null);
+  const [hargaLampuLED, setHargaLampuLED] = useCalcPrice('sr_calc_mep_h_lampu', harga.catalog, ['M.726', 'buah']);
+  const [hargaMcbBox, setHargaMcbBox] = useCalcPrice('sr_calc_mep_h_mcb_box', harga.catalog, ['M.739', 'unit']);
+  const [hargaMcbUnit, setHargaMcbUnit] = useCalcPrice('sr_calc_mep_h_mcb_unit', harga.catalog, null);
+  const [hargaInbowDus, setHargaInbowDus] = useCalcPrice('sr_calc_mep_h_inbow', harga.catalog, null);
+  const [hargaTDus, setHargaTDus] = useCalcPrice('sr_calc_mep_h_tdus', harga.catalog, null);
 
   // Checkbox dispatch MEP
   const [sendKabel, setSendKabel] = usePersistentState('sr_calc_mep_send_kabel', true);
@@ -105,20 +111,20 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const [distPipaVent] = usePersistentState('sr_calc_san_pipa_vent', '');
 
   // Harga satuan bahan Sanitasi (Rp)
-  const [hargaPipaAW12, setHargaPipaAW12] = usePersistentState('sr_calc_san_h_aw12', '');
-  const [hargaPipaAW34, setHargaPipaAW34] = usePersistentState('sr_calc_san_h_aw34', '');
-  const [hargaPipaAW1, setHargaPipaAW1] = usePersistentState('sr_calc_san_h_aw1', '');
-  const [hargaPipaD2, setHargaPipaD2] = usePersistentState('sr_calc_san_h_d2', '');
-  const [hargaPipaD3, setHargaPipaD3] = usePersistentState('sr_calc_san_h_d3', '');
-  const [hargaPipaD4, setHargaPipaD4] = usePersistentState('sr_calc_san_h_d4', '');
-  const [hargaKranAir, setHargaKranAir] = usePersistentState('sr_calc_san_h_kran', '');
-  const [hargaShower, setHargaShower] = usePersistentState('sr_calc_san_h_shower', '');
-  const [hargaWastafelUnit, setHargaWastafelUnit] = usePersistentState('sr_calc_san_h_wastafel', '');
-  const [hargaClosetDudukUnit, setHargaClosetDudukUnit] = usePersistentState('sr_calc_san_h_closet_duduk', '');
-  const [hargaClosetJongkokUnit, setHargaClosetJongkokUnit] = usePersistentState('sr_calc_san_h_closet_jongkok', '');
-  const [hargaFloorDrainUnit, setHargaFloorDrainUnit] = usePersistentState('sr_calc_san_h_floor_drain', '');
-  const [hargaBiotankUnit, setHargaBiotankUnit] = usePersistentState('sr_calc_san_h_biotank', '');
-  const [hargaBakKontrolUnit, setHargaBakKontrolUnit] = usePersistentState('sr_calc_san_h_bak_kontrol', '');
+  const [hargaPipaAW12, setHargaPipaAW12] = useCalcPrice('sr_calc_san_h_aw12', harga.catalog, ['M.1067', 'm', 4]);
+  const [hargaPipaAW34, setHargaPipaAW34] = useCalcPrice('sr_calc_san_h_aw34', harga.catalog, ['M.1068', 'm', 4]);
+  const [hargaPipaAW1, setHargaPipaAW1] = useCalcPrice('sr_calc_san_h_aw1', harga.catalog, ['M.1069', 'm', 4]);
+  const [hargaPipaD2, setHargaPipaD2] = useCalcPrice('sr_calc_san_h_d2', harga.catalog, null);
+  const [hargaPipaD3, setHargaPipaD3] = useCalcPrice('sr_calc_san_h_d3', harga.catalog, null);
+  const [hargaPipaD4, setHargaPipaD4] = useCalcPrice('sr_calc_san_h_d4', harga.catalog, null);
+  const [hargaKranAir, setHargaKranAir] = useCalcPrice('sr_calc_san_h_kran', harga.catalog, null);
+  const [hargaShower, setHargaShower] = useCalcPrice('sr_calc_san_h_shower', harga.catalog, null);
+  const [hargaWastafelUnit, setHargaWastafelUnit] = useCalcPrice('sr_calc_san_h_wastafel', harga.catalog, null);
+  const [hargaClosetDudukUnit, setHargaClosetDudukUnit] = useCalcPrice('sr_calc_san_h_closet_duduk', harga.catalog, null);
+  const [hargaClosetJongkokUnit, setHargaClosetJongkokUnit] = useCalcPrice('sr_calc_san_h_closet_jongkok', harga.catalog, null);
+  const [hargaFloorDrainUnit, setHargaFloorDrainUnit] = useCalcPrice('sr_calc_san_h_floor_drain', harga.catalog, null);
+  const [hargaBiotankUnit, setHargaBiotankUnit] = useCalcPrice('sr_calc_san_h_biotank', harga.catalog, null);
+  const [hargaBakKontrolUnit, setHargaBakKontrolUnit] = useCalcPrice('sr_calc_san_h_bak_kontrol', harga.catalog, null);
 
   // Checkbox dispatch Sanitasi
   const [sendPipaAirBersih, setSendPipaAirBersih] = usePersistentState('sr_calc_san_send_bersih', true);
@@ -136,15 +142,15 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const [inBoosterPump, setInBoosterPump] = usePersistentState('sr_calc_san_booster_pump', true);
   const [inRadar, setInRadar] = usePersistentState('sr_calc_san_radar', true);
   const [inBiofilType, setInBiofilType] = usePersistentState('sr_calc_san_biofil_type', 'individual'); // 'individual' | 'komunal'
-  const [hargaRoofTank, setHargaRoofTank] = usePersistentState('sr_calc_san_h_roof_tank', '1650000');
-  const [hargaBoosterPump, setHargaBoosterPump] = usePersistentState('sr_calc_san_h_booster_pump', '750000');
-  const [hargaRadar, setHargaRadar] = usePersistentState('sr_calc_san_h_radar', '85000');
+  const [hargaRoofTank, setHargaRoofTank] = useCalcPrice('sr_calc_san_h_roof_tank', harga.catalog, null, '1650000');
+  const [hargaBoosterPump, setHargaBoosterPump] = useCalcPrice('sr_calc_san_h_booster_pump', harga.catalog, null, '750000');
+  const [hargaRadar, setHargaRadar] = useCalcPrice('sr_calc_san_h_radar', harga.catalog, null, '85000');
 
   // Multi-Storey & Cluster Electrical States
   const [inSdpLt2, setInSdpLt2] = usePersistentState('sr_calc_mep_sdp_lt2', false);
   const [inKwhCluster, setInKwhCluster] = usePersistentState('sr_calc_mep_kwh_cluster', false);
-  const [hargaSdp, setHargaSdp] = usePersistentState('sr_calc_mep_h_sdp', '450000');
-  const [hargaKwh, setHargaKwh] = usePersistentState('sr_calc_mep_h_kwh', '1250000');
+  const [hargaSdp, setHargaSdp] = useCalcPrice('sr_calc_mep_h_sdp', harga.catalog, null, '450000');
+  const [hargaKwh, setHargaKwh] = useCalcPrice('sr_calc_mep_h_kwh', harga.catalog, null, '1250000');
 
   /* =========================================================================
    * ⚡ PERHITUNGAN TOPOLOGI ELEKTRIKAL & MEP
@@ -202,7 +208,16 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
    * 📤 DISPATCH KE BOQ DENGAN SINKRONISASI REAL-TIME DRAFT
    * ========================================================================= */
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildMepItems = () => (daftarSirkuit.length === 0 && !inSdpLt2 && !inKwhCluster ? [] : mepBoqItems({ clusterApplyMode, hargaKabel2x15, hargaKabel3x15, hargaKabel3x25, hargaKabel3x4, hargaPipaKonduit, hargaSaklarTunggal, hargaSaklarGanda, hargaSaklarTriple, hargaStopKontak, hargaStopKontakAC, hargaFittingLampu, hargaLampuLED, hargaMcbBox, hargaMcbUnit, hargaInbowDus, hargaTDus, sendKabel, sendKonduit, sendSaklarSK, sendLampu, sendMcbPanel, sendDusAksesoris, kabelSatuanMode, inSdpLt2, inKwhCluster, hargaSdp, hargaKwh, mepSummary, clusterUnits }));
+  const buildMepBahan = (pilih = {}) => (daftarSirkuit.length === 0 && !inSdpLt2 && !inKwhCluster ? [] : mepBoqItems({ clusterApplyMode, hargaKabel2x15, hargaKabel3x15, hargaKabel3x25, hargaKabel3x4, hargaPipaKonduit, hargaSaklarTunggal, hargaSaklarGanda, hargaSaklarTriple, hargaStopKontak, hargaStopKontakAC, hargaFittingLampu, hargaLampuLED, hargaMcbBox, hargaMcbUnit, hargaInbowDus, hargaTDus, sendKabel, sendKonduit, sendSaklarSK, sendLampu, sendMcbPanel, sendDusAksesoris, kabelSatuanMode, inSdpLt2, inKwhCluster, hargaSdp, hargaKwh, mepSummary, clusterUnits, ...pilih }));
+  const mepMult = clusterApplyMode === 'multiplied' ? Math.max(1, clusterUnits || 1) : 1;
+  const kerjaMep = useWorkItems({
+    specs: electricalWork({ summary: mepSummary, multiplier: mepMult, note: clusterNote(mepMult) }),
+    // Kabel, conduit, dan inbow sudah di dalam analisa per titik.
+    extras: buildMepBahan({ sendKabel: false, sendKonduit: false, sendDusAksesoris: false }),
+    bahan: buildMepBahan(),
+    price: harga,
+  });
+  const buildMepItems = () => kerjaMep.items;
 
   const handleSendMepToBoQ = () => {
     if (daftarSirkuit.length === 0 && !inSdpLt2 && !inKwhCluster) {
@@ -1255,6 +1270,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
             </div>
 
+            <WorkItemsPanel kerja={kerjaMep} />
             <button
               type="button"
               onClick={handleSendMepToBoQ}
@@ -2117,6 +2133,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
             </div>
 
+            <BahanOnlyNote topik="pipa dan saniter" />
             <button
               type="button"
               onClick={handleSendSanitasiToBoQ}

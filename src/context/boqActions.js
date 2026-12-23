@@ -337,6 +337,7 @@ export function formatQueueItems(items, { trace = null } = {}) {
       volume: Number.isFinite(amount) ? amount : 0,
       harga: Number(item.harga) || 0,
       source: item.source || 'Kalkulator',
+      ...(item.ahsp ? { ahsp: item.ahsp } : {}),
       ...(trace ? { trace: trace.id } : {}),
     };
   });
@@ -351,7 +352,10 @@ export const enqueueItems = (state, queueItems, trace = null) => ({
 /** Menerapkan satu usulan ke daftar kategori (immutabel). `target` = '__new__' atau 'catId::itemKey'. */
 function applyQueueItem(categories, queueItem, target) {
   const quantity = queueItem.jumlah !== undefined ? queueItem.jumlah : queueItem.volume || 0;
-  const price = queueItem.harga || 0;
+  // Usulan item pekerjaan membawa analisa AHSP; harga satuannya selalu dari analisa itu.
+  const analysis = normalizeAnalysis(queueItem.ahsp);
+  const price = analysis ? computeAnalysis(analysis).unitPrice : queueItem.harga || 0;
+  const withAnalysis = analysis ? { ahsp: analysis, harga: price, hargaDefault: price } : {};
   const traceId = queueItem.trace || null;
 
   // Perbarui item lama dari kalkulator yang sama: volume DIGANTI, label ikut hasil terbaru, jejak diganti kiriman ini.
@@ -365,6 +369,8 @@ function applyQueueItem(categories, queueItem, target) {
             items: cat.items.map((item) => {
               if (item.key !== targetItemKey) return item;
               const next = { ...item, volume: quantity, uraian: queueItem.label || item.uraian, harga: item.harga || price, hargaDefault: item.hargaDefault || price };
+              // Analisa yang sudah disunting pengguna dipertahankan selama jenis pekerjaannya sama.
+              if (analysis && item.ahsp?.tpl !== analysis.tpl) Object.assign(next, withAnalysis);
               if (traceId) next.trace = { [traceId]: quantity };
               return next;
             }),
@@ -386,6 +392,7 @@ function applyQueueItem(categories, queueItem, target) {
                     ...item,
                     volume: (item.volume || 0) + quantity,
                     harga: price > 0 && !item.harga ? price : item.harga,
+                    ...(!item.harga && !item.ahsp ? withAnalysis : {}),
                     ...(traceId ? { trace: { ...(item.trace || {}), [traceId]: ((item.trace || {})[traceId] || 0) + quantity } } : {}),
                   }
             ),
@@ -396,7 +403,7 @@ function applyQueueItem(categories, queueItem, target) {
   const destination = resolveCategory(queueItem.category, categories);
   if (!destination) return categories;
   const newItem = {
-    code: 'CALC',
+    code: analysis ? 'AHSP' : 'CALC',
     uraian: queueItem.label || queueItem.uraian || 'Material Kalkulator',
     satuan: queueItem.satuan || 'ls',
     hargaDefault: price,
@@ -405,6 +412,7 @@ function applyQueueItem(categories, queueItem, target) {
     volume: quantity,
     custom: true,
     key: uid('calc'),
+    ...(analysis ? { ahsp: analysis } : {}),
     ...(traceId ? { trace: { [traceId]: quantity } } : {}),
   };
   return categories.map((cat) => (cat.id === destination.id ? { ...cat, items: [...cat.items, newItem] } : cat));

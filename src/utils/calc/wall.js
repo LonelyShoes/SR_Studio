@@ -30,6 +30,28 @@ export function wallEffectiveArea({ luas, luasPartyWall, clusterUnits, clusterAp
   return { effectiveMultiplier, baseLuas, partyWallVal, rowN, sharedWallRatio, luasVal, luasHematBata };
 }
 
+/**
+ * Luas satu unit dari ukuran ruas (panjang × tinggi × jumlah) dikurangi bukaan. `openings` = daftar kalkulator Kusen per
+ * unit; bukaan khusus unit hook dilewati bila dihitung untuk banyak unit, karena tidak ada di setiap unit.
+ */
+export function wallRuasArea({ ruas = [], openings = null, bukaanLain = 0, clusterUnits = 1 }) {
+  const kotor = ruas.reduce((sum, row) => sum + Math.max(0, parseNum(row.p)) * Math.max(0, parseNum(row.t)) * Math.max(0, parseInt(row.n, 10) || 0), 0);
+  let kusen = 0;
+  let jumlahBukaan = 0;
+  let hookDilewati = 0;
+  for (const item of openings || []) {
+    const qty = Math.max(0, parseInt(item.qty, 10) || 0);
+    if (item.isHookOnly && clusterUnits > 1) {
+      hookDilewati += qty;
+      continue;
+    }
+    kusen += (parseFloat(item.width) || 0) * (parseFloat(item.height) || 0) * qty;
+    jumlahBukaan += qty;
+  }
+  const bukaan = kusen + Math.max(0, parseNum(bukaanLain));
+  return { kotor, kusen, bukaan, jumlahBukaan, hookDilewati, bersih: Math.max(0, +(kotor - bukaan).toFixed(4)) };
+}
+
 /** Kebutuhan bahan untuk luas efektif `luasVal` (m²). */
 export function wallMaterials(luasVal, jenisBata, koef) {
   const l = luasVal;

@@ -97,10 +97,12 @@ try {
   await settle(page);
   check('Potong penampang 50%', (await viewer(page).getAttribute('data-cut')) === '0.50');
 
+  // Animasinya dibatasi waktu, jadi jumlah frame bergantung pada kecepatan komputer: yang diperiksa gambarnya berubah.
   const beforeView = await frames(page);
+  const beforeImage = await canvas.screenshot();
   await preview(page).getByRole('button', { name: 'Samping' }).click();
   await settle(page, 900);
-  check('Tombol sudut pandang menganimasikan kamera', (await frames(page)) > beforeView + 3);
+  check('Tombol sudut pandang memindahkan kamera', (await frames(page)) > beforeView && !(await canvas.screenshot()).equals(beforeImage));
 
   await preview(page).getByRole('button', { name: 'Gambar 2D' }).click();
   await settle(page);

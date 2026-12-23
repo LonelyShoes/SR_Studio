@@ -71,7 +71,7 @@ function SyncStatusPill({ onClick }) {
       aria-label={`Status sinkronisasi: ${status.label}. ${onlineCount} pengguna online.`}
     >
       <Icon className={`w-3.5 h-3.5 ${status.tone === 'busy' ? 'animate-spin' : ''}`} />
-      <span className="hidden md:inline">{status.label}</span>
+      <span className="hidden lg:inline max-w-[8rem] truncate">{status.label}</span>
       {onlineCount > 0 && (
         <span className="flex items-center gap-1 pl-1.5 border-l border-white/20 font-mono">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
@@ -370,34 +370,34 @@ export function Navbar() {
 
       {/* ==================== TIER 1: EXECUTIVE COMMAND & ACTION BAR ==================== */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 border-b border-slate-800/60">
-        <div className="flex items-center justify-between h-14 sm:h-15 gap-2 sm:gap-4">
+        <div data-header-row className="flex items-center justify-between h-14 sm:h-15 gap-2 sm:gap-4">
 
           {/* Logo & Project Identity */}
           <div
-            className="flex items-center gap-2 sm:gap-3 cursor-pointer select-none group min-w-0"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer select-none group min-w-0 sm:flex-1"
             onClick={() => setActiveTab('dashboard')}
           >
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-900 p-1 shadow-md flex items-center justify-center ring-2 ring-amber-400/40 group-hover:ring-amber-300 transition-all shrink-0 border border-white/15">
               <img src="/icon.png" alt="SR Studio" className="w-6 h-6 object-contain" />
             </div>
 
-            <div className="min-w-0 hidden xs:block">
+            <div className="min-w-0 flex-1 hidden sm:block">
               <div className="flex items-center gap-1.5">
                 <span className="font-heading font-black text-xs sm:text-sm md:text-base tracking-wider text-white truncate">
                   SR STUDIO
                 </span>
-                <span className="hidden xs:inline text-xs uppercase font-mono tracking-widest px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold shrink-0">
+                <span className="hidden xl:inline text-xs uppercase font-mono tracking-widest px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold shrink-0">
                   TA 2026
                 </span>
               </div>
-              <div className="flex items-center gap-1 text-xs text-slate-400 font-sans truncate">
+              <div className="flex items-center gap-1 text-xs text-slate-400 font-sans min-w-0">
                 <Briefcase className="w-3 h-3 text-slate-500 shrink-0" />
-                <span className="truncate max-w-[110px] xs:max-w-[150px] sm:max-w-xs md:max-w-md font-medium text-slate-300">
+                <span className="truncate min-w-0 font-medium text-slate-300" title={projectName}>
                   {projectName}
                 </span>
                 {projectStatusLabel && (
                   <span
-                    className={`hidden xs:inline shrink-0 px-1.5 rounded text-xs font-mono font-bold uppercase border ${
+                    className={`hidden lg:inline shrink-0 px-1.5 rounded text-xs font-mono font-bold uppercase border ${
                       projectStatusLabel === 'Draf'
                         ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                         : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
@@ -436,18 +436,18 @@ export function Navbar() {
 
             <SyncStatusPill onClick={() => setCloudModalOpen(true)} />
 
-            {/* Grand Total Preview Pill (Click to open BoQ) */}
+            {/* Total RAB. Di HP disembunyikan bila bilah bawah RAB sudah menampilkannya, atau bila tempatnya dipakai antrean. */}
             <button
               type="button"
               onClick={() => setActiveTab('boq')}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-mono transition-all group"
+              className={`${activeTab === 'boq' || pendingCount > 0 ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-mono whitespace-nowrap transition-all group`}
               title="Klik untuk membuka Rincian WBS BoQ / RAB"
             >
-              <span className="text-slate-400 text-xs uppercase tracking-wider font-sans hidden md:inline">TOTAL RAB:</span>
-              <span className="font-bold text-amber-300 text-xs hidden sm:inline">
+              <span className="text-slate-400 text-xs uppercase tracking-wider font-sans hidden xl:inline">TOTAL RAB:</span>
+              <span className="font-bold text-amber-300 text-xs hidden lg:inline">
                 {formatRp(grandTotal)}
               </span>
-              <span className="font-bold text-amber-300 text-xs sm:hidden">
+              <span className="font-bold text-amber-300 text-xs lg:hidden">
                 {formatCompactRp(grandTotal)}
               </span>
             </button>
@@ -458,21 +458,22 @@ export function Navbar() {
               onClick={() => setSaveModalOpen(true)}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-semibold font-display shadow-md shadow-amber-950/40 border border-amber-300/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
               title="Simpan atau Perbarui Proyek RAB ke Library"
+              aria-label="Simpan"
             >
               <BookmarkPlus className="w-3.5 h-3.5 text-slate-950" />
-              <span className="font-bold">Simpan</span>
+              <span className="font-bold hidden md:inline">Simpan</span>
             </button>
 
             {/* Cetak SPH / PDF Button */}
             <button
               type="button"
               onClick={() => setDocumentModalOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold font-display shadow-md shadow-blue-950/40 border border-blue-400/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+              className="hidden min-[360px]:inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold font-display shadow-md shadow-blue-950/40 border border-blue-400/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
               title="Cetak Surat Penawaran Harga (SPH) & Format Dokumen Resmi"
               aria-label="Cetak SPH"
             >
               <Printer className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span className="font-bold hidden xs:inline">Cetak SPH</span>
+              <span className="font-bold hidden md:inline">Cetak SPH</span>
             </button>
 
             {/* Pending Queue Indicator (if any) */}
@@ -484,7 +485,7 @@ export function Navbar() {
                 title={`${pendingCount} usulan dari kalkulator siap dimasukkan ke BoQ`}
               >
                 <Inbox className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Antrian:</span>
+                <span className="hidden xl:inline">Antrian:</span>
                 <b>{pendingCount}</b>
               </button>
             )}
@@ -543,6 +544,16 @@ export function Navbar() {
                     >
                       <BookmarkPlus className="w-4 h-4 text-amber-400" />
                       <span>Simpan ke Library Proyek</span>
+                    </button>
+
+                    {/* Cetak: hanya layar < 360 px, karena tombolnya tersembunyi di header */}
+                    <button
+                      type="button"
+                      onClick={() => { setDocumentModalOpen(true); setMoreMenuOpen(false); }}
+                      className="w-full min-[360px]:hidden flex items-center gap-2.5 p-2 rounded-xl text-blue-300 hover:bg-blue-500/20 font-semibold transition-colors"
+                    >
+                      <Printer className="w-4 h-4 text-blue-300" />
+                      <span>Cetak SPH</span>
                     </button>
 
                     <button
@@ -604,7 +615,7 @@ export function Navbar() {
 
         </div>
         {/* HP: nama proyek di baris sendiri agar terbaca utuh */}
-        <p className="xs:hidden truncate pb-1.5 text-xs font-medium text-slate-300">{projectName}</p>
+        <p className="sm:hidden truncate pb-1.5 text-xs font-medium text-slate-300">{projectName}</p>
       </div>
 
       {/* ==================== TIER 2: DESKTOP CLEAN GROUPED NAVIGATION ==================== */}

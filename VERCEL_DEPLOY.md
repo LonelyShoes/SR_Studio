@@ -45,6 +45,13 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.27.2 — 2026-12-23 · Header rapi di tablet dan HP
+- Logo, nama proyek, dan tombol header tidak lagi bertumpuk pada lebar 320–1366 px, termasuk saat total miliaran dan ada antrean kalkulator.
+- Tablet: total tampil ringkas (mis. "Rp 29,05 M"); label TA, status proyek, dan status sinkronisasi muncul di layar lebih lebar.
+- HP: total di header disembunyikan di halaman RAB (sudah ada di bilah bawah) dan saat ada antrean. Di bawah 360 px, Cetak SPH pindah ke menu ⋮.
+
+**Urutan rilis 4.27.2:** cukup deploy aplikasi. **Rollback:** deploy ulang `e3c7c60` (4.27.1).
+
 ### 4.27.1 — 2026-12-23 · Bilah bawah halaman RAB dirapikan
 - Bilah berisi batalkan/ulangi/riwayat dan ringkasan biaya saja. Tombol Simpan, Cetak SPH, dan Rekap Material yang ganda dihapus; ketiganya tetap ada di header dan baris alat. Di HP tombol Simpan tetap di bilah.
 - Menekan **Total RAB** membuka rincian (biaya langsung, penyesuaian, PPN) dan tautan ke komponen biaya.

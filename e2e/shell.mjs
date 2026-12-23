@@ -114,6 +114,53 @@ try {
   check('Bilah tidak muncul di luar kalkulator', (await bar.count()) === 0);
   await phone.context().close();
 
+  /* ------------------------------------------------------------ Header: isi terberat, semua lebar */
+  const wide = await open({ width: 1366, height: 800 }, 'rab');
+  await wide.getByRole('button', { name: /^Batalkan/ }).first().waitFor({ timeout: 15000 });
+  const pekerja = wide.locator('tbody tr').filter({ hasText: 'L.01.01' }).first().locator('input[type=number]').last();
+  if ((await pekerja.count()) === 0) await wide.getByRole('button', { name: 'Buka Semua' }).click();
+  await pekerja.fill('200000');
+  await goTab(wide, 'dinding');
+  await wide.getByPlaceholder('mis. 45').fill('100');
+  await wide.getByRole('button', { name: 'Kirim yang Dicentang ke BoQ' }).click();
+  await wide.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await wide.getByTitle(/usulan dari kalkulator siap/).waitFor({ timeout: 5000 });
+  const crowded = [];
+  const checkHeader = async (state) => {
+    for (const width of [1366, 1280, 1024, 768, 640, 500, 390, 360, 320]) {
+      await wide.setViewportSize({ width, height: 800 });
+      await wide.waitForTimeout(200);
+      const report = await wide.locator('[data-header-row]').evaluate((row, w) => {
+        const shown = (el) => el.getClientRects().length > 0;
+        const [identity, actions] = [...row.children];
+        const leaves = [...identity.querySelectorAll('img, span, svg')].filter(shown).map((el) => el.getBoundingClientRect());
+        const start = actions.getBoundingClientRect().left;
+        const name = identity.querySelector('span[title]');
+        return {
+          w,
+          overlap: Math.max(...leaves.map((box) => box.right)) > start + 0.5,
+          outside: [...row.querySelectorAll('button')].filter(shown).some((el) => el.getBoundingClientRect().right > w || el.getBoundingClientRect().left < 0),
+          name: name && shown(name) ? Math.round(name.getBoundingClientRect().width) : null,
+        };
+      }, width);
+      if (report.overlap || report.outside || (report.name !== null && report.name < 40)) crowded.push(`${state} ${JSON.stringify(report)}`);
+      await wide.locator('header').screenshot({ path: path.join(TMP, `header-${state}-${width}.png`) });
+    }
+    await wide.setViewportSize({ width: 1366, height: 800 });
+  };
+  await checkHeader('antrean');
+  await goTab(wide, 'rab');
+  await wide.getByRole('button', { name: /Terapkan Semua/i }).first().click();
+  await wide.getByTitle(/usulan dari kalkulator siap/).waitFor({ state: 'detached', timeout: 5000 });
+  await checkHeader('rab');
+  await goTab(wide, 'dashboard');
+  await checkHeader('dashboard');
+  check('Header 320–1366 px: tidak bertumpuk, tidak keluar layar, nama proyek terbaca', crowded.length === 0, crowded.join(' | '));
+  await wide.setViewportSize({ width: 320, height: 640 });
+  await wide.getByTitle('Menu Pengaturan & Perangkat').click();
+  check('Header 320 px: Cetak SPH tersedia di menu', await wide.locator('header').getByRole('button', { name: 'Cetak SPH' }).last().isVisible());
+  await wide.context().close();
+
   /* ------------------------------------------------------------ Menu satu baris */
   for (const width of [1024, 1366]) {
     const page = await open({ width, height: 800 }, 'rab');

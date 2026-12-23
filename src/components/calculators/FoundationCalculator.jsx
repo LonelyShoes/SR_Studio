@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
-import { formatNumber, parseNum, calcRebarWeightPerM } from '../../utils/formatters';
+import { formatNumber, parseNum } from '../../utils/formatters';
 import {
   ArrowLeft,
   Building2,
@@ -18,8 +18,10 @@ import {
   calcBatuKaliVolumes,
   calcFootplatTotals,
   buildBorepileItem,
+  buildFootplatItem,
   calcBorepileTotals,
 } from '../../utils/foundationCalc';
+import { ceilQty } from '../../utils/calc/rounding';
 
 export function FoundationCalculator() {
   const { 
@@ -259,73 +261,11 @@ export function FoundationCalculator() {
   /* ==================== FOOTPLAT LOGIC ==================== */
   const handleAddFootplat = (e) => {
     e.preventDefault();
-    const p = parseNum(fpP);
-    const l = parseNum(fpL);
-    const t = parseNum(fpT);
-    const qty = parseInt(fpJumlah, 10) || 1;
-
-    if (p <= 0 || l <= 0 || t <= 0) {
-      alert("Isi panjang, lebar, dan tebal pelat dengan angka > 0.");
+    const newItem = buildFootplatItem({ fpList, fpNama, fpP, fpL, fpT, fpJumlah, fpMutu, inFpIsBoundary, fpDiaX, fpJarakX, fpDiaY, fpJarakY, fpTLeher, fpLeherLebar, fpLeherTebal, fpLeherTinggi, fpLeherDiaUtama, fpLeherJmlUtama, fpLeherDiaSeng, fpLeherJarakSeng });
+    if (newItem.error) {
+      alert(newItem.error);
       return;
     }
-
-    const diaX = parseNum(fpDiaX);
-    const jarakX = parseNum(fpJarakX);
-    const diaY = parseNum(fpDiaY);
-    const jarakY = parseNum(fpJarakY);
-
-    const volPelat = p * l * t * qty;
-    let besiPelat = 0;
-
-    if (jarakX > 0 && diaX > 0) {
-      const nX = Math.floor(l / (jarakX / 1000)) + 1;
-      besiPelat += nX * p * 2 * calcRebarWeightPerM(diaX);
-    }
-    if (jarakY > 0 && diaY > 0) {
-      const nY = Math.floor(p / (jarakY / 1000)) + 1;
-      besiPelat += nY * l * 2 * calcRebarWeightPerM(diaY);
-    }
-    besiPelat *= qty;
-
-    let volLeher = 0;
-    let besiLeher = 0;
-    let leherText = '';
-
-    if (fpTLeher) {
-      const ll = parseNum(fpLeherLebar);
-      const lt = parseNum(fpLeherTebal);
-      const lh = parseNum(fpLeherTinggi);
-      const dUtama = parseNum(fpLeherDiaUtama);
-      const jUtama = parseInt(fpLeherJmlUtama, 10) || 0;
-      const dSeng = parseNum(fpLeherDiaSeng);
-      const jarakSeng = parseNum(fpLeherJarakSeng);
-
-      if (ll > 0 && lt > 0 && lh > 0) {
-        volLeher = ll * lt * lh * qty;
-        const panjangUtama = lh + 0.4;
-        let besiLeherSatu = jUtama * panjangUtama * calcRebarWeightPerM(dUtama);
-
-        if (jarakSeng > 0 && dSeng > 0) {
-          const kelilingSeng = 2 * Math.max(0, ll - 0.08) + 2 * Math.max(0, lt - 0.08);
-          const jmlSeng = Math.floor(lh / (jarakSeng / 1000)) + 1;
-          besiLeherSatu += jmlSeng * kelilingSeng * calcRebarWeightPerM(dSeng);
-        }
-        besiLeher = besiLeherSatu * qty;
-        leherText = ` + Leher ${ll}×${lt}×${lh}m`;
-      }
-    }
-
-    const newItem = {
-      id: Date.now(),
-      nama: fpNama.trim() || `Tipe ${fpList.length + 1}`,
-      p, l, t,
-      jumlah: qty,
-      mutu: fpMutu,
-      volTotal: volPelat + volLeher,
-      besiTotal: besiPelat + besiLeher,
-      dimText: `${p}×${l}×${t} m${leherText}`,
-      isSharedBoundary: inFpIsBoundary
-    };
 
     setFpList(prev => [...prev, newItem]);
     setFpNama('');
@@ -374,7 +314,7 @@ export function FoundationCalculator() {
     }
     if (fpSendBesi && fpTotals.totalBesi > 0) {
       if (fpBesiDispatchUnit === 'batang') {
-        const btgLonjor = Math.ceil(fpTotals.totalBesi / 10.66);
+        const btgLonjor = ceilQty(fpTotals.totalBesi / 10.66);
         items.push({
           category: 'tanah_pondasi',
           label: `Besi Tulangan Footplat (Batang Lonjor 12m)${clusterSuffix}`,
@@ -450,7 +390,7 @@ export function FoundationCalculator() {
       items.push({ category: 'tanah_pondasi', label: `Cor Beton Borepile${clusterSuffix}`, satuan: 'm³', jumlah: +(bpTotals.totalVol * mult).toFixed(3), harga: pBeton, source: 'Kalkulator Pondasi (Borepile)' });
     }
     if (bpSendSemen && bpTotals.semenZak > 0) {
-      items.push({ category: 'tanah_pondasi', label: `Semen Portland (Borepile)${clusterSuffix}`, satuan: 'Sak', jumlah: Math.ceil(bpTotals.semenZak * mult), harga: pSemen, source: 'Kalkulator Pondasi (Borepile)' });
+      items.push({ category: 'tanah_pondasi', label: `Semen Portland (Borepile)${clusterSuffix}`, satuan: 'Sak', jumlah: ceilQty(bpTotals.semenZak * mult), harga: pSemen, source: 'Kalkulator Pondasi (Borepile)' });
     }
     if (bpSendPasir && bpTotals.pasirM3 > 0) {
       items.push({ category: 'tanah_pondasi', label: `Pasir Beton (Borepile)${clusterSuffix}`, satuan: 'm³', jumlah: +(bpTotals.pasirM3 * mult).toFixed(3), harga: pPasir, source: 'Kalkulator Pondasi (Borepile)' });
@@ -462,7 +402,7 @@ export function FoundationCalculator() {
       const diaU = parseInt(bpDiaUtama, 10) || 16;
       const wtM = (diaU * diaU) / 162;
       const wtLonjor = wtM * 12 || 18.9;
-      const lonjorBorepile = Math.ceil((bpTotals.totalBesi * mult) / wtLonjor);
+      const lonjorBorepile = ceilQty((bpTotals.totalBesi * mult) / wtLonjor);
       const pBatangBorepile = pBesi > 0 ? Math.round(pBesi * wtLonjor) : 285000;
       items.push({
         category: 'tanah_pondasi',
@@ -1501,7 +1441,7 @@ export function FoundationCalculator() {
 
                 <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">
                   <input type="checkbox" checked={fpSendBesi} onChange={e => setFpSendBesi(e.target.checked)} className="w-4 h-4 text-emerald-600 accent-emerald-600" />
-                  <span>Besi Tulangan — <b className="font-mono">{fpTotals.totalBesi > 0 ? (fpBesiDispatchUnit === 'batang' ? `${Math.ceil(fpTotals.totalBesi / 10.66)} Batang (12m)` : `${Math.round(fpTotals.totalBesi)} kg`) : '–'}</b></span>
+                  <span>Besi Tulangan — <b className="font-mono">{fpTotals.totalBesi > 0 ? (fpBesiDispatchUnit === 'batang' ? `${ceilQty(fpTotals.totalBesi / 10.66)} Batang (12m)` : `${Math.round(fpTotals.totalBesi)} kg`) : '–'}</b></span>
                 </label>
 
                 <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">
@@ -1850,7 +1790,7 @@ export function FoundationCalculator() {
 
                 <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">
                   <input type="checkbox" checked={bpSendBesi} onChange={e => setBpSendBesi(e.target.checked)} className="w-4 h-4 text-emerald-600 accent-emerald-600" />
-                  <span>Besi Tulangan — <b className="font-mono">{Math.ceil(bpTotals.totalBesi / (((parseInt(bpDiaUtama, 10) || 16) ** 2 / 162) * 12))} btg ({formatNumber(bpTotals.totalBesi)} kg)</b></span>
+                  <span>Besi Tulangan — <b className="font-mono">{ceilQty(bpTotals.totalBesi / (((parseInt(bpDiaUtama, 10) || 16) ** 2 / 162) * 12))} btg ({formatNumber(bpTotals.totalBesi)} kg)</b></span>
                 </label>
 
                 <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">

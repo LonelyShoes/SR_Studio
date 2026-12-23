@@ -8,6 +8,7 @@
  */
 
 import { analysisResources } from './ahsp.js';
+import { ceilQty, floorQty } from './calc/rounding.js';
 
 // Berat jenis besi beton per meter lari: (d^2 / 162) kg/m
 export const REBAR_WEIGHT_PER_METER = {
@@ -628,7 +629,7 @@ function classifyDirectItem(uraian, satuan, volume, harga) {
         note = `Besi Ø${dia}mm (12m) · Total ≈ ${(vol * wtLonjor).toFixed(0)} kg`;
         extra = { diameter: dia, kgEstimated: vol * wtLonjor, lonjorEstimated: vol };
       } else {
-        const estLonjor = Math.ceil(vol / wtLonjor);
+        const estLonjor = ceilQty(vol / wtLonjor);
         note = `Besi Ø${dia}mm · Total ≈ ${estLonjor} Lonjor (12m)`;
         extra = { diameter: dia, kgEstimated: vol, lonjorEstimated: estLonjor };
       }
@@ -869,7 +870,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
   if (totalSemenKg > 0 || directSemenSacks > 0) {
     const sacksFromKg = totalSemenKg > 0 ? (totalSemenKg / cementPackKg) : 0;
     const totalSacksCombined = directSemenSacks + sacksFromKg;
-    const finalSacksInt = Math.ceil(totalSacksCombined);
+    const finalSacksInt = ceilQty(totalSacksCombined);
     const totalSemenCostCombined = directSemenCostFromSacks + totalSemenCostFromKg;
     const totalCombinedKg = (directSemenSacks * cementPackKg) + totalSemenKg;
 
@@ -914,7 +915,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
   if (totalMortarKg > 0 || directMortarSacks > 0) {
     const sacksFromKg = totalMortarKg > 0 ? (totalMortarKg / 40) : 0;
     const totalSacksCombined = directMortarSacks + sacksFromKg;
-    const finalSacksInt = Math.ceil(totalSacksCombined);
+    const finalSacksInt = ceilQty(totalSacksCombined);
     const totalMortarCostCombined = directMortarCostFromSacks + totalMortarCostFromKg;
     const totalCombinedKg = (directMortarSacks * 40) + totalMortarKg;
 
@@ -981,7 +982,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
 
     // 1. Besi tulangan jika masih kg -> berikan estimasi lonjor standar toko (12m)
     if (item.group === 'besi_baja' && uLower === 'kg' && nameLower.includes('besi')) {
-      const estLonjor = Math.ceil(cleanQty / 10);
+      const estLonjor = ceilQty(cleanQty / 10);
       if (!enrichedNote.includes('Lonjor')) {
         enrichedNote = enrichedNote ? `${enrichedNote} · Total ≈ ${estLonjor} Lonjor (12m)` : `Total ≈ ${estLonjor} Lonjor (Standar Toko 12m)`;
       }
@@ -997,9 +998,9 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
 
     // 3. Cat jika kg/liter -> konversikan ke Pail (@20kg) & Galon (@5kg)
     if ((uLower === 'kg' || uLower === 'liter') && (nameLower.includes('cat') || nameLower.includes('plamir'))) {
-      const pails = Math.floor(cleanQty / 20);
+      const pails = floorQty(cleanQty / 20);
       const remKg = cleanQty % 20;
-      const galons = Math.ceil(remKg / 5);
+      const galons = ceilQty(remKg / 5);
       let packNote = '';
       if (pails > 0 && galons > 0) {
         packNote = `≈ ${pails} Pail (@20kg) + ${galons} Galon (@5kg)`;
@@ -1015,7 +1016,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
 
     // 4. Keramik / Granit jika m2 -> berikan estimasi Dus
     if ((uLower === 'm²' || uLower === 'm2') && (nameLower.includes('keramik') || nameLower.includes('granit') || nameLower.includes('ubin'))) {
-      const dus = Math.ceil(cleanQty);
+      const dus = ceilQty(cleanQty);
       if (!enrichedNote.includes('Dus')) {
         enrichedNote = enrichedNote ? `${enrichedNote} · ≈ ${dus} Dus` : `≈ ${dus} Dus / Box (@1.0m²) (Standar Kemasan Dus Toko)`;
       }
@@ -1023,7 +1024,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
 
     // 5. Kabel jika meter -> berikan estimasi Roll (@50m)
     if ((uLower === 'm' || uLower === "m'") && nameLower.includes('kabel')) {
-      const rolls = Math.ceil(cleanQty / 50);
+      const rolls = ceilQty(cleanQty / 50);
       if (!enrichedNote.includes('Roll')) {
         enrichedNote = enrichedNote ? `${enrichedNote} · ≈ ${rolls} Roll` : `≈ ${rolls} Roll (@50m) (Standar Gulungan Toko Listrik)`;
       }
@@ -1031,7 +1032,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
 
     // 6. Kusen aluminium jika meter -> berikan estimasi Batang (6m)
     if ((uLower === 'm' || uLower === "m'") && nameLower.includes('kusen')) {
-      const btgs = Math.ceil(cleanQty / 6);
+      const btgs = ceilQty(cleanQty / 6);
       if (!enrichedNote.includes('Batang')) {
         enrichedNote = enrichedNote ? `${enrichedNote} · ≈ ${btgs} Batang` : `≈ ${btgs} Batang (Standar Toko 6.00m)`;
       }
@@ -1039,7 +1040,7 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
 
     // 7. Pipa jika meter -> berikan estimasi Batang (4m)
     if ((uLower === 'm' || uLower === "m'") && nameLower.includes('pipa')) {
-      const btgs = Math.ceil(cleanQty / 4);
+      const btgs = ceilQty(cleanQty / 4);
       if (!enrichedNote.includes('Batang')) {
         enrichedNote = enrichedNote ? `${enrichedNote} · ≈ ${btgs} Batang` : `≈ ${btgs} Batang (Standar Toko 4.00m)`;
       }
@@ -1078,15 +1079,15 @@ export function calculateMaterialTakeoff(boqState, options = {}) {
       laborRatio: grandCombinedCost > 0 ? (totalLaborCost / grandCombinedCost) * 100 : 30,
       // Logistik Khusus
       totalSemenKg: Math.round((directSemenSacks * cementPackKg) + totalSemenKg),
-      semenSack40kg: Math.ceil((directSemenSacks * cementPackKg + totalSemenKg) / cementPackKg),
+      semenSack40kg: ceilQty((directSemenSacks * cementPackKg + totalSemenKg) / cementPackKg),
       totalPasirM3: Math.round(totalPasirM3 * 100) / 100,
       totalSplitM3: Math.round(totalSplitM3 * 100) / 100,
       totalBatuKaliM3: Math.round(totalBatuKaliM3 * 100) / 100,
-      truckPasirRits: Math.ceil(totalPasirM3 / truckCapM3),
-      truckSplitRits: Math.ceil(totalSplitM3 / truckCapM3),
-      truckBatuKaliRits: Math.ceil(totalBatuKaliM3 / truckCapM3),
+      truckPasirRits: ceilQty(totalPasirM3 / truckCapM3),
+      truckSplitRits: ceilQty(totalSplitM3 / truckCapM3),
+      truckBatuKaliRits: ceilQty(totalBatuKaliM3 / truckCapM3),
       totalRebarKg: Math.round(totalRebarKg),
-      totalRebarLonjor: Math.ceil(totalRebarLonjor)
+      totalRebarLonjor: ceilQty(totalRebarLonjor)
     }
   };
 }

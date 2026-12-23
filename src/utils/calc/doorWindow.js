@@ -3,6 +3,7 @@
  * perkiraan biaya, dan item yang dikirim ke RAB. Dipindahkan apa adanya dari DoorWindowCalculator.
  */
 import { parseNum } from '../formatters.js';
+import { ceilQty } from './rounding.js';
 
 /** Total kebutuhan semua bukaan (kusen & kaca + 5% susut). */
 export function doorWindowTotals({ clusterApplyMode, openings, clusterUnits }) {
@@ -94,7 +95,7 @@ export function doorWindowBoqItems({ kusenProfile, glassType, hargaKusen, hargaK
       : 'Kusen Kayu Kamper Samarinda';
 
     if (kusenDispatchUnit === 'batang') {
-      const btg6m = Math.ceil(totals.totalKusenMeter / 6);
+      const btg6m = ceilQty(totals.totalKusenMeter / 6);
       itemsToSend.push({
         category: 'kusen_pintu_jendela',
         label: `${kusenLabel} (Batang 6.0m)`,

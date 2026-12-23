@@ -3,6 +3,7 @@
  * ringkasan semua ruangan + kemasan & biaya, dan item yang dikirim ke RAB. Dipindahkan apa adanya dari CeilingCalculator.
  */
 import { parseNum } from '../formatters.js';
+import { ceilQty } from './rounding.js';
 
 /** Luas total segmen aktif & keliling (multi-segmen: jumlah keliling × 0,75 untuk sisi dalam bersama). */
 export function ceilingSegmentTotals(segments) {
@@ -32,18 +33,18 @@ export function ceilingRoomQuantities({ dropTinggi, jenisPenutup, luasLembar, wa
   const kTape = parseNum(koefTape) || 1.1;
 
   // Mathematical calculations
-  const jumlahLembar = Math.ceil((luas * (1 + wLembar / 100)) / lLembar);
+  const jumlahLembar = ceilQty((luas * (1 + wLembar / 100)) / lLembar);
   const panjangUtama = jUtama > 0 ? luas * (1 / jUtama) : 0;
   const panjangPembagi = jPembagi > 0 ? luas * (1 / jPembagi) : 0;
-  const batangUtama = pBatang > 0 ? Math.ceil(panjangUtama / pBatang) : 0;
-  const batangPembagi = pBatang > 0 ? Math.ceil(panjangPembagi / pBatang) : 0;
+  const batangUtama = pBatang > 0 ? ceilQty(panjangUtama / pBatang) : 0;
+  const batangPembagi = pBatang > 0 ? ceilQty(panjangPembagi / pBatang) : 0;
   const totalBatangRangka = batangUtama + batangPembagi;
 
   const titikSilang = (jUtama > 0 && jPembagi > 0) ? luas * (1 / jUtama) * (1 / jPembagi) : 0;
-  const skrupRangkaTotal = Math.ceil(titikSilang * sTitikRangka);
+  const skrupRangkaTotal = ceilQty(titikSilang * sTitikRangka);
   const skrupPenutupTotal = jumlahLembar * sLembar;
 
-  const titikGantung = (jUtama > 0 && jGantung > 0) ? Math.ceil(luas * (1 / jUtama) * (1 / jGantung)) : 0;
+  const titikGantung = (jUtama > 0 && jGantung > 0) ? ceilQty(luas * (1 / jUtama) * (1 / jGantung)) : 0;
 
   // Penggantung calculation: Kawat vs Hollow
   let panjangKawat = 0;
@@ -56,7 +57,7 @@ export function ceilingRoomQuantities({ dropTinggi, jenisPenutup, luasLembar, wa
     // Lis Hollow Baja Ringan Penggantung (batang vertikal drop + sambungan)
     const pPerTitik = dHollow + 0.1; // 10cm allowance sambungan sekrup
     panjangHollowPenggantung = titikGantung * pPerTitik;
-    batangHollowPenggantung = pBatang > 0 ? Math.ceil(panjangHollowPenggantung / pBatang) : 0;
+    batangHollowPenggantung = pBatang > 0 ? ceilQty(panjangHollowPenggantung / pBatang) : 0;
   }
 
   const fischerTotal = titikGantung; // 1 fischer/dynabolt per titik gantung ke dak
@@ -68,7 +69,7 @@ export function ceilingRoomQuantities({ dropTinggi, jenisPenutup, luasLembar, wa
   const panjangLisEfektif = (lisCustomMode === 'custom' && parseNum(lisCustomMeter) > 0)
     ? parseNum(lisCustomMeter)
     : keliling;
-  const batangLis = hitungLis ? Math.ceil(panjangLisEfektif / pLisBatang) : 0;
+  const batangLis = hitungLis ? ceilQty(panjangLisEfektif / pLisBatang) : 0;
 
   return { jUtama, jPembagi, pBatang, sTitikRangka, jGantung, dHollow, allowKawat, lLembar, wLembar, sLembar, useCompound, kCompound, kTape, jumlahLembar, panjangUtama, panjangPembagi, batangUtama, batangPembagi, totalBatangRangka, titikSilang, skrupRangkaTotal, skrupPenutupTotal, titikGantung, panjangKawat, batangHollowPenggantung, panjangHollowPenggantung, fischerTotal, compoundKg, tapeM, pLisBatang, panjangLisEfektif, batangLis };
 }
@@ -125,10 +126,10 @@ export function ceilingSummary({ daftarRuangan, dusSkrupPcs, boxFischerPcs, bera
   const rTape = parseNum(rollTapeM) || 75;
 
   const totalKawatKg = totalPanjangKawat * bKawatM;
-  const totalDusSkrup = Math.ceil(totalSkrupAll / dSkrup);
-  const totalBoxFischer = Math.ceil(totalFischer / bFischer);
-  const totalSakCompound = Math.ceil(totalCompound / sCompound);
-  const totalRollTape = Math.ceil(totalTape / rTape);
+  const totalDusSkrup = ceilQty(totalSkrupAll / dSkrup);
+  const totalBoxFischer = ceilQty(totalFischer / bFischer);
+  const totalSakCompound = ceilQty(totalCompound / sCompound);
+  const totalRollTape = ceilQty(totalTape / rTape);
 
   // Cost calculations
   const pPenutup = parseNum(hargaPenutup);

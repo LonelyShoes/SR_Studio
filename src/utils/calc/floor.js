@@ -4,6 +4,7 @@
  */
 import { DENSITIES, FLOOR_BASE_MIX } from '../../data/calculatorConstants.js';
 import { parseNum } from '../formatters.js';
+import { ceilQty } from './rounding.js';
 
 /** Semua besaran untuk satu masukan (tile = ukuran keramik terpilih dari TILE_DATA). */
 export function floorQuantities({ luas, tile, clusterUnits, clusterApplyMode, inWpArea, inNosingSteps, inNosingWidth, hitungPlint, plintMode, plintPanjangRuang, plintLebarRuang, plintBukaanPintu, plintManualMeter, plintSisiDepan, plintSisiBelakang, plintSisiKiri, plintSisiKanan }) {
@@ -14,17 +15,17 @@ export function floorQuantities({ luas, tile, clusterUnits, clusterApplyMode, in
   const luasVal = baseLuas * effectiveMultiplier;
   const tileAreaM2 = tile.p * tile.l;
 
-  const pcs = luasVal > 0 ? Math.ceil(luasVal / tileAreaM2) : 0;
-  const dus = luasVal > 0 ? Math.ceil(pcs / tile.pcsPerDus) : 0;
+  const pcs = luasVal > 0 ? ceilQty(luasVal / tileAreaM2) : 0;
+  const dus = luasVal > 0 ? ceilQty(pcs / tile.pcsPerDus) : 0;
 
   const semenKg = luasVal * FLOOR_BASE_MIX.SEMEN_PER_M2;
-  const semenZak = Math.ceil(semenKg / DENSITIES.ZAK_SEMEN);
+  const semenZak = ceilQty(semenKg / DENSITIES.ZAK_SEMEN);
 
   const pasirM3 = luasVal * FLOOR_BASE_MIX.PASIR_M3_PER_M2;
   const pasirKg = pasirM3 * DENSITIES.PASIR;
 
   const mortarKg = luasVal * tile.mortar;
-  const mortarZak = Math.ceil(mortarKg / DENSITIES.ZAK_SEMEN);
+  const mortarZak = ceilQty(mortarKg / DENSITIES.ZAK_SEMEN);
 
   const natWidthM = tile.natWidth / 1000;
   const natDepthM = tile.natDepth / 1000;
@@ -36,7 +37,7 @@ export function floorQuantities({ luas, tile, clusterUnits, clusterApplyMode, in
   const baseWpArea = parseNum(inWpArea);
   const wpAreaVal = baseWpArea * effectiveMultiplier;
   const wpKg = wpAreaVal * 1.5; // 1.5 kg / m2 (2 lapis)
-  const wpSets = wpAreaVal > 0 ? Math.ceil(wpKg / 25) : 0; // set 25kg
+  const wpSets = wpAreaVal > 0 ? ceilQty(wpKg / 25) : 0; // set 25kg
 
   const baseNosingSteps = parseInt(inNosingSteps, 10) || 0;
   const nosingWidth = parseNum(inNosingWidth) || 1.0;
@@ -70,7 +71,7 @@ export function floorQuantities({ luas, tile, clusterUnits, clusterApplyMode, in
 
   const plintMeterVal = basePlintMeter * effectiveMultiplier;
   const tilePanjangM = tile.p || 0.4;
-  const plintPcs = plintMeterVal > 0 ? Math.ceil(plintMeterVal / tilePanjangM) : 0;
+  const plintPcs = plintMeterVal > 0 ? ceilQty(plintMeterVal / tilePanjangM) : 0;
 
   return { effectiveMultiplier, baseLuas, luasVal, tileAreaM2, pcs, dus, semenKg, semenZak, pasirM3, pasirKg, mortarKg, mortarZak, natWidthM, natDepthM, natKg, baseWpArea, wpAreaVal, wpKg, wpSets, baseNosingSteps, nosingWidth, nosingMeter, pRuang, lRuang, bukaanPintuM, approxSide, pEffRuang, lEffRuang, basePlintMeter, plintMeterVal, tilePanjangM, plintPcs };
 }
@@ -154,7 +155,7 @@ export function floorBoqItems(q, { hargaKeramik, hargaSemen, hargaPasir, hargaMo
         category: 'lantai',
         label: 'Semen Warna Pengisi Nat (Bungkus @1kg)',
         satuan: 'Bungkus',
-        jumlah: Math.ceil(natKg),
+        jumlah: ceilQty(natKg),
         harga: pNat > 0 ? pNat : 18000,
         source: 'Kalkulator Lantai Keramik'
       });
@@ -197,7 +198,7 @@ export function floorBoqItems(q, { hargaKeramik, hargaSemen, hargaPasir, hargaMo
   }
 
   if (sendNosing && nosingMeter > 0) {
-    const btgNosing = Math.ceil((nosingMeter * 1.05) / 2.7);
+    const btgNosing = ceilQty((nosingMeter * 1.05) / 2.7);
     itemsToSend.push({
       category: 'lantai',
       label: `Step Nosing Profil Anti-Slip Tangga (Batang @2.7m) (${nosingMeter.toFixed(1)} m')${clusterSuffix}`,

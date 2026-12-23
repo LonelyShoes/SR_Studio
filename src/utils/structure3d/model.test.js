@@ -106,6 +106,11 @@ describe('pondasi', () => {
     expect(pathLength(part(model, 'neck-main').path)).toBeCloseTo(1.4, 10); // tinggi leher + 0,40 m
   });
 
+  it('footplat 1,2 m @200 mm & bore pile 4,2 m @150 mm: jumlah sama dengan kalkulator setelah perbaikan pembulatan', () => {
+    expect(footplatModel({ fpP: '1.2', fpL: '1', fpT: '0.25', fpJarakX: '200', fpJarakY: '200' }).stats).toMatchObject({ nX: 6, nY: 7 });
+    expect(buildStructureModel('borepile', { bpDiameter: '40', bpKedalaman: '4.2', bpJarakSpiral: '150' }).stats.turns).toBe(28);
+  });
+
   it('footplat: lantai kerja, urug, galian hanya bila dicentang', () => {
     const base = { fpP: '1', fpL: '1', fpT: '0.25', fpLKTebal: '0.05', fpUrugTebal: '0.1', fpGalianDalam: '1.2' };
     expect(footplatModel(base).parts.some((p) => p.layer === 'ground')).toBe(false);

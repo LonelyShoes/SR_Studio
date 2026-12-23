@@ -5,6 +5,7 @@
  * panjang bangunan (m), jarak kuda-kuda (m) yang sudah dibatasi komponen.
  */
 import { formatNumber, parseNum } from '../formatters.js';
+import { ceilQty, countBySpacing } from './rounding.js';
 
 // Master data spesifikasi Nok / Bubungan Puncak Atap
 export const NOK_TYPES = {
@@ -278,7 +279,7 @@ export function roofTrussGeometry({ trussType, L, alpha, O }) {
 /** Kebutuhan bahan seluruh atap (`trussGeometry` = hasil roofTrussGeometry). */
 export function roofTrussTakeoff({ trussType, coveringType, nokMode, nokType, nokManual, lisplangActive, lisplangMode, lisplangType, lisplangManual, lisplangSisiDepan, lisplangSisiBelakang, lisplangSisiKiri, lisplangSisiKanan, talangActive, talangType, talangLoc, talangManual, L, O, P, S, trussGeometry }) {
   // 1. Jumlah Kuda-Kuda Utama
-  const trussCount = Math.floor(P / S) + 1;
+  const trussCount = countBySpacing(P, S);
 
   // 2. Panjang Lereng Bidang Atap (Rafter Slope Length)
   const slopeLength = trussType === 'monopitch'
@@ -291,7 +292,7 @@ export function roofTrussTakeoff({ trussType, coveringType, nokMode, nokType, no
   // X-Bracing di bay modul ujung
   const xBraceBayLength = Math.sqrt(Math.pow(S, 2) + Math.pow(slopeLength / 2, 2)) * 4;
   const totalTrussC75Meters = (trussGeometry.lenTotalSingleTruss * trussCount) + bracingLength + xBraceBayLength;
-  const c75Batang = Math.ceil((totalTrussC75Meters * 1.05) / 6.0);
+  const c75Batang = ceilQty((totalTrussC75Meters * 1.05) / 6.0);
 
   // 4. Kebutuhan Reng R-32
   let rengSpacing = 0.385; // default metal pasir
@@ -299,12 +300,12 @@ export function roofTrussTakeoff({ trussType, coveringType, nokMode, nokType, no
   if (coveringType === 'genteng_beton') rengSpacing = 0.33;
   if (coveringType === 'genteng_keramik') rengSpacing = 0.26;
 
-  const rengLinesPerSlope = Math.ceil(slopeLength / rengSpacing) + 1;
+  const rengLinesPerSlope = ceilQty(slopeLength / rengSpacing) + 1;
   const totalRengLines = trussType === 'monopitch' ? rengLinesPerSlope : rengLinesPerSlope * 2;
   // Panjang atap + overstek gabel samping (2 x 0.6m)
   const effectiveRoofLength = P + 1.2;
   const totalRengMeters = totalRengLines * effectiveRoofLength;
-  const rengBatang = Math.ceil((totalRengMeters * 1.05) / 6.0);
+  const rengBatang = ceilQty((totalRengMeters * 1.05) / 6.0);
 
   // 5. Luas Penutup Atap
   const roofArea = trussType === 'monopitch'
@@ -321,11 +322,11 @@ export function roofTrussTakeoff({ trussType, coveringType, nokMode, nokType, no
   const currentNok = NOK_TYPES[nokType] || NOK_TYPES.metal_pasir;
   let nokPieces = 0;
   if (nokType === 'genteng_beton') {
-    nokPieces = Math.ceil(ridgeMeters * 3.3 * 1.05);
+    nokPieces = ceilQty(ridgeMeters * 3.3 * 1.05);
   } else if (nokType === 'genteng_keramik') {
-    nokPieces = Math.ceil(ridgeMeters * 3.2 * 1.05);
+    nokPieces = ceilQty(ridgeMeters * 3.2 * 1.05);
   } else {
-    nokPieces = Math.ceil((ridgeMeters * 1.05) / currentNok.len);
+    nokPieces = ceilQty((ridgeMeters * 1.05) / currentNok.len);
   }
 
   // 7. Lisplang GRC / Kayu
@@ -351,9 +352,9 @@ export function roofTrussTakeoff({ trussType, coveringType, nokMode, nokType, no
   let lisplangLembar = 0;
   if (lisplangMeters > 0) {
     if (lisplangType === 'grc_double') {
-      lisplangLembar = Math.ceil((lisplangMeters * 1.05) / 2.44) * 2;
+      lisplangLembar = ceilQty((lisplangMeters * 1.05) / 2.44) * 2;
     } else {
-      lisplangLembar = Math.ceil((lisplangMeters * 1.05) / currentLisplang.len);
+      lisplangLembar = ceilQty((lisplangMeters * 1.05) / currentLisplang.len);
     }
   }
 
@@ -373,10 +374,10 @@ export function roofTrussTakeoff({ trussType, coveringType, nokMode, nokType, no
     talangMeters = 0;
   }
 
-  const talangBatang = talangMeters > 0 ? Math.ceil((talangMeters * 1.05) / currentTalang.len) : 0;
-  const talangBracket = talangMeters > 0 ? Math.ceil(talangMeters / 0.8) + talangBatang : 0;
+  const talangBatang = talangMeters > 0 ? ceilQty((talangMeters * 1.05) / currentTalang.len) : 0;
+  const talangBracket = talangMeters > 0 ? ceilQty(talangMeters / 0.8) + talangBatang : 0;
   const minCorong = talangLoc === 'both_eaves' && trussType !== 'monopitch' ? 2 : 1;
-  const talangCorong = talangMeters > 0 ? Math.max(minCorong, Math.ceil(talangMeters / 7)) : 0;
+  const talangCorong = talangMeters > 0 ? Math.max(minCorong, ceilQty(talangMeters / 7)) : 0;
   const numGutterLines = talangLoc === 'both_eaves' && trussType !== 'monopitch' ? 2 : 1;
   const talangSambungan = Math.max(0, talangBatang - numGutterLines);
   const talangTutup = talangMeters > 0 ? numGutterLines * 2 : 0;
@@ -389,15 +390,15 @@ export function roofTrussTakeoff({ trussType, coveringType, nokMode, nokType, no
   let screwsPerM2Roof = 7;
   if (coveringType === 'spandek') screwsPerM2Roof = 6;
   if (coveringType === 'genteng_beton' || coveringType === 'genteng_keramik') screwsPerM2Roof = 3;
-  const screwsRoof = Math.ceil(roofArea * screwsPerM2Roof);
+  const screwsRoof = ceilQty(roofArea * screwsPerM2Roof);
 
   const screwsLisplang = lisplangLembar * 6;
   const screwsTalang = talangBracket * 3;
   const dynaboltRingbalk = trussCount * (trussType === 'monopitch' ? 2 : 4);
 
   const rawTotalScrews = screwsTruss + screwsReng + screwsRoof + screwsLisplang + screwsTalang;
-  const totalScrews = Math.ceil(rawTotalScrews * 1.05);
-  const sekrupDus = Math.ceil(totalScrews / 1000);
+  const totalScrews = ceilQty(rawTotalScrews * 1.05);
+  const sekrupDus = ceilQty(totalScrews / 1000);
 
   return {
     trussCount,
@@ -483,12 +484,12 @@ export function roofTrussBoqItems({ trussType, coveringType, hargaNok, hargaLisp
     const isSheet = coveringType === 'metal_pasir' || coveringType === 'spandek';
     const storeUnit = isSheet ? 'Lembar' : 'Keping';
     const storeQty = coveringType === 'metal_pasir'
-      ? Math.ceil(materialTakeoff.roofArea * 1.62)
+      ? ceilQty(materialTakeoff.roofArea * 1.62)
       : coveringType === 'spandek'
-      ? Math.ceil(materialTakeoff.roofArea / 6)
+      ? ceilQty(materialTakeoff.roofArea / 6)
       : coveringType === 'genteng_beton'
-      ? Math.ceil(materialTakeoff.roofArea * 10.5)
-      : Math.ceil(materialTakeoff.roofArea * 14.0);
+      ? ceilQty(materialTakeoff.roofArea * 10.5)
+      : ceilQty(materialTakeoff.roofArea * 14.0);
 
     const storePrice = pCover > 0
       ? (coveringType === 'spandek' ? pCover * 6 : (coveringType === 'metal_pasir' ? Math.round(pCover / 1.62) : Math.round(pCover / (coveringType === 'genteng_beton' ? 10.5 : 14))))

@@ -150,7 +150,8 @@ src/
   components/     auth · layout · boq · calculators · schedule · library · document · structure3d · common
   utils/          normalize · exportExcel · materialTakeoff · formatters · activity · pdf/ · …
   utils/calc/     perhitungan kalkulator murni & teruji: dinding, lantai, plafond, cor beton, kusen & bukaan, infrastruktur,
-                  atap, studio kuda-kuda, MEP & sanitasi (pondasi & besi: utils/foundation*, utils/rebar*)
+                  atap, studio kuda-kuda, MEP & sanitasi, elemen tulangan (pondasi: utils/foundationCalc) ·
+                  rounding.js = pembulatan jumlah kebal galat floating point (ceilQty, floorQty, countBySpacing)
   utils/structure3d/ model pratinjau 3D murni & teruji (bagian, dimensi, legenda) → components/structure3d (three.js, malas)
 ```
 

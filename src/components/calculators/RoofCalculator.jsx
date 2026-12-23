@@ -14,6 +14,7 @@ import {
 import { RoofTrussStudio } from './RoofTrussStudio';
 import { StructurePreview } from '../structure3d/StructurePreview';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
+import { ceilQty } from '../../utils/calc/rounding';
 
 export function RoofCalculator() {
   const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -716,7 +717,7 @@ checked={sendSekrup}
                     <div>
                       <div className="font-bold text-slate-900">Sekrup / Baut Roofing Baja Ringan</div>
                       <div className="text-[11px] text-slate-500 font-mono flex items-center gap-2 mt-0.5">
-                        <span>Kebutuhan: <strong>{calc.sekrupQty} Buah</strong> ({Math.ceil(calc.sekrupQty / 500)} Dus)</span>
+                        <span>Kebutuhan: <strong>{calc.sekrupQty} Buah</strong> ({ceilQty(calc.sekrupQty / 500)} Dus)</span>
                         <div className="inline-flex rounded bg-slate-200 p-0.5 text-[10px]">
                           <button
                             type="button"

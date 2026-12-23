@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
+import { ceilQty } from '../../utils/calc/rounding';
 
 export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -833,7 +834,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                           {formatNumber(c.panjangKabelRaw, 1)} m
                         </td>
                         <td className="py-2.5 px-3 text-paper-700 font-mono">
-                          {Math.ceil(c.panjangKabelRaw / 3.0)} btg
+                          {ceilQty(c.panjangKabelRaw / 3.0)} btg
                         </td>
                         <td className="py-2.5 px-3 text-paper-700">
                           {c.titikLampu > 0 && <span>{c.titikLampu} Lampu </span>}
@@ -885,7 +886,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                     {formatNumber(mepSummary.totalKabelAll, 1)} m
                   </span>
                   <p className="text-[11px] text-amber-800 font-mono mt-1">
-                    ≈ {Math.ceil(mepSummary.totalKabelAll / 50)} roll (@50m)
+                    ≈ {ceilQty(mepSummary.totalKabelAll / 50)} roll (@50m)
                   </p>
                   <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-amber-800 border border-amber-200 mt-2">
                     Termasuk waste 10%
@@ -1188,9 +1189,9 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 <span>
                   Kabel Listrik NYM — <b className="font-mono text-amber-950">
                     {kabelSatuanMode === 'roll50'
-                      ? `${Math.ceil(mepSummary.totalKabelAll / 50)} Roll (@50m) [${formatNumber(mepSummary.totalKabelAll, 0)}m]`
+                      ? `${ceilQty(mepSummary.totalKabelAll / 50)} Roll (@50m) [${formatNumber(mepSummary.totalKabelAll, 0)}m]`
                       : kabelSatuanMode === 'roll100'
-                      ? `${Math.ceil(mepSummary.totalKabelAll / 100)} Roll (@100m) [${formatNumber(mepSummary.totalKabelAll, 0)}m]`
+                      ? `${ceilQty(mepSummary.totalKabelAll / 100)} Roll (@100m) [${formatNumber(mepSummary.totalKabelAll, 0)}m]`
                       : `${formatNumber(mepSummary.totalKabelAll, 0)} meter`}
                   </b>
                 </span>

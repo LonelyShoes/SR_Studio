@@ -97,6 +97,21 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.20.1 (perbaikan pembulatan jumlah material) — urutan
+
+Tidak ada perubahan Security Rules maupun data tersimpan. Cukup `npm run check` lalu deploy aplikasi.
+
+Galat floating point JavaScript membuat `Math.floor(1,2 / 0,2)` = 5 dan `Math.ceil(4,2 / 0,15)` = 29. Semua pembulatan
+kuantitas di kalkulator, rekap BOM, dan model 3D kini lewat `src/utils/calc/rounding.js` (toleransi relatif 1e-9):
+jumlah per jarak (`countBySpacing`), kemasan/batang/lembar (`ceilQty`), pembagian pail/galon (`floorQty`). Hasil untuk
+isian biasa tidak berubah (semua uji lama lulus tanpa perubahan angka); hanya kasus tepi yang sebelumnya kurang/lebih 1
+yang terkoreksi — mis. footplat 1,2 m @200 mm kini 7 batang (dulu 6), sengkang 1,2 m @20 cm 7 (dulu 6), spiral bore
+pile 4,2 m @150 mm 28 lilitan (dulu 29). Item yang sudah ada di RAB tidak berubah; hanya perhitungan baru.
+Rumus footplat (`buildFootplatItem`) dan elemen Tulangan Besi (`utils/calc/rebar.js`) dipindah apa adanya ke fungsi
+murni + uji regresi.
+
+**Rollback 4.20.1:** deploy ulang `f642cf5` (4.20.0).
+
 ## Rilis 4.20.0 (pratinjau 3D studio kuda-kuda setara mode luas) — urutan
 
 Tidak ada perubahan Security Rules maupun data. Cukup `npm run check` lalu deploy aplikasi.

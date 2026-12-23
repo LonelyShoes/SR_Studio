@@ -12,6 +12,7 @@ import {
   Package,
   Layers,
 } from 'lucide-react';
+import { ceilQty } from '../../utils/calc/rounding';
 
 export function FloorCalculator() {
   const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -827,7 +828,7 @@ export function FloorCalculator() {
               className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 accent-amber-600 cursor-pointer"
             />
             <div className="flex items-center gap-1.5">
-              <span>Nat Semen — <b className="font-mono text-amber-900">{natUnit === 'bungkus' ? Math.ceil(natKg) + ' Bks' : formatNumber(natKg, 1) + ' kg'}</b></span>
+              <span>Nat Semen — <b className="font-mono text-amber-900">{natUnit === 'bungkus' ? ceilQty(natKg) + ' Bks' : formatNumber(natKg, 1) + ' kg'}</b></span>
               <span className="inline-flex rounded bg-paper-200 p-0.5 text-[10px]">
                 <button
                   type="button"

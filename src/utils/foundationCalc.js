@@ -1,5 +1,6 @@
 import { parseNum, calcRebarWeightPerM } from './formatters';
 import { CONCRETE_MIX, DENSITIES } from '../data/calculatorConstants';
+import { ceilQty, countBySpacing } from './calc/rounding.js';
 
 // Poin 1 (lanjutan): logika murni FoundationCalculator yang diekstrak.
 // Semua fungsi di sini tidak menyentuh React — bisa di-test via vitest.
@@ -60,7 +61,7 @@ export function calcBatuKaliVolumes({ panjangEffective, lebarAtas, lebarBawah, t
   if (volGalian !== undefined) {
     volUrugKembali = Math.max(0, volGalian - (volPasangan + (volUrug || 0) + (volAan || 0)));
   }
-  return { has: true, volPasangan, semenKg, semenZak: Math.ceil(semenKg / 40), pasirM3, batuM3, volGalian, volUrug, volAan, volUrugKembali };
+  return { has: true, volPasangan, semenKg, semenZak: ceilQty(semenKg / 40), pasirM3, batuM3, volGalian, volUrug, volAan, volUrugKembali };
 }
 
 export function calcFootplatTotals({ fpList, clusterApplyMode, clusterTypology, effectiveMultiplier, sharedRatio, tGalian, galianDalam, tLK, lkTebal, tUrug, urugTebal }) {
@@ -89,7 +90,7 @@ export function calcFootplatTotals({ fpList, clusterApplyMode, clusterTypology, 
   if (tUrug && parseNum(urugTebal) > 0) volUrug = footprintArea * parseNum(urugTebal);
   return {
     has: true, count: fpList.length, totalVol, totalBesi, mixTotals,
-    semenZak: Math.ceil(mixTotals.semen / 40),
+    semenZak: ceilQty(mixTotals.semen / 40),
     pasirM3: mixTotals.pasir / DENSITIES.PASIR,
     kerikilM3: mixTotals.kerikil / DENSITIES.KERIKIL,
     volGalian, volLK, volUrug,
@@ -112,7 +113,7 @@ export function buildBorepileItem({ nama, seq, diameter, kedalaman, jumlah, mutu
   let besiSpiral = 0;
   if (jSp > 0 && dSp > 0) {
     const keliling = Math.PI * Math.max(0, d / 100 - 2 * 0.075);
-    besiSpiral = Math.ceil(ked / (jSp / 1000)) * keliling * calcRebarWeightPerM(dSp) * qty;
+    besiSpiral = ceilQty(ked / (jSp / 1000)) * keliling * calcRebarWeightPerM(dSp) * qty;
   }
   return {
     id: Date.now(), nama: String(nama || '').trim() || `BP-${seq}`,
@@ -137,9 +138,81 @@ export function calcBorepileTotals(bpList) {
   });
   return {
     has: true, totalVol, totalBesi, mixTotals,
-    semenZak: Math.ceil(mixTotals.semen / 40),
+    semenZak: ceilQty(mixTotals.semen / 40),
     pasirM3: mixTotals.pasir / DENSITIES.PASIR,
     kerikilM3: mixTotals.kerikil / DENSITIES.KERIKIL,
     volSpoil: totalVol * 1.15,
   };
+}
+
+/** Satu tipe footplat (pelat + leher kolom opsional) dari isian form; `{ error }` bila ukuran tidak sah. */
+export function buildFootplatItem({ fpList, fpNama, fpP, fpL, fpT, fpJumlah, fpMutu, inFpIsBoundary, fpDiaX, fpJarakX, fpDiaY, fpJarakY, fpTLeher, fpLeherLebar, fpLeherTebal, fpLeherTinggi, fpLeherDiaUtama, fpLeherJmlUtama, fpLeherDiaSeng, fpLeherJarakSeng }) {
+  const p = parseNum(fpP);
+  const l = parseNum(fpL);
+  const t = parseNum(fpT);
+  const qty = parseInt(fpJumlah, 10) || 1;
+
+  if (p <= 0 || l <= 0 || t <= 0) {
+    return { error: "Isi panjang, lebar, dan tebal pelat dengan angka > 0." };
+  }
+
+  const diaX = parseNum(fpDiaX);
+  const jarakX = parseNum(fpJarakX);
+  const diaY = parseNum(fpDiaY);
+  const jarakY = parseNum(fpJarakY);
+
+  const volPelat = p * l * t * qty;
+  let besiPelat = 0;
+
+  if (jarakX > 0 && diaX > 0) {
+    const nX = countBySpacing(l, jarakX / 1000);
+    besiPelat += nX * p * 2 * calcRebarWeightPerM(diaX);
+  }
+  if (jarakY > 0 && diaY > 0) {
+    const nY = countBySpacing(p, jarakY / 1000);
+    besiPelat += nY * l * 2 * calcRebarWeightPerM(diaY);
+  }
+  besiPelat *= qty;
+
+  let volLeher = 0;
+  let besiLeher = 0;
+  let leherText = '';
+
+  if (fpTLeher) {
+    const ll = parseNum(fpLeherLebar);
+    const lt = parseNum(fpLeherTebal);
+    const lh = parseNum(fpLeherTinggi);
+    const dUtama = parseNum(fpLeherDiaUtama);
+    const jUtama = parseInt(fpLeherJmlUtama, 10) || 0;
+    const dSeng = parseNum(fpLeherDiaSeng);
+    const jarakSeng = parseNum(fpLeherJarakSeng);
+
+    if (ll > 0 && lt > 0 && lh > 0) {
+      volLeher = ll * lt * lh * qty;
+      const panjangUtama = lh + 0.4;
+      let besiLeherSatu = jUtama * panjangUtama * calcRebarWeightPerM(dUtama);
+
+      if (jarakSeng > 0 && dSeng > 0) {
+        const kelilingSeng = 2 * Math.max(0, ll - 0.08) + 2 * Math.max(0, lt - 0.08);
+        const jmlSeng = countBySpacing(lh, jarakSeng / 1000);
+        besiLeherSatu += jmlSeng * kelilingSeng * calcRebarWeightPerM(dSeng);
+      }
+      besiLeher = besiLeherSatu * qty;
+      leherText = ` + Leher ${ll}×${lt}×${lh}m`;
+    }
+  }
+
+  const newItem = {
+    id: Date.now(),
+    nama: fpNama.trim() || `Tipe ${fpList.length + 1}`,
+    p, l, t,
+    jumlah: qty,
+    mutu: fpMutu,
+    volTotal: volPelat + volLeher,
+    besiTotal: besiPelat + besiLeher,
+    dimText: `${p}×${l}×${t} m${leherText}`,
+    isSharedBoundary: inFpIsBoundary
+  };
+
+  return newItem;
 }

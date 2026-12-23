@@ -3,6 +3,7 @@
  * besaran teknis, perkiraan biaya, dan item yang dikirim ke RAB. Dipindahkan apa adanya dari InfrastructureCalculator.
  */
 import { parseNum } from '../formatters.js';
+import { ceilQty } from './rounding.js';
 
 /** Besaran teknis seluruh pekerjaan kawasan. */
 export function infrastructureQuantities({ pavingPanjang, pavingLebar, pavingAreaTambahan, pavingType, hitungKanstin, sisiKanstin, panjangSaluran, tipeSaluran, pakaiTutupUditch, panjangPagar, tinggiPagar, tipePagar, tebalAbuBatu, tebalSirtu }) {
@@ -26,13 +27,13 @@ export function infrastructureQuantities({ pavingPanjang, pavingLebar, pavingAre
     namaPaving = 'Grass Block Lubang Rumput 8 cm';
   }
 
-  const totalPcsPaving = Math.ceil(totalLuasPaving * koefPcsPerM2 * 1.03); // waste 3%
+  const totalPcsPaving = ceilQty(totalLuasPaving * koefPcsPerM2 * 1.03); // waste 3%
   const volAbuBatu = +(totalLuasPaving * (parseNum(tebalAbuBatu) || 0.05) * 1.2).toFixed(2); // faktor padat 1.2
   const volSirtu = +(totalLuasPaving * (parseNum(tebalSirtu) || 0.15) * 1.25).toFixed(2); // faktor padat 1.25
 
   // Kanstin: panjang = pJalan * sisi (misal 2 sisi kiri & kanan)
   const panjangKanstinMeter = hitungKanstin ? pJalan * (parseNum(sisiKanstin) || 2) : 0;
-  const pcsKanstin = panjangKanstinMeter > 0 ? Math.ceil(panjangKanstinMeter / 0.4) : 0; // panjang modul 40cm
+  const pcsKanstin = panjangKanstinMeter > 0 ? ceilQty(panjangKanstinMeter / 0.4) : 0; // panjang modul 40cm
 
   // 2. Saluran Drainase
   const pSaluran = parseNum(panjangSaluran);
@@ -54,8 +55,8 @@ export function infrastructureQuantities({ pavingPanjang, pavingLebar, pavingAre
     namaUditch = 'Saluran Pasangan Batu Kali';
   }
 
-  const batangUditch = Math.ceil(pSaluran / 1.2); // modul 1.2 meter
-  const tutupUditch = pakaiTutupUditch ? Math.ceil(pSaluran / 0.6) : 0; // tutup biasanya modul 60 cm
+  const batangUditch = ceilQty(pSaluran / 1.2); // modul 1.2 meter
+  const tutupUditch = pakaiTutupUditch ? ceilQty(pSaluran / 0.6) : 0; // tutup biasanya modul 60 cm
   const volGalianSaluran = +(pSaluran * lebarGalian * dalamGalian).toFixed(2);
   const volPasirUrugSaluran = +(pSaluran * lebarGalian * 0.05).toFixed(2); // 5cm pasir urug dasar
 
@@ -68,8 +69,8 @@ export function infrastructureQuantities({ pavingPanjang, pavingLebar, pavingAre
   let tiangKolomPcs = 0;
   if (tipePagar === 'panel_beton') {
     // Panel 240 x 40 x 5 cm
-    const jumlahLembarPerTumpuk = Math.ceil(tPagar / 0.4);
-    const jumlahBentang = Math.ceil(pPagar / 2.4);
+    const jumlahLembarPerTumpuk = ceilQty(tPagar / 0.4);
+    const jumlahBentang = ceilQty(pPagar / 2.4);
     panelPcs = jumlahBentang * jumlahLembarPerTumpuk;
     tiangKolomPcs = jumlahBentang + 1;
   }

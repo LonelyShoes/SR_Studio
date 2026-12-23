@@ -3,6 +3,7 @@
  * Dipindahkan apa adanya dari WallCalculator agar teruji tanpa React.
  */
 import { parseNum } from '../formatters.js';
+import { ceilQty } from './rounding.js';
 
 /**
  * Luas efektif: dikalikan jumlah unit cluster (mode "multiplied"); pada tipologi dinding bersama, dinding pembatas
@@ -77,7 +78,7 @@ export function wallMaterials(luasVal, jenisBata, koef) {
 /** Jumlah sak (dibulatkan ke atas). */
 export function wallSacks(kg, sakKg) {
   if (!isFinite(kg) || kg <= 0) return 0;
-  return Math.ceil(kg / sakKg);
+  return ceilQty(kg / sakKg);
 }
 
 /**
@@ -105,7 +106,7 @@ export function wallBoqItems({ calc, jenisBata, koef, effectiveMultiplier, clust
   // Bata Pcs & Volume
   if (sendBataPcs) {
     if (jenisBata === 'merah') {
-      const pcs = Math.ceil(calc.bataMerahJumlah);
+      const pcs = ceilQty(calc.bataMerahJumlah);
       itemsToSend.push({
         category: 'dinding',
         label: `Bata Merah Standar${clusterSuffix}`,
@@ -115,7 +116,7 @@ export function wallBoqItems({ calc, jenisBata, koef, effectiveMultiplier, clust
         source: 'Kalkulator Dinding'
       });
     } else {
-      const pcs = Math.ceil(calc.bataRinganJumlah);
+      const pcs = ceilQty(calc.bataRinganJumlah);
       itemsToSend.push({
         category: 'dinding',
         label: `Bata Ringan Hebel (~10cm)${clusterSuffix}`,
@@ -270,7 +271,7 @@ export function wallBoqItems({ calc, jenisBata, koef, effectiveMultiplier, clust
 
   // Cat Kemasan Toko (Pail @20kg & Galon @5kg)
   if (sendCatPail && calc.catKg2 > 0) {
-    const pailCount = Math.ceil(calc.catKg2 / 20);
+    const pailCount = ceilQty(calc.catKg2 / 20);
     itemsToSend.push({
       category: 'finishing',
       label: `Cat Tembok Dinding 2 Sisi (Pail @20kg)${clusterSuffix}`,
@@ -282,7 +283,7 @@ export function wallBoqItems({ calc, jenisBata, koef, effectiveMultiplier, clust
   }
 
   if (sendCatGalon && calc.catKg2 > 0) {
-    const galonCount = Math.ceil(calc.catKg2 / 5);
+    const galonCount = ceilQty(calc.catKg2 / 5);
     itemsToSend.push({
       category: 'finishing',
       label: `Cat Tembok Dinding 2 Sisi (Galon @5kg)${clusterSuffix}`,

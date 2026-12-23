@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.20.1 — 2026-12-23 · Perbaikan pembulatan jumlah material
+- Perbaikan galat floating point pada pembulatan jumlah: footplat 1,2 m jarak 200 mm kini **7** batang (dulu 6),
+  sengkang 1,2 m jarak 20 cm **7** (dulu 6), spiral bore pile 4,2 m @150 mm **28** lilitan (dulu 29), dan pembulatan
+  kemasan (sak, lembar, batang, roll, pail) yang pembagiannya pas tidak lagi bertambah 1.
+- Berlaku di semua kalkulator, rekap BOM, tampilan konversi kemasan, dan pratinjau 3D (satu modul
+  `utils/calc/rounding.js`). Hasil isian biasa tidak berubah; item yang sudah di RAB tidak diubah.
+- Rumus footplat & elemen Tulangan Besi kini fungsi murni teruji. Uji: 361 unit test + 19 suite uji browser.
+
+**Urutan rilis 4.20.1:** cukup deploy aplikasi.
+
 ### 4.20.0 — 2026-12-23 · Pratinjau 3D studio kuda-kuda setara mode luas
 - Studio Rangka Kuda-Kuda kini langsung menampilkan **pratinjau 3D** (kartu yang sama dengan mode luas) di atas gambar
   tampak muka/atas 2D; tombol mode menjadi "Studio Rangka Kuda-Kuda Kreatif (3D Interaktif)".

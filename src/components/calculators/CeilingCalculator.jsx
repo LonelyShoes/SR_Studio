@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
+import { ceilQty } from '../../utils/calc/rounding';
 
 export function CeilingCalculator() {
   const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -657,7 +658,7 @@ export function CeilingCalculator() {
                     <div>
                       <label className="block text-[10px] text-paper-500">Kebutuhan Batang</label>
                       <div className="p-1.5 font-bold text-teal-900 bg-paper-100 rounded text-xs text-center border border-paper-200">
-                        {Math.ceil(((lisCustomMode === 'custom' && parseNum(lisCustomMeter) > 0 ? parseNum(lisCustomMeter) : totalKelilingSegmenAktif) || 0) / (parseNum(panjangBatangLis) || 4))} Batang
+                        {ceilQty(((lisCustomMode === 'custom' && parseNum(lisCustomMeter) > 0 ? parseNum(lisCustomMeter) : totalKelilingSegmenAktif) || 0) / (parseNum(panjangBatangLis) || 4))} Batang
                       </div>
                     </div>
                   </div>

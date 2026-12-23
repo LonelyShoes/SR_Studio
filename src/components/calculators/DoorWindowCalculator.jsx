@@ -13,6 +13,7 @@ import {
   Info,
   Maximize2,
 } from 'lucide-react';
+import { ceilQty } from '../../utils/calc/rounding';
 
 const INITIAL_OPENINGS = [
   { id: 'P1', type: 'door', name: 'P1 — Pintu Utama Double', width: 1.60, height: 2.40, qty: 1, glassArea: 0.8, leaves: 2, hinges: 6, lockType: 'mortise', isHookOnly: false },
@@ -460,7 +461,7 @@ export function DoorWindowCalculator() {
                     </div>
                     <div className="text-[11px] text-slate-500 font-mono">
                       {kusenDispatchUnit === 'batang' 
-                        ? <>Volume: <strong>{Math.ceil(totals.totalKusenMeter / 6.0)} Batang (6m)</strong> ({totals.totalKusenMeter.toFixed(2)} m&apos;)</>
+                        ? <>Volume: <strong>{ceilQty(totals.totalKusenMeter / 6.0)} Batang (6m)</strong> ({totals.totalKusenMeter.toFixed(2)} m&apos;)</>
                         : <>Keliling: <strong>{totals.totalKusenMeter.toFixed(2)} m&apos;</strong> (termasuk waste 5%)</>}
                     </div>
                   </div>

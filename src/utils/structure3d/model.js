@@ -16,6 +16,7 @@
  * Bagian apa pun boleh punya `offsets: [[dx,dy,dz]…]` → digandakan (instancing).
  */
 import { formatNumber, parseNum } from '../formatters.js';
+import { ceilQty, countBySpacing } from '../calc/rounding.js';
 
 /* ================================================================== bahan */
 
@@ -253,7 +254,7 @@ export function concreteBeamModel(kind, params = {}) {
   const cover = 0.025;
   const ds = 0.008;
   const dm = 0.012;
-  const nStir = Math.floor(L / 0.15) + 1;
+  const nStir = countBySpacing(L, 0.15);
   const volume = L * a * b;
   const formworkArea = 2 * b * L;
   const name = kind === 'sloof' ? 'Sloof' : 'Balok';
@@ -290,7 +291,7 @@ export function concreteColumnModel(params = {}) {
   const cover = 0.03;
   const ds = 0.008;
   const dm = 0.012;
-  const nStir = Math.floor(L / 0.15) + 1;
+  const nStir = countBySpacing(L, 0.15);
   const volume = a * b * L;
   const formworkArea = 2 * (a + b) * L;
   const hu = a / 2 - cover - ds / 2;
@@ -346,12 +347,12 @@ export function slabModel(params = {}) {
   const legend = [{ mat: 'concrete', label: 'Beton pelat', value: fmtVol(volume) }];
   const stats = { area, volume };
   if (bondek) {
-    const sheets = Math.ceil(area / 10);
+    const sheets = ceilQty(area / 10);
     parts.push({ id: 'deck', kind: 'extrude', plane: 'zy', profile: deckProfile(W), from: 0, to: P, mat: 'deck', layer: 'formwork', info: { title: 'Bondek (bekisting tetap)', lines: [`${fmtArea(area)} — sesuai hitungan`] } });
     const pitch = 0.15;
     const y = t - 0.035;
-    const zs = spread(Math.floor(W / pitch) + 1, 0.04, W - 0.04);
-    const xs = spread(Math.floor(P / pitch) + 1, 0.04, P - 0.04);
+    const zs = spread(countBySpacing(W, pitch), 0.04, W - 0.04);
+    const xs = spread(countBySpacing(P, pitch), 0.04, P - 0.04);
     const meshInfo = { title: 'Wiremesh M6 jarak 15 cm', lines: [`± ${sheets} lembar (1 lembar ≈ 10 m² efektif)`] };
     parts.push({ id: 'mesh-x', kind: 'bar', path: [[0.04, y, 0], [P - 0.04, y, 0]], radius: 0.003, bend: 0, mat: 'mesh', layer: 'rebar', offsets: zs.map((z) => [0, 0, z]), info: meshInfo });
     parts.push({ id: 'mesh-z', kind: 'bar', path: [[0, y + 0.006, 0.04], [0, y + 0.006, W - 0.04]], radius: 0.003, bend: 0, mat: 'mesh', layer: 'rebar', offsets: xs.map((x) => [x, 0, 0]), info: meshInfo });
@@ -458,8 +459,8 @@ export function footplatModel(params = {}) {
   const sX = num(params.fpJarakX, 150) / 1000;
   const sY = num(params.fpJarakY, 150) / 1000;
   const cover = Math.min(0.05, T / 4);
-  const nX = Math.floor(L / sX) + 1;
-  const nY = Math.floor(P / sY) + 1;
+  const nX = countBySpacing(L, sX);
+  const nY = countBySpacing(P, sY);
   const volumePad = P * L * T;
 
   const zs = spread(nX, -L / 2 + cover + dX / 2, L / 2 - cover - dX / 2);
@@ -493,7 +494,7 @@ export function footplatModel(params = {}) {
     const dSmm = num(params.fpLeherDiaSeng, 8);
     const dS = dSmm / 1000;
     const jarakS = num(params.fpLeherJarakSeng, 150) / 1000;
-    const nSeng = Math.floor(lh / jarakS) + 1;
+    const nSeng = countBySpacing(lh, jarakS);
     const hu = Math.max(0.02, (ll - 0.08) / 2);
     const hv = Math.max(0.02, (lt - 0.08) / 2);
     top = T + lh;
@@ -644,11 +645,11 @@ export function borepileModel(params = {}) {
   const cover = 0.075;
   const rs = Math.max(0.03, D / 2 - cover);
   const rm = Math.max(0.015, rs - ds / 2 - dm / 2);
-  const turns = Math.ceil(depth / pitch);
+  const turns = ceilQty(depth / pitch);
   const y0 = -depth + cover;
   const yTop = Math.min(-0.05, y0 + lenMain);
   const helix = [];
-  const steps = Math.max(8, Math.ceil(((yTop - y0) / pitch) * 20));
+  const steps = Math.max(8, ceilQty(((yTop - y0) / pitch) * 20));
   for (let i = 0; i <= steps; i += 1) {
     const f = i / steps;
     const angle = (((yTop - y0) / pitch) * f) * Math.PI * 2;
@@ -705,7 +706,7 @@ export function rebarCageModel(params = {}) {
 
   // Rumus kalkulator Tulangan Besi (RebarCalculator.handleAddElement)
   const lenMain = L + kait;
-  const nStir = hasStirrup ? Math.floor(L / jarak) + 1 : 0;
+  const nStir = hasStirrup ? countBySpacing(L, jarak) : 0;
   const lenStir = 2 * (sp + sl) + 2 * ((10 * dsMm) / 1000);
   const lenAnchor = anchor ? anchor.tanam + anchor.lewat : 0;
 
@@ -848,7 +849,7 @@ export function roofTrussModel(params = {}) {
   const panels = [];
   const fascia = [];
   for (const slope of slopes) {
-    const lines = Math.ceil(takeoff.slopeLength / takeoff.rengSpacing) + 1;
+    const lines = ceilQty(takeoff.slopeLength / takeoff.rengSpacing) + 1;
     for (let j = 0; j < lines; j += 1) {
       const [x, y] = slope.at(Math.min(j * takeoff.rengSpacing, slope.length - 0.02), 0.06);
       rengItems.push({ from: [x, y, zA], to: [x, y, zB], up: [slope.normal[0], slope.normal[1], 0] });

@@ -14,6 +14,7 @@ import {
   Layers,
   Paintbrush,
 } from 'lucide-react';
+import { ceilQty } from '../../utils/calc/rounding';
 
 export function WallCalculator() {
   const {
@@ -335,7 +336,7 @@ export function WallCalculator() {
               <div className="p-4 rounded-xl bg-terracotta-50 border border-terracotta-300 text-terracotta-950">
                 <span className="text-[10px] font-mono uppercase font-bold text-terracotta-700">Jumlah Bata Merah</span>
                 <span className="font-heading text-2xl font-bold block my-1 text-terracotta-900">
-                  {luasVal > 0 ? formatNumber(Math.ceil(calc.bataMerahJumlah)) : '–'} <span className="text-sm font-sans font-medium text-terracotta-700">buah</span>
+                  {luasVal > 0 ? formatNumber(ceilQty(calc.bataMerahJumlah)) : '–'} <span className="text-sm font-sans font-medium text-terracotta-700">buah</span>
                 </span>
                 <span className="text-[10px] text-terracotta-700 font-mono">Ukuran 5×11×22 cm (70 bh/m²)</span>
               </div>
@@ -369,7 +370,7 @@ export function WallCalculator() {
               <div className="p-4 rounded-xl bg-slate-100 border border-slate-300 text-slate-900">
                 <span className="text-[10px] font-mono uppercase font-bold text-slate-600">Jumlah Bata Ringan</span>
                 <span className="font-heading text-2xl font-bold block my-1 text-slate-900">
-                  {luasVal > 0 ? formatNumber(Math.ceil(calc.bataRinganJumlah)) : '–'} <span className="text-sm font-sans font-medium text-slate-600">buah</span>
+                  {luasVal > 0 ? formatNumber(ceilQty(calc.bataRinganJumlah)) : '–'} <span className="text-sm font-sans font-medium text-slate-600">buah</span>
                 </span>
                 <span className="text-[10px] text-slate-500 font-mono">Ukuran 60×20×10 cm</span>
               </div>
@@ -732,7 +733,7 @@ export function WallCalculator() {
                 />
                 <span>
                   {jenisBata === 'merah' ? 'Bata Merah (Buah)' : 'Bata Ringan (Buah)'} — <b className="font-mono text-terracotta-900">
-                    {luasVal > 0 ? formatNumber(Math.ceil(jenisBata === 'merah' ? calc.bataMerahJumlah : calc.bataRinganJumlah)) : 0} bh
+                    {luasVal > 0 ? formatNumber(ceilQty(jenisBata === 'merah' ? calc.bataMerahJumlah : calc.bataRinganJumlah)) : 0} bh
                   </b>
                 </span>
               </label>
@@ -901,7 +902,7 @@ export function WallCalculator() {
                   onChange={e => setSendCatPail(e.target.checked)}
                   className="w-4 h-4 rounded text-terracotta-600 focus:ring-terracotta-500 accent-terracotta-600 cursor-pointer"
                 />
-                <span>Kemasan Toko: <b>Pail (@20kg)</b> — <b className="font-mono text-terracotta-900">{Math.ceil((calc.catKg2 || calc.catKg1) / 20)} Pail</b></span>
+                <span>Kemasan Toko: <b>Pail (@20kg)</b> — <b className="font-mono text-terracotta-900">{ceilQty((calc.catKg2 || calc.catKg1) / 20)} Pail</b></span>
               </label>
 
               <label className="flex items-center gap-2.5 cursor-pointer text-xs font-bold text-terracotta-900 bg-terracotta-50/70 p-2 rounded-lg border border-terracotta-200">
@@ -911,7 +912,7 @@ export function WallCalculator() {
                   onChange={e => setSendCatGalon(e.target.checked)}
                   className="w-4 h-4 rounded text-terracotta-600 focus:ring-terracotta-500 accent-terracotta-600 cursor-pointer"
                 />
-                <span>Kemasan Toko: <b>Galon (@5kg)</b> — <b className="font-mono text-terracotta-900">{Math.ceil((calc.catKg2 || calc.catKg1) / 5)} Galon</b></span>
+                <span>Kemasan Toko: <b>Galon (@5kg)</b> — <b className="font-mono text-terracotta-900">{ceilQty((calc.catKg2 || calc.catKg1) / 5)} Galon</b></span>
               </label>
             </div>
           </div>

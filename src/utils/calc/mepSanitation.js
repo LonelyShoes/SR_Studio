@@ -4,6 +4,7 @@
  * Dipindahkan apa adanya dari MepSanitationCalculator (validasi sirkuit dikembalikan sebagai { error }).
  */
 import { parseNum } from '../formatters.js';
+import { ceilQty } from './rounding.js';
 
 /** Satu sirkuit dari isian form (panjang kabel = (feeder + bentang + jatuhan) × 1,10); `{ error }` bila tanpa titik. */
 export function mepCircuit({ daftarSirkuit, cNama, cJenisKabel, cMcbAmp, cFeederDist, cSpanDist, cTitikLampu, cTitikSaklarTunggal, cTitikSaklarGanda, cTitikSaklarTriple, cTitikStopKontak, cTitikStopKontakAC, cDropSaklar, cDropSK }) {
@@ -81,9 +82,9 @@ export function mepTotals({ daftarSirkuit, hargaKabel2x15, hargaKabel3x15, harga
   });
 
   const totalKabelAll = totalKabel2x15 + totalKabel3x15 + totalKabel3x25 + totalKabel3x4;
-  const totalBatangKonduit = Math.ceil(totalKabelAll / 3.0);
+  const totalBatangKonduit = ceilQty(totalKabelAll / 3.0);
   const totalInbowDus = totalSaklarTunggal + totalSaklarGanda + totalSaklarTriple + totalStopKontak + totalStopKontakAC;
-  const totalTDus = daftarSirkuit.length > 0 ? Math.ceil(totalTitikLampu + (daftarSirkuit.length * 2)) : 0;
+  const totalTDus = daftarSirkuit.length > 0 ? ceilQty(totalTitikLampu + (daftarSirkuit.length * 2)) : 0;
   const totalMcbGrup = daftarSirkuit.length;
   const totalMcbAll = totalMcbGrup > 0 ? totalMcbGrup + 1 : 0;
 
@@ -155,22 +156,22 @@ export function sanitationTotals({ pdamTorenDist, pipaUtamaDia, cabangDistPerTit
   const totalMeterPipaUtama = pMainDist > 0 ? pMainDist * 1.10 : 0;
   const totalMeterPipaCabang = totalTitikAirBersih > 0 ? (totalTitikAirBersih * pBranchDistPerTitik) * 1.10 : 0;
 
-  const btgPipaUtama = totalMeterPipaUtama > 0 ? Math.ceil(totalMeterPipaUtama / 4.0) : 0;
-  const btgPipaCabang12 = totalMeterPipaCabang > 0 ? Math.ceil(totalMeterPipaCabang / 4.0) : 0;
+  const btgPipaUtama = totalMeterPipaUtama > 0 ? ceilQty(totalMeterPipaUtama / 4.0) : 0;
+  const btgPipaCabang12 = totalMeterPipaCabang > 0 ? ceilQty(totalMeterPipaCabang / 4.0) : 0;
 
   const distBlack = parseNum(distSepticTank) || 0;
   const totalMeterPipaKotor = distBlack > 0 ? distBlack * 1.10 : 0;
-  const btgPipaKotor = totalMeterPipaKotor > 0 ? Math.ceil(totalMeterPipaKotor / 4.0) : 0;
+  const btgPipaKotor = totalMeterPipaKotor > 0 ? ceilQty(totalMeterPipaKotor / 4.0) : 0;
 
   const distGrey = parseNum(distGreyWater) || 0;
   const totalMeterPipaBekas = distGrey > 0 ? distGrey * 1.10 : 0;
-  const btgPipaBekas = totalMeterPipaBekas > 0 ? Math.ceil(totalMeterPipaBekas / 4.0) : 0;
+  const btgPipaBekas = totalMeterPipaBekas > 0 ? ceilQty(totalMeterPipaBekas / 4.0) : 0;
 
   const distVent = parseNum(distPipaVent) || 0;
-  const btgPipaVent = distVent > 0 ? Math.ceil(distVent / 4.0) : 0;
+  const btgPipaVent = distVent > 0 ? ceilQty(distVent / 4.0) : 0;
 
   const totalKddKuningan = totalTitikAirBersih;
-  const totalFittingTeeElbow = totalTitikAirBersih > 0 ? Math.ceil(totalTitikAirBersih * 2.5) : 0;
+  const totalFittingTeeElbow = totalTitikAirBersih > 0 ? ceilQty(totalTitikAirBersih * 2.5) : 0;
 
   const pPipa12 = parseNum(hargaPipaAW12);
   const pPipa34 = parseNum(hargaPipaAW34);
@@ -245,7 +246,7 @@ export function mepBoqItems({ clusterApplyMode, hargaKabel2x15, hargaKabel3x15, 
   if (sendKabel) {
     const getKabelConfig = (totalM, basePrice, labelText) => {
       if (kabelSatuanMode === 'roll50') {
-        const rolls = Math.ceil(totalM / 50);
+        const rolls = ceilQty(totalM / 50);
         return {
           label: `${labelText} (Roll 50m)${clusterSuffix}`,
           satuan: 'Roll',
@@ -253,7 +254,7 @@ export function mepBoqItems({ clusterApplyMode, hargaKabel2x15, hargaKabel3x15, 
           harga: basePrice > 0 ? basePrice * 50 : 0
         };
       } else if (kabelSatuanMode === 'roll100') {
-        const rolls = Math.ceil(totalM / 100);
+        const rolls = ceilQty(totalM / 100);
         return {
           label: `${labelText} (Roll 100m)${clusterSuffix}`,
           satuan: 'Roll',
@@ -686,7 +687,7 @@ export function sanitationBoqItems({ clusterApplyMode, pipaSatuanMode, pipaUtama
         category: 'sanitasi',
         label: `Pipa Riser Vertikal PVC AW/D 4" (Shaft Tinja) — Batang 4m${clusterSuffix}`,
         satuan: 'Batang',
-        jumlah: Math.ceil(riserM / 4),
+        jumlah: ceilQty(riserM / 4),
         harga: pPipaD4 || 220000,
         source: 'Kalkulator Sanitasi (Riser Bertingkat)'
       });
@@ -694,7 +695,7 @@ export function sanitationBoqItems({ clusterApplyMode, pipaSatuanMode, pipaUtama
         category: 'sanitasi',
         label: `Pipa Riser Vertikal PVC AW/D 3" (Shaft Bekas) — Batang 4m${clusterSuffix}`,
         satuan: 'Batang',
-        jumlah: Math.ceil(riserM / 4),
+        jumlah: ceilQty(riserM / 4),
         harga: pPipaD3 || 152000,
         source: 'Kalkulator Sanitasi (Riser Bertingkat)'
       });
@@ -702,7 +703,7 @@ export function sanitationBoqItems({ clusterApplyMode, pipaSatuanMode, pipaUtama
         category: 'sanitasi',
         label: `Pipa Riser Vertikal PVC AW 3/4" (Air Bersih) — Batang 4m${clusterSuffix}`,
         satuan: 'Batang',
-        jumlah: Math.ceil(riserM / 4),
+        jumlah: ceilQty(riserM / 4),
         harga: pPipa34 || 72000,
         source: 'Kalkulator Sanitasi (Riser Bertingkat)'
       });
@@ -710,7 +711,7 @@ export function sanitationBoqItems({ clusterApplyMode, pipaSatuanMode, pipaUtama
         category: 'sanitasi',
         label: `Pipa Vent Udara PVC 1.5" — Batang 4m${clusterSuffix}`,
         satuan: 'Batang',
-        jumlah: Math.ceil(((riserH + 1.0) * shafts * mult) / 4),
+        jumlah: ceilQty(((riserH + 1.0) * shafts * mult) / 4),
         harga: pPipa12 || 56000,
         source: 'Kalkulator Sanitasi (Riser Bertingkat)'
       });

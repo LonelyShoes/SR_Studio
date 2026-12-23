@@ -5,6 +5,7 @@
  * kemiringan (°) yang sudah diurai angka.
  */
 import { parseNum } from '../formatters.js';
+import { ceilQty } from './rounding.js';
 
 /** Geometri & kebutuhan bahan atap. */
 export function roofQuantities({ clusterApplyMode, roofType, coveringType, lisplangMode, lisplangSisiDepan, lisplangSisiBelakang, lisplangSisiKiri, lisplangSisiKanan, lisplangManualMeter, nokMode, nokManualMeter, talangManualMeter, lVal, wVal, oVal, pVal, clusterUnits }) {
@@ -90,11 +91,11 @@ export function roofQuantities({ clusterApplyMode, roofType, coveringType, lispl
   // Material Takeoff
   // 1. Truss C75.75: ~4.2 m' per m2 luas miring atap (standar SNI)
   const trussMeter = slopedArea * 4.2 * 1.05;
-  const trussBatang = Math.ceil(trussMeter / 6);
+  const trussBatang = ceilQty(trussMeter / 6);
 
   // 2. Reng R.32 (0.45mm): ~3.2 m' per m2 luas miring atap
   const rengMeter = slopedArea * 3.2 * 1.05;
-  const rengBatang = Math.ceil(rengMeter / 6);
+  const rengBatang = ceilQty(rengMeter / 6);
 
   // 3. Penutup Atap
   let coveringQty = 0;
@@ -102,7 +103,7 @@ export function roofQuantities({ clusterApplyMode, roofType, coveringType, lispl
   let coveringDesc = '';
 
   if (coveringType === 'metal_pasir') {
-    coveringQty = Math.ceil(slopedArea * 1.35 * 1.05); // 1.35 lembar/m2
+    coveringQty = ceilQty(slopedArea * 1.35 * 1.05); // 1.35 lembar/m2
     coveringUnit = 'Lembar';
     coveringDesc = 'Genteng Metal Berpasir 2×4 Daun';
   } else if (coveringType === 'spandek') {
@@ -110,23 +111,23 @@ export function roofQuantities({ clusterApplyMode, roofType, coveringType, lispl
     coveringUnit = 'm²';
     coveringDesc = 'Atap Spandek / Galvalum 0.35mm Menerus';
   } else if (coveringType === 'genteng_beton') {
-    coveringQty = Math.ceil(slopedArea * 9.8 * 1.05); // 9.8 bh/m2
+    coveringQty = ceilQty(slopedArea * 9.8 * 1.05); // 9.8 bh/m2
     coveringUnit = 'Buah';
     coveringDesc = 'Genteng Beton Gelombang';
   } else {
-    coveringQty = Math.ceil(slopedArea * 18 * 1.05); // 18 bh/m2
+    coveringQty = ceilQty(slopedArea * 18 * 1.05); // 18 bh/m2
     coveringUnit = 'Buah';
     coveringDesc = 'Genteng Morando / Palentong Besar';
   }
 
   // 4. Nok / Bubungan: efektif 0.9m per nok
-  const nokQty = ridgeLength > 0 ? Math.ceil(ridgeLength / 0.9) : 0;
+  const nokQty = ridgeLength > 0 ? ceilQty(ridgeLength / 0.9) : 0;
 
   // 5. Lisplang GRC: papan panjang 2.40m
-  const lisplangQty = Math.ceil(perimeterLisplang / 2.4);
+  const lisplangQty = ceilQty(perimeterLisplang / 2.4);
 
   // 6. Sekrup / Baut Roofing: ~20 pcs per m2
-  const sekrupQty = Math.ceil(slopedArea * 20);
+  const sekrupQty = ceilQty(slopedArea * 20);
 
   // Multiplier Factor
   const mult = clusterApplyMode === 'multiplied' ? Math.max(1, clusterUnits || 1) : 1;
@@ -168,7 +169,7 @@ export function roofCost({ hargaTrussC75, hargaRengR32, hargaPenutup, hargaNok, 
   if (sendNok) cost += calc.nokQty * parseNum(hargaNok);
   if (sendLisplang) cost += calc.lisplangQty * parseNum(hargaLisplang);
   if (sendTalang) cost += (calc.talangMeter || 0) * parseNum(hargaTalang);
-  if (sendSekrup) cost += (sekrupDispatchUnit === 'dus' ? Math.ceil(calc.sekrupQty / 500) : calc.sekrupQty) * parseNum(hargaSekrup);
+  if (sendSekrup) cost += (sekrupDispatchUnit === 'dus' ? ceilQty(calc.sekrupQty / 500) : calc.sekrupQty) * parseNum(hargaSekrup);
   return cost;
 }
 
@@ -232,7 +233,7 @@ export function roofBoqItems({ hargaTrussC75, hargaRengR32, hargaPenutup, hargaN
   }
 
   if (sendTalang && calc.talangMeter > 0) {
-    const btgTalang = Math.ceil((calc.talangMeter * 1.05) / 4.0);
+    const btgTalang = ceilQty((calc.talangMeter * 1.05) / 4.0);
     itemsToSend.push({
       category: 'atap',
       label: `Talang Air Hujan PVC Kotak (Batang @4m) (${calc.talangMeter.toFixed(1)} m')`,
@@ -245,7 +246,7 @@ export function roofBoqItems({ hargaTrussC75, hargaRengR32, hargaPenutup, hargaN
 
   if (sendSekrup && calc.sekrupQty > 0) {
     if (sekrupDispatchUnit === 'dus') {
-      const dusCount = Math.ceil(calc.sekrupQty / 500);
+      const dusCount = ceilQty(calc.sekrupQty / 500);
       itemsToSend.push({
         category: 'atap',
         label: `Sekrup / Roofing Screw Baja Ringan (Dus @500 pcs)`,

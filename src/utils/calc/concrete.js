@@ -5,6 +5,7 @@
  */
 import { CONCRETE_MIX, DENSITIES } from '../../data/calculatorConstants.js';
 import { formatNumber, parseNum } from '../formatters.js';
+import { ceilQty } from './rounding.js';
 
 /** Satu elemen beton dari isian form; `{ error }` bila isian tidak sah. */
 export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inDirectVol, inDirectJumlah }) {
@@ -59,7 +60,7 @@ export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJ
 
     if (inPelatMetode === 'bondek') {
       bondek = area;
-      wiremesh = Math.ceil(area / 10); // 1 lembar wiremesh 2.1x5.4m ~10m2 efektif
+      wiremesh = ceilQty(area / 10); // 1 lembar wiremesh 2.1x5.4m ~10m2 efektif
     } else {
       bekisting = area;
     }
@@ -152,7 +153,7 @@ export function concreteTotals({ currentMutu, elements, clusterApplyMode, cluste
 
   const mix = CONCRETE_MIX[currentMutu];
   const semenKg = totalVolume * mix.semen;
-  const semenZak = Math.ceil(semenKg / DENSITIES.ZAK_SEMEN);
+  const semenZak = ceilQty(semenKg / DENSITIES.ZAK_SEMEN);
 
   const pasirKg = totalVolume * mix.pasir;
   const pasirM3 = pasirKg / DENSITIES.PASIR;

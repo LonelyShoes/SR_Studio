@@ -18,7 +18,9 @@ import {
 
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { StructurePreview } from '../structure3d/StructurePreview';
+import { buildRebarElement } from '../../utils/calc/rebar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
+import { ceilQty } from '../../utils/calc/rounding';
 
 /**
  * First-Fit Decreasing (FFD) Cutting Stock Algorithm
@@ -60,7 +62,7 @@ export function calculateFFD(cuts, standardLength = 12, lapFactor = 40) {
     if (len <= standardLength) { packable.push(piece); return; }
     const lap = Math.min(standardLength / 2, (lapFactor * (Number(piece.diameter) || 0)) / 1000);
     const effective = standardLength - lap;
-    const fullBars = Math.ceil((len - standardLength) / effective);
+    const fullBars = ceilQty((len - standardLength) / effective);
     for (let i = 0; i < fullBars; i++) {
       bins.push({ capacity: 0, pieces: [{ ...piece, length: standardLength, spliced: true }] });
     }
@@ -181,90 +183,11 @@ export function RebarCalculator() {
   // Add Element Handler
   const handleAddElement = (e) => {
     e.preventDefault();
-    const pElemen = parseNum(panjangElemen);
-    const nElemen = parseInt(jmlElemen, 10) || 1;
-    const nPokok = parseInt(pokokQty, 10) || 1;
-    const dPokok = parseNum(pokokDia);
-    const kPokok = parseNum(pokokKait);
-
-    if (pElemen <= 0 || dPokok <= 0) {
-      alert("Masukkan panjang struktur dan diameter tulangan pokok dengan benar.");
+    const newElement = buildRebarElement({ elements, kode, tipeStruktur, jmlElemen, panjangElemen, inIsBoundary, pokokQty, pokokDia, pokokTipe, pokokKait, hasSengkang, sengkangP, sengkangL, sengkangJarak, sengkangDia, sengkangTipe, hasAnchor, anchorFaktorTanam, anchorFaktorLewatan });
+    if (newElement.error) {
+      alert(newElement.error);
       return;
     }
-
-    const elementId = Date.now();
-    const cutPieces = [];
-
-    // 1. Tulangan Pokok pieces
-    const lenPokokSingle = pElemen + kPokok;
-    const totalQtyPokok = nElemen * nPokok;
-    cutPieces.push({
-      id: `${elementId}-pokok`,
-      role: 'Tulangan Pokok',
-      type: pokokTipe,
-      diameter: dPokok,
-      length: lenPokokSingle,
-      qty: totalQtyPokok
-    });
-
-    // 2. Sengkang pieces
-    if (hasSengkang) {
-      const sp = parseNum(sengkangP) / 100; // m
-      const sl = parseNum(sengkangL) / 100; // m
-      const sJarak = parseNum(sengkangJarak) / 100; // m
-      const sDia = parseNum(sengkangDia);
-
-      if (sp > 0 && sl > 0 && sJarak > 0 && sDia > 0) {
-        const kaitSengkang = 2 * (10 * sDia / 1000); // 2 x 10D
-        const lenSengkangSingle = (2 * (sp + sl)) + kaitSengkang;
-        const nSengkangPerElemen = Math.floor(pElemen / sJarak) + 1;
-        const totalQtySengkang = nSengkangPerElemen * nElemen;
-
-        cutPieces.push({
-          id: `${elementId}-sengkang`,
-          role: 'Sengkang / Begel',
-          type: sengkangTipe,
-          diameter: sDia,
-          length: lenSengkangSingle,
-          qty: totalQtySengkang
-        });
-      }
-    }
-
-    // 3. Anchor / Stek Sloof-Kolom
-    if (hasAnchor && tipeStruktur === 'kolom') {
-      const fTanam = parseNum(anchorFaktorTanam) || 40;
-      const fLewat = parseNum(anchorFaktorLewatan) || 40;
-      const lenAnchorSingle = ((fTanam * dPokok) / 1000) + ((fLewat * dPokok) / 1000);
-      const totalQtyAnchor = totalQtyPokok; // 1 anchor per tulangan pokok
-
-      cutPieces.push({
-        id: `${elementId}-anchor`,
-        role: 'Stek / Anchor',
-        type: pokokTipe,
-        diameter: dPokok,
-        length: lenAnchorSingle,
-        qty: totalQtyAnchor
-      });
-    }
-
-    const newElement = {
-      id: elementId,
-      kode: kode.trim() || `${tipeStruktur.toUpperCase()}-${elements.length + 1}`,
-      tipeStruktur,
-      jmlElemen: nElemen,
-      panjangElemen: pElemen,
-      isSharedBoundary: inIsBoundary,
-      pokok: {
-        qty: nPokok,
-        diameter: dPokok,
-        type: pokokTipe,
-        lenSingle: lenPokokSingle
-      },
-      hasSengkang,
-      hasAnchor: hasAnchor && tipeStruktur === 'kolom',
-      cutPieces
-    };
 
     setElements(prev => [...prev, newElement]);
     setKode('');
@@ -435,7 +358,7 @@ export function RebarCalculator() {
     // Kawat Bendrat
     if (sendBendrat && totalBendratKg > 0) {
       if (bendratDispatchUnit === 'roll') {
-        const rollCount = Math.ceil(totalBendratKg / 20);
+        const rollCount = ceilQty(totalBendratKg / 20);
         itemsToSend.push({
           category: 'struktur',
           label: `Kawat Bendrat / Kawat Ikat Beton (Roll @20kg)${clusterSuffix}`,
@@ -1458,7 +1381,7 @@ export function RebarCalculator() {
                   />
                   <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-center gap-2">
-                      Kawat Bendrat — <b className="font-mono text-amber-900">{formatNumber(totalBendratKg, 2)} kg</b> ({Math.ceil(totalBendratKg / 20)} Roll)
+                      Kawat Bendrat — <b className="font-mono text-amber-900">{formatNumber(totalBendratKg, 2)} kg</b> ({ceilQty(totalBendratKg / 20)} Roll)
                       <span className="inline-flex rounded bg-white p-0.5 border border-amber-300 text-[10px]">
                         <button
                           type="button"

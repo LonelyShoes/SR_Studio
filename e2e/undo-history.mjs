@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
+import { acceptConfirm } from './lib/confirm.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = ROOT;
@@ -170,6 +171,7 @@ try {
     await page.screenshot({ path: path.join(TMP, 'history-item.png') });
 
     await dialog.getByRole('button', { name: 'Kembalikan nilai sebelumnya' }).first().click();
+    await acceptConfirm(page);
     await page.waitForTimeout(400);
     await dialog.getByRole('button', { name: 'Tutup' }).click();
     check('Kembalikan: volume Kepala Tukang 6 → 0', (await volumeInput(page, 'L.03.01').inputValue()) === '');

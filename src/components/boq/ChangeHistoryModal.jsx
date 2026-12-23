@@ -8,6 +8,7 @@ import { encodeKey } from '../../services/cloud/keys';
 import { formatNumber, formatRp } from '../../utils/formatters';
 import { formatRelativeTime, initialsOf } from '../../utils/activity';
 import { describeAnalysisChange } from '../../utils/ahsp';
+import { confirmDialog } from '../../utils/confirm';
 
 const FILTERS = [
   { id: 'all', label: 'Semua' },
@@ -101,14 +102,14 @@ export function ChangeHistoryModal({ docId, itemKey, itemLabel, title, onClose }
     return out;
   }, [visible]);
 
-  const confirmRevert = (entry) => {
+  const confirmRevert = async (entry) => {
     const what =
       entry.op === 'update'
         ? `Kembalikan ${entry.kind === 'item' ? `"${entry.label}"` : entry.label} ke nilai sebelum perubahan ini?`
         : entry.op === 'add'
           ? `Batalkan penambahan ${entry.kind === 'category' ? 'kategori' : 'item'} "${entry.label}" (dihapus lagi)?`
           : `Pulihkan ${entry.kind === 'category' ? 'kategori' : 'item'} "${entry.label}" yang dihapus?`;
-    if (window.confirm(`${what}\n\nTindakan ini bisa dibatalkan dengan Undo (Ctrl+Z).`)) revertChange(entry);
+    if (await confirmDialog({ title: what, message: 'Tindakan ini bisa dibatalkan dengan Undo (Ctrl+Z).' })) revertChange(entry);
   };
 
   const permissionProblem = /permission[_ ]denied/i.test(error);

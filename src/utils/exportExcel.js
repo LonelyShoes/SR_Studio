@@ -65,13 +65,14 @@ function resolveScheduleConfig(passedConfig, state) {
  * - Sheet 2: RAB Detail (dengan rumus live per baris D*E dan SUM subtotal)
  * - Sheet 3: Kurva S & Jadwal (bobot mingguan, kumulatif, deviasi)
  * - Sheet 4: Kebutuhan Material (BOM) (Semen 40kg, pasir, split, besi lonjor, HOK)
+ * `options.notify(pesan, jenis)` menerima pemberitahuan gagal/kosong (showToast).
  */
 export async function exportBoQToExcel(state, options = {}) {
   try {
     return await buildAndDownloadWorkbook(state, options);
   } catch (error) {
     console.error('[SR Studio] Ekspor Excel gagal:', error);
-    alert(`Gagal mengekspor Excel: ${error?.message || error}`);
+    options.notify?.(`Gagal mengekspor Excel: ${error?.message || error}`, 'error');
     return false;
   }
 }
@@ -90,7 +91,7 @@ async function buildAndDownloadWorkbook(state, options) {
     .filter(cat => cat.items.length > 0);
 
   if (filledCats.length === 0) {
-    alert("Belum ada item dengan volume terisi. Isi volume minimal satu item sebelum export.");
+    options.notify?.('Belum ada item dengan volume terisi. Isi volume minimal satu item sebelum ekspor.', 'warning');
     return false;
   }
 

@@ -4,6 +4,7 @@ import { useBoQ } from '../../context/BoQContext';
 import { detectRabColumns, mergeRabImport, parseRabRows } from '../../utils/importRab';
 import { blankState, ensureOrder } from '../../utils/normalize';
 import { formatNumber, formatRp } from '../../utils/formatters';
+import { confirmDialog } from '../../utils/confirm';
 
 const loadXlsx = () => import('xlsx');
 
@@ -63,9 +64,16 @@ export function ImportRabModal({ onClose, defaultMode = 'merge', onImported }) {
     return mergeRabImport(target, parsed, { resetVolumes: mode === 'merge' && resetVolumes, usePrices, canEditStandardPrices: isMaster }).report;
   }, [parsed, mode, resetVolumes, usePrices, isMaster, state]);
 
-  const apply = () => {
+  const apply = async () => {
     if (!parsed) return;
-    if (mode === 'merge' && !window.confirm(`Gabungkan ${parsed.itemCount} item dari "${file.name}" ke RAB "${state.project?.name || 'yang sedang dibuka'}"? Bisa dibatalkan dengan Undo.`)) return;
+    if (mode === 'merge') {
+      const ok = await confirmDialog({
+        title: `Gabungkan ${parsed.itemCount} item ke RAB "${state.project?.name || 'yang sedang dibuka'}"?`,
+        message: `Dari berkas "${file.name}". Bisa dibatalkan dengan Undo.`,
+        confirmLabel: 'Gabungkan',
+      });
+      if (!ok) return;
+    }
     if (importRab(parsed, { mode, resetVolumes, usePrices }) !== false) {
       showToast(
         `Impor selesai: ${report.matched} item cocok, ${report.added} item baru${report.newCategories ? `, ${report.newCategories} kategori baru` : ''}${mode === 'new' ? ' — disimpan sebagai draf baru.' : '.'}`,

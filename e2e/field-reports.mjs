@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
+import { acceptConfirm } from './lib/confirm.mjs';
 
 process.on('uncaughtException', (error) => {
   if (error?.name !== 'TargetClosedError') throw error;
@@ -188,6 +189,7 @@ try {
   await reportsTab(page).click();
   await view.getByRole('button', { name: /Buka laporan harian/ }).click();
   await detail.getByRole('button', { name: 'Hapus' }).click();
+  await acceptConfirm(page);
   await page.waitForTimeout(600);
   data = await tree(page);
   check('Hapus: laporan & foto terbuang', !data.fieldReports.proj_e2e_a[reportId] && !data.fieldPhotos?.proj_e2e_a?.[reportId]);

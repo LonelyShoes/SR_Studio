@@ -13,6 +13,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { ceilQty } from '../../utils/calc/rounding';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 export function FloorCalculator() {
   const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -77,13 +78,16 @@ export function FloorCalculator() {
   const [hargaMortar, setHargaMortar] = usePersistentState('sr_calc_fl_harga_mortar', '');
   const [hargaNat, setHargaNat] = usePersistentState('sr_calc_fl_harga_nat', '');
 
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildItems = () => (luasVal <= 0 ? [] : floorBoqItems(quantities, { hargaKeramik, hargaSemen, hargaPasir, hargaMortar, hargaNat, hargaWaterproofing, hargaNosing, hargaPlint, catData, activeSize, tile, sendKeramikPcs, sendKeramikDus, sendSemen, sendPasir, sendMortar, sendNat, mortarUnit, natUnit, hitungPlint, sendPlint, sendWaterproofing, sendNosing }));
+
   const handleSendToBoQ = () => {
     if (luasVal <= 0) {
       showToast("Masukkan luas area pemasangan keramik (> 0 m²) terlebih dahulu.", "warning");
       return;
     }
 
-    const itemsToSend = floorBoqItems(quantities, { hargaKeramik, hargaSemen, hargaPasir, hargaMortar, hargaNat, hargaWaterproofing, hargaNosing, hargaPlint, catData, activeSize, tile, sendKeramikPcs, sendKeramikDus, sendSemen, sendPasir, sendMortar, sendNat, mortarUnit, natUnit, hitungPlint, sendPlint, sendWaterproofing, sendNosing });
+    const itemsToSend = buildItems();
 
     if (itemsToSend.length === 0) {
       showToast("Centang minimal satu bahan keramik / proteksi dengan volume > 0 untuk dikirim.", "warning");
@@ -893,6 +897,7 @@ export function FloorCalculator() {
           <Send className="w-4 h-4" />
           Kirim yang Dicentang ke BoQ
         </button>
+        <CalcResultBar items={buildItems()} onSend={handleSendToBoQ} />
       </div>
 
     </div>

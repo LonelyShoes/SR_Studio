@@ -15,6 +15,7 @@ import { RoofTrussStudio } from './RoofTrussStudio';
 import { StructurePreview } from '../structure3d/StructurePreview';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 export function RoofCalculator() {
   const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -85,13 +86,16 @@ export function RoofCalculator() {
   }, [calc, sendTruss, sendReng, sendCovering, sendNok, sendLisplang, sendTalang, sendSekrup, sekrupDispatchUnit, hargaTrussC75, hargaRengR32, hargaPenutup, hargaNok, hargaLisplang, hargaTalang, hargaSekrup]);
 
   // Handle Send to BoQ Divisi V (Atap)
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildItems = () => (calc.slopedArea <= 0 ? [] : roofBoqItems({ hargaTrussC75, hargaRengR32, hargaPenutup, hargaNok, hargaLisplang, hargaSekrup, hargaTalang, sendTruss, sendReng, sendCovering, sendNok, sendLisplang, sendSekrup, sekrupDispatchUnit, sendTalang, pVal, calc }));
+
   const handleSendToBoQ = () => {
     if (calc.slopedArea <= 0) {
       showToast("Masukkan dimensi bangunan (> 0 meter) terlebih dahulu.", "warning");
       return;
     }
 
-    const itemsToSend = roofBoqItems({ hargaTrussC75, hargaRengR32, hargaPenutup, hargaNok, hargaLisplang, hargaSekrup, hargaTalang, sendTruss, sendReng, sendCovering, sendNok, sendLisplang, sendSekrup, sekrupDispatchUnit, sendTalang, pVal, calc });
+    const itemsToSend = buildItems();
 
     if (itemsToSend.length === 0) {
       showToast("Pilih minimal satu item material untuk dikirim ke BoQ.", "warning");
@@ -763,6 +767,7 @@ checked={sendSekrup}
                 <Send className="w-4 h-4" />
                 <span>Kirim Material Terpilih ke BoQ (Divisi V - Atap)</span>
               </button>
+              <CalcResultBar items={buildItems()} onSend={handleSendToBoQ} />
             </div>
           </div>
 

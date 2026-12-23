@@ -6,6 +6,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
+import { acceptConfirm } from './lib/confirm.mjs';
 
 // Playwright kadang melempar TargetClosedError saat browser ditutup setelah unduhan — abaikan saat teardown.
 process.on('uncaughtException', (error) => {
@@ -90,6 +91,7 @@ try {
     await dialog.getByRole('button', { name: 'Pulihkan' }).first().waitFor({ timeout: 5000 });
     const restoreRow = dialog.locator('li').filter({ hasText: 'Proyek A' }).last();
     await restoreRow.getByRole('button', { name: 'Pulihkan' }).click();
+    await acceptConfirm(page);
     await page.waitForFunction(
       ([id]) => Object.values(globalThis.__SR_E2E__.server.tree.sr_studio_v3)[0].docs[id].boq.project.location !== 'DIUBAH',
       [docId],
@@ -101,6 +103,7 @@ try {
     check('Pulihkan: isi sebelumnya disimpan sebagai revisi otomatis', revs === 1);
 
     await dialog.getByRole('button', { name: 'Hapus backup' }).first().click();
+    await acceptConfirm(page);
     await page.waitForFunction(() => Object.keys(Object.values(globalThis.__SR_E2E__.server.tree.sr_studio_v3)[0].backups || {}).length === 1, null, { timeout: 5000 });
     check('Modal: hapus backup', true);
     await page.screenshot({ path: path.join(TMP, 'backup-modal.png') });

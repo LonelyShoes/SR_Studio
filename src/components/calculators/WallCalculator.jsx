@@ -15,6 +15,7 @@ import {
   Paintbrush,
 } from 'lucide-react';
 import { ceilQty } from '../../utils/calc/rounding';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 export function WallCalculator() {
   const {
@@ -84,21 +85,24 @@ export function WallCalculator() {
     setKoef({ ...WALL_DEFAULTS });
   };
 
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildItems = () => (luasVal <= 0 ? [] : wallBoqItems({
+    calc,
+    jenisBata,
+    koef,
+    effectiveMultiplier,
+    clusterTypology,
+    prices: { hargaBata, hargaMortarSak, hargaSemenSak, hargaPasirM3, hargaCatLiter },
+    send: { sendBataPcs, sendBataVol, sendMortarBata, sendMortarBataSak, sendSemen1Kg, sendSemen1Sak, sendSemen2Kg, sendSemen2Sak, sendPasir1, sendPasir2, sendCat1Liter, sendCat1Kg, sendCat2Liter, sendCat2Kg, sendCatPail, sendCatGalon },
+  }));
+
   const handleSendToBoQ = () => {
     if (luasVal <= 0) {
       showToast("Masukkan luas atau dimensi dinding (> 0 m²) terlebih dahulu sebelum mengirim ke BoQ.", "warning");
       return;
     }
 
-    const itemsToSend = wallBoqItems({
-      calc,
-      jenisBata,
-      koef,
-      effectiveMultiplier,
-      clusterTypology,
-      prices: { hargaBata, hargaMortarSak, hargaSemenSak, hargaPasirM3, hargaCatLiter },
-      send: { sendBataPcs, sendBataVol, sendMortarBata, sendMortarBataSak, sendSemen1Kg, sendSemen1Sak, sendSemen2Kg, sendSemen2Sak, sendPasir1, sendPasir2, sendCat1Liter, sendCat1Kg, sendCat2Liter, sendCat2Kg, sendCatPail, sendCatGalon },
-    });
+    const itemsToSend = buildItems();
 
     if (itemsToSend.length === 0) {
       showToast("Centang minimal satu bahan dinding dengan volume > 0 untuk dikirim.", "warning");
@@ -927,6 +931,7 @@ export function WallCalculator() {
           <Send className="w-4 h-4" />
           Kirim yang Dicentang ke BoQ
         </button>
+        <CalcResultBar items={buildItems()} onSend={handleSendToBoQ} />
       </div>
 
     </div>

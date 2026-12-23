@@ -21,6 +21,7 @@ import { StructurePreview } from '../structure3d/StructurePreview';
 import { buildRebarElement } from '../../utils/calc/rebar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 /**
  * First-Fit Decreasing (FFD) Cutting Stock Algorithm
@@ -185,7 +186,7 @@ export function RebarCalculator() {
     e.preventDefault();
     const newElement = buildRebarElement({ elements, kode, tipeStruktur, jmlElemen, panjangElemen, inIsBoundary, pokokQty, pokokDia, pokokTipe, pokokKait, hasSengkang, sengkangP, sengkangL, sengkangJarak, sengkangDia, sengkangTipe, hasAnchor, anchorFaktorTanam, anchorFaktorLewatan });
     if (newElement.error) {
-      alert(newElement.error);
+      showToast(newElement.error, "warning");
       return;
     }
 
@@ -304,12 +305,9 @@ export function RebarCalculator() {
   }, [elements, effectiveMultiplier, clusterApplyMode, clusterTypology, sharedRatio, combineMainAndStirrupWaste]);
 
   // Handle Send to BoQ
-  const handleSendToBoQ = () => {
-    if (groupSummaries.length === 0) {
-      showToast("Tambahkan elemen struktur tulangan terlebih dahulu sebelum mengirim ke BoQ.", "warning");
-      return;
-    }
-
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildItems = () => {
+    if (groupSummaries.length === 0) return [];
     const pPolos = parseNum(hargaPolos);
     const pUlir = parseNum(hargaUlir);
     const pBendrat = parseNum(hargaBendrat);
@@ -378,7 +376,16 @@ export function RebarCalculator() {
         });
       }
     }
+    return itemsToSend;
+  };
 
+  const handleSendToBoQ = () => {
+    if (groupSummaries.length === 0) {
+      showToast("Tambahkan elemen struktur tulangan terlebih dahulu sebelum mengirim ke BoQ.", "warning");
+      return;
+    }
+
+    const itemsToSend = buildItems();
     if (itemsToSend.length === 0) {
       showToast("Centang minimal satu item tulangan / kawat bendrat dengan volume > 0 untuk dikirim.", "warning");
       return;
@@ -1419,6 +1426,7 @@ export function RebarCalculator() {
           <Send className="w-4 h-4" />
           Kirim yang Dicentang ke BoQ
         </button>
+        <CalcResultBar items={buildItems()} onSend={handleSendToBoQ} />
       </div>
 
     </div>

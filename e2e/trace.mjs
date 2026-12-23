@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
+import { acceptConfirm } from './lib/confirm.mjs';
 
 process.on('uncaughtException', (error) => {
   if (error?.name !== 'TargetClosedError') throw error;
@@ -84,6 +85,7 @@ try {
 
   /* ------------------------------------------------------------ pulihkan isian → hitung ulang → kirim ulang */
   await modal.getByRole('button', { name: 'Pulihkan isian ini' }).click();
+  await acceptConfirm(page);
   await page.waitForTimeout(1500);
   const main = await page.locator('main').innerText();
   check('Pulihkan isian: kembali ke Cor Beton dengan daftar elemen seperti saat dikirim (0,300 m³)', /0[,.]300\s*m³/.test(main.replace(/\s+/g, ' ')), main.replace(/\s+/g, ' ').slice(0, 160));

@@ -1,0 +1,158 @@
+// Uji browser kerangka aplikasi (4.25.0): bilah hasil kalkulator, menu satu baris, dan dialog konfirmasi.
+// node e2e/shell.mjs (setelah build harness) atau `npm run test:e2e -- shell`
+import { chromium } from 'playwright-core';
+import { spawn } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
+
+process.on('uncaughtException', (error) => {
+  if (error?.name !== 'TargetClosedError') throw error;
+});
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const config = JSON.parse(readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+for (const rule of config.headers) rule.headers = rule.headers.filter((h) => h.key !== 'Content-Security-Policy');
+const noCsp = path.join(TMP, 'vercel-nocsp.json');
+writeFileSync(noCsp, JSON.stringify(config));
+const server = spawn(process.execPath, [path.join(here, 'lib', 'static-server.mjs'), HARNESS_DIR, noCsp, '4205'], { stdio: 'ignore' });
+await new Promise((resolve) => setTimeout(resolve, 1200));
+
+const results = [];
+const check = (name, ok, detail = '') => {
+  results.push(ok);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+};
+const browser = await chromium.launch(launchOptions());
+const norm = (text) => text.replace(/\s+/g, ' ');
+
+const HOME = 'http://localhost:4205/?as=master#/proyek/proj_e2e_a/';
+const problems = [];
+async function open(viewport, slug) {
+  const context = await browser.newContext({ viewport, hasTouch: viewport.width < 640, isMobile: viewport.width < 640 });
+  const page = await context.newPage();
+  page.on('pageerror', (error) => problems.push(String(error).slice(0, 200)));
+  page.on('dialog', (dialog) => {
+    problems.push(`dialog bawaan browser: ${dialog.message().slice(0, 80)}`);
+    dialog.dismiss();
+  });
+  await page.goto(HOME + slug, { waitUntil: 'load' });
+  await page.locator('main h1, main h2').first().waitFor({ timeout: 20000 });
+  await page.waitForTimeout(800);
+  return page;
+}
+const goTab = async (page, slug) => {
+  await page.evaluate((next) => { window.location.hash = `#/proyek/proj_e2e_a/${next}`; }, slug);
+  await page.waitForTimeout(900);
+};
+const queue = (page) =>
+  page.evaluate(() => {
+    const ws = Object.values(globalThis.__SR_E2E__.server.tree.sr_studio_v3)[0];
+    return Object.values(ws.docs.proj_e2e_a.boq.queue || {});
+  });
+
+try {
+  /* ------------------------------------------------------------ Bilah hasil (HP) */
+  const phone = await open({ width: 390, height: 844 }, 'dinding');
+  const bar = phone.getByRole('region', { name: 'Hasil kalkulator' });
+  await bar.waitFor({ timeout: 8000 });
+  check('Bilah tanpa isian: petunjuk & tombol nonaktif', /Isi ukuran/.test(await bar.innerText()) && (await bar.getByRole('button', { name: 'Kirim ke BoQ' }).isDisabled()));
+
+  await phone.getByPlaceholder('mis. 45').fill('100');
+  await phone.waitForTimeout(400);
+  const text = norm(await bar.innerText());
+  check('Bilah memuat hasil & perkiraan biaya', /Bata Merah Standar 7\.000 Buah/.test(text) && /\+3 bahan lain/.test(text) && /Rp/.test(text), text);
+
+  await phone.getByRole('button', { name: 'Kirim yang Dicentang ke BoQ' }).scrollIntoViewIfNeeded();
+  await phone.waitForTimeout(500);
+  check('Bilah hilang saat tombol kirim utama terlihat', (await bar.count()) === 0);
+  await phone.evaluate(() => window.scrollTo(0, 0));
+  await bar.getByRole('button', { name: 'Kirim ke BoQ' }).click();
+  await phone.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
+  await phone.waitForTimeout(2000);
+  const sent = await queue(phone);
+  check('Kirim dari bilah: 4 bahan masuk antrean, jumlah sama dengan bilah', sent.length === 4 && sent.some((item) => item.label === 'Bata Merah Standar' && item.jumlah === 7000), JSON.stringify(sent.map((i) => [i.label, i.jumlah])));
+
+  const missing = [];
+  for (const slug of ['pondasi', 'beton', 'besi', 'atap', 'lantai', 'plafon', 'pintu-jendela', 'mep', 'sanitasi', 'infrastruktur']) {
+    await goTab(phone, slug);
+    const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if ((await bar.count()) !== 1 || overflow > 0) missing.push(`${slug} (bilah ${await bar.count()}, lebih ${overflow}px)`);
+  }
+  check('Bilah ada di 10 kalkulator lainnya, tanpa geser mendatar', missing.length === 0, missing.join(', '));
+  await goTab(phone, 'rab');
+  check('Bilah tidak muncul di luar kalkulator', (await bar.count()) === 0);
+  await phone.context().close();
+
+  /* ------------------------------------------------------------ Menu satu baris */
+  for (const width of [1024, 1366]) {
+    const page = await open({ width, height: 800 }, 'rab');
+    const calc = page.locator('[aria-controls="menu-kalkulator"]');
+    const tops = await page.evaluate(() => {
+      const row = document.querySelector('[aria-controls="menu-kalkulator"]').parentElement.parentElement;
+      const boxes = [...row.querySelectorAll('button')].map((el) => el.getBoundingClientRect());
+      return { rows: new Set(boxes.map((box) => Math.round(box.top + box.height / 2))).size, right: Math.max(...boxes.map((box) => box.right)) };
+    });
+    check(`Menu ${width}px: satu baris & muat di layar`, tops.rows === 1 && tops.right <= width, JSON.stringify(tops));
+    await calc.click();
+    const menu = page.locator('#menu-kalkulator');
+    const box = await menu.boundingBox();
+    check(`Menu ${width}px: 11 kalkulator, tidak keluar layar`, (await menu.getByRole('button').count()) === 11 && box.x >= 0 && box.x + box.width <= width, JSON.stringify(box));
+    await menu.getByRole('button', { name: /Rangka Atap/ }).click();
+    await page.waitForTimeout(900);
+    check(`Menu ${width}px: memilih membuka kalkulator & menutup menu`, (await menu.count()) === 0 && /atap/.test(page.url()) && /Rangka Atap/.test(await calc.innerText()), page.url());
+    if (width === 1024) {
+      await page.context().close();
+      continue;
+    }
+
+    /* ---------------------------------------------------------- Dialog konfirmasi */
+    const dialog = page.getByRole('alertdialog');
+    const askReset = async () => {
+      await page.getByTitle('Menu Pengaturan & Perangkat').click();
+      await page.getByRole('button', { name: /Reset Proyek/ }).click();
+      await dialog.waitFor({ timeout: 5000 });
+    };
+    await askReset();
+    check('Konfirmasi: fokus di dalam dialog', await dialog.evaluate((el) => el.contains(document.activeElement)));
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press('Tab');
+    check('Konfirmasi: Tab tidak keluar dari dialog', await dialog.evaluate((el) => el.contains(document.activeElement)));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    check('Konfirmasi: Esc = batal, proyek tetap terbuka', (await dialog.count()) === 0 && /proj_e2e_a/.test(page.url()));
+
+    await page.getByRole('button', { name: /Library RAB/ }).first().click();
+    await page.getByRole('button', { name: /Backup/ }).first().click();
+    const backup = page.getByRole('dialog', { name: /Backup workspace/ });
+    await backup.waitFor({ timeout: 8000 });
+    await backup.getByRole('button', { name: /Backup sekarang|Buat backup/i }).click();
+    const remove = backup.getByRole('button', { name: 'Hapus backup' }).first();
+    await remove.waitFor({ timeout: 8000 });
+    await remove.click();
+    await dialog.waitFor({ timeout: 5000 });
+    check('Tindakan merusak: fokus awal di Batal', (await page.evaluate(() => document.activeElement.textContent.trim())) === 'Batal');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    check('Esc menutup konfirmasi saja; jendela di belakang & datanya tetap', (await dialog.count()) === 0 && (await backup.count()) === 1 && (await remove.count()) === 1);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+
+    await goTab(page, 'rab');
+    await askReset();
+    await dialog.getByRole('button', { name: 'Mulai baru' }).click();
+    await page.waitForTimeout(1000);
+    check('Setuju: area kerja dikosongkan', !/proj_e2e_a/.test(page.url()), page.url());
+    await page.context().close();
+  }
+
+  check('Tanpa galat halaman & tanpa dialog bawaan browser', problems.length === 0, problems.join(' | '));
+} catch (error) {
+  check('skenario selesai tanpa pengecualian', false, String(error).slice(0, 600));
+} finally {
+  await browser.close();
+  server.kill();
+}
+const failed = results.filter((ok) => !ok).length;
+console.log(failed ? `\n${failed} cek GAGAL dari ${results.length}` : `\nSEMUA ${results.length} cek LULUS`);
+process.exit(failed ? 1 : 0);

@@ -47,6 +47,7 @@ import { ROLE_LABELS } from '../../services/cloud/identity';
 import { formatRp } from '../../utils/formatters';
 import { formatRelativeTime, initialsOf } from '../../utils/activity';
 import { exportBoQToExcel } from '../../utils/exportExcel';
+import { confirmDialog } from '../../utils/confirm';
 
 const SORTERS = {
   updatedAt: (a, b) => Date.parse(b.updatedAt || b.createdAt || 0) - Date.parse(a.updatedAt || a.createdAt || 0),
@@ -333,8 +334,8 @@ function TrashPanel({ trash, onRestore, onPurge }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (window.confirm(`Hapus PERMANEN "${item.name}" beserta riwayat versinya? Tindakan ini tidak dapat dibatalkan.`)) {
+                  onClick={async () => {
+                    if (await confirmDialog({ title: `Hapus permanen "${item.name}"?`, message: 'Riwayat versinya ikut terhapus. Tindakan ini tidak dapat dibatalkan.', confirmLabel: 'Hapus permanen', danger: true })) {
                       onPurge(item.id);
                     }
                   }}
@@ -469,7 +470,7 @@ export function LibraryView() {
         showToast('Data proyek belum tersedia di perangkat ini. Sambungkan internet lalu coba lagi.', 'warning');
         return;
       }
-      await exportBoQToExcel(snapshot, { scheduleConfig: record?.scheduleSnapshot || project.scheduleSnapshot || undefined });
+      await exportBoQToExcel(snapshot, { scheduleConfig: record?.scheduleSnapshot || project.scheduleSnapshot || undefined, notify: showToast });
     } catch (error) {
       showToast(`Gagal mengekspor Excel: ${error?.message || error}`, 'error');
     } finally {
@@ -487,15 +488,15 @@ export function LibraryView() {
     reader.readAsText(file);
   };
 
-  const handleStartNewProject = () => {
-    if (window.confirm('Mulai proyek RAB baru? Area kerja dikosongkan; proyek yang ada di Library tetap aman.')) {
+  const handleStartNewProject = async () => {
+    if (await confirmDialog({ title: 'Mulai proyek RAB baru?', message: 'Area kerja dikosongkan. Proyek yang ada di Library tetap aman.', confirmLabel: 'Mulai baru' })) {
       resetProject();
       setActiveTab('boq');
     }
   };
 
-  const handleDelete = (project) => {
-    if (window.confirm(`Pindahkan proyek "${project.name}" ke Sampah? Proyek bisa dipulihkan Master dalam 30 hari.`)) {
+  const handleDelete = async (project) => {
+    if (await confirmDialog({ title: `Pindahkan "${project.name}" ke Sampah?`, message: 'Proyek bisa dipulihkan Master dalam 30 hari.', confirmLabel: 'Pindahkan ke Sampah', danger: true })) {
       deleteFromLibrary(project.id);
       setSelectedForCompare((prev) => prev.filter((id) => id !== project.id));
     }

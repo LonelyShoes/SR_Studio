@@ -22,6 +22,7 @@ import {
   calcBorepileTotals,
 } from '../../utils/foundationCalc';
 import { ceilQty } from '../../utils/calc/rounding';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 export function FoundationCalculator() {
   const { 
@@ -172,12 +173,9 @@ export function FoundationCalculator() {
     tUrug: bkTUrug, urugTebal: bkUrugTebal, tAan: bkTAan, aanTebal: bkAanTebal,
   }), [bkPanjangEffective, bkLebarAtas, bkLebarBawah, bkTinggi, bkRasio, bkTGalian, bkGalianDalam, bkGalianLebar, bkTUrug, bkUrugTebal, bkTAan, bkAanTebal]);
 
-  const handleSendBatuKali = () => {
-    if (!bkCalc.has || bkCalc.batuM3 <= 0) {
-      showToast("Isi dimensi pondasi batu kali terlebih dahulu sebelum mengirim ke BoQ.", "warning");
-      return;
-    }
-
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildBatuKaliItems = () => {
+    if (!bkCalc.has || bkCalc.batuM3 <= 0) return [];
     const clusterSuffix = effectiveMultiplier > 1
       ? (clusterTypology === 'shared'
           ? ` [Total ${effectiveMultiplier} Unit Cluster · Dinding Bersama]`
@@ -244,7 +242,16 @@ export function FoundationCalculator() {
     if (bkSendUrugKembali && bkCalc.volUrugKembali !== undefined && bkCalc.volUrugKembali > 0) {
       items.push({ category: 'tanah_pondasi', label: `Urugan Tanah Kembali${clusterSuffix}`, satuan: 'm³', jumlah: +bkCalc.volUrugKembali.toFixed(3), harga: parseNum(bkHargaUrugKembali) || 35000, source: 'Kalkulator Pondasi (Batu Kali)' });
     }
+    return items;
+  };
 
+  const handleSendBatuKali = () => {
+    if (!bkCalc.has || bkCalc.batuM3 <= 0) {
+      showToast("Isi dimensi pondasi batu kali terlebih dahulu sebelum mengirim ke BoQ.", "warning");
+      return;
+    }
+
+    const items = buildBatuKaliItems();
     if (items.length === 0) {
       showToast("Centang minimal satu bahan batu kali dengan volume > 0 untuk dikirim.", "warning");
       return;
@@ -263,7 +270,7 @@ export function FoundationCalculator() {
     e.preventDefault();
     const newItem = buildFootplatItem({ fpList, fpNama, fpP, fpL, fpT, fpJumlah, fpMutu, inFpIsBoundary, fpDiaX, fpJarakX, fpDiaY, fpJarakY, fpTLeher, fpLeherLebar, fpLeherTebal, fpLeherTinggi, fpLeherDiaUtama, fpLeherJmlUtama, fpLeherDiaSeng, fpLeherJarakSeng });
     if (newItem.error) {
-      alert(newItem.error);
+      showToast(newItem.error, "warning");
       return;
     }
 
@@ -284,11 +291,9 @@ export function FoundationCalculator() {
     return Math.max(0, doubleVol - (fpTotals.totalVol || 0));
   }, [fpList, clusterTypology, clusterApplyMode, effectiveMultiplier, fpTotals.totalVol]);
 
-  const handleSendFootplat = () => {
-    if (!fpTotals.has || fpTotals.totalVol <= 0) {
-      showToast("Tambahkan minimal satu tipe footplat terlebih dahulu sebelum mengirim ke BoQ.", "warning");
-      return;
-    }
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildFootplatItems = () => {
+    if (!fpTotals.has || fpTotals.totalVol <= 0) return [];
     const pBeton = parseNum(fpHargaBeton);
     const pSemen = parseNum(fpHargaSemen);
     const pPasir = parseNum(fpHargaPasir);
@@ -343,7 +348,16 @@ export function FoundationCalculator() {
     if (fpSendUrug && fpTotals.volUrug !== undefined && fpTotals.volUrug > 0) {
       items.push({ category: 'tanah_pondasi', label: `Urugan Pasir Bawah Footplat${clusterSuffix}`, satuan: 'm³', jumlah: +fpTotals.volUrug.toFixed(3), harga: parseNum(fpHargaUrug) || 285000, source: 'Kalkulator Pondasi (Footplat)' });
     }
+    return items;
+  };
 
+  const handleSendFootplat = () => {
+    if (!fpTotals.has || fpTotals.totalVol <= 0) {
+      showToast("Tambahkan minimal satu tipe footplat terlebih dahulu sebelum mengirim ke BoQ.", "warning");
+      return;
+    }
+
+    const items = buildFootplatItems();
     if (items.length === 0) {
       showToast("Centang minimal satu bahan footplat dengan volume > 0 untuk dikirim.", "warning");
       return;
@@ -363,7 +377,7 @@ export function FoundationCalculator() {
       panjangUtama: bpPanjangUtama, diaSpiral: bpDiaSpiral, jarakSpiral: bpJarakSpiral,
     });
     if (!newItem) {
-      alert("Isi diameter dan kedalaman borepile dengan angka > 0.");
+      showToast("Isi diameter dan kedalaman borepile dengan angka > 0.", "warning");
       return;
     }
     setBpList(prev => [...prev, newItem]);
@@ -372,11 +386,9 @@ export function FoundationCalculator() {
 
   const bpTotals = useMemo(() => calcBorepileTotals(bpList), [bpList]);
 
-  const handleSendBorepile = () => {
-    if (bpList.length === 0 || !bpTotals.has || bpTotals.totalVol <= 0) {
-      showToast("Tambahkan minimal satu tipe/titik borepile terlebih dahulu sebelum mengirim ke BoQ.", "warning");
-      return;
-    }
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildBorepileItems = () => {
+    if (bpList.length === 0 || !bpTotals.has || bpTotals.totalVol <= 0) return [];
     const pBeton = parseNum(bpHargaBeton);
     const pBesi = parseNum(bpHargaBesi);
     const pSemen = parseNum(bpHargaSemen);
@@ -416,7 +428,16 @@ export function FoundationCalculator() {
     if (bpSendSpoil && bpTotals.volSpoil > 0) {
       items.push({ category: 'tanah_pondasi', label: `Buang Tanah Bor (Spoil)${clusterSuffix}`, satuan: 'm³', jumlah: +(bpTotals.volSpoil * mult).toFixed(3), harga: parseNum(bpHargaSpoil) || 65000, source: 'Kalkulator Pondasi (Borepile)' });
     }
+    return items;
+  };
 
+  const handleSendBorepile = () => {
+    if (bpList.length === 0 || !bpTotals.has || bpTotals.totalVol <= 0) {
+      showToast("Tambahkan minimal satu tipe/titik borepile terlebih dahulu sebelum mengirim ke BoQ.", "warning");
+      return;
+    }
+
+    const items = buildBorepileItems();
     if (items.length === 0) {
       showToast("Centang minimal satu bahan borepile dengan volume > 0 untuk dikirim.", "warning");
       return;
@@ -981,6 +1002,7 @@ export function FoundationCalculator() {
               <Send className="w-4 h-4" />
               Kirim yang Dicentang ke BoQ
             </button>
+            <CalcResultBar items={buildBatuKaliItems()} onSend={handleSendBatuKali} />
           </div>
 
         </div>
@@ -1484,6 +1506,7 @@ export function FoundationCalculator() {
                 <Send className="w-4 h-4" />
                 Kirim yang Dicentang ke BoQ
               </button>
+              <CalcResultBar items={buildFootplatItems()} onSend={handleSendFootplat} />
             </div>
           )}
 
@@ -1812,6 +1835,7 @@ export function FoundationCalculator() {
                 <Send className="w-4 h-4" />
                 Kirim yang Dicentang ke BoQ
               </button>
+              <CalcResultBar items={buildBorepileItems()} onSend={handleSendBorepile} />
             </div>
           )}
 

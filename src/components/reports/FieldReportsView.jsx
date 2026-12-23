@@ -11,6 +11,7 @@ import { formatRelativeTime } from '../../utils/activity';
 import { FieldReportEditor } from './FieldReportEditor';
 import { FieldReportDetail } from './FieldReportDetail';
 import { DAY_PARTS, WEATHER_BY_VALUE, applyOpname, dayParts, formatPct, monthLabel, opnameApplied, opnameTotal } from './reportFormat';
+import { confirmDialog } from '../../utils/confirm';
 
 const FILTERS = [
   ['all', 'Semua'],
@@ -111,7 +112,8 @@ export function FieldReportsView() {
   }
 
   const remove = async (report) => {
-    if (!window.confirm(`Hapus laporan ${report.type} tanggal ${report.date}${report.photos.length ? ` beserta ${report.photos.length} foto` : ''}?`)) return;
+    const photos = report.photos.length;
+    if (!(await confirmDialog({ title: `Hapus laporan ${report.type} tanggal ${report.date}?`, message: photos ? `${photos} foto di dalamnya ikut terhapus.` : '', confirmLabel: 'Hapus laporan', danger: true }))) return;
     try {
       await engine.deleteFieldReport(activeDocId, report);
       setViewingId(null);

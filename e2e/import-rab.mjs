@@ -10,6 +10,7 @@ import * as nodeFs from 'node:fs';
 // xlsx 0.20 (ESM): penulisan berkas di Node butuh modul fs yang didaftarkan.
 XLSX.set_fs(nodeFs);
 import { HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
+import { acceptConfirm } from './lib/confirm.mjs';
 
 process.on('uncaughtException', (error) => {
   if (error?.name !== 'TargetClosedError') throw error;
@@ -122,6 +123,7 @@ try {
   const text2 = (await dlg2.innerText()).replace(/\s+/g, ' ');
   check('Format lain: kop, sub-judul huruf & angka Indonesia terbaca', /Pekerjaan Taman/.test(text2) && /Item baru \(kustom\): 1/.test(text2) && /Kategori baru: 1/.test(text2), text2.slice(0, 240));
   await dlg2.getByRole('button', { name: 'Gabungkan ke RAB' }).click();
+  await acceptConfirm(page);
   await dlg2.waitFor({ state: 'detached', timeout: 5000 });
   await page.waitForTimeout(2500);
   const boq = await docOf(page, 'proj_e2e_a');
@@ -148,6 +150,7 @@ try {
     await dlg3.getByText(/Harga standar dipertahankan: 1/).waitFor({ timeout: 8000 });
     check('Editor: pratinjau menyebut harga standar dipertahankan', true);
     await dlg3.getByRole('button', { name: 'Gabungkan ke RAB' }).click();
+    await acceptConfirm(editor.page);
     await editor.page.waitForTimeout(2500);
     const boqEditor = await docOf(editor.page, 'proj_e2e_a');
     check('Editor: volume terisi tetapi harga standar tetap', findItem(boqEditor, 'Pekerja')?.item.volume === 7.5 && findItem(boqEditor, 'Pekerja')?.item.harga === 145000);

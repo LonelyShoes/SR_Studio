@@ -5,6 +5,7 @@ import { engine } from '../../context/cloudStore';
 import { LIMITS } from '../../services/cloud/config';
 import { formatRp } from '../../utils/formatters';
 import { formatRelativeTime } from '../../utils/activity';
+import { confirmDialog } from '../../utils/confirm';
 
 const formatDateTime = (value) =>
   new Date(value).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -61,19 +62,20 @@ export function BackupModal({ onClose }) {
       return data;
     }, (data) => `File backup (${data.length} proyek) diunduh. Bisa dipulihkan lewat "Import JSON".`);
 
-  const restore = (backup, project) => {
+  const restore = async (backup, project) => {
     const exists = library.some((entry) => entry.id === project.id);
+    const title = exists ? `Pulihkan "${project.name}" ke isi backup ${formatDateTime(backup.at)}?` : `Buat kembali "${project.name}"?`;
     const message = exists
-      ? `Pulihkan "${project.name}" ke isi backup ${formatDateTime(backup.at)}?\n\nIsi proyek saat ini disimpan dulu sebagai revisi otomatis, jadi bisa dikembalikan lewat Riwayat Versi.`
-      : `"${project.name}" sudah tidak ada di Library. Buat kembali dari backup ${formatDateTime(backup.at)}?`;
-    if (!window.confirm(message)) return;
+      ? `Isi proyek saat ini disimpan dulu sebagai revisi otomatis, jadi bisa dikembalikan lewat Riwayat Versi.`
+      : `Proyek ini sudah tidak ada di Library dan akan dibuat dari backup ${formatDateTime(backup.at)}.`;
+    if (!(await confirmDialog({ title, message, confirmLabel: exists ? 'Pulihkan' : 'Buat kembali' }))) return;
     run(`rs:${backup.id}:${project.id}`, () => engine.restoreBackupProject(backup.id, project.id, { backupAt: backup.at }), (result) =>
       result.recreated ? `"${result.name}" dibuat kembali dari backup.` : `"${result.name}" dipulihkan dari backup.`
     );
   };
 
-  const remove = (backup) => {
-    if (!window.confirm(`Hapus backup ${formatDateTime(backup.at)}? Tindakan ini tidak bisa dibatalkan.`)) return;
+  const remove = async (backup) => {
+    if (!(await confirmDialog({ title: `Hapus backup ${formatDateTime(backup.at)}?`, message: 'Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Hapus backup', danger: true }))) return;
     run(`rm:${backup.id}`, () => engine.deleteBackup(backup.id), 'Backup dihapus.');
   };
 

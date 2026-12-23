@@ -16,6 +16,7 @@ import {
   Building,
   Maximize2,
 } from 'lucide-react';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 export function ConcreteCalculator() {
   const {
@@ -145,13 +146,16 @@ export function ConcreteCalculator() {
   const { effectiveMultiplier, rowN, totalVolume, volumeHematShared, totalBondek, totalWiremesh, totalBekisting, semenKg, semenZak, pasirKg, pasirM3, kerikilKg, kerikilM3, airL, pctSemen, pctPasir, pctKerikil } = totals;
 
   // Dispatch to BoQ
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildItems = () => (totalVolume <= 0 ? [] : concreteBoqItems({ currentMutu, sendSemen, sendPasir, sendKerikil, sendBondek, sendWiremesh, sendBekisting, agregatDispatchUnit, hargaSemen, hargaPasir, hargaKerikil, hargaBondek, hargaWiremesh, hargaBekisting, effectiveMultiplier, totalBondek, totalWiremesh, totalBekisting, semenZak, pasirM3, kerikilM3, clusterTypology }));
+
   const handleSendToBoQ = () => {
     if (totalVolume <= 0) {
       showToast("Tambahkan minimal satu elemen beton dengan dimensi/volume > 0 sebelum mengirim.", "warning");
       return;
     }
 
-    const itemsToSend = concreteBoqItems({ currentMutu, sendSemen, sendPasir, sendKerikil, sendBondek, sendWiremesh, sendBekisting, agregatDispatchUnit, hargaSemen, hargaPasir, hargaKerikil, hargaBondek, hargaWiremesh, hargaBekisting, effectiveMultiplier, totalBondek, totalWiremesh, totalBekisting, semenZak, pasirM3, kerikilM3, clusterTypology });
+    const itemsToSend = buildItems();
 
     if (itemsToSend.length === 0) {
       showToast("Centang minimal satu bahan beton dengan volume > 0 untuk dikirim.", "warning");
@@ -1088,6 +1092,7 @@ export function ConcreteCalculator() {
           <Send className="w-4 h-4" />
           Kirim yang Dicentang ke BoQ
         </button>
+        <CalcResultBar items={buildItems()} onSend={handleSendToBoQ} />
       </div>
 
     </div>

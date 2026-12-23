@@ -45,6 +45,7 @@ export function DashboardView() {
     scheduleConfig,
     setDocumentModalOpen,
     totals,
+    showToast,
   } = useBoQ();
   // Komponen biaya di bawah sub total (biaya umum, kontingensi, diskon, DPP, PPN, pembulatan).
   const extraLines = costLines(totals, { includeZeroPpn: false }).filter((line) => line.key !== 'subtotal');
@@ -294,7 +295,7 @@ export function DashboardView() {
 
             <button
               type="button"
-              onClick={() => exportBoQToExcel(state, { scheduleConfig })}
+              onClick={() => exportBoQToExcel(state, { scheduleConfig, notify: showToast })}
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium font-sans border border-white/10 transition-all"
             >
               <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />

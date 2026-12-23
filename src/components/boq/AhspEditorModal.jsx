@@ -24,6 +24,7 @@ import {
 } from '../../utils/ahsp';
 import { formatRp } from '../../utils/formatters';
 import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+import { confirmDialog } from '../../utils/confirm';
 
 const LIBRARY_TONES = {
   ok: 'text-emerald-900 bg-emerald-50 border-emerald-200',
@@ -123,8 +124,13 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
     }
   };
 
-  const detach = () => {
-    if (!window.confirm(`Lepas analisa dari "${item.uraian}"? Harga satuan ${formatRp(item.harga)} tetap, tetapi tidak lagi bisa ditelusuri koefisiennya.`)) return;
+  const detach = async () => {
+    const ok = await confirmDialog({
+      title: `Lepas analisa dari "${item.uraian}"?`,
+      message: `Harga satuan ${formatRp(item.harga)} tetap, tetapi tidak lagi bisa ditelusuri koefisiennya.`,
+      confirmLabel: 'Lepas analisa',
+    });
+    if (!ok) return;
     if (updateItemAnalysis(catId, itemKey, null)) {
       showToast(`Analisa "${item.uraian}" dilepas.`, 'info');
       onClose();

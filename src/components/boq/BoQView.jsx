@@ -70,6 +70,7 @@ import { formatRp, formatNumber, toRoman, parseNum } from '../../utils/formatter
 import { exportBoQToExcel } from '../../utils/exportExcel';
 import { ApplySharedWallModal } from './ApplySharedWallModal';
 import LaborGeneratorModal from './LaborGeneratorModal';
+import { confirmDialog } from '../../utils/confirm';
 
 const AUX_CALCULATORS = [
   // 1. STRUKTUR & PONDASI
@@ -259,6 +260,7 @@ export function BoQView() {
     focusTarget,
     clearFocusTarget,
     isDocLoading,
+    showToast,
   } = useBoQ();
 
   // "Sedang diedit oleh…": baris yang difokuskan diumumkan lewat presence; baris yang difokuskan orang lain ditandai.
@@ -1090,7 +1092,7 @@ export function BoQView() {
 
             <button
               type="button"
-              onClick={() => exportBoQToExcel(state, { scheduleConfig })}
+              onClick={() => exportBoQToExcel(state, { scheduleConfig, notify: showToast })}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold font-display shadow-sm transition-all"
             >
               <Download className="w-3.5 h-3.5" />
@@ -1190,9 +1192,9 @@ export function BoQView() {
                   {cat.custom && (
                     <button
                       type="button"
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
-                        if (confirm(`Hapus kategori kustom "${cat.name}" beserta seluruh item di dalamnya?`)) {
+                        if (await confirmDialog({ title: `Hapus kategori "${cat.name}"?`, message: 'Seluruh item di dalamnya ikut terhapus. Bisa dibatalkan dengan Undo.', confirmLabel: 'Hapus kategori', danger: true })) {
                           deleteCategory(cat.id);
                         }
                       }}

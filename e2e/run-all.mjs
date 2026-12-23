@@ -34,6 +34,7 @@ export const SUITES = [
   'audit',
   'trace',
   'ahspLibrary',
+  'shell',
 ];
 
 const args = process.argv.slice(2);

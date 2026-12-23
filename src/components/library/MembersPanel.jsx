@@ -5,6 +5,7 @@ import { getAccess } from '../../context/cloudStore';
 import { describeAuthError } from '../../services/cloud/auth';
 import { ROLE_LABELS } from '../../services/cloud/identity';
 import { formatRelativeTime } from '../../utils/activity';
+import { confirmDialog } from '../../utils/confirm';
 
 const ROLE_HELP = {
   master: 'akses penuh & kelola anggota',
@@ -62,17 +63,17 @@ export function MembersPanel({ now }) {
 
   const approve = (request, role) =>
     act(request.uid, (access) => access.approve(request, role, displayName), `${nameOf(request)} disetujui sebagai ${ROLE_LABELS[role]}.`);
-  const reject = (request) => {
-    if (!window.confirm(`Tolak permintaan akses dari ${request.email}?`)) return;
+  const reject = async (request) => {
+    if (!(await confirmDialog({ title: `Tolak permintaan akses dari ${request.email}?`, confirmLabel: 'Tolak', danger: true }))) return;
     act(request.uid, (access) => access.reject(request.uid), 'Permintaan ditolak.');
   };
-  const changeRole = (member, role) => {
+  const changeRole = async (member, role) => {
     if (role === member.role) return;
-    if (!window.confirm(`Ubah peran default ${nameOf(member)} menjadi ${ROLE_LABELS[role]} (${ROLE_HELP[role]})?`)) return;
+    if (!(await confirmDialog({ title: `Ubah peran default ${nameOf(member)} menjadi ${ROLE_LABELS[role]}?`, message: ROLE_HELP[role], confirmLabel: 'Ubah peran' }))) return;
     act(member.uid, (access) => access.setRole(member.uid, role), `Peran ${nameOf(member)} kini ${ROLE_LABELS[role]}.`);
   };
-  const remove = (member) => {
-    if (!window.confirm(`Cabut akses ${nameOf(member)}? Akun ini tidak akan bisa membuka data workspace lagi.`)) return;
+  const remove = async (member) => {
+    if (!(await confirmDialog({ title: `Cabut akses ${nameOf(member)}?`, message: 'Akun ini tidak akan bisa membuka data workspace lagi.', confirmLabel: 'Cabut akses', danger: true }))) return;
     act(member.uid, (access) => access.removeMember(member.uid, overridesOf(member.uid)), 'Akses anggota dicabut.');
   };
 

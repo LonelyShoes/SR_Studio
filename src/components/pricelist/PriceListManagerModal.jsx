@@ -14,6 +14,7 @@ import {
   parseImportRows,
 } from '../../utils/priceList';
 import { KIND_LABELS, formatMoney } from '../../utils/ahsp';
+import { confirmDialog } from '../../utils/confirm';
 
 const PAGE = 150;
 const ROUNDINGS = [1, 100, 500, 1000];
@@ -48,6 +49,7 @@ export function PriceListManagerModal({ onClose, initialListId }) {
   const [importing, setImporting] = useState(null); // { fileName, items, errors, mode, name, region, year }
   const [busy, setBusy] = useState(null);
   const fileInput = useRef(null);
+  const closeRef = useRef(onClose);
 
   useEffect(() => {
     let stop = () => {};
@@ -57,14 +59,14 @@ export function PriceListManagerModal({ onClose, initialListId }) {
       setError(err?.message || String(err));
     }
     const onKey = (event) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') closeRef.current(); // lewat pemeriksaan "belum disimpan"
     };
     window.addEventListener('keydown', onKey);
     return () => {
       stop();
       window.removeEventListener('keydown', onKey);
     };
-  }, [onClose]);
+  }, []);
 
   const lists = [BUILTIN_META, ...index];
   const selectedMeta = lists.find((entry) => entry.id === selectedId);
@@ -103,9 +105,9 @@ export function PriceListManagerModal({ onClose, initialListId }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMeta?.id, selectedMeta?.updatedAt]);
 
-  const select = (id) => {
+  const select = async (id) => {
     if (id === selectedId) return;
-    if (dirty && !window.confirm('Perubahan daftar ini belum disimpan. Buang perubahan dan pindah daftar?')) return;
+    if (dirty && !(await confirmDialog({ title: 'Buang perubahan dan pindah daftar?', message: 'Perubahan daftar ini belum disimpan.', confirmLabel: 'Buang perubahan', danger: true }))) return;
     setBase(null);
     setDraft(null);
     setLoadedAt(0);
@@ -178,8 +180,8 @@ export function PriceListManagerModal({ onClose, initialListId }) {
     });
   };
 
-  const remove = () => {
-    if (!window.confirm(`Hapus daftar harga "${draft.name}"? Proyek yang memakainya tetap menyimpan harga terakhirnya.`)) return;
+  const remove = async () => {
+    if (!(await confirmDialog({ title: `Hapus daftar harga "${draft.name}"?`, message: 'Proyek yang memakainya tetap menyimpan harga terakhirnya.', confirmLabel: 'Hapus daftar', danger: true }))) return;
     run('remove', async () => {
       await engine.deletePriceList(selectedId, draft.name);
       setBase(null);
@@ -249,10 +251,11 @@ export function PriceListManagerModal({ onClose, initialListId }) {
     });
   };
 
-  const close = () => {
-    if (dirty && !window.confirm('Perubahan daftar harga belum disimpan. Tutup dan buang perubahan?')) return;
+  const close = async () => {
+    if (dirty && !(await confirmDialog({ title: 'Tutup dan buang perubahan?', message: 'Perubahan daftar harga belum disimpan.', confirmLabel: 'Buang perubahan', danger: true }))) return;
     onClose();
   };
+  closeRef.current = close;
 
   const input = 'w-full rounded-lg border border-paper-300 bg-white py-1.5 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-blueprint-600';
 

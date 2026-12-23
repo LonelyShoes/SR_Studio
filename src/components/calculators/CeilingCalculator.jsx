@@ -14,6 +14,7 @@ import {
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 export function CeilingCalculator() {
   const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -121,7 +122,7 @@ export function CeilingCalculator() {
   const handleAddRoom = (e) => {
     e.preventDefault();
     if (segmenAktif.length === 0) {
-      alert("Tambahkan minimal satu segmen dimensi ruangan.");
+      showToast("Tambahkan minimal satu segmen dimensi ruangan.", "warning");
       return;
     }
 
@@ -183,13 +184,16 @@ export function CeilingCalculator() {
   ]);
 
   // Send to BoQ Queue Handler
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildItems = () => (daftarRuangan.length === 0 ? [] : ceilingBoqItems({ clusterApplyMode, jenisPenutup, hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang, sendPenutup, sendRangka, sendPenggantung, sendSkrup, sendFischer, sendCompound, sendTape, sendLis, summary, clusterUnits }));
+
   const handleSendToBoQ = () => {
     if (daftarRuangan.length === 0) {
       showToast("Tambahkan minimal satu ruangan plafond terlebih dahulu sebelum mengirim ke BoQ.", "warning");
       return;
     }
 
-    const itemsToSend = ceilingBoqItems({ clusterApplyMode, jenisPenutup, hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang, sendPenutup, sendRangka, sendPenggantung, sendSkrup, sendFischer, sendCompound, sendTape, sendLis, summary, clusterUnits });
+    const itemsToSend = buildItems();
 
     if (itemsToSend.length === 0) {
       showToast("Centang minimal satu item material plafond dengan volume > 0 untuk dikirim.", "warning");
@@ -1255,6 +1259,7 @@ export function CeilingCalculator() {
           <Send className="w-4 h-4" />
           Kirim yang Dicentang ke BoQ
         </button>
+        <CalcResultBar items={buildItems()} onSend={handleSendToBoQ} />
       </div>
 
     </div>

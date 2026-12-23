@@ -7,6 +7,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARNESS_DIR, ROOT, TMP, launchOptions } from './lib/env.mjs';
+import { acceptConfirm } from './lib/confirm.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = ROOT;
@@ -129,6 +130,7 @@ try {
     const body = await toastText(page);
     check('Master: panel Anggota menampilkan 4 anggota & tanpa panel OTP', !/Kode OTP/.test(body));
     await page.getByLabel(/Peran default Vina/).selectOption('editor');
+    await acceptConfirm(page);
     await page.waitForTimeout(800);
     const role = await page.evaluate(() => Object.values(globalThis.__SR_E2E__.server.tree.sr_studio_v3)[0].members['e2e-viewer'].role);
     check('Master: ubah peran default Vina → Editor', role === 'editor', role);

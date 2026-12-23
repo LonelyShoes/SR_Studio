@@ -45,6 +45,15 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.25.0 — 2026-12-23 · Bilah hasil kalkulator, menu satu baris, dialog konfirmasi
+- 11 kalkulator: bilah bawah menampilkan bahan utama, jumlah bahan lain, perkiraan biaya, dan tombol **Kirim ke BoQ**. Bilah hilang saat tombol kirim utama terlihat.
+- Menu desktop satu baris: 6 halaman utama + satu menu **Kalkulator** (3 kelompok). Mode "Semua Tab" dihapus; BOM dan Excel pindah dari header ke menu ⋮ (di halaman RAB tetap ada).
+- Konfirmasi memakai dialog aplikasi, bukan dialog browser. Untuk tindakan menghapus, fokus awal di **Batal**. Peringatan isian kalkulator tampil sebagai notifikasi.
+- Perbaikan: tombol Esc di pengelola daftar harga tidak lagi membuang perubahan yang belum disimpan tanpa bertanya.
+- Uji: suite baru `shell`; aturan ESLint `no-alert`.
+
+**Urutan rilis 4.25.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `2a24b9e` (4.24.1).
+
 ### 4.24.1 — 2026-12-23 · Penuntasan target sentuh & keterbacaan
 - Kalkulator di HP: seluruh baris kotak centang bisa diketuk (44 px) dan penggeser "Potong penampang" mudah digeser.
 - Label ukuran pratinjau 3D menjadi 12 px; sisa teks pucat di kalkulator dan jendela dialog digelapkan.

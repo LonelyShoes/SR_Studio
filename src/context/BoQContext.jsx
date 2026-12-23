@@ -38,6 +38,7 @@ import { applyPriceListPlan, planPriceListApply, refreshAnalysesFromList } from 
 import { mergeRabImport } from '../utils/importRab';
 import { CALCULATORS, captureInputs, createTrace } from '../utils/calcTrace';
 import { calculatorStore, isLocalOnlyCalculatorKey } from '../hooks/usePersistentCalculatorState';
+import { confirmDialog, copyDialog } from '../utils/confirm';
 
 const BoQContext = createContext(null);
 
@@ -348,10 +349,11 @@ export function BoQProvider({ children }) {
     const pending = engine.getSnapshot().pending;
     if (
       pending > 0 &&
-      !window.confirm(
-        `${pending} perubahan belum terkirim ke cloud. Perubahan itu tetap tersimpan di perangkat ini dan dikirim ` +
-          'saat akun anggota masuk lagi. Tetap keluar?'
-      )
+      !(await confirmDialog({
+        title: 'Tetap keluar?',
+        message: `${pending} perubahan belum terkirim ke cloud. Perubahan itu tetap tersimpan di perangkat ini dan dikirim saat akun anggota masuk lagi.`,
+        confirmLabel: 'Keluar',
+      }))
     ) {
       return;
     }
@@ -978,7 +980,7 @@ export function BoQProvider({ children }) {
       await navigator.clipboard.writeText(url);
       showToast('Tautan disalin. Penerima perlu login & punya akses ke proyek ini.', 'success');
     } catch {
-      window.prompt('Salin tautan ini:', url);
+      await copyDialog({ title: 'Salin tautan ini', value: url });
     }
     return url;
   };

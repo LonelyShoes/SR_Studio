@@ -125,7 +125,8 @@ try {
   await sph.getByRole('button', { name: 'Tutup pratinjau' }).click();
 
   /* ------------------------------------------------------------ SPO bernomor */
-  await page.getByRole('button', { name: /^BOM$/ }).first().click();
+  await page.getByTitle('Menu Pengaturan & Perangkat').click();
+  await page.getByRole('button', { name: 'Rekap Belanja Material (BOM)' }).click();
   const bom = page.getByRole('dialog', { name: 'Rekap kebutuhan bahan' });
   await bom.waitFor({ timeout: 8000 });
   await bom.getByRole('button', { name: /Surat Pesanan Bahan/ }).click();

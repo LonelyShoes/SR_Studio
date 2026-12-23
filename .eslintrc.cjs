@@ -6,6 +6,7 @@ module.exports = {
   settings: { react: { version: 'detect' } },
   ignorePatterns: ['dist', 'node_modules', 'scratch'],
   rules: {
+    'no-alert': 'error', // pakai confirmDialog (utils/confirm.js) atau showToast
     'react/prop-types': 'off',
     'react/react-in-jsx-scope': 'off',
     'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true }],

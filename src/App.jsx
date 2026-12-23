@@ -4,6 +4,7 @@ import { BoQProvider, useBoQ } from './context/BoQContext';
 import { Navbar } from './components/layout/Navbar';
 import { TAB_COMPONENTS, TAB_KEYS_FOR } from './config/tabs';
 import { ToastNotification } from './components/common/ToastNotification';
+import { ConfirmHost } from './components/common/ConfirmHost';
 import { UpdateBanner } from './components/common/UpdateBanner';
 import { LandingPage } from './components/auth/LandingPage';
 import { AuthActionPage, readAuthAction } from './components/auth/AuthActionPage';
@@ -98,6 +99,7 @@ export default function App() {
   return (
     <BoQProvider>
       <AppContent />
+      <ConfirmHost />
     </BoQProvider>
   );
 }

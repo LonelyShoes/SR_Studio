@@ -38,6 +38,7 @@ export function ToastNotification() {
 
   return (
     <div
+      data-toast
       className="fixed bottom-6 right-6 left-6 sm:left-auto z-[80] animate-slideUp sm:max-w-sm sm:w-full no-print"
       role={toastMessage.type === 'error' ? 'alert' : 'status'}
       aria-live="polite"

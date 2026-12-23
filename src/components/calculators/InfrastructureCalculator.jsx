@@ -11,6 +11,7 @@ import {
   Droplets,
 } from 'lucide-react';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 export function InfrastructureCalculator() {
   const { setActiveTab, queueCalculatedItems, showToast } = useBoQ();
@@ -92,8 +93,11 @@ export function InfrastructureCalculator() {
   ]);
 
   // Kirim ke BoQ
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildItems = () => infrastructureBoqItems({ hargaPaving, hargaAbuBatu, hargaSirtu, hargaKanstin, panjangSaluran, tipeTutup, hargaUditch, hargaTutupUditch, hargaGalian, tipePagar, includePosSatpam, tipePos, includeGerbang, lebarGerbang, hargaPagar, hargaPosSatpam, hargaGerbang, sendPaving, sendAbuBatu, sendSirtu, sendKanstin, sendUditch, sendTutupUditch, sendGalianSaluran, sendPagarKawasan, sendPosSatpam, sendGerbangKawasan, calc });
+
   const handleSendToBoQ = () => {
-    const itemsToSend = infrastructureBoqItems({ hargaPaving, hargaAbuBatu, hargaSirtu, hargaKanstin, panjangSaluran, tipeTutup, hargaUditch, hargaTutupUditch, hargaGalian, tipePagar, includePosSatpam, tipePos, includeGerbang, lebarGerbang, hargaPagar, hargaPosSatpam, hargaGerbang, sendPaving, sendAbuBatu, sendSirtu, sendKanstin, sendUditch, sendTutupUditch, sendGalianSaluran, sendPagarKawasan, sendPosSatpam, sendGerbangKawasan, calc });
+    const itemsToSend = buildItems();
 
     if (itemsToSend.length === 0) {
       showToast("Pilih minimal satu item pekerjaan infrastruktur untuk dikirim ke BoQ.", "warning");
@@ -683,6 +687,7 @@ export function InfrastructureCalculator() {
             <Send className="w-4 h-4" />
             <span>Kirim Terpilih ke Antrian BoQ</span>
           </button>
+          <CalcResultBar items={buildItems()} onSend={handleSendToBoQ} />
         </div>
       </div>
 

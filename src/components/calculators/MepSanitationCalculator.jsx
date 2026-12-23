@@ -16,6 +16,7 @@ import {
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const { setActiveTab, queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -152,7 +153,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
     e.preventDefault();
     const newCircuit = mepCircuit({ daftarSirkuit, cNama, cJenisKabel, cMcbAmp, cFeederDist, cSpanDist, cTitikLampu, cTitikSaklarTunggal, cTitikSaklarGanda, cTitikSaklarTriple, cTitikStopKontak, cTitikStopKontakAC, cDropSaklar, cDropSK });
     if (newCircuit.error) {
-      alert(newCircuit.error);
+      showToast(newCircuit.error, "warning");
       return;
     }
 
@@ -200,13 +201,16 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   /* =========================================================================
    * 📤 DISPATCH KE BOQ DENGAN SINKRONISASI REAL-TIME DRAFT
    * ========================================================================= */
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildMepItems = () => (daftarSirkuit.length === 0 && !inSdpLt2 && !inKwhCluster ? [] : mepBoqItems({ clusterApplyMode, hargaKabel2x15, hargaKabel3x15, hargaKabel3x25, hargaKabel3x4, hargaPipaKonduit, hargaSaklarTunggal, hargaSaklarGanda, hargaSaklarTriple, hargaStopKontak, hargaStopKontakAC, hargaFittingLampu, hargaLampuLED, hargaMcbBox, hargaMcbUnit, hargaInbowDus, hargaTDus, sendKabel, sendKonduit, sendSaklarSK, sendLampu, sendMcbPanel, sendDusAksesoris, kabelSatuanMode, inSdpLt2, inKwhCluster, hargaSdp, hargaKwh, mepSummary, clusterUnits }));
+
   const handleSendMepToBoQ = () => {
     if (daftarSirkuit.length === 0 && !inSdpLt2 && !inKwhCluster) {
       showToast("Tambahkan minimal satu sirkuit elektrikal terlebih dahulu sebelum mengirim ke BoQ.", "warning");
       return;
     }
 
-    const itemsToSend = mepBoqItems({ clusterApplyMode, hargaKabel2x15, hargaKabel3x15, hargaKabel3x25, hargaKabel3x4, hargaPipaKonduit, hargaSaklarTunggal, hargaSaklarGanda, hargaSaklarTriple, hargaStopKontak, hargaStopKontakAC, hargaFittingLampu, hargaLampuLED, hargaMcbBox, hargaMcbUnit, hargaInbowDus, hargaTDus, sendKabel, sendKonduit, sendSaklarSK, sendLampu, sendMcbPanel, sendDusAksesoris, kabelSatuanMode, inSdpLt2, inKwhCluster, hargaSdp, hargaKwh, mepSummary, clusterUnits });
+    const itemsToSend = buildMepItems();
 
     if (itemsToSend.length === 0) {
       showToast("Centang minimal satu kelompok material MEP dengan volume > 0 untuk dikirim.", "warning");
@@ -218,16 +222,19 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
     });
   };
 
-  const handleSendSanitasiToBoQ = () => {
-    const totalPipaBtg = sanitasiSummary.btgPipaUtama + sanitasiSummary.btgPipaCabang12 + sanitasiSummary.btgPipaKotor + sanitasiSummary.btgPipaBekas + sanitasiSummary.btgPipaVent;
-    const totalFixtures = sanitasiSummary.totalTitikAirBersih + sanitasiSummary.totalFloorDrain + sanitasiSummary.totalBakKontrol;
+  const totalPipaBtg = sanitasiSummary.btgPipaUtama + sanitasiSummary.btgPipaCabang12 + sanitasiSummary.btgPipaKotor + sanitasiSummary.btgPipaBekas + sanitasiSummary.btgPipaVent;
+  const totalFixtures = sanitasiSummary.totalTitikAirBersih + sanitasiSummary.totalFloorDrain + sanitasiSummary.totalBakKontrol;
+  const sanitasiKosong = totalPipaBtg === 0 && totalFixtures === 0 && !enableRiser && inRoofTank === 'none';
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildSanitasiItems = () => (sanitasiKosong ? [] : sanitationBoqItems({ clusterApplyMode, pipaSatuanMode, pipaUtamaDia, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, distSepticTank, hargaPipaAW12, hargaPipaAW34, hargaPipaAW1, hargaPipaD2, hargaPipaD3, hargaPipaD4, hargaKranAir, hargaShower, hargaWastafelUnit, hargaClosetDudukUnit, hargaClosetJongkokUnit, hargaFloorDrainUnit, hargaBiotankUnit, hargaBakKontrolUnit, sendPipaAirBersih, sendPipaAirKotor, sendPipaAirBekas, sendSaniterKran, sendSaniterKloset, sendSepticTank, inRiserTinggi, inRiserShafts, enableRiser, inRoofTank, inBoosterPump, inRadar, inBiofilType, hargaRoofTank, hargaBoosterPump, hargaRadar, diaPipaKotor, diaPipaBekas, qtyFloorDrain, sanitasiSummary, clusterUnits }));
 
-    if (totalPipaBtg === 0 && totalFixtures === 0 && !enableRiser && inRoofTank === 'none') {
+  const handleSendSanitasiToBoQ = () => {
+    if (sanitasiKosong) {
       showToast("Isi data titik saniter atau pipa terlebih dahulu sebelum mengirim ke BoQ.", "warning");
       return;
     }
 
-    const itemsToSend = sanitationBoqItems({ clusterApplyMode, pipaSatuanMode, pipaUtamaDia, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, distSepticTank, hargaPipaAW12, hargaPipaAW34, hargaPipaAW1, hargaPipaD2, hargaPipaD3, hargaPipaD4, hargaKranAir, hargaShower, hargaWastafelUnit, hargaClosetDudukUnit, hargaClosetJongkokUnit, hargaFloorDrainUnit, hargaBiotankUnit, hargaBakKontrolUnit, sendPipaAirBersih, sendPipaAirKotor, sendPipaAirBekas, sendSaniterKran, sendSaniterKloset, sendSepticTank, inRiserTinggi, inRiserShafts, enableRiser, inRoofTank, inBoosterPump, inRadar, inBiofilType, hargaRoofTank, hargaBoosterPump, hargaRadar, diaPipaKotor, diaPipaBekas, qtyFloorDrain, sanitasiSummary, clusterUnits });
+    const itemsToSend = buildSanitasiItems();
 
     if (itemsToSend.length === 0) {
       showToast("Centang minimal satu kelompok material Sanitasi dengan volume > 0 untuk dikirim.", "warning");
@@ -1284,6 +1291,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               <Send className="w-4 h-4" />
               Kirim Material MEP ke BoQ
             </button>
+            <CalcResultBar items={buildMepItems()} onSend={handleSendMepToBoQ} />
           </div>
 
         </div>
@@ -2145,6 +2153,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               <Send className="w-4 h-4" />
               Kirim Material Sanitasi ke BoQ
             </button>
+            <CalcResultBar items={buildSanitasiItems()} onSend={handleSendSanitasiToBoQ} />
           </div>
 
         </div>

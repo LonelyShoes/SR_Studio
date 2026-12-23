@@ -107,6 +107,17 @@
   }
 }
 
+/* Bilah hasil kalkulator: isian yang difokus, footer, dan notifikasi tidak tertutup. */
+html:has([data-calc-bar]) {
+  scroll-padding-bottom: 96px;
+}
+body:has([data-calc-bar]) footer {
+  padding-bottom: 96px;
+}
+body:has([data-calc-bar]) [data-toast] {
+  bottom: 88px;
+}
+
 /* Official Document Modal Preview (Ensures white paper wraps entire document) */
 .official-modal-body,
 .schedule-modal-body {

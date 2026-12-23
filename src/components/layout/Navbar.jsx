@@ -28,11 +28,10 @@ import {
   Trees,
   MoreVertical,
   ChevronDown,
-  Check,
   X,
   Menu,
   Search,
-  SlidersHorizontal,
+  Calculator,
   Package,
   PackageCheck,
   Lock,
@@ -45,6 +44,7 @@ import {
 import { formatRp } from '../../utils/formatters';
 import { exportBoQToExcel } from '../../utils/exportExcel';
 import { describeSyncPhase, useCloud } from '../../context/cloudStore';
+import { confirmDialog } from '../../utils/confirm';
 
 const SYNC_TONE_STYLES = {
   ok: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/25',
@@ -123,27 +123,8 @@ export function Navbar() {
     }
   }, [moduleDrawerOpen]);
 
-  // Dropdown kategori pada desktop ('structure' | 'architecture' | 'mep_infra' | null)
-  const [openDropdown, setOpenDropdown] = useState(null);
-
-  // Mode tampilan desktop: 'grouped' (ringkas & bersih) atau 'all' (semua 15 tab dibentang)
-  const [desktopNavMode, setDesktopNavMode] = useState(() => {
-    try {
-      return localStorage.getItem('SR_DESKTOP_NAV_MODE') || 'grouped';
-    } catch {
-      return 'grouped';
-    }
-  });
-
-  const toggleDesktopNavMode = () => {
-    const nextMode = desktopNavMode === 'grouped' ? 'all' : 'grouped';
-    setDesktopNavMode(nextMode);
-    try {
-      localStorage.setItem('SR_DESKTOP_NAV_MODE', nextMode);
-    } catch {
-      // Preferensi tampilan tidak wajib tersimpan.
-    }
-  };
+  // Menu "Kalkulator" di desktop
+  const [calcMenuOpen, setCalcMenuOpen] = useState(false);
 
   // Keyboard shortcut Ctrl+K / Cmd+K untuk pencarian cepat modul
   useEffect(() => {
@@ -155,7 +136,7 @@ export function Navbar() {
       if (e.key === 'Escape') {
         setSearchModalOpen(false);
         setMoreMenuOpen(false);
-        setOpenDropdown(null);
+        setCalcMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -323,22 +304,22 @@ export function Navbar() {
   const handleExport = async () => {
     setMoreMenuOpen(false);
     try {
-      await exportBoQToExcel(state, { scheduleConfig });
+      await exportBoQToExcel(state, { scheduleConfig, notify: showToast });
     } catch (error) {
       showToast(`Gagal mengekspor Excel: ${error?.message || error}`, 'error');
     }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     setMoreMenuOpen(false);
-    if (window.confirm('Mulai proyek baru? Area kerja dikosongkan. Proyek yang sudah ada di Library tetap aman.')) {
+    if (await confirmDialog({ title: 'Mulai proyek baru?', message: 'Area kerja dikosongkan. Proyek yang sudah ada di Library tetap aman.', confirmLabel: 'Mulai baru' })) {
       resetProject();
     }
   };
 
   const handleSelectTab = (id) => {
     setActiveTab(id);
-    setOpenDropdown(null);
+    setCalcMenuOpen(false);
     setModuleDrawerOpen(false);
     setSearchModalOpen(false);
   };
@@ -346,6 +327,8 @@ export function Navbar() {
   const pendingCount = state.pendingQueue?.length || 0;
   const projectName = state.project?.name?.trim() || 'Proyek Konstruksi Baru';
   const projectStatusLabel = activeProject ? (activeProject.status === 'draft' ? 'Draf' : 'Live') : null;
+
+  const activeCalculator = navItems.find((item) => item.id === activeTab && item.group !== 'main');
 
   // Format ringkas angka untuk mobile (misal: Rp 1,47 M atau Rp 850 Jt)
   const formatCompactRp = (val) => {
@@ -359,7 +342,7 @@ export function Navbar() {
     return formatRp(val);
   };
 
-  // Group metadata untuk mode grouped desktop
+  // Kelompok kalkulator di menu desktop
   const categoryGroups = [
     {
       key: 'structure',
@@ -492,28 +475,6 @@ export function Navbar() {
               <span className="font-bold hidden xs:inline">Cetak SPH</span>
             </button>
 
-            {/* Rekap Material BOM Button (Desktop) */}
-            <button
-              type="button"
-              onClick={() => setMaterialTakeoffModalOpen(true)}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-600 hover:to-emerald-600 text-white text-xs font-semibold font-display shadow-md shadow-teal-950/40 border border-teal-500/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-              title="Rekap Belanja Kebutuhan Logistik & Material Bangunan (BOM)"
-            >
-              <Package className="w-3.5 h-3.5 text-teal-200" />
-              <span>BOM</span>
-            </button>
-
-            {/* Export Excel Button (Desktop) */}
-            <button
-              type="button"
-              onClick={handleExport}
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold font-display shadow-md shadow-emerald-950/40 border border-emerald-500/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-              title="Download File RAB Excel (.xlsx)"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Excel</span>
-            </button>
-
             {/* Pending Queue Indicator (if any) */}
             {pendingCount > 0 && (
               <button
@@ -574,7 +535,7 @@ export function Navbar() {
                       </p>
                     </div>
 
-                    {/* Simpan & Excel for mobile where hidden in top bar */}
+                    {/* Simpan: hanya HP, karena tombolnya tersembunyi di header */}
                     <button
                       type="button"
                       onClick={() => { setSaveModalOpen(true); setMoreMenuOpen(false); }}
@@ -587,7 +548,7 @@ export function Navbar() {
                     <button
                       type="button"
                       onClick={handleExport}
-                      className="w-full md:hidden flex items-center gap-2.5 p-2 rounded-xl text-emerald-300 hover:bg-emerald-500/20 font-semibold transition-colors"
+                      className="w-full flex items-center gap-2.5 p-2 rounded-xl text-emerald-300 hover:bg-emerald-500/20 font-semibold transition-colors"
                     >
                       <Download className="w-4 h-4 text-emerald-400" />
                       <span>Download File Excel (.xlsx)</span>
@@ -692,201 +653,107 @@ export function Navbar() {
           </nav>
         </div>
 
-        {/* DESKTOP VIEW NAVIGATION (CLEAN & GROUPED OR FULL RIBBON) */}
-        <div className="hidden lg:flex items-center justify-between gap-3">
+        {/* DESKTOP: satu baris — halaman utama, menu Kalkulator, pencarian */}
+        <div className="hidden lg:flex items-center gap-1.5">
+          {navItems.filter((item) => item.group === 'main').map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            const isLocked = isTabLockedForClient(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectTab(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                title={`${item.label} — ${item.desc}${isLocked ? ' (khusus Editor)' : ''}`}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                  isActive ? item.activeColor : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                <span>{item.label}</span>
+                {isLocked && <Lock className="w-3 h-3 text-amber-400 shrink-0" />}
+                {item.badge && !isLocked && (
+                  <span className="px-1.5 rounded-full text-xs font-mono bg-emerald-700 text-white font-bold">{item.badge}</span>
+                )}
+              </button>
+            );
+          })}
 
-          {/* DESKTOP MODE 1: CLEAN GROUPED (Only 7 clean buttons!) */}
-          {desktopNavMode === 'grouped' ? (
-            <div className="flex items-center gap-2 flex-wrap">
-
-              {/* 4 Pinned Core Tabs */}
-              {navItems.filter(i => i.group === 'main').map(item => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.id;
-                const isLocked = isTabLockedForClient(item.id);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelectTab(item.id)}
-                    title={`${item.label} — ${item.desc}${isLocked ? ' (khusus Editor)' : ''}`}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold font-display transition-all ${
-                      isActive
-                        ? item.activeColor
-                        : 'text-slate-300 bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800/80 hover:text-white'
-                    }`}
-                  >
-                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                    <span className="font-bold">{item.label}</span>
-                    {isLocked && (
-                      <Lock className="w-3 h-3 text-amber-400 shrink-0" />
-                    )}
-                    {item.badge && !isLocked && (
-                      <span className="px-1.5 py-0.2 rounded-full text-xs font-mono bg-emerald-700 text-white font-bold">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-
-              {/* Vertical Divider */}
-              <div className="h-5 w-px bg-slate-800 mx-1" />
-
-              {/* 3 Categorized Dropdowns */}
-              {categoryGroups.map(group => {
-                const GroupIcon = group.icon;
-                const activeInGroup = group.ids.includes(activeTab);
-                const activeItem = navItems.find(i => i.id === activeTab && group.ids.includes(i.id));
-                const isOpen = openDropdown === group.key;
-
-                return (
-                  <div key={group.key} className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setOpenDropdown(prev => prev === group.key ? null : group.key)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold font-display transition-all border ${
-                        activeInGroup
-                          ? 'bg-gradient-to-r from-slate-800 to-slate-800/90 text-white border-amber-400/50 shadow-sm ring-1 ring-amber-400/30'
-                          : 'text-slate-300 bg-slate-900/90 hover:bg-slate-800/90 border-slate-800/80 hover:text-white'
-                      }`}
-                    >
-                      <GroupIcon className={`w-3.5 h-3.5 ${activeInGroup ? 'text-amber-400' : 'text-slate-400'}`} />
-
-                      <span className="font-bold">
-                        {activeInGroup && activeItem ? (
-                          <span>{group.label}: <b className="text-amber-300">{activeItem.label}</b></span>
-                        ) : (
-                          <span>{group.label}</span>
-                        )}
-                      </span>
-
-                      <span className="text-xs px-1 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
-                        {group.ids.length}
-                      </span>
-
-                      <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform ${isOpen ? 'rotate-180 text-white' : ''}`} />
-                    </button>
-
-                    {/* Dropdown Menu Flyout */}
-                    {isOpen && (
-                      <>
-                        <div
-                          className="fixed inset-0 z-40 bg-transparent"
-                          onClick={() => setOpenDropdown(null)}
-                        />
-
-                        <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-2 z-50 animate-fadeIn space-y-1">
-                          <div className="px-2 py-1 text-xs font-mono uppercase font-bold text-slate-400 border-b border-slate-800 mb-1">
-                            Pilih Kalkulator {group.label}:
-                          </div>
-
-                          {group.ids.map(id => {
-                            const item = navItems.find(i => i.id === id);
-                            if (!item) return null;
-                            const ItemIcon = item.icon;
-                            const isCurrent = activeTab === id;
-                            const isLocked = isTabLockedForClient(item.id);
-
-                            return (
-                              <button
-                                key={item.id}
-                                type="button"
-                                onClick={() => handleSelectTab(item.id)}
-                                className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
-                                  isCurrent
-                                    ? `${item.activeColor} font-bold`
-                                    : 'text-slate-200 hover:bg-slate-800'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2 overflow-hidden">
-                                  <ItemIcon className="w-3.5 h-3.5 shrink-0" />
-                                  <div>
-                                    <div className="flex items-center gap-1">
-                                      <p className="font-bold text-xs leading-tight">{item.label}</p>
-                                      {isLocked && <Lock className="w-3 h-3 text-amber-400" />}
-                                    </div>
-                                    <p className={`text-xs leading-tight truncate ${isCurrent ? 'text-white/80' : 'text-slate-400'}`}>
-                                      {item.desc}
-                                    </p>
-                                  </div>
-                                </div>
-                                {isCurrent ? <Check className="w-3.5 h-3.5 shrink-0" /> : isLocked ? <span className="text-xs font-mono uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">Editor</span> : null}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                );
-              })}
-
-            </div>
-          ) : (
-            /* DESKTOP MODE 2: FULL RIBBON (All 15 tabs side-by-side) */
-            <nav className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5 scroll-smooth flex-1">
-              {navItems.map(item => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.id;
-                const isLocked = isTabLockedForClient(item.id);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelectTab(item.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
-                      isActive ? item.activeColor : 'text-slate-300 bg-slate-900/90 hover:bg-slate-800 border border-slate-800/80 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{item.label}</span>
-                    {isLocked && (
-                      <Lock className="w-3 h-3 text-amber-400 shrink-0" title="Khusus Editor — minta akses dari Master" />
-                    )}
-                    {item.badge && !isLocked && (
-                      <span className="px-1.5 py-0.2 rounded-full text-xs font-mono bg-emerald-700 text-white font-bold">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          )}
-
-          {/* Desktop Right Controls: Quick Search + View Mode Switcher */}
-          <div className="flex items-center gap-2 shrink-0">
-
-            {/* Quick Search Shortcut (Ctrl+K) */}
+          <div className="relative min-w-0">
             <button
               type="button"
-              onClick={() => setSearchModalOpen(true)}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 text-xs font-mono transition-all shadow-xs"
-              title="Cari Cepat Modul (Shortcut: Ctrl + K)"
+              onClick={() => setCalcMenuOpen((open) => !open)}
+              aria-expanded={calcMenuOpen}
+              aria-controls="menu-kalkulator"
+              aria-label={activeCalculator ? `Kalkulator: ${activeCalculator.label}` : 'Kalkulator'}
+              className={`flex max-w-full items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                activeCalculator ? 'bg-slate-800 text-white ring-1 ring-amber-400/60' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+              }`}
             >
-              <Search className="w-3.5 h-3.5 text-slate-400" />
-              <span className="hidden xl:inline text-xs font-sans">Cari proyek & item...</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700 text-xs text-slate-400 font-mono">
-                ⌘K
-              </kbd>
-            </button>
-
-            {/* Desktop View Switcher (Grouped vs Full Ribbon) */}
-            <button
-              type="button"
-              onClick={toggleDesktopNavMode}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 text-xs transition-all"
-              title={desktopNavMode === 'grouped' ? 'Tampilkan Semua 15 Tab Memanjang' : 'Kembalikan ke Mode Kategori Ringkas'}
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span className="text-xs font-sans font-medium hidden xl:inline">
-                {desktopNavMode === 'grouped' ? 'Mode Ringkas' : 'Semua Tab'}
+              <Calculator className={`w-3.5 h-3.5 shrink-0 ${activeCalculator ? 'text-amber-400' : 'text-slate-400'}`} />
+              <span className="truncate">
+                {activeCalculator ? (
+                  <>
+                    <span className="hidden xl:inline">Kalkulator: </span>
+                    <b className="text-amber-300">{activeCalculator.label}</b>
+                  </>
+                ) : (
+                  'Kalkulator'
+                )}
               </span>
+              <ChevronDown className={`w-3 h-3 shrink-0 text-slate-400 transition-transform ${calcMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
+            {calcMenuOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setCalcMenuOpen(false)} />
+                <div
+                  id="menu-kalkulator"
+                  className="absolute right-0 top-full mt-2 z-50 w-[44rem] grid grid-cols-3 gap-3 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-3"
+                >
+                  {categoryGroups.map((group) => (
+                    <div key={group.key} role="group" aria-label={group.label} className="space-y-1">
+                      <p className="px-2 pb-1 text-xs font-bold text-slate-400">{group.label}</p>
+                      {group.ids.map((id) => {
+                        const item = navItems.find((entry) => entry.id === id);
+                        const ItemIcon = item.icon;
+                        const isCurrent = activeTab === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => handleSelectTab(id)}
+                            aria-current={isCurrent ? 'page' : undefined}
+                            className={`w-full flex items-start gap-2 p-2 rounded-lg text-left ${isCurrent ? item.activeColor : 'text-slate-200 hover:bg-slate-800'}`}
+                          >
+                            <ItemIcon className="w-4 h-4 mt-0.5 shrink-0" />
+                            <span className="min-w-0 flex-1 text-xs">
+                              <span className="block font-bold">{item.label}</span>
+                              <span className={`block ${isCurrent ? 'text-white' : 'text-slate-400'}`}>{item.desc}</span>
+                            </span>
+                            {isTabLockedForClient(id) && <Lock className="w-3 h-3 mt-0.5 shrink-0 text-amber-400" aria-label="Khusus Editor" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
+          <button
+            type="button"
+            onClick={() => setSearchModalOpen(true)}
+            aria-label="Cari proyek, item, atau modul"
+            className="ml-auto shrink-0 flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs"
+            title="Cari proyek, item, atau modul (Ctrl + K)"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">Cari</span>
+            <kbd className="px-1.5 rounded bg-slate-800 border border-slate-700 text-xs font-mono">Ctrl K</kbd>
+          </button>
         </div>
 
       </div>

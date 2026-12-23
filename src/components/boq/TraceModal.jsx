@@ -4,6 +4,7 @@ import { Calculator, ExternalLink, History, X } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { CALCULATORS, describeInputs, traceTotal } from '../../utils/calcTrace';
 import { formatNumber } from '../../utils/formatters';
+import { confirmDialog } from '../../utils/confirm';
 
 const when = (iso) => {
   const date = new Date(iso);
@@ -40,10 +41,12 @@ export function TraceModal({ catId, itemKey, onClose }) {
     .map(([id, amount]) => ({ id, amount, trace: state.traces?.[id] }))
     .sort((a, b) => String(b.trace?.at || '').localeCompare(String(a.trace?.at || '')));
 
-  const restore = (entry) => {
-    const ok = window.confirm(
-      `Isian kalkulator ${entry.trace.name} saat ini akan diganti dengan isian kiriman ${when(entry.trace.at)}. Lanjutkan?`
-    );
+  const restore = async (entry) => {
+    const ok = await confirmDialog({
+      title: `Pulihkan isian kalkulator ${entry.trace.name}?`,
+      message: `Isian saat ini akan diganti dengan isian kiriman ${when(entry.trace.at)}.`,
+      confirmLabel: 'Pulihkan isian',
+    });
     if (ok && restoreTraceInputs(entry.id)) onClose();
   };
 

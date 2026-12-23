@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { StructurePreview } from '../structure3d/StructurePreview';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 export function RoofTrussStudio() {
   const { 
@@ -115,8 +116,11 @@ export function RoofTrussStudio() {
   ]);
 
   // ==================== DISPATCH KE BOQ ====================
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildItems = () => roofTrussBoqItems({ trussType, coveringType, hargaNok, hargaLisplang, hargaTalang, sekrupUnit, hargaSekrup, hargaC75, hargaReng, hargaPenutup, sendC75, sendReng, sendCover, sendNok, sendLisplang, sendTalang, sendSekrup, L, materialTakeoff, clusterUnits });
+
   const handleSendToBoQ = () => {
-    const itemsToSend = roofTrussBoqItems({ trussType, coveringType, hargaNok, hargaLisplang, hargaTalang, sekrupUnit, hargaSekrup, hargaC75, hargaReng, hargaPenutup, sendC75, sendReng, sendCover, sendNok, sendLisplang, sendTalang, sendSekrup, L, materialTakeoff, clusterUnits });
+    const itemsToSend = buildItems();
 
     if (itemsToSend.length === 0) {
       showToast("Pilih minimal satu item material untuk dikirim ke BoQ.", "warning");
@@ -1805,6 +1809,7 @@ export function RoofTrussStudio() {
             <Send className="w-4 h-4" />
             <span>Kirim Rangka & Aksesoris ke BoQ</span>
           </button>
+          <CalcResultBar items={buildItems()} onSend={handleSendToBoQ} />
         </div>
 
       </div>

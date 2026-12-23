@@ -14,6 +14,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { ceilQty } from '../../utils/calc/rounding';
+import { CalcResultBar } from '../common/CalcResultBar';
 
 const INITIAL_OPENINGS = [
   { id: 'P1', type: 'door', name: 'P1 — Pintu Utama Double', width: 1.60, height: 2.40, qty: 1, glassArea: 0.8, leaves: 2, hinges: 6, lockType: 'mortise', isHookOnly: false },
@@ -132,13 +133,16 @@ export function DoorWindowCalculator() {
   const selectedItem = openings.find(item => item.id === selectedId) || openings[0];
 
   // Send to BoQ Divisi VIII (Kusen, Pintu & Jendela)
+  // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
+  const buildItems = () => (totals.totalKusenMeter <= 0 ? [] : doorWindowBoqItems({ kusenProfile, glassType, hargaKusen, hargaKaca, hargaKunci, hargaEngselPintu, hargaEngselJendela, hargaDoorCloser, sendKusen, sendKaca, sendKunci, sendEngselPintu, sendEngselJendela, sendDoorCloser, kusenDispatchUnit, totals }));
+
   const handleSendToBoQ = () => {
     if (totals.totalKusenMeter <= 0) {
       showToast("Kuantitas bukaan masih 0. Masukkan jumlah unit bukaan.", "warning");
       return;
     }
 
-    const itemsToSend = doorWindowBoqItems({ kusenProfile, glassType, hargaKusen, hargaKaca, hargaKunci, hargaEngselPintu, hargaEngselJendela, hargaDoorCloser, sendKusen, sendKaca, sendKunci, sendEngselPintu, sendEngselJendela, sendDoorCloser, kusenDispatchUnit, totals });
+    const itemsToSend = buildItems();
 
     if (itemsToSend.length === 0) {
       showToast("Pilih minimal satu item material untuk dikirim ke BoQ.", "warning");
@@ -650,6 +654,7 @@ export function DoorWindowCalculator() {
                 <Send className="w-4 h-4" />
                 <span>Kirim Material Terpilih ke BoQ (Divisi VIII - Kusen & Pintu)</span>
               </button>
+              <CalcResultBar items={buildItems()} onSend={handleSendToBoQ} />
             </div>
           </div>
 

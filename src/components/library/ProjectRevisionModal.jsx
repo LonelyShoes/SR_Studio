@@ -23,6 +23,7 @@ import { useBoQ } from '../../context/BoQContext';
 import { ChangeHistoryModal } from '../boq/ChangeHistoryModal';
 import { LIMITS } from '../../services/cloud/config';
 import { formatRp } from '../../utils/formatters';
+import { confirmDialog } from '../../utils/confirm';
 
 const formatDateTime = (value) =>
   new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -79,10 +80,14 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
     setIsTakingSnapshot(false);
   };
 
-  const handleRollback = (rev) => {
+  const handleRollback = async (rev) => {
     const revDate = formatDateTime(rev.timestamp);
 
-    if (window.confirm(`Yakin ingin memulihkan (rollback) proyek "${currentProject.name}" ke snapshot tanggal ${revDate}?\n\nPerubahan ini langsung berlaku untuk semua pengguna. Versi aktif saat ini otomatis dicadangkan sebagai snapshot pengaman.`)) {
+    if (await confirmDialog({
+      title: `Pulihkan "${currentProject.name}" ke snapshot ${revDate}?`,
+      message: 'Perubahan ini langsung berlaku untuk semua pengguna. Versi aktif saat ini otomatis dicadangkan sebagai snapshot pengaman.',
+      confirmLabel: 'Pulihkan snapshot',
+    })) {
       restoreProjectRevision(currentProject.id, rev.id);
       onClose();
       setActiveTab('boq');
@@ -102,8 +107,8 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const handleDelete = (revId) => {
-    if (window.confirm("Hapus snapshot cadangan ini dari riwayat versi?")) {
+  const handleDelete = async (revId) => {
+    if (await confirmDialog({ title: 'Hapus snapshot ini dari riwayat versi?', confirmLabel: 'Hapus snapshot', danger: true })) {
       deleteProjectRevision(currentProject.id, revId);
       if (comparedRevId === revId) setComparedRevId(null);
     }

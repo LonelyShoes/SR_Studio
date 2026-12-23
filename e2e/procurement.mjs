@@ -68,7 +68,8 @@ try {
   await projectCard(page, 'Proyek A').getByRole('button', { name: /Buka & Revisi di BoQ/ }).click();
   await page.getByRole('button', { name: /^Batalkan/ }).waitFor({ timeout: 15000 });
   // Pintasan dari BOM.
-  await page.getByRole('button', { name: /^BOM$/ }).first().click();
+  await page.getByTitle('Menu Pengaturan & Perangkat').click();
+  await page.getByRole('button', { name: 'Rekap Belanja Material (BOM)' }).click();
   await page.getByRole('button', { name: 'Kelola Pengadaan' }).click();
   const view = page.getByTestId('procurement');
   await view.waitFor({ timeout: 15000 });

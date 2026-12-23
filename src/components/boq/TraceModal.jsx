@@ -94,7 +94,7 @@ export function TraceModal({ catId, itemKey, onClose }) {
                     {Object.keys(entry.trace.inputs).length > 0 && (
                       <details className="mt-2">
                         <summary className="cursor-pointer font-semibold text-paper-700">{Object.keys(entry.trace.inputs).length} isian tersimpan</summary>
-                        <dl className="mt-1.5 max-h-40 overflow-y-auto grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 font-mono text-[10.5px]">
+                        <dl className="mt-1.5 max-h-40 overflow-y-auto grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 font-mono text-xs">
                           {describeInputs(entry.trace).map((row) => (
                             <React.Fragment key={row.key}>
                               <dt className="truncate text-paper-600">{row.label}</dt>
@@ -131,7 +131,7 @@ export function TraceModal({ catId, itemKey, onClose }) {
             ))}
           </ul>
 
-          <p className="text-[11px] text-paper-600 leading-relaxed">
+          <p className="text-xs text-paper-600 leading-relaxed">
             Pulihkan isian, ubah di kalkulator, lalu kirim lagi: item ini akan <b>diperbarui</b> (volume diganti), bukan digandakan.
           </p>
         </div>

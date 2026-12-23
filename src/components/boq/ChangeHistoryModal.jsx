@@ -151,7 +151,7 @@ export function ChangeHistoryModal({ docId, itemKey, itemLabel, title, onClose }
                   type="button"
                   onClick={() => setFilter(option.id)}
                   aria-pressed={filter === option.id}
-                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
+                  className={`px-2.5 py-1 rounded-lg border text-xs font-semibold ${
                     filter === option.id ? 'bg-blueprint-700 text-white border-blueprint-700' : 'bg-white text-paper-700 border-paper-300 hover:bg-paper-50'
                   }`}
                 >
@@ -162,13 +162,13 @@ export function ChangeHistoryModal({ docId, itemKey, itemLabel, title, onClose }
           )}
 
           {!isActiveDoc && (
-            <p className="text-[11px] text-paper-600 bg-paper-50 border border-paper-200 rounded-lg p-2">
+            <p className="text-xs text-paper-600 bg-paper-50 border border-paper-200 rounded-lg p-2">
               Tampilan hanya-baca. Untuk mengembalikan sebuah perubahan, buka proyek ini di BoQ lalu pilih ikon riwayat.
             </p>
           )}
 
           {error && (
-            <p className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">
+            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">
               {permissionProblem
                 ? 'Riwayat belum bisa dibaca: aturan database belum diperbarui ke versi 4.3.0. Minta Master mempublikasikan aturan terbaru (lihat DEPLOY.md).'
                 : error}
@@ -176,19 +176,19 @@ export function ChangeHistoryModal({ docId, itemKey, itemLabel, title, onClose }
           )}
 
           {entries === null && !error ? (
-            <p className="text-[11px] text-paper-500 flex items-center gap-1.5">
+            <p className="text-xs text-paper-500 flex items-center gap-1.5">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               Memuat riwayat…
             </p>
           ) : visible.length === 0 && !error ? (
-            <p className="text-[11px] text-paper-500 bg-paper-50 border border-paper-200 rounded-xl p-3 leading-relaxed">
+            <p className="text-xs text-paper-500 bg-paper-50 border border-paper-200 rounded-xl p-3 leading-relaxed">
               Belum ada perubahan tercatat{itemKey !== undefined ? ' untuk item ini' : ''}. Setiap perubahan isi RAB dicatat
               otomatis (siapa, kapan, dari berapa ke berapa) dan disimpan 180 hari.
             </p>
           ) : (
             groups.map((group) => (
               <section key={group.label}>
-                <h4 className="text-[10px] font-mono uppercase tracking-wider text-paper-500 font-bold mb-1.5">{group.label}</h4>
+                <h4 className="text-xs font-mono uppercase tracking-wider text-paper-500 font-bold mb-1.5">{group.label}</h4>
                 <ul className="space-y-1.5">
                   {group.entries.map((entry) => {
                     const badge = OP_BADGE[entry.op];
@@ -196,7 +196,7 @@ export function ChangeHistoryModal({ docId, itemKey, itemLabel, title, onClose }
                     return (
                       <li key={entry.id} className="flex gap-2.5 p-2.5 rounded-xl bg-paper-50 border border-paper-200">
                         <span
-                          className="w-7 h-7 rounded-full bg-blueprint-100 text-blueprint-800 font-bold text-[10px] flex items-center justify-center shrink-0"
+                          className="w-7 h-7 rounded-full bg-blueprint-100 text-blueprint-800 font-bold text-xs flex items-center justify-center shrink-0"
                           aria-hidden="true"
                         >
                           {initialsOf(entry.by.name)}
@@ -209,18 +209,18 @@ export function ChangeHistoryModal({ docId, itemKey, itemLabel, title, onClose }
                             </span>
                           </p>
                           <p className="font-semibold text-paper-900 flex items-center gap-1.5 flex-wrap mt-0.5">
-                            <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full border ${badge.className}`}>
+                            <span className={`text-xs font-mono uppercase px-1.5 py-0.5 rounded-full border ${badge.className}`}>
                               {badge.text}
                             </span>
                             <span className="truncate">
                               {entry.kind === 'category' ? `Kategori "${entry.label}"` : entry.label}
                             </span>
                             {entry.kind === 'item' && entry.catName && (
-                              <span className="text-[10px] font-normal text-paper-500 truncate">di {entry.catName}</span>
+                              <span className="text-xs font-normal text-paper-500 truncate">di {entry.catName}</span>
                             )}
                           </p>
                           {fields.length > 0 && (
-                            <ul className="mt-1 space-y-0.5 text-[11px] text-paper-700">
+                            <ul className="mt-1 space-y-0.5 text-xs text-paper-700">
                               {fields.map((field) => {
                                 const change = entry.changes[field];
                                 if (field === 'ahsp') {
@@ -250,14 +250,14 @@ export function ChangeHistoryModal({ docId, itemKey, itemLabel, title, onClose }
                             </ul>
                           )}
                           {entry.kind === 'category' && entry.op !== 'update' && entry.itemCount > 0 && (
-                            <p className="text-[10px] text-paper-500 mt-0.5">{entry.itemCount} item di dalamnya</p>
+                            <p className="text-xs text-paper-500 mt-0.5">{entry.itemCount} item di dalamnya</p>
                           )}
                         </div>
                         {canRevert && (
                           <button
                             type="button"
                             onClick={() => confirmRevert(entry)}
-                            className="self-start inline-flex items-center gap-1 text-[11px] font-semibold text-blueprint-700 hover:text-blueprint-900 bg-white border border-paper-300 hover:border-blueprint-500 px-2 py-1 rounded-lg shrink-0"
+                            className="self-start inline-flex items-center gap-1 text-xs font-semibold text-blueprint-700 hover:text-blueprint-900 bg-white border border-paper-300 hover:border-blueprint-500 px-2 py-1 rounded-lg shrink-0"
                             title={ACTION_LABEL[entry.op]}
                             aria-label={ACTION_LABEL[entry.op]}
                           >

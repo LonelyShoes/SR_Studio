@@ -71,6 +71,21 @@ try {
   const label = page.getByText('Realisasi Mingguan (dari progres per pekerjaan)', { exact: false });
   check('Tabel jadwal memakai progres per pekerjaan (input mingguan lama terkunci)', (await label.count()) === 1);
 
+  // Grafik: mulai 0%, garis rencana tidak pernah turun, dan titik minggu terbaca lewat papan tik.
+  const curve = await page.locator('[data-curve="plan"]').evaluate((path) => {
+    const total = path.getTotalLength();
+    const points = Array.from({ length: 201 }, (_, i) => path.getPointAtLength((total * i) / 200));
+    const slopes = points.slice(1).map((point, i) => (points[i].y - point.y) / Math.max(1e-6, point.x - points[i].x));
+    return { rising: points.every((point, i) => i === 0 || point.y <= points[i - 1].y + 0.05), flat: slopes.filter((slope) => slope < 0.02).length };
+  });
+  check('Kurva rencana selalu naik tanpa anak tangga', curve.rising && curve.flat === 0, JSON.stringify(curve));
+  await page.getByRole('group', { name: /Grafik Kurva S/ }).focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  const tip = (await page.getByTestId('s-curve-tooltip').innerText()).replace(/\s+/g, ' ');
+  check('Grafik: rincian minggu ke-2 lewat papan tik', /Minggu ke-2/.test(tip) && tip.includes(pctText(expectedTotal)), tip);
+  check('Penanda termin mengikuti pengaturan termin', (await page.locator('[data-term-week]').count()) >= 1 && /Termin IV/.test(await page.getByTestId('s-curve').innerHTML()));
+
   // Laporan minggu 3 tanpa isi → dibawa maju dari minggu 2 (placeholder).
   await section.getByLabel('Minggu laporan').selectOption('3');
   const placeholder = await section.getByLabel(/Progres aktual Pekerjaan Persiapan minggu 3/).getAttribute('placeholder');

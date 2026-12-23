@@ -173,7 +173,7 @@ export function ConcreteCalculator() {
 
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate">
+            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-mono font-bold tracking-wide truncate">
               <Layers className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">CONCRETE STRUCTURE & MIX</span>
             </div>
@@ -233,7 +233,7 @@ export function ConcreteCalculator() {
               }`}
             >
               <div className="font-heading font-bold text-sm text-paper-900">{mutu}</div>
-              <div className="text-[10px] text-paper-500 font-mono mt-0.5">
+              <div className="text-xs text-paper-500 font-mono mt-0.5">
                 {CONCRETE_MIX[mutu].desc || 'Standar Struktural'}
               </div>
             </button>
@@ -317,7 +317,7 @@ export function ConcreteCalculator() {
           {(currentType === 'sloof' || currentType === 'balok') && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-4 animate-fadeIn">
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Panjang Total (m)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Panjang Total (m)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -328,7 +328,7 @@ export function ConcreteCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Penampang (cm)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Penampang (cm)</label>
                 <input
                   type="number"
                   step="0.5"
@@ -339,7 +339,7 @@ export function ConcreteCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Tinggi Penampang (cm)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Tinggi Penampang (cm)</label>
                 <input
                   type="number"
                   step="0.5"
@@ -350,7 +350,7 @@ export function ConcreteCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Jumlah Segmen</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Jumlah Segmen</label>
                 <input
                   type="number"
                   step="1"
@@ -367,7 +367,7 @@ export function ConcreteCalculator() {
           {currentType === 'kolom' && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-4 animate-fadeIn">
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Kolom (cm)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Kolom (cm)</label>
                 <input
                   type="number"
                   step="0.5"
@@ -378,7 +378,7 @@ export function ConcreteCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Tebal Kolom (cm)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Tebal Kolom (cm)</label>
                 <input
                   type="number"
                   step="0.5"
@@ -389,7 +389,7 @@ export function ConcreteCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Tinggi Kolom (m)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Tinggi Kolom (m)</label>
                 <input
                   type="number"
                   step="0.1"
@@ -400,7 +400,7 @@ export function ConcreteCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Jumlah Titik Kolom</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Jumlah Titik Kolom</label>
                 <input
                   type="number"
                   step="1"
@@ -447,7 +447,7 @@ export function ConcreteCalculator() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">Panjang Pelat (m)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Panjang Pelat (m)</label>
                   <input
                     type="number"
                     step="0.1"
@@ -458,7 +458,7 @@ export function ConcreteCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">Lebar Pelat (m)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Lebar Pelat (m)</label>
                   <input
                     type="number"
                     step="0.1"
@@ -469,7 +469,7 @@ export function ConcreteCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">Tebal Cor (cm)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Tebal Cor (cm)</label>
                   <input
                     type="number"
                     step="1"
@@ -482,7 +482,7 @@ export function ConcreteCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">Jumlah Lantai</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Jumlah Lantai</label>
                   <input
                     type="number"
                     step="1"
@@ -504,14 +504,14 @@ export function ConcreteCalculator() {
                   <Maximize2 className="w-4 h-4 text-amber-600" />
                   Parameter Tangga Beton Bertingkat (Antar Lantai)
                 </span>
-                <span className="text-[10px] text-amber-800 font-mono">
+                <span className="text-xs text-amber-800 font-mono">
                   Standar Optrede 18cm &bull; Antrede 30cm
                 </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">Tinggi Lantai (m)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Tinggi Lantai (m)</label>
                   <input
                     type="number"
                     step="0.1"
@@ -522,7 +522,7 @@ export function ConcreteCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">Lebar Tangga (m)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Lebar Tangga (m)</label>
                   <input
                     type="number"
                     step="0.1"
@@ -533,7 +533,7 @@ export function ConcreteCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">Tebal Pelat (cm)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Tebal Pelat (cm)</label>
                   <input
                     type="number"
                     step="1"
@@ -544,7 +544,7 @@ export function ConcreteCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">Luas Bordes (m²)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Luas Bordes (m²)</label>
                   <input
                     type="number"
                     step="0.1"
@@ -555,7 +555,7 @@ export function ConcreteCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">Jumlah Tangga</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Jumlah Tangga</label>
                   <input
                     type="number"
                     step="1"
@@ -573,7 +573,7 @@ export function ConcreteCalculator() {
           {currentType === 'volume' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4 animate-fadeIn">
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Volume Beton Langsung (m³)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Volume Beton Langsung (m³)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -584,7 +584,7 @@ export function ConcreteCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Pengulangan / Qty</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Pengulangan / Qty</label>
                 <input
                   type="number"
                   step="1"
@@ -601,11 +601,11 @@ export function ConcreteCalculator() {
           {(currentType === 'sloof' || currentType === 'kolom' || currentType === 'balok') && (
             <div className="mb-4 p-3.5 rounded-2xl bg-paper-50 border border-paper-300 space-y-2.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                <label className="block text-[11px] font-semibold text-paper-700 uppercase font-mono">
+                <label className="block text-xs font-semibold text-paper-700 uppercase font-mono">
                   Posisi Struktur di Bangunan (Peruntukan):
                 </label>
                 {clusterTypology === 'shared' && (
-                  <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 self-start sm:self-auto">
+                  <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 self-start sm:self-auto">
                     Mode Cluster 1 Dinding Bersama Aktif
                   </span>
                 )}
@@ -626,7 +626,7 @@ export function ConcreteCalculator() {
                     <div className="text-xs font-bold font-display text-paper-900">
                       Struktur Dalam / Fasad Mandiri
                     </div>
-                    <p className="text-[11px] text-paper-600 mt-0.5 leading-snug">
+                    <p className="text-xs text-paper-600 mt-0.5 leading-snug">
                       Sloof/kolom ruang tengah, teras, atau fasad depan-belakang. Dihitung 100% penuh untuk tiap unit.
                     </p>
                   </div>
@@ -646,12 +646,12 @@ export function ConcreteCalculator() {
                     <div className="text-xs font-bold font-display text-emerald-950 flex items-center gap-1.5">
                       <span>Struktur Batas Kavling (Berhimpitan)</span>
                       {clusterTypology === 'shared' && (
-                        <span className="text-[10px] font-mono bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded font-bold">
+                        <span className="text-xs font-mono bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded font-bold">
                           Hemat {(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-emerald-800 mt-0.5 leading-snug">
+                    <p className="text-xs text-emerald-800 mt-0.5 leading-snug">
                       Sloof memanjang atau kolom praktis di dinding batas samping yang menempel dengan rumah tetangga.
                     </p>
                   </div>
@@ -664,10 +664,10 @@ export function ConcreteCalculator() {
                   <div className="font-bold flex items-center gap-1.5">
                     <span>💡 Mengapa volume elemen batas ini berbeda di Dinding Bersama?</span>
                   </div>
-                  <p className="text-[11.5px] leading-relaxed text-emerald-800">
+                  <p className="text-xs leading-relaxed text-emerald-800">
                     Pada cluster <strong>1 Dinding Bersama</strong>, dua rumah yang berhimpitan hanya membangun <strong>1 baris sloof dan 1 kolom bersama</strong> di as tanah perbatasan (tidak dibangun dobel).
                   </p>
-                  <div className="font-mono text-[11px] bg-white/80 p-2 rounded-lg border border-emerald-200 mt-1 space-y-0.5 text-paper-800">
+                  <div className="font-mono text-xs bg-white/80 p-2 rounded-lg border border-emerald-200 mt-1 space-y-0.5 text-paper-800">
                     <div>&bull; <strong>Dinding Ganda (2 dinding)</strong>: Elemen batas dibangun rangkap 2 (dikali {effectiveMultiplier} unit penuh).</div>
                     <div>&bull; <strong>Dinding Bersama (1 dinding)</strong>: Untuk deret {rowN} unit, volume cor elemen batas ini hanya dihitung <strong>{((rowN + 1) / (2 * rowN) * 100).toFixed(1)}%</strong> karena dipakai bersama tetangga sebelah.</div>
                   </div>
@@ -700,7 +700,7 @@ export function ConcreteCalculator() {
           <div className="overflow-x-auto border border-paper-300 rounded-xl">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-paper-100 border-b border-paper-300 text-paper-700 font-mono uppercase text-[10px]">
+                <tr className="bg-paper-100 border-b border-paper-300 text-paper-700 font-mono uppercase text-xs">
                   <th className="py-2.5 px-3">Tipe Struktur</th>
                   <th className="py-2.5 px-3">Dimensi / Spesifikasi</th>
                   <th className="py-2.5 px-3 text-center">Jumlah</th>
@@ -721,7 +721,7 @@ export function ConcreteCalculator() {
                       <td className="py-2 px-3 font-sans font-semibold text-paper-900">
                         {el.type}
                         {el.isSharedBoundary && (
-                          <span className="ml-1.5 px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                          <span className="ml-1.5 px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                             🤝 As Bersama
                           </span>
                         )}
@@ -772,7 +772,7 @@ export function ConcreteCalculator() {
 
         {/* Composition Bar */}
         <div>
-          <div className="h-7 rounded-lg overflow-hidden border border-paper-400 flex text-[10px] font-mono font-bold text-white text-center">
+          <div className="h-7 rounded-lg overflow-hidden border border-paper-400 flex text-xs font-mono font-bold text-white text-center">
             <div
               style={{ width: `${pctSemen || 33}%` }}
               className="bg-paper-900 flex items-center justify-center transition-all duration-300"
@@ -813,41 +813,41 @@ export function ConcreteCalculator() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
 
           <div className="p-4 rounded-2xl bg-paper-900 text-white shadow-sm flex flex-col justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-paper-300 font-bold">Semen Portland</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-paper-300 font-bold">Semen Portland</span>
             <div className="my-2">
               <span className="font-heading text-2xl font-bold">{formatNumber(semenKg)} kg</span>
               <p className="text-xs font-mono text-paper-300 mt-0.5">≈ {semenZak} zak (40 kg)</p>
             </div>
-            <span className="text-[10px] text-paper-400 font-mono">Dibulatkan ke atas</span>
+            <span className="text-xs text-paper-400 font-mono">Dibulatkan ke atas</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 shadow-sm flex flex-col justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-amber-700 font-bold">Pasir Beton</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-amber-700 font-bold">Pasir Beton</span>
             <div className="my-2">
               <span className="font-heading text-2xl font-bold text-amber-900">{formatNumber(pasirKg)} kg</span>
               <p className="text-xs font-mono text-amber-800 font-semibold mt-0.5">≈ {formatNumber(pasirM3, 2)} m³</p>
             </div>
-            <span className="text-[10px] text-amber-700 font-mono">BJ ± 1.400 kg/m³</span>
+            <span className="text-xs text-amber-700 font-mono">BJ ± 1.400 kg/m³</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-100 border border-slate-300 text-slate-900 shadow-sm flex flex-col justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-600 font-bold">Kerikil / Split</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-slate-600 font-bold">Kerikil / Split</span>
             <div className="my-2">
               <span className="font-heading text-2xl font-bold text-slate-800">{formatNumber(kerikilKg)} kg</span>
               <p className="text-xs font-mono text-slate-700 font-semibold mt-0.5">≈ {formatNumber(kerikilM3, 2)} m³</p>
             </div>
-            <span className="text-[10px] text-slate-500 font-mono">BJ ± 1.350 kg/m³</span>
+            <span className="text-xs text-slate-500 font-mono">BJ ± 1.350 kg/m³</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-cyan-50 border border-cyan-200 text-cyan-950 shadow-sm flex flex-col justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-700 font-bold flex items-center gap-1">
+            <span className="text-xs font-mono uppercase tracking-widest text-cyan-700 font-bold flex items-center gap-1">
               <Droplet className="w-3 h-3 text-cyan-600" /> Air Campuran
             </span>
             <div className="my-2">
               <span className="font-heading text-2xl font-bold text-cyan-900">{formatNumber(airL)} L</span>
               <p className="text-xs text-cyan-700 mt-0.5">Acuan SNI 03-2834</p>
             </div>
-            <span className="text-[10px] text-cyan-600 font-mono">Standar slump 10±2cm</span>
+            <span className="text-xs text-cyan-600 font-mono">Standar slump 10±2cm</span>
           </div>
 
         </div>
@@ -855,28 +855,28 @@ export function ConcreteCalculator() {
         {/* Additional Multi-Storey Takeoff Cards (if Pelat / Tangga added) */}
         {(totalBondek > 0 || totalWiremesh > 0 || totalBekisting > 0) && (
           <div className="pt-3 border-t border-paper-200">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-900 font-heading block mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-900 font-heading block mb-2">
               Material Tambahan Pelat Lantai & Tangga Bertingkat
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {totalBondek > 0 && (
                 <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-950">
-                  <span className="text-[10px] text-blue-700 font-bold uppercase block">Bondek Floor Decking</span>
+                  <span className="text-xs text-blue-700 font-bold uppercase block">Bondek Floor Decking</span>
                   <span className="text-xl font-bold font-mono text-blue-950">{formatNumber(totalBondek, 2)} m²</span>
                 </div>
               )}
 
               {totalWiremesh > 0 && (
                 <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950">
-                  <span className="text-[10px] text-indigo-700 font-bold uppercase block">Wiremesh M8/M10</span>
+                  <span className="text-xs text-indigo-700 font-bold uppercase block">Wiremesh M8/M10</span>
                   <span className="text-xl font-bold font-mono text-indigo-950">{totalWiremesh} Lembar</span>
-                  <span className="text-[10px] text-indigo-600 font-mono block">Ukuran 2.1×5.4m</span>
+                  <span className="text-xs text-indigo-600 font-mono block">Ukuran 2.1×5.4m</span>
                 </div>
               )}
 
               {totalBekisting > 0 && (
                 <div className="p-3 rounded-xl bg-slate-100 border border-slate-300 text-slate-900">
-                  <span className="text-[10px] text-slate-600 font-bold uppercase block">Bekisting Triplek</span>
+                  <span className="text-xs text-slate-600 font-bold uppercase block">Bekisting Triplek</span>
                   <span className="text-xl font-bold font-mono text-slate-900">{formatNumber(totalBekisting, 2)} m²</span>
                 </div>
               )}
@@ -891,7 +891,7 @@ export function ConcreteCalculator() {
           <span className="w-6 h-6 rounded-md bg-blueprint-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Estimasi Harga Satuan Bahan Beton & Cetakan</span>
-            <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+            <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
               opsional (sesuai survei/analisa)
             </span>
           </h2>
@@ -902,7 +902,7 @@ export function ConcreteCalculator() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs font-mono">
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak 40kg)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak 40kg)</label>
             <input
               type="number"
               min="0"
@@ -913,7 +913,7 @@ export function ConcreteCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               {agregatDispatchUnit === 'rit' ? 'Pasir Beton (Rp/Rit ~6m³)' : 'Pasir Beton (Rp/m³)'}
             </label>
             <input
@@ -926,7 +926,7 @@ export function ConcreteCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               {agregatDispatchUnit === 'rit' ? 'Kerikil / Split (Rp/Rit ~6m³)' : 'Kerikil / Split (Rp/m³)'}
             </label>
             <input
@@ -939,7 +939,7 @@ export function ConcreteCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Floor Deck / Bondek (Rp/m²)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Floor Deck / Bondek (Rp/m²)</label>
             <input
               type="number"
               min="0"
@@ -950,7 +950,7 @@ export function ConcreteCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Wiremesh M8 (Rp/lbr)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Wiremesh M8 (Rp/lbr)</label>
             <input
               type="number"
               min="0"
@@ -961,7 +961,7 @@ export function ConcreteCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Bekisting Balok/Pelat (Rp/m²)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Bekisting Balok/Pelat (Rp/m²)</label>
             <input
               type="number"
               min="0"

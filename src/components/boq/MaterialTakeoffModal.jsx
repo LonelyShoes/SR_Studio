@@ -138,7 +138,7 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                 onClick={() => setDocumentMode('bom')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all text-xs flex items-center gap-1.5 ${
                   documentMode === 'bom' 
-                    ? 'bg-emerald-600 text-white shadow-sm' 
+                    ? 'bg-emerald-700 text-white shadow-sm' 
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -274,7 +274,7 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
               onClick={() => setSelectedTab('tenaga_kerja')}
               className={`px-3 py-1 rounded-lg transition-all whitespace-nowrap ${
                 selectedTab === 'tenaga_kerja'
-                  ? 'bg-amber-600 text-white font-bold'
+                  ? 'bg-amber-700 text-white font-bold'
                   : 'bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-300'
               }`}
             >

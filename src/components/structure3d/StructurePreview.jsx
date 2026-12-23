@@ -108,7 +108,7 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-3 py-2">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-300">Pratinjau struktur</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Pratinjau struktur</p>
           <h3 className="truncate text-sm font-bold text-white" title={model.title}>
             {model.title}
           </h3>
@@ -127,7 +127,7 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
 
       {show3d ? (
         <>
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 px-3 py-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 px-3 py-2 text-xs">
             <div role="group" aria-label="Sudut pandang" className="flex gap-1">
               {VIEW_BUTTONS.map(([key, label]) => (
                 <button key={key} type="button" onClick={() => viewerRef.current?.view(key)} className={chip(false)}>
@@ -180,7 +180,7 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
                 <Viewer3D ref={viewerRef} model={shownModel} display={display} onFail={() => setFailed(true)} ariaLabel={`${model.title}. Seret untuk memutar, gulir atau cubit untuk zoom.`} />
               </Suspense>
             </ViewerBoundary>
-            <p className="pointer-events-none absolute bottom-2 left-3 right-3 text-[10px] text-slate-400">
+            <p className="pointer-events-none absolute bottom-2 left-3 right-3 text-xs text-slate-400">
               <span className="sm:hidden">Geser: putar · Cubit: zoom · Ketuk bagian: info</span>
               <span className="hidden sm:inline">Seret: putar · Scroll/cubit: zoom · Klik kanan/Shift+seret: geser · Klik bagian: info · Klik ganda: reset</span>
             </p>
@@ -193,7 +193,7 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-x-3 gap-y-1.5 border-t border-slate-800 px-3 py-2 text-[11px]">
+      <div className="flex flex-wrap gap-x-3 gap-y-1.5 border-t border-slate-800 px-3 py-2 text-xs">
         {model.legend.map((item) => (
           <span key={`${item.mat}-${item.label}`} className="flex items-center gap-1.5 text-slate-300">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm ring-1 ring-white/20" style={{ background: MATERIALS[item.mat]?.color }} />
@@ -202,7 +202,7 @@ export function StructurePreview({ type, params, twoD, className = '' }) {
           </span>
         ))}
       </div>
-      {model.note && <p className="border-t border-slate-800 px-3 py-2 text-[11px] text-amber-200/90">{model.note}</p>}
+      {model.note && <p className="border-t border-slate-800 px-3 py-2 text-xs text-amber-200/90">{model.note}</p>}
     </div>
   );
 }

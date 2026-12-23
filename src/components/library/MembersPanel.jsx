@@ -15,7 +15,7 @@ const ROLE_HELP = {
 const ROLE_STYLE = {
   master: { Icon: ShieldCheck, className: 'bg-amber-500 text-slate-950' },
   editor: { Icon: PenLine, className: 'bg-sky-600 text-white' },
-  viewer: { Icon: Eye, className: 'bg-emerald-600 text-white' },
+  viewer: { Icon: Eye, className: 'bg-emerald-700 text-white' },
 };
 
 /**
@@ -76,21 +76,21 @@ export function MembersPanel({ now }) {
     act(member.uid, (access) => access.removeMember(member.uid, overridesOf(member.uid)), 'Akses anggota dicabut.');
   };
 
-  const button = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 disabled:opacity-50';
+  const button = 'px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 disabled:opacity-50';
 
   return (
     <section className="rounded-2xl border border-paper-300 bg-paper-50 p-4 space-y-3">
       <header className="flex items-center justify-between gap-2">
-        <h4 className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-wider text-paper-800">
+        <h4 className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-paper-800">
           <Users className="w-4 h-4 text-blueprint-600" />
           Anggota workspace {members ? `(${members.length})` : ''}
         </h4>
         {requests.length > 0 && (
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">{requests.length} permintaan</span>
+          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">{requests.length} permintaan</span>
         )}
       </header>
 
-      {error && <p className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">{error}</p>}
+      {error && <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">{error}</p>}
 
       {requests.length > 0 && (
         <ul className="space-y-1.5">
@@ -102,7 +102,7 @@ export function MembersPanel({ now }) {
                   <UserPlus className="w-4 h-4 text-amber-700 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-paper-900 truncate">{nameOf(request)}</p>
-                    <p className="text-[10px] text-paper-600 truncate">
+                    <p className="text-xs text-paper-600 truncate">
                       {request.email} • meminta akses {formatRelativeTime(request.at, now)}
                     </p>
                   </div>
@@ -132,7 +132,7 @@ export function MembersPanel({ now }) {
       )}
 
       {members === null ? (
-        <p className="text-[11px] text-paper-500 flex items-center gap-1.5">
+        <p className="text-xs text-paper-500 flex items-center gap-1.5">
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
           Memuat anggota…
         </p>
@@ -152,13 +152,13 @@ export function MembersPanel({ now }) {
                     {nameOf(member)}
                     {self && <span className="text-paper-500 font-normal"> (Anda)</span>}
                   </p>
-                  <p className="text-[10px] text-paper-500 truncate">
+                  <p className="text-xs text-paper-500 truncate">
                     {member.email}
                     {overrides > 0 && ` • ${overrides} pengecualian proyek`}
                   </p>
                 </div>
                 {self ? (
-                  <span className="text-[10px] font-semibold text-paper-600 shrink-0">{ROLE_LABELS[member.role]}</span>
+                  <span className="text-xs font-semibold text-paper-600 shrink-0">{ROLE_LABELS[member.role]}</span>
                 ) : (
                   <div className="flex items-center gap-1 shrink-0">
                     <label className="sr-only" htmlFor={`role-${member.uid}`}>
@@ -169,7 +169,7 @@ export function MembersPanel({ now }) {
                       value={member.role}
                       disabled={busyUid === member.uid}
                       onChange={(event) => changeRole(member, event.target.value)}
-                      className="text-[11px] rounded-lg border border-paper-300 bg-white py-1 px-1.5 text-paper-800 disabled:opacity-50"
+                      className="text-xs rounded-lg border border-paper-300 bg-white py-1 px-1.5 text-paper-800 disabled:opacity-50"
                     >
                       <option value="viewer">Peninjau</option>
                       <option value="editor">Editor</option>
@@ -192,7 +192,7 @@ export function MembersPanel({ now }) {
           })}
         </ul>
       )}
-      <p className="text-[10px] text-paper-500 leading-relaxed">
+      <p className="text-xs text-paper-500 leading-relaxed">
         Peran di sini adalah peran <strong>default</strong> untuk semua proyek. Untuk memberi/membatasi akses pada satu
         proyek saja, buka Library → tombol <strong>Akses</strong> pada kartu proyek. Pengguna baru mendaftar sendiri di
         halaman masuk lalu muncul di sini sebagai permintaan.

@@ -126,7 +126,7 @@ export function CompanyProfileModal({ onClose }) {
             <h3 id="company-profile-title" className="font-heading text-lg font-bold flex items-center gap-2 pr-8">
               <FileSignature className="w-5 h-5 text-amber-400" /> Kop Surat &amp; Penomoran
             </h3>
-            <p className="text-[11px] text-slate-300">Dipakai di SPH, jadwal, BOM/SPO, dan laporan lapangan (cetak maupun PDF).{!isMaster && ' Hanya Master yang dapat mengubah.'}</p>
+            <p className="text-xs text-slate-300">Dipakai di SPH, jadwal, BOM/SPO, dan laporan lapangan (cetak maupun PDF).{!isMaster && ' Hanya Master yang dapat mengubah.'}</p>
           </div>
           <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Bagian kop surat">
             {TABS.map(([id, label]) => (
@@ -203,7 +203,7 @@ export function CompanyProfileModal({ onClose }) {
                 <label className="space-y-1">
                   <span className="font-semibold text-paper-700">Pola nomor</span>
                   <input value={current.numberPattern} onChange={(event) => set({ numberPattern: event.target.value.slice(0, 80) })} disabled={!isMaster} className={`${field} font-mono`} aria-label="Pola nomor" />
-                  <span className="block text-[10px] text-paper-500">
+                  <span className="block text-xs text-paper-500">
                     Token: <code>{'{nomor}'}</code> urut, <code>{'{kode}'}</code> jenis, <code>{'{bulan}'}</code> romawi, <code>{'{bulan2}'}</code> 01–12, <code>{'{tahun}'}</code>, <code>{'{tahun2}'}</code>.
                   </span>
                 </label>
@@ -219,7 +219,7 @@ export function CompanyProfileModal({ onClose }) {
                 </label>
               </div>
               <div className="overflow-x-auto rounded-xl border border-paper-200">
-                <table className="w-full min-w-[560px] text-[11px]">
+                <table className="w-full min-w-[560px] text-xs">
                   <thead className="bg-paper-50 text-paper-600 text-left">
                     <tr>
                       <th className="font-semibold px-2.5 py-1.5">Dokumen</th>
@@ -262,7 +262,7 @@ export function CompanyProfileModal({ onClose }) {
                   </tbody>
                 </table>
               </div>
-              <p className="text-[10.5px] text-paper-500">
+              <p className="text-xs text-paper-500">
                 Nomor terbit lewat tombol <strong>Terbitkan nomor</strong> di dokumen (Editor/Master). Penghitung disimpan per jenis &amp; tahun di server, jadi dua orang tidak pernah mendapat nomor yang sama.
               </p>
             </>
@@ -274,7 +274,7 @@ export function CompanyProfileModal({ onClose }) {
                 <p className="text-paper-500">Belum ada nomor yang diterbitkan.</p>
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-paper-200">
-                  <table className="w-full min-w-[560px] text-[11px]">
+                  <table className="w-full min-w-[560px] text-xs">
                     <thead className="bg-paper-50 text-paper-600 text-left">
                       <tr>
                         <th className="font-semibold px-2.5 py-1.5">Tanggal</th>
@@ -304,7 +304,7 @@ export function CompanyProfileModal({ onClose }) {
 
         {isMaster && tab !== 'register' && (
           <div className="border-t border-paper-200 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-end gap-2 shrink-0 bg-paper-50">
-            {dirty && <p className="mr-auto text-[11px] text-amber-700">Perubahan belum disimpan.</p>}
+            {dirty && <p className="mr-auto text-xs text-amber-700">Perubahan belum disimpan.</p>}
             <button type="button" onClick={() => setDraft(null)} disabled={!dirty || busy === 'save'} className="px-3 py-2 rounded-xl border border-paper-300 bg-white text-xs font-semibold hover:bg-paper-50 disabled:opacity-50">
               Batalkan perubahan
             </button>
@@ -326,7 +326,7 @@ function ImageField({ label, hint, value, busy, disabled, onFile, onClear }) {
       <p className="font-semibold text-paper-700">{label}</p>
       <div className="flex items-center gap-2">
         <div className="w-24 h-16 rounded-lg border border-dashed border-paper-300 bg-paper-50 flex items-center justify-center overflow-hidden shrink-0">
-          {busy ? <Loader2 className="w-4 h-4 animate-spin text-paper-400" /> : value ? <img src={value} alt={label} className="max-w-full max-h-full object-contain" /> : <span className="text-[10px] text-paper-400">bawaan</span>}
+          {busy ? <Loader2 className="w-4 h-4 animate-spin text-paper-400" /> : value ? <img src={value} alt={label} className="max-w-full max-h-full object-contain" /> : <span className="text-xs text-paper-400">bawaan</span>}
         </div>
         {!disabled && (
           <div className="flex flex-col gap-1">
@@ -352,7 +352,7 @@ function ImageField({ label, hint, value, busy, disabled, onFile, onClear }) {
           </div>
         )}
       </div>
-      <p className="text-[10px] text-paper-500">{hint}</p>
+      <p className="text-xs text-paper-500">{hint}</p>
     </div>
   );
 }

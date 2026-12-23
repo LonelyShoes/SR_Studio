@@ -188,7 +188,7 @@ export function Navbar() {
       desc: 'Time Schedule & Progres Proyek',
       group: 'main',
       icon: TrendingUp,
-      activeColor: 'bg-emerald-600 text-white shadow-md shadow-emerald-900/40 ring-1 ring-emerald-400/40',
+      activeColor: 'bg-emerald-700 text-white shadow-md shadow-emerald-900/40 ring-1 ring-emerald-400/40',
       hoverColor: 'hover:bg-emerald-950/70 hover:text-emerald-200'
     },
     {
@@ -197,7 +197,7 @@ export function Navbar() {
       desc: 'Laporan Harian & Mingguan Lapangan',
       group: 'main',
       icon: HardHat,
-      activeColor: 'bg-orange-600 text-white shadow-md shadow-orange-900/40 ring-1 ring-orange-400/40',
+      activeColor: 'bg-orange-700 text-white shadow-md shadow-orange-900/40 ring-1 ring-orange-400/40',
       hoverColor: 'hover:bg-orange-950/70 hover:text-orange-200'
     },
     {
@@ -206,7 +206,7 @@ export function Navbar() {
       desc: 'Penawaran, Pesanan & Penerimaan Material',
       group: 'main',
       icon: PackageCheck,
-      activeColor: 'bg-teal-600 text-white shadow-md shadow-teal-900/40 ring-1 ring-teal-400/40',
+      activeColor: 'bg-teal-700 text-white shadow-md shadow-teal-900/40 ring-1 ring-teal-400/40',
       hoverColor: 'hover:bg-teal-950/70 hover:text-teal-200'
     },
     {
@@ -216,7 +216,7 @@ export function Navbar() {
       group: 'main',
       icon: FolderArchive,
       badge: library.length > 0 ? `${library.length}` : null,
-      activeColor: 'bg-amber-600 text-white shadow-md shadow-amber-900/40 ring-1 ring-amber-400/40',
+      activeColor: 'bg-amber-700 text-white shadow-md shadow-amber-900/40 ring-1 ring-amber-400/40',
       hoverColor: 'hover:bg-amber-950/70 hover:text-amber-200'
     },
     {
@@ -225,7 +225,7 @@ export function Navbar() {
       desc: 'Batu Kali, Footplat & Galian',
       group: 'structure',
       icon: Building2,
-      activeColor: 'bg-emerald-600 text-white shadow-md shadow-emerald-900/40 ring-1 ring-emerald-400/40',
+      activeColor: 'bg-emerald-700 text-white shadow-md shadow-emerald-900/40 ring-1 ring-emerald-400/40',
       hoverColor: 'hover:bg-emerald-950/70 hover:text-emerald-200'
     },
     {
@@ -252,7 +252,7 @@ export function Navbar() {
       desc: 'Baja Ringan, Genteng & Nok',
       group: 'structure',
       icon: Home,
-      activeColor: 'bg-amber-600 text-white shadow-md shadow-amber-900/40 ring-1 ring-amber-400/40',
+      activeColor: 'bg-amber-700 text-white shadow-md shadow-amber-900/40 ring-1 ring-amber-400/40',
       hoverColor: 'hover:bg-amber-950/70 hover:text-amber-200'
     },
     {
@@ -288,7 +288,7 @@ export function Navbar() {
       desc: 'Aluminium/Kayu, Kaca & Kunci',
       group: 'architecture',
       icon: DoorOpen,
-      activeColor: 'bg-sky-600 text-white shadow-md shadow-sky-900/40 ring-1 ring-sky-400/40',
+      activeColor: 'bg-sky-700 text-white shadow-md shadow-sky-900/40 ring-1 ring-sky-400/40',
       hoverColor: 'hover:bg-sky-950/70 hover:text-sky-200'
     },
     {
@@ -297,7 +297,7 @@ export function Navbar() {
       desc: 'Kabel, Titik Lampu & Saklar',
       group: 'mep_infra',
       icon: Zap,
-      activeColor: 'bg-amber-600 text-white shadow-md shadow-amber-900/40 ring-1 ring-amber-400/40',
+      activeColor: 'bg-amber-700 text-white shadow-md shadow-amber-900/40 ring-1 ring-amber-400/40',
       hoverColor: 'hover:bg-amber-950/70 hover:text-amber-200'
     },
     {
@@ -398,23 +398,23 @@ export function Navbar() {
               <img src="/icon.png" alt="SR Studio" className="w-6 h-6 object-contain" />
             </div>
 
-            <div className="min-w-0">
+            <div className="min-w-0 hidden xs:block">
               <div className="flex items-center gap-1.5">
                 <span className="font-heading font-black text-xs sm:text-sm md:text-base tracking-wider text-white truncate">
                   SR STUDIO
                 </span>
-                <span className="hidden xs:inline text-[8.5px] sm:text-[9px] uppercase font-mono tracking-widest px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold shrink-0">
+                <span className="hidden xs:inline text-xs uppercase font-mono tracking-widest px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold shrink-0">
                   TA 2026
                 </span>
               </div>
-              <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-400 font-sans truncate">
+              <div className="flex items-center gap-1 text-xs text-slate-400 font-sans truncate">
                 <Briefcase className="w-3 h-3 text-slate-500 shrink-0" />
                 <span className="truncate max-w-[110px] xs:max-w-[150px] sm:max-w-xs md:max-w-md font-medium text-slate-300">
                   {projectName}
                 </span>
                 {projectStatusLabel && (
                   <span
-                    className={`hidden xs:inline shrink-0 px-1.5 rounded text-[9px] font-mono font-bold uppercase border ${
+                    className={`hidden xs:inline shrink-0 px-1.5 rounded text-xs font-mono font-bold uppercase border ${
                       projectStatusLabel === 'Draf'
                         ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                         : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
@@ -460,7 +460,7 @@ export function Navbar() {
               className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-mono transition-all group"
               title="Klik untuk membuka Rincian WBS BoQ / RAB"
             >
-              <span className="text-slate-400 text-[10px] uppercase tracking-wider font-sans hidden md:inline">TOTAL RAB:</span>
+              <span className="text-slate-400 text-xs uppercase tracking-wider font-sans hidden md:inline">TOTAL RAB:</span>
               <span className="font-bold text-amber-300 text-xs hidden sm:inline">
                 {formatRp(grandTotal)}
               </span>
@@ -484,12 +484,12 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setDocumentModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold font-display shadow-md shadow-blue-950/40 border border-blue-400/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold font-display shadow-md shadow-blue-950/40 border border-blue-400/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
               title="Cetak Surat Penawaran Harga (SPH) & Format Dokumen Resmi"
+              aria-label="Cetak SPH"
             >
               <Printer className="w-3.5 h-3.5 text-amber-300 shrink-0" />
               <span className="font-bold hidden xs:inline">Cetak SPH</span>
-              <span className="font-bold xs:hidden text-[11px]">SPH</span>
             </button>
 
             {/* Rekap Material BOM Button (Desktop) */}
@@ -507,7 +507,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={handleExport}
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold font-display shadow-md shadow-emerald-950/40 border border-emerald-500/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold font-display shadow-md shadow-emerald-950/40 border border-emerald-500/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
               title="Download File RAB Excel (.xlsx)"
             >
               <Download className="w-3.5 h-3.5" />
@@ -557,7 +557,7 @@ export function Navbar() {
                   <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-2.5 z-50 text-xs space-y-1 animate-fadeIn font-sans">
 
                     <div className="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 mb-1">
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-white">
+                      <div className="flex items-center justify-between text-xs font-semibold text-white">
                         <span>Peran Akun:</span>
                         {cloudConfig.isMasterDevice ? (
                           <span className="text-amber-400 font-mono flex items-center gap-1">👑 Master</span>
@@ -565,7 +565,7 @@ export function Navbar() {
                           <span className="text-emerald-400 font-mono flex items-center gap-1">{sessionRole === 'editor' ? '✏️ Editor' : '👁️ Peninjau'}</span>
                         )}
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-1">
+                      <p className="text-xs text-slate-400 mt-1">
                         {cloudConfig.isMasterDevice
                           ? 'Akses penuh. Setiap input tersinkron realtime ke semua pengguna.'
                           : sessionRole === 'editor'
@@ -642,6 +642,8 @@ export function Navbar() {
           </div>
 
         </div>
+        {/* HP: nama proyek di baris sendiri agar terbaca utuh */}
+        <p className="xs:hidden truncate pb-1.5 text-xs font-medium text-slate-300">{projectName}</p>
       </div>
 
       {/* ==================== TIER 2: DESKTOP CLEAN GROUPED NAVIGATION ==================== */}
@@ -680,7 +682,7 @@ export function Navbar() {
                     <Lock className="w-3 h-3 text-amber-400 shrink-0" title="Khusus Editor — minta akses dari Master" />
                   )}
                   {item.badge && !isLocked && (
-                    <span className="px-1.5 py-0.2 rounded-full text-[9.5px] font-mono bg-emerald-500 text-white font-bold">
+                    <span className="px-1.5 py-0.2 rounded-full text-xs font-mono bg-emerald-700 text-white font-bold">
                       {item.badge}
                     </span>
                   )}
@@ -720,7 +722,7 @@ export function Navbar() {
                       <Lock className="w-3 h-3 text-amber-400 shrink-0" />
                     )}
                     {item.badge && !isLocked && (
-                      <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500 text-white font-bold">
+                      <span className="px-1.5 py-0.2 rounded-full text-xs font-mono bg-emerald-700 text-white font-bold">
                         {item.badge}
                       </span>
                     )}
@@ -759,7 +761,7 @@ export function Navbar() {
                         )}
                       </span>
 
-                      <span className="text-[10px] px-1 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
+                      <span className="text-xs px-1 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
                         {group.ids.length}
                       </span>
 
@@ -775,7 +777,7 @@ export function Navbar() {
                         />
 
                         <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-2 z-50 animate-fadeIn space-y-1">
-                          <div className="px-2 py-1 text-[10px] font-mono uppercase font-bold text-slate-400 border-b border-slate-800 mb-1">
+                          <div className="px-2 py-1 text-xs font-mono uppercase font-bold text-slate-400 border-b border-slate-800 mb-1">
                             Pilih Kalkulator {group.label}:
                           </div>
 
@@ -804,12 +806,12 @@ export function Navbar() {
                                       <p className="font-bold text-xs leading-tight">{item.label}</p>
                                       {isLocked && <Lock className="w-3 h-3 text-amber-400" />}
                                     </div>
-                                    <p className={`text-[10px] leading-tight truncate ${isCurrent ? 'text-white/80' : 'text-slate-400'}`}>
+                                    <p className={`text-xs leading-tight truncate ${isCurrent ? 'text-white/80' : 'text-slate-400'}`}>
                                       {item.desc}
                                     </p>
                                   </div>
                                 </div>
-                                {isCurrent ? <Check className="w-3.5 h-3.5 shrink-0" /> : isLocked ? <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">Editor</span> : null}
+                                {isCurrent ? <Check className="w-3.5 h-3.5 shrink-0" /> : isLocked ? <span className="text-xs font-mono uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">Editor</span> : null}
                               </button>
                             );
                           })}
@@ -843,7 +845,7 @@ export function Navbar() {
                       <Lock className="w-3 h-3 text-amber-400 shrink-0" title="Khusus Editor — minta akses dari Master" />
                     )}
                     {item.badge && !isLocked && (
-                      <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500 text-white font-bold">
+                      <span className="px-1.5 py-0.2 rounded-full text-xs font-mono bg-emerald-700 text-white font-bold">
                         {item.badge}
                       </span>
                     )}
@@ -864,8 +866,8 @@ export function Navbar() {
               title="Cari Cepat Modul (Shortcut: Ctrl + K)"
             >
               <Search className="w-3.5 h-3.5 text-slate-400" />
-              <span className="hidden xl:inline text-[11px] font-sans">Cari proyek & item...</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700 text-[9.5px] text-slate-400 font-mono">
+              <span className="hidden xl:inline text-xs font-sans">Cari proyek & item...</span>
+              <kbd className="hidden sm:inline-block px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700 text-xs text-slate-400 font-mono">
                 ⌘K
               </kbd>
             </button>
@@ -878,7 +880,7 @@ export function Navbar() {
               title={desktopNavMode === 'grouped' ? 'Tampilkan Semua 15 Tab Memanjang' : 'Kembalikan ke Mode Kategori Ringkas'}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span className="text-[11px] font-sans font-medium hidden xl:inline">
+              <span className="text-xs font-sans font-medium hidden xl:inline">
                 {desktopNavMode === 'grouped' ? 'Mode Ringkas' : 'Semua Tab'}
               </span>
             </button>
@@ -920,7 +922,7 @@ export function Navbar() {
                   <h3 className="font-heading font-black text-sm text-white uppercase tracking-wide">
                     Pilih Modul Pekerjaan
                   </h3>
-                  <p className="text-[10.5px] text-slate-400">15 modul perhitungan & manajemen konstruksi terstandar.</p>
+                  <p className="text-xs text-slate-400">15 modul perhitungan & manajemen konstruksi terstandar.</p>
                 </div>
               </div>
 
@@ -963,7 +965,7 @@ export function Navbar() {
                 onClick={() => setModuleFilter('structure')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                   moduleFilter === 'structure'
-                    ? 'bg-emerald-600 text-white font-bold shadow-xs'
+                    ? 'bg-emerald-700 text-white font-bold shadow-xs'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
@@ -974,7 +976,7 @@ export function Navbar() {
                 onClick={() => setModuleFilter('architecture')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                   moduleFilter === 'architecture'
-                    ? 'bg-amber-600 text-white font-bold shadow-xs'
+                    ? 'bg-amber-700 text-white font-bold shadow-xs'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
@@ -985,7 +987,7 @@ export function Navbar() {
                 onClick={() => setModuleFilter('mep_infra')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                   moduleFilter === 'mep_infra'
-                    ? 'bg-sky-600 text-white font-bold shadow-xs'
+                    ? 'bg-sky-700 text-white font-bold shadow-xs'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
@@ -1002,7 +1004,7 @@ export function Navbar() {
               {/* Group 1: Modul Utama */}
               {(moduleFilter === 'all' || moduleFilter === 'main') && (
                 <div>
-                  <span className="text-[10px] font-mono uppercase font-bold text-slate-400 tracking-wider block mb-2">
+                  <span className="text-xs font-mono uppercase font-bold text-slate-400 tracking-wider block mb-2">
                     📋 1. Manajemen RAB & Proyek
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1029,7 +1031,7 @@ export function Navbar() {
                               <p className="font-bold text-xs truncate">{item.label}</p>
                               {isLocked && <Lock className="w-3 h-3 text-amber-400 shrink-0" />}
                             </div>
-                            <p className={`text-[10px] truncate ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>{item.desc}</p>
+                            <p className={`text-xs truncate ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>{item.desc}</p>
                           </div>
                         </button>
                       );
@@ -1041,7 +1043,7 @@ export function Navbar() {
               {/* Group 2: Struktur & Pondasi */}
               {(moduleFilter === 'all' || moduleFilter === 'structure') && (
                 <div>
-                  <span className="text-[10px] font-mono uppercase font-bold text-slate-400 tracking-wider block mb-2">
+                  <span className="text-xs font-mono uppercase font-bold text-slate-400 tracking-wider block mb-2">
                     🏗️ 2. Substruktur & Struktur Beton / Baja
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1056,7 +1058,7 @@ export function Navbar() {
                           onClick={() => handleSelectTab(item.id)}
                           className={`p-2.5 rounded-2xl border text-left flex items-start gap-2.5 transition-all ${
                             isActive
-                              ? 'bg-emerald-600 text-white border-emerald-400 shadow-md font-bold'
+                              ? 'bg-emerald-700 text-white border-emerald-400 shadow-md font-bold'
                               : 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border-slate-700/80 hover:border-slate-600'
                           }`}
                         >
@@ -1068,7 +1070,7 @@ export function Navbar() {
                               <p className="font-bold text-xs truncate">{item.label}</p>
                               {isLocked && <Lock className="w-3 h-3 text-amber-400 shrink-0" />}
                             </div>
-                            <p className={`text-[10px] truncate ${isActive ? 'text-emerald-100' : 'text-slate-400'}`}>{item.desc}</p>
+                            <p className={`text-xs truncate ${isActive ? 'text-emerald-100' : 'text-slate-400'}`}>{item.desc}</p>
                           </div>
                         </button>
                       );
@@ -1080,7 +1082,7 @@ export function Navbar() {
               {/* Group 3: Arsitektur */}
               {(moduleFilter === 'all' || moduleFilter === 'architecture') && (
                 <div>
-                  <span className="text-[10px] font-mono uppercase font-bold text-slate-400 tracking-wider block mb-2">
+                  <span className="text-xs font-mono uppercase font-bold text-slate-400 tracking-wider block mb-2">
                     🎨 3. Arsitektur & Interior
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1095,7 +1097,7 @@ export function Navbar() {
                           onClick={() => handleSelectTab(item.id)}
                           className={`p-2.5 rounded-2xl border text-left flex items-start gap-2.5 transition-all ${
                             isActive
-                              ? 'bg-amber-600 text-white border-amber-400 shadow-md font-bold'
+                              ? 'bg-amber-700 text-white border-amber-400 shadow-md font-bold'
                               : 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border-slate-700/80 hover:border-slate-600'
                           }`}
                         >
@@ -1107,7 +1109,7 @@ export function Navbar() {
                               <p className="font-bold text-xs truncate">{item.label}</p>
                               {isLocked && <Lock className="w-3 h-3 text-amber-400 shrink-0" />}
                             </div>
-                            <p className={`text-[10px] truncate ${isActive ? 'text-amber-100' : 'text-slate-400'}`}>{item.desc}</p>
+                            <p className={`text-xs truncate ${isActive ? 'text-amber-100' : 'text-slate-400'}`}>{item.desc}</p>
                           </div>
                         </button>
                       );
@@ -1119,7 +1121,7 @@ export function Navbar() {
               {/* Group 4: MEP & Infrastruktur */}
               {(moduleFilter === 'all' || moduleFilter === 'mep_infra') && (
                 <div>
-                  <span className="text-[10px] font-mono uppercase font-bold text-slate-400 tracking-wider block mb-2">
+                  <span className="text-xs font-mono uppercase font-bold text-slate-400 tracking-wider block mb-2">
                     ⚡ 4. MEP, Sanitasi & Fasum Kawasan
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1134,7 +1136,7 @@ export function Navbar() {
                           onClick={() => handleSelectTab(item.id)}
                           className={`p-2.5 rounded-2xl border text-left flex items-start gap-2.5 transition-all ${
                             isActive
-                              ? 'bg-sky-600 text-white border-sky-400 shadow-md font-bold'
+                              ? 'bg-sky-700 text-white border-sky-400 shadow-md font-bold'
                               : 'bg-slate-800/80 hover:bg-slate-800 text-slate-200 border-slate-700/80 hover:border-slate-600'
                           }`}
                         >
@@ -1146,7 +1148,7 @@ export function Navbar() {
                               <p className="font-bold text-xs truncate">{item.label}</p>
                               {isLocked && <Lock className="w-3 h-3 text-amber-400 shrink-0" />}
                             </div>
-                            <p className={`text-[10px] truncate ${isActive ? 'text-sky-100' : 'text-slate-400'}`}>{item.desc}</p>
+                            <p className={`text-xs truncate ${isActive ? 'text-sky-100' : 'text-slate-400'}`}>{item.desc}</p>
                           </div>
                         </button>
                       );

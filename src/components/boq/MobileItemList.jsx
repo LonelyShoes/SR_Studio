@@ -49,10 +49,10 @@ export function MobileItemList({ cat, items, editing, remoteRows, flashRow, onOp
                 className="w-full text-left px-3 py-2.5 flex items-start gap-2.5"
                 aria-label={`${uraian}, volume ${formatNumber(volume)} ${textOf(item.satuan)}, jumlah ${formatRp(price * volume)}`}
               >
-                <span className="w-6 shrink-0 text-center font-mono text-[10.5px] text-paper-500 pt-0.5">
+                <span className="w-6 shrink-0 text-center font-mono text-xs text-paper-500 pt-0.5">
                   {editors ? (
                     <span className="inline-flex" role="status" aria-label={`Sedang diedit oleh ${editors.map((e) => e.name).join(', ')}`}>
-                      <span className="w-5 h-5 rounded-full text-[8.5px] font-bold text-white flex items-center justify-center" style={{ backgroundColor: editors[0].color }}>
+                      <span className="w-5 h-5 rounded-full text-xs font-bold text-white flex items-center justify-center" style={{ backgroundColor: editors[0].color }}>
                         {initialsOf(editors[0].name)}
                       </span>
                     </span>
@@ -62,7 +62,7 @@ export function MobileItemList({ cat, items, editing, remoteRows, flashRow, onOp
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={`block text-xs leading-snug line-clamp-2 ${filled ? 'font-semibold text-paper-900' : 'text-paper-800'}`}>{uraian}</span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10.5px] font-mono text-paper-500">
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-mono text-paper-500">
                     <span className={filled ? 'text-emerald-800 font-bold' : ''}>
                       {formatNumber(volume)} {textOf(item.satuan)}
                     </span>
@@ -74,7 +74,7 @@ export function MobileItemList({ cat, items, editing, remoteRows, flashRow, onOp
                   </span>
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className={`block text-[11px] font-mono ${filled ? 'font-bold text-paper-900' : 'text-paper-400'}`}>{formatRp(price * volume)}</span>
+                  <span className={`block text-xs font-mono ${filled ? 'font-bold text-paper-900' : 'text-paper-400'}`}>{formatRp(price * volume)}</span>
                   <ChevronRight className="w-3.5 h-3.5 text-paper-400 ml-auto mt-0.5" />
                 </span>
               </button>

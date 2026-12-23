@@ -315,7 +315,7 @@ export function PriceListManagerModal({ onClose, initialListId }) {
                       <input value={creating.region} onChange={(e) => setCreating({ ...creating, region: e.target.value })} placeholder="Daerah" className={input} aria-label="Daerah" />
                       <input value={creating.year} onChange={(e) => setCreating({ ...creating, year: e.target.value })} placeholder="Tahun" inputMode="numeric" className={`${input} w-20`} aria-label="Tahun" />
                     </div>
-                    <button type="submit" disabled={busy !== null} className="w-full px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-40">
+                    <button type="submit" disabled={busy !== null} className="w-full px-2 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold disabled:opacity-40">
                       {busy === 'create' ? 'Membuat…' : `Buat dari "${draft?.name}"`}
                     </button>
                   </form>
@@ -332,7 +332,7 @@ export function PriceListManagerModal({ onClose, initialListId }) {
                     className={`w-full text-left p-2 rounded-xl border ${entry.id === selectedId ? 'border-blueprint-600 bg-blueprint-50' : 'border-paper-200 hover:bg-paper-50'}`}
                   >
                     <span className="font-semibold block leading-snug">{entry.name}</span>
-                    <span className="text-[10px] text-paper-500">
+                    <span className="text-xs text-paper-500">
                       {[entry.region, entry.year].filter(Boolean).join(' · ') || '—'} · {entry.itemCount} item
                       {entry.builtin ? ' · bawaan' : ''}
                     </span>
@@ -352,7 +352,7 @@ export function PriceListManagerModal({ onClose, initialListId }) {
                   Kategori (baris judul dideteksi otomatis).
                 </p>
                 {importing.errors.length > 0 && (
-                  <ul className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 max-h-28 overflow-y-auto">
+                  <ul className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 max-h-28 overflow-y-auto">
                     {importing.errors.slice(0, 20).map((message) => (
                       <li key={message}>{message}</li>
                     ))}
@@ -383,7 +383,7 @@ export function PriceListManagerModal({ onClose, initialListId }) {
                       </div>
                     )}
                     <div className="overflow-x-auto rounded-lg border border-paper-200 max-h-56 overflow-y-auto">
-                      <table className="w-full text-[11px]">
+                      <table className="w-full text-xs">
                         <tbody className="divide-y divide-paper-100">
                           {importing.items.slice(0, 40).map((item, i) => (
                             <tr key={`${item.code}-${item.uraian}-${i}`}>
@@ -436,7 +436,7 @@ export function PriceListManagerModal({ onClose, initialListId }) {
                   ) : (
                     <div>
                       <p className="font-semibold text-sm">{draft.name}</p>
-                      {draft.source && <p className="text-[11px] text-paper-500">{draft.source}</p>}
+                      {draft.source && <p className="text-xs text-paper-500">{draft.source}</p>}
                     </div>
                   )}
                   <div className="flex flex-wrap gap-2 items-center">
@@ -486,7 +486,7 @@ export function PriceListManagerModal({ onClose, initialListId }) {
                   )}
                 </div>
                 <div className="flex-1 min-h-0 overflow-auto">
-                  <table className="w-full text-[11px] sm:min-w-[520px]">
+                  <table className="w-full text-xs sm:min-w-[520px]">
                     <thead className="bg-paper-50 text-paper-600 sticky top-0">
                       <tr>
                         <th className="hidden sm:table-cell text-left font-semibold px-2.5 py-1.5 w-20">Kode</th>
@@ -501,8 +501,8 @@ export function PriceListManagerModal({ onClose, initialListId }) {
                           <td className="hidden sm:table-cell px-2.5 py-1 font-mono text-paper-500">{item.code || '—'}</td>
                           <td className="px-2 sm:px-2.5 py-1">
                             {item.uraian}
-                            {item.code && <span className="sm:hidden ml-1 font-mono text-[10px] text-paper-400">{item.code}</span>}
-                            {catFilter === 'all' && <span className="block text-[10px] text-paper-400">{catName.get(item.cat)}</span>}
+                            {item.code && <span className="sm:hidden ml-1 font-mono text-xs text-paper-400">{item.code}</span>}
+                            {catFilter === 'all' && <span className="block text-xs text-paper-400">{catName.get(item.cat)}</span>}
                           </td>
                           <td className="px-2 sm:px-2.5 py-1">{item.satuan}</td>
                           <td className="px-2 sm:px-2.5 py-1 text-right">
@@ -523,7 +523,7 @@ export function PriceListManagerModal({ onClose, initialListId }) {
                     </tbody>
                   </table>
                   {filtered.length > shown.length && (
-                    <button type="button" onClick={() => setShowAll(true)} className="w-full py-2 text-[11px] font-semibold text-blueprint-700 hover:bg-paper-50">
+                    <button type="button" onClick={() => setShowAll(true)} className="w-full py-2 text-xs font-semibold text-blueprint-700 hover:bg-paper-50">
                       Tampilkan semua {filtered.length} item
                     </button>
                   )}

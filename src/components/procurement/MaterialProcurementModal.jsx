@@ -134,8 +134,8 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
             <PackageCheck className="w-5 h-5 text-teal-300" />
             {row.name}
           </h3>
-          <p className="text-[11px] text-slate-300 flex flex-wrap items-center gap-2">
-            <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${status.className}`}>{status.label}</span>
+          <p className="text-xs text-slate-300 flex flex-wrap items-center gap-2">
+            <span className={`px-2 py-0.5 rounded-md border text-xs font-bold ${status.className}`}>{status.label}</span>
             {row.orphan ? 'Tidak lagi ada di BOM — catatan lama tetap disimpan.' : row.note}
           </p>
         </div>
@@ -143,22 +143,22 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
         <div className="p-4 sm:p-5 overflow-y-auto space-y-5 text-xs">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="rounded-xl border border-paper-200 p-2.5">
-              <p className="text-[10px] uppercase text-paper-500">Kebutuhan BOM</p>
+              <p className="text-xs uppercase text-paper-500">Kebutuhan BOM</p>
               <p className="font-bold text-sm">{qtyText(row.need, row)}</p>
-              <p className="text-[10px] text-paper-500">{baseQtyText(row.need, row)}</p>
+              <p className="text-xs text-paper-500">{baseQtyText(row.need, row)}</p>
             </div>
             <div className="rounded-xl border border-paper-200 p-2.5">
-              <p className="text-[10px] uppercase text-paper-500">Harga RAB</p>
+              <p className="text-xs uppercase text-paper-500">Harga RAB</p>
               <p className="font-bold text-sm">{row.budgetPrice > 0 ? priceText(row.budgetPrice, row) : '—'}</p>
-              <p className="text-[10px] text-paper-500">Anggaran {formatRupiah(row.budget)}</p>
+              <p className="text-xs text-paper-500">Anggaran {formatRupiah(row.budget)}</p>
             </div>
             <div className="rounded-xl border border-paper-200 p-2.5 space-y-1">
-              <p className="text-[10px] uppercase text-paper-500">Dipesan</p>
+              <p className="text-xs uppercase text-paper-500">Dipesan</p>
               <p className="font-bold text-sm">{qtyText(row.ordered, row)}</p>
               <Bar value={row.ordered} total={row.need || row.ordered} tone="bg-sky-500" />
             </div>
             <div className="rounded-xl border border-paper-200 p-2.5 space-y-1">
-              <p className="text-[10px] uppercase text-paper-500">Diterima</p>
+              <p className="text-xs uppercase text-paper-500">Diterima</p>
               <p className="font-bold text-sm">{qtyText(row.received, row)}</p>
               <Bar value={row.received} total={row.need || row.ordered} tone="bg-emerald-500" />
             </div>
@@ -166,21 +166,21 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
 
           {canEdit && (
             <details className="rounded-xl bg-paper-50 border border-paper-200" open={Boolean(row.buy)}>
-              <summary className="cursor-pointer select-none px-2.5 py-2 text-[11px] font-semibold text-paper-700">
+              <summary className="cursor-pointer select-none px-2.5 py-2 text-xs font-semibold text-paper-700">
                 Satuan beli {row.buy ? `: 1 ${row.buy.unit} = ${formatNumber(row.buy.factor, 4)} ${row.unit}` : '(opsional)'}
               </summary>
             <div className="flex flex-wrap items-end gap-2 px-2.5 pb-2.5">
-              <p className="w-full text-[11px] text-paper-600">
+              <p className="w-full text-xs text-paper-600">
                 Jumlah & harga diisi per satuan beli, tersimpan dalam satuan BOM ({row.unit}).
                 {!row.buyStored && row.buy && ' Saran otomatis — simpan untuk menetapkan.'}
               </p>
               <label className="space-y-0.5">
-                <span className="text-[10px] text-paper-500">1 satuan beli</span>
+                <span className="text-xs text-paper-500">1 satuan beli</span>
                 <input value={buyDraft.unit} onChange={(event) => setBuyDraft((current) => ({ ...current, unit: event.target.value.slice(0, 20) }))} placeholder="mis. sak" className={`${field} w-24`} aria-label="Nama satuan beli" />
               </label>
               <span className="pb-2">=</span>
               <label className="space-y-0.5">
-                <span className="text-[10px] text-paper-500">{row.unit}</span>
+                <span className="text-xs text-paper-500">{row.unit}</span>
                 <DecimalInput value={buyDraft.factor ?? ''} onValue={(value) => setBuyDraft((current) => ({ ...current, factor: value }))} emptyValue={null} maxDigits={4} className={`${field} w-24 text-right font-mono`} aria-label="Isi satuan beli dalam satuan BOM" />
               </label>
               <button type="button" onClick={saveBuy} disabled={busy === 'buy'} className={`${smallButton} border border-paper-300 bg-white hover:bg-paper-100`}>
@@ -195,7 +195,7 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
               <p className="text-paper-500">Belum ada penawaran. Catat harga dari beberapa toko untuk dibandingkan.</p>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-paper-200">
-                <table className="w-full min-w-[560px] text-[11px]">
+                <table className="w-full min-w-[560px] text-xs">
                   <thead className="bg-paper-50 text-paper-600">
                     <tr>
                       <th className="text-left font-semibold px-2.5 py-1.5">Pemasok</th>
@@ -214,8 +214,8 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
                         <tr key={q.id} className={isChosen ? 'bg-teal-50/70' : ''}>
                           <td className="px-2.5 py-1.5">
                             <span className="font-semibold">{q.supplier}</span>
-                            {index === 0 && row.quotes.length > 1 && <span className="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold">termurah</span>}
-                            {q.note && <span className="block text-[10px] text-paper-500">{q.note}</span>}
+                            {index === 0 && row.quotes.length > 1 && <span className="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">termurah</span>}
+                            {q.note && <span className="block text-xs text-paper-500">{q.note}</span>}
                           </td>
                           <td className="px-2.5 py-1.5 text-right font-mono">{priceText(q.price, row)}</td>
                           <td className="px-2.5 py-1.5 text-right font-mono">{formatRupiah(q.price * row.need)}</td>
@@ -256,19 +256,19 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
             {canEdit && (
               <div className="grid grid-cols-2 sm:grid-cols-[1.4fr_1fr_1fr_1.4fr_auto] gap-2 items-end">
                 <label className="space-y-0.5 col-span-2 sm:col-span-1">
-                  <span className="text-[10px] text-paper-500">Pemasok</span>
+                  <span className="text-xs text-paper-500">Pemasok</span>
                   <input value={quote.supplier} onChange={(event) => setQuote((current) => ({ ...current, supplier: event.target.value.slice(0, 80) }))} list="procurement-suppliers" placeholder="mis. TB Sumber Rejeki" className={field} aria-label="Nama pemasok penawaran" />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">Harga / {unitLabel}</span>
+                  <span className="text-xs text-paper-500">Harga / {unitLabel}</span>
                   <DecimalInput value={quote.price ?? ''} onValue={(value) => setQuote((current) => ({ ...current, price: value }))} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Harga penawaran per ${unitLabel}`} />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">Tanggal</span>
+                  <span className="text-xs text-paper-500">Tanggal</span>
                   <input type="date" value={quote.date} onChange={(event) => setQuote((current) => ({ ...current, date: event.target.value }))} className={field} aria-label="Tanggal penawaran" />
                 </label>
                 <label className="space-y-0.5 col-span-2 sm:col-span-1">
-                  <span className="text-[10px] text-paper-500">Catatan</span>
+                  <span className="text-xs text-paper-500">Catatan</span>
                   <input value={quote.note} onChange={(event) => setQuote((current) => ({ ...current, note: event.target.value.slice(0, 200) }))} placeholder="mis. franco lokasi, berlaku 7 hari" className={field} aria-label="Catatan penawaran" />
                 </label>
                 <button type="button" onClick={addQuote} disabled={!quote.supplier.trim() || !(quote.price > 0) || busy === 'quote'} className={`${smallButton} bg-teal-700 text-white hover:bg-teal-800 col-span-2 sm:col-span-1 justify-center`}>
@@ -283,7 +283,7 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
               <p className="text-paper-500">Belum ada pesanan.</p>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-paper-200">
-                <table className="w-full min-w-[560px] text-[11px]">
+                <table className="w-full min-w-[560px] text-xs">
                   <thead className="bg-paper-50 text-paper-600">
                     <tr>
                       <th className="text-left font-semibold px-2.5 py-1.5">Tanggal</th>
@@ -300,7 +300,7 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
                       <tr key={o.id}>
                         <td className="px-2.5 py-1.5">
                           <span className="whitespace-nowrap">{shortDate(o.date)}</span>
-                          {o.eta && <span className="block text-[10px] text-paper-500 whitespace-nowrap">tiba ±{shortDate(o.eta)}</span>}
+                          {o.eta && <span className="block text-xs text-paper-500 whitespace-nowrap">tiba ±{shortDate(o.eta)}</span>}
                         </td>
                         <td className="px-2.5 py-1.5 font-semibold">{o.supplier || '—'}</td>
                         <td className="px-2.5 py-1.5 text-right font-mono">{qtyText(o.qty, row)}</td>
@@ -323,27 +323,27 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
             {canEdit && (
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
                 <label className="space-y-0.5 col-span-2">
-                  <span className="text-[10px] text-paper-500">Pemasok</span>
+                  <span className="text-xs text-paper-500">Pemasok</span>
                   <input value={order.supplier} onChange={(event) => setOrder((current) => ({ ...current, supplier: event.target.value.slice(0, 80) }))} list="procurement-suppliers" className={field} aria-label="Pemasok pesanan" />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">Jumlah ({unitLabel})</span>
+                  <span className="text-xs text-paper-500">Jumlah ({unitLabel})</span>
                   <DecimalInput value={order.qty ?? ''} onValue={(value) => setOrder((current) => ({ ...current, qty: value }))} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Jumlah pesanan (${unitLabel})`} />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">Harga / {unitLabel}</span>
+                  <span className="text-xs text-paper-500">Harga / {unitLabel}</span>
                   <DecimalInput value={order.price ?? ''} onValue={(value) => setOrder((current) => ({ ...current, price: value }))} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Harga pesanan per ${unitLabel}`} />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">Tanggal pesan</span>
+                  <span className="text-xs text-paper-500">Tanggal pesan</span>
                   <input type="date" value={order.date} onChange={(event) => setOrder((current) => ({ ...current, date: event.target.value }))} className={field} aria-label="Tanggal pesanan" />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">Perkiraan tiba</span>
+                  <span className="text-xs text-paper-500">Perkiraan tiba</span>
                   <input type="date" value={order.eta} onChange={(event) => setOrder((current) => ({ ...current, eta: event.target.value }))} className={field} aria-label="Perkiraan tiba" />
                 </label>
                 <label className="space-y-0.5 col-span-2 sm:col-span-4">
-                  <span className="text-[10px] text-paper-500">No. PO / nota</span>
+                  <span className="text-xs text-paper-500">No. PO / nota</span>
                   <input value={order.ref} onChange={(event) => setOrder((current) => ({ ...current, ref: event.target.value.slice(0, 60) }))} className={field} aria-label="Nomor PO atau nota" />
                 </label>
                 <button type="button" onClick={addOrder} disabled={!(order.qty > 0) || !order.date || busy === 'order'} className={`${smallButton} bg-sky-700 text-white hover:bg-sky-800 col-span-2 justify-center`}>
@@ -358,7 +358,7 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
               <p className="text-paper-500">Belum ada material diterima.</p>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-paper-200">
-                <table className="w-full min-w-[480px] text-[11px]">
+                <table className="w-full min-w-[480px] text-xs">
                   <thead className="bg-paper-50 text-paper-600">
                     <tr>
                       <th className="text-left font-semibold px-2.5 py-1.5">Tanggal</th>
@@ -375,7 +375,7 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
                         <td className="px-2.5 py-1.5 text-right font-mono">{qtyText(r.qty, row)}</td>
                         <td className="px-2.5 py-1.5">
                           {r.ref || '—'}
-                          {r.note && <span className="block text-[10px] text-paper-500">{r.note}</span>}
+                          {r.note && <span className="block text-xs text-paper-500">{r.note}</span>}
                         </td>
                         <td className="px-2.5 py-1.5 text-paper-600">{r.by.name || '—'}</td>
                         <td className="px-2.5 py-1 text-right">
@@ -394,19 +394,19 @@ export function MaterialProcurementModal({ docId, row, suppliers, canEdit, canRe
             {canReceive && (
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">Jumlah ({unitLabel})</span>
+                  <span className="text-xs text-paper-500">Jumlah ({unitLabel})</span>
                   <DecimalInput value={receipt.qty ?? ''} onValue={(value) => setReceipt((current) => ({ ...current, qty: value }))} emptyValue={null} maxDigits={2} className={`${field} text-right font-mono`} aria-label={`Jumlah diterima (${unitLabel})`} />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">Tanggal terima</span>
+                  <span className="text-xs text-paper-500">Tanggal terima</span>
                   <input type="date" value={receipt.date} onChange={(event) => setReceipt((current) => ({ ...current, date: event.target.value }))} className={field} aria-label="Tanggal penerimaan" />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">No. surat jalan</span>
+                  <span className="text-xs text-paper-500">No. surat jalan</span>
                   <input value={receipt.ref} onChange={(event) => setReceipt((current) => ({ ...current, ref: event.target.value.slice(0, 60) }))} className={field} aria-label="Nomor surat jalan" />
                 </label>
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">Catatan</span>
+                  <span className="text-xs text-paper-500">Catatan</span>
                   <input value={receipt.note} onChange={(event) => setReceipt((current) => ({ ...current, note: event.target.value.slice(0, 200) }))} placeholder="mis. 2 sak rusak" className={field} aria-label="Catatan penerimaan" />
                 </label>
                 <button type="button" onClick={addReceipt} disabled={!(receipt.qty > 0) || !receipt.date || busy === 'receipt'} className={`${smallButton} bg-emerald-700 text-white hover:bg-emerald-800 col-span-2 sm:col-span-1 justify-center`}>

@@ -53,7 +53,7 @@ function Section({ icon: Icon, title, aside, children }) {
   return (
     <section className="rounded-2xl border border-paper-300 bg-paper-50 p-4 space-y-3">
       <header className="flex items-center justify-between gap-2">
-        <h4 className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-wider text-paper-800">
+        <h4 className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-paper-800">
           <Icon className="w-4 h-4 text-blueprint-600" />
           {title}
         </h4>
@@ -97,13 +97,13 @@ function QrPanel() {
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="px-3 py-1 text-[11px] font-semibold rounded-lg bg-white border border-paper-300 hover:bg-paper-100 text-paper-800"
+          className="px-3 py-1 text-xs font-semibold rounded-lg bg-white border border-paper-300 hover:bg-paper-100 text-paper-800"
         >
           {open ? 'Tutup QR' : 'Tampilkan QR'}
         </button>
       }
     >
-      <p className="text-[11px] text-paper-600 leading-relaxed">
+      <p className="text-xs text-paper-600 leading-relaxed">
         Cukup buka alamat aplikasi di perangkat lain — seluruh Library & perubahan langsung tampil dari cloud, tanpa
         ekspor/impor.
       </p>
@@ -112,11 +112,11 @@ function QrPanel() {
           {dataUrl ? (
             <img src={dataUrl} alt="QR alamat aplikasi SR Studio" className="w-44 h-44 mx-auto rounded-xl bg-white p-1 border border-paper-300" />
           ) : dataUrl === '' ? (
-            <p className="text-[11px] text-rose-700">QR tidak dapat dibuat. Salin alamat di bawah.</p>
+            <p className="text-xs text-rose-700">QR tidak dapat dibuat. Salin alamat di bawah.</p>
           ) : (
             <Loader2 className="w-5 h-5 mx-auto animate-spin text-blueprint-600" />
           )}
-          <p className="font-mono text-[11px] text-blueprint-800 break-all">{appUrl}</p>
+          <p className="font-mono text-xs text-blueprint-800 break-all">{appUrl}</p>
         </div>
       )}
     </Section>
@@ -191,7 +191,7 @@ export function CloudSyncModal() {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[10px] font-mono uppercase tracking-wider">
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs font-mono uppercase tracking-wider">
             <div className="rounded-xl bg-slate-950/50 border border-slate-800 py-2">
               <span className="block text-lg font-black text-white font-sans">{people.length}</span>
               <span className="text-slate-400">Online</span>
@@ -222,7 +222,7 @@ export function CloudSyncModal() {
             title={`Akun Anda: ${ROLE_LABELS[sessionRole] || 'Anggota'}`}
             aside={
               <span
-                className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded font-bold border ${
+                className={`text-xs font-mono uppercase px-2 py-0.5 rounded font-bold border ${
                   isMaster ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-emerald-100 text-emerald-900 border-emerald-300'
                 }`}
               >
@@ -230,7 +230,7 @@ export function CloudSyncModal() {
               </span>
             }
           >
-            <label htmlFor="cloud-display-name" className="block text-[10px] font-mono uppercase text-paper-600">
+            <label htmlFor="cloud-display-name" className="block text-xs font-mono uppercase text-paper-600">
               Nama tampilan (terlihat oleh pengguna lain)
             </label>
             <div className="flex gap-2">
@@ -254,7 +254,7 @@ export function CloudSyncModal() {
                 Simpan
               </button>
             </div>
-            <p className="text-[10px] text-paper-500">
+            <p className="text-xs text-paper-500">
               Akun: <span className="font-mono">{authUser?.email || '-'}</span> • Database: <span className="font-mono">{databaseHost}</span> • Kontak Master: <span className="font-mono">{MASTER_EMAIL}</span>
               {cloud.lastSyncedAt ? <> • Tersinkron {formatRelativeTime(cloud.lastSyncedAt, now)}</> : null}
             </p>
@@ -266,14 +266,14 @@ export function CloudSyncModal() {
           {/* Pengguna online */}
           <Section icon={Users} title={`Sedang online (${people.length})`}>
             {people.length === 0 ? (
-              <p className="text-[11px] text-paper-500">{cloud.online ? 'Belum ada pengguna lain yang online.' : 'Tidak terhubung ke cloud.'}</p>
+              <p className="text-xs text-paper-500">{cloud.online ? 'Belum ada pengguna lain yang online.' : 'Tidak terhubung ke cloud.'}</p>
             ) : (
               <ul className="space-y-1.5">
                 {people.map((session) => (
                   <li key={session.sessionId} className="flex items-center gap-2.5 p-2 rounded-xl bg-white border border-paper-200">
                     <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                        session.role === 'master' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white'
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                        session.role === 'master' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-700 text-white'
                       }`}
                     >
                       {initialsOf(session.name)}
@@ -283,7 +283,7 @@ export function CloudSyncModal() {
                         {session.name}
                         {session.sessionId === engine.getIdentity().sessionId && <span className="text-paper-500 font-normal"> (Anda)</span>}
                       </p>
-                      <p className="text-[10px] text-paper-500 truncate">
+                      <p className="text-xs text-paper-500 truncate">
                         {ROLE_LABELS[session.role] || 'Anggota'}
                         {session.docId ? ` • membuka ${projectNames.get(session.docId) || 'sebuah proyek'}` : ' • belum membuka proyek'}
                       </p>
@@ -298,7 +298,7 @@ export function CloudSyncModal() {
           {/* Aktivitas */}
           <Section icon={Activity} title="Aktivitas terbaru">
             {cloud.activity.length === 0 ? (
-              <p className="text-[11px] text-paper-500">Belum ada aktivitas yang tercatat.</p>
+              <p className="text-xs text-paper-500">Belum ada aktivitas yang tercatat.</p>
             ) : (
               <ul className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
                 {cloud.activity.slice(0, 40).map((entry) => {
@@ -312,7 +312,7 @@ export function CloudSyncModal() {
                         <p className="text-paper-800">
                           <strong className="text-paper-900">{entry.by.name}</strong> {describeActivity(entry)}
                         </p>
-                        <p className="text-[10px] text-paper-500">{formatRelativeTime(entry.at, now)}</p>
+                        <p className="text-xs text-paper-500">{formatRelativeTime(entry.at, now)}</p>
                       </div>
                     </li>
                   );
@@ -328,7 +328,7 @@ export function CloudSyncModal() {
             <button
               type="button"
               onClick={signOut}
-              className="text-paper-500 hover:text-red-600 text-[11px] flex items-center gap-1.5 transition-colors"
+              className="text-paper-500 hover:text-red-600 text-xs flex items-center gap-1.5 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Keluar dari akun {authUser?.email || ''}</span>

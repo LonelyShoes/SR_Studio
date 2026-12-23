@@ -104,7 +104,7 @@ export function FloorCalculator() {
         
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate">
+            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-mono font-bold tracking-wide truncate">
               <Grid className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">FLOOR TILE & FINISHING</span>
             </div>
@@ -149,7 +149,7 @@ export function FloorCalculator() {
         </div>
 
         <div className="max-w-xs">
-          <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1.5">
+          <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1.5">
             Luas Total Ruangan / Lantai
           </label>
           <div className="relative">
@@ -195,7 +195,7 @@ export function FloorCalculator() {
                 }}
                 className={`px-4 py-2 rounded-full text-xs font-semibold font-display transition-all ${
                   isActive
-                    ? 'bg-amber-600 text-white shadow-sm ring-2 ring-amber-400/40'
+                    ? 'bg-amber-700 text-white shadow-sm ring-2 ring-amber-400/40'
                     : 'bg-paper-100 text-paper-700 hover:bg-paper-200'
                 }`}
               >
@@ -243,22 +243,22 @@ export function FloorCalculator() {
           </span>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="p-4 rounded-xl bg-amber-600 text-white shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-100 font-bold">Jumlah Keping</span>
+            <div className="p-4 rounded-xl bg-amber-700 text-white shadow-sm flex flex-col justify-between">
+              <span className="text-xs font-mono uppercase tracking-widest text-amber-100 font-bold">Jumlah Keping</span>
               <div className="my-2">
                 <span className="font-heading text-3xl font-bold">{formatNumber(pcs)} pcs</span>
                 <p className="text-xs font-mono text-amber-100 mt-0.5">± {formatNumber(tileAreaM2, 3)} m² / keping</p>
               </div>
-              <span className="text-[10px] text-amber-200 font-mono">Dibulatkan ke atas</span>
+              <span className="text-xs text-amber-200 font-mono">Dibulatkan ke atas</span>
             </div>
 
             <div className="p-4 rounded-xl bg-amber-900 text-white shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300 font-bold">Jumlah Dus / Karton</span>
+              <span className="text-xs font-mono uppercase tracking-widest text-amber-300 font-bold">Jumlah Dus / Karton</span>
               <div className="my-2">
                 <span className="font-heading text-3xl font-bold">{formatNumber(dus)} dus</span>
                 <p className="text-xs font-mono text-amber-200 mt-0.5">{tile.pcsPerDus} pcs / dus</p>
               </div>
-              <span className="text-[10px] text-amber-300 font-mono">Kemasan standar pasaran</span>
+              <span className="text-xs text-amber-300 font-mono">Kemasan standar pasaran</span>
             </div>
           </div>
 
@@ -273,7 +273,7 @@ export function FloorCalculator() {
                 {Array.from({ length: iconCount }).map((_, i) => (
                   <div 
                     key={i} 
-                    className="w-5 h-5 rounded bg-amber-600 border border-amber-800/40 shadow-xs flex items-center justify-center text-[8px] text-white font-mono"
+                    className="w-5 h-5 rounded bg-amber-700 border border-amber-800/40 shadow-xs flex items-center justify-center text-xs text-white font-mono"
                     title={`Dus #${i + 1}`}
                   >
                     📦
@@ -300,27 +300,27 @@ export function FloorCalculator() {
               <Layers className="w-3.5 h-3.5 text-blueprint-600" /> Semen & Pasir — Adukan Dasar Konvensional (Spesi 1PC : 5PP)
             </span>
           </div>
-          <p className="text-[11px] text-paper-500 mb-3">
+          <p className="text-xs text-paper-500 mb-3">
             Untuk adukan dasar spesi setebal ±3 cm di atas lantai kerja.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="p-4 rounded-xl bg-paper-900 text-white shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-paper-300 font-bold">Semen Adukan</span>
+              <span className="text-xs font-mono uppercase tracking-widest text-paper-300 font-bold">Semen Adukan</span>
               <div className="my-2">
                 <span className="font-heading text-2xl font-bold">{formatNumber(semenKg)} kg</span>
                 <p className="text-xs font-mono text-paper-300 mt-0.5">≈ {semenZak} zak (40 kg)</p>
               </div>
-              <span className="text-[10px] text-paper-400 font-mono">Koefisien ±10 kg/m²</span>
+              <span className="text-xs text-paper-400 font-mono">Koefisien ±10 kg/m²</span>
             </div>
 
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-700 font-bold">Pasir Pasang</span>
+              <span className="text-xs font-mono uppercase tracking-widest text-amber-700 font-bold">Pasir Pasang</span>
               <div className="my-2">
                 <span className="font-heading text-2xl font-bold text-amber-900">{formatNumber(pasirKg)} kg</span>
                 <p className="text-xs font-mono text-amber-800 font-semibold mt-0.5">≈ {formatNumber(pasirM3, 3)} m³</p>
               </div>
-              <span className="text-[10px] text-amber-700 font-mono">Koefisien ±0,045 m³/m²</span>
+              <span className="text-xs text-amber-700 font-mono">Koefisien ±0,045 m³/m²</span>
             </div>
           </div>
         </div>
@@ -331,28 +331,28 @@ export function FloorCalculator() {
             
             {/* Mortar */}
             <div className="p-4 rounded-xl bg-slate-100 border border-slate-300 shadow-sm">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-slate-600 font-bold block mb-1">
+              <span className="text-xs font-mono uppercase tracking-widest text-slate-600 font-bold block mb-1">
                 Alternatif: Mortar Perekat Instan
               </span>
               <span className="font-heading text-2xl font-bold text-slate-900 block my-1">
                 {formatNumber(mortarKg)} kg
               </span>
               <p className="text-xs font-mono text-slate-700">≈ {mortarZak} sak (40 kg)</p>
-              <p className="text-[10px] text-slate-500 font-sans mt-2">
+              <p className="text-xs text-slate-500 font-sans mt-2">
                 Metode thin-bed (daya sebar ±{tile.mortar} kg/m²).
               </p>
             </div>
 
             {/* Nat / Grout */}
             <div className="p-4 rounded-xl bg-stone-100 border border-stone-300 shadow-sm">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-stone-600 font-bold block mb-1">
+              <span className="text-xs font-mono uppercase tracking-widest text-stone-600 font-bold block mb-1">
                 Pengisi Nat (Grout)
               </span>
               <span className="font-heading text-2xl font-bold text-stone-900 block my-1">
                 {formatNumber(natKg, 1)} kg
               </span>
               <p className="text-xs font-mono text-stone-700">Lebar nat standar {tile.natWidth} mm</p>
-              <p className="text-[10px] text-stone-500 font-sans mt-2">
+              <p className="text-xs text-stone-500 font-sans mt-2">
                 Rumus standar geometri nat + BJ 1.600 kg/m³.
               </p>
             </div>
@@ -388,7 +388,7 @@ export function FloorCalculator() {
                 📏 Plint Lantai Keramik / Skirting (Tinggi 10 cm)
               </span>
             </label>
-            <div className="inline-flex rounded-lg bg-amber-200/70 p-0.5 text-[11px] font-mono self-start sm:self-auto">
+            <div className="inline-flex rounded-lg bg-amber-200/70 p-0.5 text-xs font-mono self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => setPlintMode('auto')}
@@ -443,7 +443,7 @@ export function FloorCalculator() {
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2 text-slate-700">
                     <div>
-                      <label className="block text-[10px] text-slate-500 uppercase">Panjang Ruang (m)</label>
+                      <label className="block text-xs text-slate-500 uppercase">Panjang Ruang (m)</label>
                       <input
                         type="number"
                         step="0.1"
@@ -454,7 +454,7 @@ export function FloorCalculator() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-500 uppercase">Lebar Ruang (m)</label>
+                      <label className="block text-xs text-slate-500 uppercase">Lebar Ruang (m)</label>
                       <input
                         type="number"
                         step="0.1"
@@ -484,7 +484,7 @@ export function FloorCalculator() {
                       <span>Samping Kanan</span>
                     </label>
                   </div>
-                  <p className="text-[10px] text-amber-800 italic">
+                  <p className="text-xs text-amber-800 italic">
                     💡 Hapus centang pada sisi yang dipasangi <em>kitchen set</em> atau lemari tanam.
                   </p>
                 </div>
@@ -510,13 +510,13 @@ export function FloorCalculator() {
               {plintMeterVal > 0 && (
                 <div className="p-3 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2 shadow-xs">
                   <div>
-                    <span className="text-[10px] text-slate-500 uppercase block">Total Panjang Plint:</span>
+                    <span className="text-xs text-slate-500 uppercase block">Total Panjang Plint:</span>
                     <span className="font-heading text-lg font-bold text-amber-950">{formatNumber(plintMeterVal, 2)} m&apos;</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-slate-500 uppercase block">Keping Keramik Diperlukan:</span>
+                    <span className="text-xs text-slate-500 uppercase block">Keping Keramik Diperlukan:</span>
                     <span className="font-heading text-lg font-bold text-amber-700">± {formatNumber(plintPcs)} keping</span>
-                    <span className="text-[9.5px] text-slate-400 block">(potongan modul {tile.p * 100}cm)</span>
+                    <span className="text-xs text-slate-400 block">(potongan modul {tile.p * 100}cm)</span>
                   </div>
                 </div>
               )}
@@ -532,11 +532,11 @@ export function FloorCalculator() {
               <span className="text-xs font-bold text-blue-950 flex items-center gap-1.5">
                 💧 Waterproofing Kamar Mandi / Balkon Lt. 2
               </span>
-              <span className="text-[10px] text-blue-700 font-mono font-semibold bg-blue-100/70 px-2 py-0.5 rounded-md">2 Lapis (1.5 kg/m²)</span>
+              <span className="text-xs text-blue-700 font-mono font-semibold bg-blue-100/70 px-2 py-0.5 rounded-md">2 Lapis (1.5 kg/m²)</span>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">
+              <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">
                 Luas Area Basah
               </label>
               <div className="relative">
@@ -572,12 +572,12 @@ export function FloorCalculator() {
               <span className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
                 🪜 Profil Step Nosing Anti-Slip Tangga
               </span>
-              <span className="text-[10px] text-amber-800 font-mono font-semibold bg-amber-100/70 px-2 py-0.5 rounded-md">Injakan Trap</span>
+              <span className="text-xs text-amber-800 font-mono font-semibold bg-amber-100/70 px-2 py-0.5 rounded-md">Injakan Trap</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">
+                <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">
                   Jumlah Trap
                 </label>
                 <div className="relative">
@@ -589,11 +589,11 @@ export function FloorCalculator() {
                     placeholder="mis. 18"
                     className="w-full p-2.5 pr-10 text-xs font-mono font-bold rounded-xl border border-amber-200 bg-white focus:ring-2 focus:ring-amber-500 shadow-xs"
                   />
-                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-slate-400 font-semibold">trap</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 font-semibold">trap</span>
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 uppercase font-mono mb-1">
+                <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">
                   Lebar Tangga
                 </label>
                 <div className="relative">
@@ -605,7 +605,7 @@ export function FloorCalculator() {
                     placeholder="mis. 1.0"
                     className="w-full p-2.5 pr-7 text-xs font-mono font-bold rounded-xl border border-amber-200 bg-white focus:ring-2 focus:ring-amber-500 shadow-xs"
                   />
-                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-slate-400 font-semibold">m</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 font-semibold">m</span>
                 </div>
               </div>
             </div>
@@ -627,7 +627,7 @@ export function FloorCalculator() {
           <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Satuan Bahan</span>
-            <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+            <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
               opsional untuk diisi (default 0)
             </span>
           </h2>
@@ -638,7 +638,7 @@ export function FloorCalculator() {
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono">
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Keramik (Rp/dus)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Keramik (Rp/dus)</label>
             <input
               type="number"
               min="0"
@@ -650,7 +650,7 @@ export function FloorCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak 40kg)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak 40kg)</label>
             <input
               type="number"
               min="0"
@@ -662,7 +662,7 @@ export function FloorCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Pasir Pasang (Rp/m³)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Pasir Pasang (Rp/m³)</label>
             <input
               type="number"
               min="0"
@@ -674,7 +674,7 @@ export function FloorCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               {mortarUnit === 'sak' ? 'Mortar (Rp/sak 40kg)' : 'Mortar (Rp/kg)'}
             </label>
             <input
@@ -688,7 +688,7 @@ export function FloorCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Plint Lantai (Rp/m&apos;)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Plint Lantai (Rp/m&apos;)</label>
             <input
               type="number"
               min="0"
@@ -700,7 +700,7 @@ export function FloorCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               {natUnit === 'bungkus' ? 'Nat Semen (Rp/Bungkus @1kg)' : 'Nat Semen (Rp/kg)'}
             </label>
             <input
@@ -714,7 +714,7 @@ export function FloorCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Waterproofing (Rp/set 25kg)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Waterproofing (Rp/set 25kg)</label>
             <input
               type="number"
               min="0"
@@ -726,7 +726,7 @@ export function FloorCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Step Nosing Tangga (Rp/m&apos;)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Step Nosing Tangga (Rp/m&apos;)</label>
             <input
               type="number"
               min="0"
@@ -801,7 +801,7 @@ export function FloorCalculator() {
             />
             <div className="flex items-center gap-1.5">
               <span>Mortar Instan — <b className="font-mono text-amber-900">{mortarUnit === 'sak' ? mortarZak + ' Sak' : formatNumber(mortarKg) + ' kg'}</b></span>
-              <span className="inline-flex rounded bg-paper-200 p-0.5 text-[10px]">
+              <span className="inline-flex rounded bg-paper-200 p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setMortarUnit('sak')}
@@ -829,7 +829,7 @@ export function FloorCalculator() {
             />
             <div className="flex items-center gap-1.5">
               <span>Nat Semen — <b className="font-mono text-amber-900">{natUnit === 'bungkus' ? ceilQty(natKg) + ' Bks' : formatNumber(natKg, 1) + ' kg'}</b></span>
-              <span className="inline-flex rounded bg-paper-200 p-0.5 text-[10px]">
+              <span className="inline-flex rounded bg-paper-200 p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setNatUnit('bungkus')}
@@ -888,7 +888,7 @@ export function FloorCalculator() {
         <button
           type="button"
           onClick={handleSendToBoQ}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-display font-semibold text-xs shadow-md shadow-amber-900/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-display font-semibold text-xs shadow-md shadow-amber-900/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
         >
           <Send className="w-4 h-4" />
           Kirim yang Dicentang ke BoQ

@@ -64,7 +64,7 @@ const Viewer3D = forwardRef(function Viewer3D({ model, display, onFail, ariaLabe
         ref={tipRef}
         role="status"
         data-sr3d="tooltip"
-        className="pointer-events-none absolute z-10 max-w-[260px] rounded-lg bg-slate-950/95 px-2.5 py-1.5 text-[11px] leading-snug shadow-xl ring-1 ring-amber-400/40"
+        className="pointer-events-none absolute z-10 max-w-[260px] rounded-lg bg-slate-950/95 px-2.5 py-1.5 text-xs leading-snug shadow-xl ring-1 ring-amber-400/40"
         style={{ display: 'none' }}
       />
     </div>

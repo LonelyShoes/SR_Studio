@@ -241,10 +241,10 @@ export function ProjectComparisonModal({
           {/* Proyek A (Baseline) */}
           <div className="md:col-span-5 bg-white p-3 rounded-2xl border border-paper-300 shadow-xs">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-mono uppercase font-bold text-slate-500">
+              <span className="text-xs font-mono uppercase font-bold text-slate-500">
                 🔵 Proyek A (Baseline / Referensi)
               </span>
-              <span className="text-[10px] font-mono text-slate-400">{projA.date}</span>
+              <span className="text-xs font-mono text-slate-400">{projA.date}</span>
             </div>
             <select
               value={selectedIdA}
@@ -274,10 +274,10 @@ export function ProjectComparisonModal({
           {/* Proyek B (Comparison) */}
           <div className="md:col-span-5 bg-white p-3 rounded-2xl border border-paper-300 shadow-xs">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-mono uppercase font-bold text-emerald-700">
+              <span className="text-xs font-mono uppercase font-bold text-emerald-700">
                 🟢 Proyek B (Revisi / Alternatif)
               </span>
-              <span className="text-[10px] font-mono text-slate-400">{projB.date}</span>
+              <span className="text-xs font-mono text-slate-400">{projB.date}</span>
             </div>
             <select
               value={selectedIdB}
@@ -303,7 +303,7 @@ export function ProjectComparisonModal({
 
               {/* Card 1: Total Anggaran */}
               <div className="p-4 rounded-2xl bg-white border border-paper-300 shadow-sm flex flex-col justify-between">
-                <span className="text-[10.5px] font-mono uppercase font-bold text-slate-500">
+                <span className="text-xs font-mono uppercase font-bold text-slate-500">
                   1. Total Anggaran Proyek
                 </span>
 
@@ -317,7 +317,7 @@ export function ProjectComparisonModal({
                 </div>
 
                 <div className="pt-2 border-t border-paper-200 flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-slate-500">Selisih:</span>
+                  <span className="text-xs font-mono text-slate-500">Selisih:</span>
                   <span className={`text-xs font-mono font-bold flex items-center gap-1 ${
                     metrics.diffTotal < 0
                       ? 'text-emerald-700'
@@ -329,14 +329,14 @@ export function ProjectComparisonModal({
                     {metrics.diffTotal > 0 && <TrendingUp className="w-3.5 h-3.5" />}
                     {metrics.diffTotal === 0 && <Minus className="w-3.5 h-3.5" />}
                     <span>{metrics.diffTotal < 0 ? '-' : metrics.diffTotal > 0 ? '+' : ''}{formatRp(Math.abs(metrics.diffTotal))}</span>
-                    <span className="text-[10px]">({metrics.pctTotal.toFixed(1)}%)</span>
+                    <span className="text-xs">({metrics.pctTotal.toFixed(1)}%)</span>
                   </span>
                 </div>
               </div>
 
               {/* Card 2: HPP per Unit Rumah */}
               <div className="p-4 rounded-2xl bg-white border border-paper-300 shadow-sm flex flex-col justify-between">
-                <span className="text-[10.5px] font-mono uppercase font-bold text-slate-500">
+                <span className="text-xs font-mono uppercase font-bold text-slate-500">
                   2. HPP per Unit Rumah
                 </span>
 
@@ -352,7 +352,7 @@ export function ProjectComparisonModal({
                 </div>
 
                 <div className="pt-2 border-t border-paper-200 flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-slate-500">Selisih / Pintu:</span>
+                  <span className="text-xs font-mono text-slate-500">Selisih / Pintu:</span>
                   <span className={`text-xs font-mono font-bold ${
                     metrics.diffCostPerUnit < 0 ? 'text-emerald-700' : metrics.diffCostPerUnit > 0 ? 'text-rose-700' : 'text-slate-700'
                   }`}>
@@ -363,7 +363,7 @@ export function ProjectComparisonModal({
 
               {/* Card 3: Biaya Konstruksi per m2 */}
               <div className="p-4 rounded-2xl bg-white border border-paper-300 shadow-sm flex flex-col justify-between">
-                <span className="text-[10.5px] font-mono uppercase font-bold text-slate-500">
+                <span className="text-xs font-mono uppercase font-bold text-slate-500">
                   3. Biaya Konstruksi / m²
                 </span>
 
@@ -379,7 +379,7 @@ export function ProjectComparisonModal({
                 </div>
 
                 <div className="pt-2 border-t border-paper-200 flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-slate-500">Selisih / m²:</span>
+                  <span className="text-xs font-mono text-slate-500">Selisih / m²:</span>
                   <span className={`text-xs font-mono font-bold ${
                     metrics.diffCostPerM2 < 0 ? 'text-emerald-700' : metrics.diffCostPerM2 > 0 ? 'text-rose-700' : 'text-slate-700'
                   }`}>
@@ -390,14 +390,14 @@ export function ProjectComparisonModal({
 
               {/* Card 4: Tipologi & Efisiensi Dinding */}
               <div className="p-4 rounded-2xl bg-white border border-paper-300 shadow-sm flex flex-col justify-between">
-                <span className="text-[10.5px] font-mono uppercase font-bold text-slate-500">
+                <span className="text-xs font-mono uppercase font-bold text-slate-500">
                   4. Tipologi Dinding Cluster
                 </span>
 
                 <div className="my-2 space-y-1.5 text-xs font-mono">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Proyek A:</span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                       metrics.typoA === 'bersama' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'
                     }`}>
                       {metrics.typoA === 'bersama' ? '🤝 Dinding Bersama' : '🧱 Dinding Ganda'}
@@ -405,7 +405,7 @@ export function ProjectComparisonModal({
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Proyek B:</span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                       metrics.typoB === 'bersama' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'
                     }`}>
                       {metrics.typoB === 'bersama' ? '🤝 Dinding Bersama' : '🧱 Dinding Ganda'}
@@ -413,7 +413,7 @@ export function ProjectComparisonModal({
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-paper-200 text-[10.5px] font-mono text-slate-500">
+                <div className="pt-2 border-t border-paper-200 text-xs font-mono text-slate-500">
                   {metrics.typoA === metrics.typoB
                     ? 'Tipologi dinding identik'
                     : metrics.typoB === 'bersama'
@@ -445,7 +445,7 @@ export function ProjectComparisonModal({
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse font-sans">
                 <thead>
-                  <tr className="bg-slate-900 text-white font-mono text-[10.5px] uppercase tracking-wider">
+                  <tr className="bg-slate-900 text-white font-mono text-xs uppercase tracking-wider">
                     <th className="p-3 w-8 text-center">#</th>
                     <th className="p-3">Divisi Pekerjaan</th>
                     <th className="p-3 text-right">Proyek A</th>
@@ -469,11 +469,11 @@ export function ProjectComparisonModal({
                             isExpanded ? 'bg-amber-50/70' : 'hover:bg-slate-50'
                           }`}
                         >
-                          <td className="p-3 text-center text-slate-400 text-[11px]">{idx + 1}</td>
+                          <td className="p-3 text-center text-slate-400 text-xs">{idx + 1}</td>
                           <td className="p-3 font-sans font-bold text-slate-900">
                             {cat.name}
                             {cat.itemDiffs.length > 0 && (
-                              <span className="ml-2 px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-slate-100 text-slate-600 border border-slate-300">
+                              <span className="ml-2 px-1.5 py-0.2 rounded-full text-xs font-mono bg-slate-100 text-slate-600 border border-slate-300">
                                 {cat.itemDiffs.length} item berubah
                               </span>
                             )}
@@ -490,7 +490,7 @@ export function ProjectComparisonModal({
                             {isSaving ? '-' : isIncrease ? '+' : ''}{formatRp(Math.abs(cat.diff))}
                           </td>
                           <td className="p-3 text-center">
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                               isSaving
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : isIncrease
@@ -510,9 +510,9 @@ export function ProjectComparisonModal({
                           <tr className="bg-slate-50/90 border-y border-amber-200">
                             <td colSpan={7} className="p-4">
                               <div className="bg-white rounded-2xl border border-paper-300 p-3 shadow-xs space-y-2">
-                                <h4 className="text-[11px] font-heading font-black uppercase text-slate-700 tracking-wide flex items-center justify-between">
+                                <h4 className="text-xs font-heading font-black uppercase text-slate-700 tracking-wide flex items-center justify-between">
                                   <span>Perbedaan Rincian Item Pekerjaan ({cat.name}):</span>
-                                  <span className="text-[10px] font-mono text-slate-500 font-normal">
+                                  <span className="text-xs font-mono text-slate-500 font-normal">
                                     {cat.itemDiffs.length} item mengalami perubahan volume/harga
                                   </span>
                                 </h4>
@@ -525,7 +525,7 @@ export function ProjectComparisonModal({
                                   <div className="overflow-x-auto">
                                     <table className="w-full text-xs text-left">
                                       <thead>
-                                        <tr className="border-b border-paper-200 text-[10px] font-mono text-slate-500 uppercase">
+                                        <tr className="border-b border-paper-200 text-xs font-mono text-slate-500 uppercase">
                                           <th className="pb-1">Uraian Bahan / Pekerjaan</th>
                                           <th className="pb-1 text-right">Vol A</th>
                                           <th className="pb-1 text-right">Vol B</th>
@@ -535,7 +535,7 @@ export function ProjectComparisonModal({
                                           <th className="pb-1 text-right">Δ Biaya</th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-paper-100 font-mono text-[11px]">
+                                      <tbody className="divide-y divide-paper-100 font-mono text-xs">
                                         {cat.itemDiffs.map((it, itemIdx) => {
                                           const isItemSaving = it.subDiff < 0;
                                           return (

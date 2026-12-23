@@ -28,6 +28,26 @@
     outline-offset: 2px;
   }
 
+  /* Layar sentuh: target ketuk minimal 44 px. */
+  @media (pointer: coarse) {
+    button,
+    select,
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']) {
+      min-height: 44px;
+    }
+    button {
+      min-width: 44px;
+    }
+    button > svg:only-child {
+      margin-inline: auto;
+    }
+    input[type='checkbox'],
+    input[type='radio'] {
+      min-width: 20px;
+      min-height: 20px;
+    }
+  }
+
   /* Hormati preferensi sistem "kurangi gerakan". */
   @media (prefers-reduced-motion: reduce) {
     *,

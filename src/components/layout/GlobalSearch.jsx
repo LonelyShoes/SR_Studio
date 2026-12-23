@@ -114,7 +114,7 @@ export function GlobalSearch({ navItems, activeTab, isTabLocked, onSelectTab, on
   let index = -1;
   const heading = (text, extra) => (
     <div className="flex items-center justify-between px-2 pt-2 pb-1">
-      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">{text}</p>
+      <p className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">{text}</p>
       {extra}
     </div>
   );
@@ -170,9 +170,9 @@ export function GlobalSearch({ navItems, activeTab, isTabLocked, onSelectTab, on
                     <span className="flex items-center gap-1.5 text-xs font-bold">
                       {item.label}
                       {isLocked && <Lock className="w-3 h-3 text-amber-400 shrink-0" />}
-                      {activeTab === item.id && <span className="text-[9px] font-mono uppercase opacity-70">aktif</span>}
+                      {activeTab === item.id && <span className="text-xs font-mono uppercase opacity-70">aktif</span>}
                     </span>
-                    <span className={`block text-[10.5px] truncate ${i === current ? 'text-blue-100' : 'text-slate-400'}`}>{item.desc}</span>
+                    <span className={`block text-xs truncate ${i === current ? 'text-blue-100' : 'text-slate-400'}`}>{item.desc}</span>
                   </span>
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 opacity-50 shrink-0" />
@@ -193,9 +193,9 @@ export function GlobalSearch({ navItems, activeTab, isTabLocked, onSelectTab, on
                   <span className="min-w-0">
                     <span className="block text-xs font-bold truncate">
                       {project.name}
-                      {project.id === activeLibraryId && <span className="ml-1.5 text-[9px] font-mono uppercase opacity-70">terbuka</span>}
+                      {project.id === activeLibraryId && <span className="ml-1.5 text-xs font-mono uppercase opacity-70">terbuka</span>}
                     </span>
-                    <span className={`block text-[10.5px] truncate ${i === current ? 'text-blue-100' : 'text-slate-400'}`}>
+                    <span className={`block text-xs truncate ${i === current ? 'text-blue-100' : 'text-slate-400'}`}>
                       {[project.client, project.location].filter((value) => value && value !== '-').join(' · ') || 'Proyek Library'} · {formatRp(project.grandTotal || 0)}
                     </span>
                   </span>
@@ -208,13 +208,13 @@ export function GlobalSearch({ navItems, activeTab, isTabLocked, onSelectTab, on
           {itemQuery &&
             heading(
               `Item pekerjaan${items.total > items.results.length ? ` (${items.results.length} dari ${items.total})` : items.total ? ` (${items.total})` : ''}`,
-              <label className="flex items-center gap-1 text-[10px] text-slate-400 cursor-pointer select-none">
+              <label className="flex items-center gap-1 text-xs text-slate-400 cursor-pointer select-none">
                 <input type="checkbox" checked={includeEmpty} onChange={(event) => setIncludeEmpty(event.target.checked)} className="rounded" />
                 termasuk item belum diisi
               </label>
             )}
           {itemQuery && progress.done < progress.total && (
-            <p className="px-2 pb-1 text-[10.5px] text-slate-400 flex items-center gap-1.5" role="status">
+            <p className="px-2 pb-1 text-xs text-slate-400 flex items-center gap-1.5" role="status">
               <Loader2 className="w-3 h-3 animate-spin" /> Memuat isi proyek {progress.done}/{progress.total}…
             </p>
           )}
@@ -239,13 +239,13 @@ export function GlobalSearch({ navItems, activeTab, isTabLocked, onSelectTab, on
                   </span>
                   <span className="min-w-0">
                     <span className="block text-xs font-bold truncate">{result.uraian}</span>
-                    <span className={`block text-[10.5px] truncate ${i === current ? 'text-blue-100' : 'text-slate-400'}`}>
+                    <span className={`block text-xs truncate ${i === current ? 'text-blue-100' : 'text-slate-400'}`}>
                       {result.projectName} · {result.catName}
                       {result.code ? ` · ${result.code}` : ''}
                     </span>
                   </span>
                 </span>
-                <span className={`shrink-0 text-right text-[10.5px] font-mono ${i === current ? 'text-white' : 'text-slate-300'}`}>
+                <span className={`shrink-0 text-right text-xs font-mono ${i === current ? 'text-white' : 'text-slate-300'}`}>
                   {formatVolume(result.volume)} {result.satuan}
                   <span className="block opacity-80">{formatRp(result.total)}</span>
                 </span>
@@ -254,7 +254,7 @@ export function GlobalSearch({ navItems, activeTab, isTabLocked, onSelectTab, on
           })}
         </div>
 
-        <div className="px-4 py-2 border-t border-slate-800 text-[10px] text-slate-500 flex flex-wrap items-center justify-between gap-2 font-mono">
+        <div className="px-4 py-2 border-t border-slate-800 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 font-mono">
           <span>↑↓ pilih · Enter buka · Esc tutup</span>
           <span>{library.length} proyek di Library</span>
         </div>

@@ -210,7 +210,7 @@ export function CeilingCalculator() {
         
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate">
+            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-mono font-bold tracking-wide truncate">
               <LayoutTemplate className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">CEILING & GYPSUM FRAME</span>
             </div>
@@ -264,7 +264,7 @@ export function CeilingCalculator() {
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
             <div>
-              <label className="block text-[10px] text-paper-600 uppercase mb-1">Panjang Segmen (m)</label>
+              <label className="block text-xs text-paper-600 uppercase mb-1">Panjang Segmen (m)</label>
               <input
                 type="number"
                 step="0.01"
@@ -276,7 +276,7 @@ export function CeilingCalculator() {
               />
             </div>
             <div>
-              <label className="block text-[10px] text-paper-600 uppercase mb-1">Lebar Segmen (m)</label>
+              <label className="block text-xs text-paper-600 uppercase mb-1">Lebar Segmen (m)</label>
               <input
                 type="number"
                 step="0.01"
@@ -304,7 +304,7 @@ export function CeilingCalculator() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-xs font-mono border-collapse">
               <thead>
-                <tr className="border-b border-paper-300 text-[10px] text-paper-500 uppercase">
+                <tr className="border-b border-paper-300 text-xs text-paper-500 uppercase">
                   <th className="py-1.5 px-2 text-left">Segmen</th>
                   <th className="py-1.5 px-2 text-right">Panjang</th>
                   <th className="py-1.5 px-2 text-right">Lebar</th>
@@ -358,7 +358,7 @@ export function CeilingCalculator() {
           {/* Main Info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-xl bg-paper-50 border border-paper-200">
             <div>
-              <label className="block text-[10px] font-semibold text-paper-600 uppercase font-mono mb-1">
+              <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">
                 Nama / Kode Ruangan
               </label>
               <input
@@ -371,7 +371,7 @@ export function CeilingCalculator() {
             </div>
 
             <div>
-              <label className="block text-[10px] font-semibold text-paper-600 uppercase font-mono mb-1">
+              <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">
                 Tinggi Drop Plafond (m) — Jarak Dak / Atap ke Plafond
               </label>
               <input
@@ -393,7 +393,7 @@ export function CeilingCalculator() {
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Jenis Penutup</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Jenis Penutup</label>
                 <select
                   value={jenisPenutup}
                   onChange={e => setJenisPenutup(e.target.value)}
@@ -407,7 +407,7 @@ export function CeilingCalculator() {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Ukuran Lembar</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Ukuran Lembar</label>
                 <select
                   value={luasLembar}
                   onChange={e => setLuasLembar(e.target.value)}
@@ -419,7 +419,7 @@ export function CeilingCalculator() {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Waste Lembar (%)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Waste Lembar (%)</label>
                 <input
                   type="number"
                   step="1"
@@ -431,7 +431,7 @@ export function CeilingCalculator() {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Skrup per Lembar (pcs)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Skrup per Lembar (pcs)</label>
                 <input
                   type="number"
                   step="1"
@@ -451,7 +451,7 @@ export function CeilingCalculator() {
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Jarak Rangka Utama (cm)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Jarak Rangka Utama (cm)</label>
                 <input
                   type="number"
                   step="5"
@@ -463,7 +463,7 @@ export function CeilingCalculator() {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Jarak Rangka Pembagi (cm)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Jarak Rangka Pembagi (cm)</label>
                 <input
                   type="number"
                   step="5"
@@ -475,7 +475,7 @@ export function CeilingCalculator() {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Panjang Batang Hollow (m)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Panjang Batang Hollow (m)</label>
                 <input
                   type="number"
                   step="0.5"
@@ -487,7 +487,7 @@ export function CeilingCalculator() {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Skrup / Titik Silang</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Skrup / Titik Silang</label>
                 <input
                   type="number"
                   step="1"
@@ -508,7 +508,7 @@ export function CeilingCalculator() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono mb-3">
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1 font-bold text-amber-950">
+                <label className="block text-xs text-paper-600 uppercase mb-1 font-bold text-amber-950">
                   Pilihan Tipe Penggantung:
                 </label>
                 <select
@@ -522,7 +522,7 @@ export function CeilingCalculator() {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Jarak Titik Penggantung (cm)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Jarak Titik Penggantung (cm)</label>
                 <input
                   type="number"
                   step="5"
@@ -535,7 +535,7 @@ export function CeilingCalculator() {
 
               {tipePenggantung === 'kawat' ? (
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Allowance Ikatan Kawat (m/titik)</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Allowance Ikatan Kawat (m/titik)</label>
                   <input
                     type="number"
                     step="0.05"
@@ -547,8 +547,8 @@ export function CeilingCalculator() {
                 </div>
               ) : (
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Metode Penggantung Hollow</label>
-                  <div className="p-2 rounded-lg bg-white border border-amber-300 text-[11px] text-amber-900 font-sans">
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Metode Penggantung Hollow</label>
+                  <div className="p-2 rounded-lg bg-white border border-amber-300 text-xs text-amber-900 font-sans">
                     Menggunakan potongan batang hollow vertikal ke dak beton (+10cm allowance sambungan).
                   </div>
                 </div>
@@ -572,7 +572,7 @@ export function CeilingCalculator() {
               {hitungCompound && (
                 <div className="grid grid-cols-2 gap-2 text-xs font-mono mt-1">
                   <div>
-                    <label className="block text-[10px] text-paper-500">Koef. Compound (kg/m²)</label>
+                    <label className="block text-xs text-paper-500">Koef. Compound (kg/m²)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -582,7 +582,7 @@ export function CeilingCalculator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-500">Koef. Tape (m/m²)</label>
+                    <label className="block text-xs text-paper-500">Koef. Tape (m/m²)</label>
                     <input
                       type="number"
                       step="0.05"
@@ -609,8 +609,8 @@ export function CeilingCalculator() {
               {hitungLis && (
                 <div className="space-y-2 pt-1 border-t border-paper-200 text-xs font-mono">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[10px] text-paper-600 uppercase font-semibold">Mode Panjang Lis:</span>
-                    <div className="inline-flex rounded-lg bg-paper-200 p-0.5 text-[10.5px]">
+                    <span className="text-xs text-paper-600 uppercase font-semibold">Mode Panjang Lis:</span>
+                    <div className="inline-flex rounded-lg bg-paper-200 p-0.5 text-xs">
                       <button
                         type="button"
                         onClick={() => setLisCustomMode('auto')}
@@ -630,7 +630,7 @@ export function CeilingCalculator() {
 
                   {lisCustomMode === 'custom' && (
                     <div className="flex items-center gap-2 p-2 rounded-lg bg-teal-50 border border-teal-200 animate-fadeIn">
-                      <label className="text-[10.5px] text-teal-900 font-bold">Panjang Lis Custom (m&apos;):</label>
+                      <label className="text-xs text-teal-900 font-bold">Panjang Lis Custom (m&apos;):</label>
                       <input
                         type="number"
                         step="0.1"
@@ -640,13 +640,13 @@ export function CeilingCalculator() {
                         placeholder="mis. 12.5"
                         className="w-20 p-1 text-xs font-mono font-bold bg-white border border-teal-300 rounded focus:ring-1 focus:ring-teal-500"
                       />
-                      <span className="text-[10px] text-teal-700">(dinding bebas lemari/drop curtain)</span>
+                      <span className="text-xs text-teal-700">(dinding bebas lemari/drop curtain)</span>
                     </div>
                   )}
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[10px] text-paper-500">Panjang Batang Lis (m)</label>
+                      <label className="block text-xs text-paper-500">Panjang Batang Lis (m)</label>
                       <input
                         type="number"
                         step="0.5"
@@ -656,7 +656,7 @@ export function CeilingCalculator() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-paper-500">Kebutuhan Batang</label>
+                      <label className="block text-xs text-paper-500">Kebutuhan Batang</label>
                       <div className="p-1.5 font-bold text-teal-900 bg-paper-100 rounded text-xs text-center border border-paper-200">
                         {ceilQty(((lisCustomMode === 'custom' && parseNum(lisCustomMeter) > 0 ? parseNum(lisCustomMeter) : totalKelilingSegmenAktif) || 0) / (parseNum(panjangBatangLis) || 4))} Batang
                       </div>
@@ -680,7 +680,7 @@ export function CeilingCalculator() {
         <div className="mt-5 border-t border-paper-200 pt-4 overflow-x-auto custom-scrollbar">
           <table className="w-full text-left text-xs border-collapse font-mono">
             <thead>
-              <tr className="border-b border-paper-300 text-paper-600 text-[11px] uppercase">
+              <tr className="border-b border-paper-300 text-paper-600 text-xs uppercase">
                 <th className="py-2 px-3 font-sans">Ruangan</th>
                 <th className="py-2 px-3">Bentuk / Segmen</th>
                 <th className="py-2 px-3">Luas (m²)</th>
@@ -703,10 +703,10 @@ export function CeilingCalculator() {
                     <td className="py-2.5 px-3 font-sans font-semibold text-paper-900">
                       <div>{r.nama}</div>
                       {r.batangLis > 0 && (
-                        <div className="text-[10px] text-teal-700 font-mono flex items-center gap-1 mt-0.5">
+                        <div className="text-xs text-teal-700 font-mono flex items-center gap-1 mt-0.5">
                           <span>Lis: {formatNumber(r.panjangLis || r.keliling, 1)} m&apos; ({r.batangLis} btg)</span>
                           {r.isLisCustom && (
-                            <span className="text-[9px] bg-teal-100 text-teal-800 px-1 rounded font-bold">Custom</span>
+                            <span className="text-xs bg-teal-100 text-teal-800 px-1 rounded font-bold">Custom</span>
                           )}
                         </div>
                       )}
@@ -718,10 +718,10 @@ export function CeilingCalculator() {
                       {formatNumber(r.luas, 2)} m²
                     </td>
                     <td className="py-2.5 px-3 text-paper-700">
-                      {r.jumlahLembar} lbr <span className="text-[10px] text-paper-500 font-mono">({r.jenisPenutup})</span>
+                      {r.jumlahLembar} lbr <span className="text-xs text-paper-500 font-mono">({r.jenisPenutup})</span>
                     </td>
                     <td className="py-2.5 px-3 text-paper-700">
-                      {r.totalBatangRangka} btg <span className="text-[10px] text-paper-500">({r.batangUtama}U + {r.batangPembagi}P)</span>
+                      {r.totalBatangRangka} btg <span className="text-xs text-paper-500">({r.batangUtama}U + {r.batangPembagi}P)</span>
                     </td>
                     <td className="py-2.5 px-3 text-amber-900 font-medium">
                       {r.tipePenggantung === 'kawat' 
@@ -754,7 +754,7 @@ export function CeilingCalculator() {
               Rekapitulasi Kebutuhan Material & Kemasan
             </h2>
           </div>
-          <span className="text-[10px] font-mono uppercase bg-teal-50 text-teal-800 px-2 py-1 rounded border border-teal-200">
+          <span className="text-xs font-mono uppercase bg-teal-50 text-teal-800 px-2 py-1 rounded border border-teal-200">
             Total {daftarRuangan.length} Ruangan
           </span>
         </div>
@@ -768,7 +768,7 @@ export function CeilingCalculator() {
             
             {/* Lembar Penutup */}
             <div className="p-4 rounded-xl bg-teal-50/80 border border-teal-200">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-teal-800 font-bold block">
+              <span className="text-xs font-mono uppercase tracking-wider text-teal-800 font-bold block">
                 1. Lembar Penutup Plafond
               </span>
               <span className="font-heading text-2xl font-bold text-teal-950 block mt-1">
@@ -777,14 +777,14 @@ export function CeilingCalculator() {
               <p className="text-xs text-teal-700 font-mono mt-1">
                 Luas Plafond: {formatNumber(summary.totalLuas, 2)} m²
               </p>
-              <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white/80 text-teal-800 border border-teal-200 mt-2">
+              <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white/80 text-teal-800 border border-teal-200 mt-2">
                 Sudah termasuk waste 10%
               </span>
             </div>
 
             {/* Rangka Hollow */}
             <div className="p-4 rounded-xl bg-slate-100 border border-slate-300">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-700 font-bold block">
+              <span className="text-xs font-mono uppercase tracking-wider text-slate-700 font-bold block">
                 2. Rangka Hollow Galvalum (4m)
               </span>
               <span className="font-heading text-2xl font-bold text-slate-900 block mt-1">
@@ -793,14 +793,14 @@ export function CeilingCalculator() {
               <p className="text-xs text-slate-600 font-mono mt-1">
                 Utama: {summary.totalBatangUtama} btg · Pembagi: {summary.totalBatangPembagi} btg
               </p>
-              <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-300 mt-2">
+              <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-300 mt-2">
                 Modul 120 × 60 cm standar
               </span>
             </div>
 
             {/* Penggantung Plafond (Kawat vs Hollow) */}
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-800 font-bold block">
+              <span className="text-xs font-mono uppercase tracking-wider text-amber-800 font-bold block">
                 3. Penggantung Plafond
               </span>
               {summary.totalKawatKg > 0 && (
@@ -815,19 +815,19 @@ export function CeilingCalculator() {
                   <span className="font-heading text-xl font-bold text-amber-950 block">
                     {formatNumber(summary.totalBatangHollowGantung)} batang hollow
                   </span>
-                  <span className="text-[11px] font-mono text-amber-800 block">
+                  <span className="text-xs font-mono text-amber-800 block">
                     Total {formatNumber(summary.totalPanjangHollowGantung, 1)} m hollow vertikal
                   </span>
                 </div>
               )}
-              <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-amber-800 border border-amber-200 mt-2">
+              <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-amber-800 border border-amber-200 mt-2">
                 {summary.totalTitikGantung} titik penggantung
               </span>
             </div>
 
             {/* Skrup Plafond & Rangka */}
             <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-paper-700 font-bold block">
+              <span className="text-xs font-mono uppercase tracking-wider text-paper-700 font-bold block">
                 4. Skrup Plafond & Rangka
               </span>
               <span className="font-heading text-2xl font-bold text-paper-900 block mt-1">
@@ -836,14 +836,14 @@ export function CeilingCalculator() {
               <p className="text-xs text-paper-600 font-mono mt-1">
                 ≈ {summary.totalDusSkrup} dus (@1000 pcs)
               </p>
-              <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
+              <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
                 Rangka {formatNumber(summary.totalSkrupRangka)} + Penutup {formatNumber(summary.totalSkrupPenutup)}
               </span>
             </div>
 
             {/* Fischer / Dynabolt */}
             <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-paper-700 font-bold block">
+              <span className="text-xs font-mono uppercase tracking-wider text-paper-700 font-bold block">
                 5. Fischer / Dynabolt ke Dak
               </span>
               <span className="font-heading text-2xl font-bold text-paper-900 block mt-1">
@@ -852,14 +852,14 @@ export function CeilingCalculator() {
               <p className="text-xs text-paper-600 font-mono mt-1">
                 ≈ {summary.totalBoxFischer} box (@100 pcs)
               </p>
-              <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
+              <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
                 1 pcs per titik gantung
               </span>
             </div>
 
             {/* Compound & Tape / Lis Profil */}
             <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-paper-700 font-bold block">
+              <span className="text-xs font-mono uppercase tracking-wider text-paper-700 font-bold block">
                 6. Finishing & Lis Profil
               </span>
               {summary.hasCompound ? (
@@ -897,29 +897,29 @@ export function CeilingCalculator() {
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono">
           <div>
-            <label className="block text-[10px] text-paper-600 uppercase mb-1">Isi Dus Skrup</label>
+            <label className="block text-xs text-paper-600 uppercase mb-1">Isi Dus Skrup</label>
             <input
               type="number"
               value={dusSkrupPcs}
               onChange={e => setDusSkrupPcs(e.target.value)}
               className="w-full p-2 rounded-lg border border-paper-300 bg-white"
             />
-            <span className="text-[10px] text-paper-400">pcs/dus</span>
+            <span className="text-xs text-paper-400">pcs/dus</span>
           </div>
 
           <div>
-            <label className="block text-[10px] text-paper-600 uppercase mb-1">Isi Box Fischer</label>
+            <label className="block text-xs text-paper-600 uppercase mb-1">Isi Box Fischer</label>
             <input
               type="number"
               value={boxFischerPcs}
               onChange={e => setBoxFischerPcs(e.target.value)}
               className="w-full p-2 rounded-lg border border-paper-300 bg-white"
             />
-            <span className="text-[10px] text-paper-400">pcs/box</span>
+            <span className="text-xs text-paper-400">pcs/box</span>
           </div>
 
           <div>
-            <label className="block text-[10px] text-paper-600 uppercase mb-1">Berat Kawat / m</label>
+            <label className="block text-xs text-paper-600 uppercase mb-1">Berat Kawat / m</label>
             <input
               type="number"
               step="0.005"
@@ -927,29 +927,29 @@ export function CeilingCalculator() {
               onChange={e => setBeratKawatPerM(e.target.value)}
               className="w-full p-2 rounded-lg border border-paper-300 bg-white"
             />
-            <span className="text-[10px] text-paper-400">kg/meter</span>
+            <span className="text-xs text-paper-400">kg/meter</span>
           </div>
 
           <div>
-            <label className="block text-[10px] text-paper-600 uppercase mb-1">Isi Sak Compound</label>
+            <label className="block text-xs text-paper-600 uppercase mb-1">Isi Sak Compound</label>
             <input
               type="number"
               value={sakCompoundKg}
               onChange={e => setSakCompoundKg(e.target.value)}
               className="w-full p-2 rounded-lg border border-paper-300 bg-white"
             />
-            <span className="text-[10px] text-paper-400">kg/sak</span>
+            <span className="text-xs text-paper-400">kg/sak</span>
           </div>
 
           <div>
-            <label className="block text-[10px] text-paper-600 uppercase mb-1">Isi Roll Tape</label>
+            <label className="block text-xs text-paper-600 uppercase mb-1">Isi Roll Tape</label>
             <input
               type="number"
               value={rollTapeM}
               onChange={e => setRollTapeM(e.target.value)}
               className="w-full p-2 rounded-lg border border-paper-300 bg-white"
             />
-            <span className="text-[10px] text-paper-400">meter/roll</span>
+            <span className="text-xs text-paper-400">meter/roll</span>
           </div>
         </div>
       </div>
@@ -960,7 +960,7 @@ export function CeilingCalculator() {
           <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Satuan Bahan Plafond</span>
-            <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+            <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
               opsional untuk diisi (default 0)
             </span>
           </h2>
@@ -971,7 +971,7 @@ export function CeilingCalculator() {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-xs font-mono">
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Lembar Gypsum/Penutup (Rp/lbr)
             </label>
             <input
@@ -985,7 +985,7 @@ export function CeilingCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Rangka Hollow (Rp/btg 4m)
             </label>
             <input
@@ -999,7 +999,7 @@ export function CeilingCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Kawat Penggantung (Rp/kg)
             </label>
             <input
@@ -1013,7 +1013,7 @@ export function CeilingCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Hollow Penggantung (Rp/btg)
             </label>
             <input
@@ -1027,7 +1027,7 @@ export function CeilingCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Skrup Plafond (Rp/dus)
             </label>
             <input
@@ -1041,7 +1041,7 @@ export function CeilingCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Fischer / Dynabolt (Rp/box)
             </label>
             <input
@@ -1055,7 +1055,7 @@ export function CeilingCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Compound Gypsum (Rp/sak)
             </label>
             <input
@@ -1069,7 +1069,7 @@ export function CeilingCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Tape Sambungan Plafond (Rp/roll)
             </label>
             <input
@@ -1083,7 +1083,7 @@ export function CeilingCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Lis Profil (Rp/btg 4m)
             </label>
             <input

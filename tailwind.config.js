@@ -59,6 +59,10 @@ export default {
           850: '#172033',
         },
       },
+      // Teks memakai abu-abu lebih gelap daripada garis/latar dengan nama sama: kontras ≥ 4,5 di atas putih.
+      textColor: {
+        paper: { 400: '#66716E', 500: '#626D6A', 600: '#5B6663' },
+      },
       fontFamily: {
         display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'],
         sans: ['"Inter"', '"IBM Plex Sans"', 'sans-serif'],

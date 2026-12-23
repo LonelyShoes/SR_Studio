@@ -131,7 +131,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
     }
   };
 
-  const inputClass = 'w-full text-right font-mono px-1.5 py-1 rounded border border-paper-300 bg-white text-[11px] focus:outline-none focus:ring-1 focus:ring-blueprint-500';
+  const inputClass = 'w-full text-right font-mono px-1.5 py-1 rounded border border-paper-300 bg-white text-xs focus:outline-none focus:ring-1 focus:ring-blueprint-500';
 
   return (
     <Shell
@@ -141,20 +141,20 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
     >
       <div className="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
         {!editable && (
-          <p className="flex items-center gap-1.5 text-[11px] text-paper-600 bg-paper-50 border border-paper-200 rounded-lg p-2">
+          <p className="flex items-center gap-1.5 text-xs text-paper-600 bg-paper-50 border border-paper-200 rounded-lg p-2">
             <Lock className="w-3.5 h-3.5 shrink-0" />
             {canEdit ? 'Analisa item standar tidak dapat disunting.' : 'Hanya melihat — Anda Peninjau di proyek ini.'}
           </p>
         )}
         {priceDiffers && !remoteChanged && (
-          <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">
+          <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">
             Harga item di RAB ({formatRp(item.harga)}) berbeda dari hasil analisa ini — mungkin diubah langsung dari perangkat
             versi lama. {editable ? 'Simpan untuk menyelaraskan.' : ''}
           </p>
         )}
         {library && library.status !== 'custom' && (
           <div
-            className={`flex flex-wrap items-center justify-between gap-2 text-[11px] rounded-lg border p-2 ${LIBRARY_TONES[LIBRARY_STATUS[library.status].tone]}`}
+            className={`flex flex-wrap items-center justify-between gap-2 text-xs rounded-lg border p-2 ${LIBRARY_TONES[LIBRARY_STATUS[library.status].tone]}`}
             data-library-status={library.status}
           >
             <span className="flex items-center gap-1.5 min-w-0">
@@ -180,7 +180,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
           </div>
         )}
         {remoteChanged && (
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">
             <span>Analisa item ini baru saja diubah pengguna lain.</span>
             <button type="button" onClick={loadLatest} className="font-semibold underline">
               Muat versi terbaru
@@ -189,7 +189,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
         )}
 
         <div className="overflow-x-auto rounded-xl border border-paper-200">
-          <table className="w-full text-[11px] min-w-[640px]">
+          <table className="w-full text-xs min-w-[640px]">
             <thead className="bg-paper-50 text-paper-600">
               <tr>
                 <th className="text-left font-semibold px-2 py-1.5">Uraian</th>
@@ -242,17 +242,17 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
                               type="text"
                               value={raw.uraian}
                               onChange={(event) => update(component.id, { uraian: event.target.value })}
-                              className="w-full px-1.5 py-1 rounded border border-paper-300 text-[11px]"
+                              className="w-full px-1.5 py-1 rounded border border-paper-300 text-xs"
                               aria-label="Uraian komponen"
                             />
                           ) : (
                             <span>
                               {component.uraian}
-                              {component.code && <span className="ml-1 font-mono text-[10px] text-paper-400">{component.code}</span>}
+                              {component.code && <span className="ml-1 font-mono text-xs text-paper-400">{component.code}</span>}
                             </span>
                           )}
-                          {component.note && <span className="block text-[10px] text-paper-400">{component.note}</span>}
-                          {component.est && <span className="text-[9px] text-amber-700 font-semibold">harga estimasi</span>}
+                          {component.note && <span className="block text-xs text-paper-400">{component.note}</span>}
+                          {component.est && <span className="text-xs text-amber-700 font-semibold">harga estimasi</span>}
                         </td>
                         <td className="px-2 py-1">
                           {editable && manual ? (
@@ -260,7 +260,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
                               type="text"
                               value={raw.satuan}
                               onChange={(event) => update(component.id, { satuan: event.target.value })}
-                              className="w-full px-1.5 py-1 rounded border border-paper-300 text-[11px]"
+                              className="w-full px-1.5 py-1 rounded border border-paper-300 text-xs"
                               aria-label="Satuan komponen"
                             />
                           ) : (
@@ -328,7 +328,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Tambah komponen dari daftar harga (ketik kode atau nama, mis. semen, tukang batu, M.47)…"
-              className="w-full pl-8 pr-3 py-2 text-[11px] rounded-xl border border-dashed border-paper-400 bg-white focus:border-solid focus:border-blueprint-600 focus:outline-none"
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-dashed border-paper-400 bg-white focus:border-solid focus:border-blueprint-600 focus:outline-none"
               aria-label="Cari komponen dari daftar harga"
             />
             {suggestions.length > 0 && (
@@ -338,7 +338,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
                     <button
                       type="button"
                       onClick={() => addCatalog(entry)}
-                      className="w-full text-left px-3 py-1.5 hover:bg-blueprint-50 flex items-center justify-between gap-2 text-[11px]"
+                      className="w-full text-left px-3 py-1.5 hover:bg-blueprint-50 flex items-center justify-between gap-2 text-xs"
                     >
                       <span>
                         <span className="font-mono text-paper-400 mr-1">{entry.code || '—'}</span>{' '}
@@ -357,7 +357,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-          <div className="text-[11px] text-paper-500 leading-relaxed space-y-1">
+          <div className="text-xs text-paper-500 leading-relaxed space-y-1">
             <p>
               Koefisien bawaan mengacu pada SNI / AHSP PUPR yang umum. Sesuaikan dengan analisa resmi daerah Anda sebelum dipakai untuk
               penawaran.
@@ -369,10 +369,10 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
               </button>
             )}
             {editable && (
-              <p className="text-[10px] text-paper-400">Daftar harga proyek: {priceListName}</p>
+              <p className="text-xs text-paper-400">Daftar harga proyek: {priceListName}</p>
             )}
           </div>
-          <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-[11px] font-mono bg-paper-50 border border-paper-200 rounded-xl p-3">
+          <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xs font-mono bg-paper-50 border border-paper-200 rounded-xl p-3">
             <dt className="font-sans text-paper-600">D. Jumlah (A + B + C)</dt>
             <dd className="text-right">{formatMoney(result.subtotal)}</dd>
             <dt className="font-sans text-paper-600 flex items-center gap-1.5">
@@ -396,7 +396,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
           </dl>
         </div>
         {draft.overhead > MAX_RECOMMENDED_OVERHEAD && (
-          <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
+          <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
             Permen PUPR No. 1/2022 membatasi biaya umum &amp; keuntungan maksimal {MAX_RECOMMENDED_OVERHEAD}%.
           </p>
         )}

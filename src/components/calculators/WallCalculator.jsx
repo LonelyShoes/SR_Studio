@@ -119,7 +119,7 @@ export function WallCalculator() {
 
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate">
+            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-mono font-bold tracking-wide truncate">
               <Layers className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">WALL & MASONRY STRUCTURE</span>
             </div>
@@ -166,7 +166,7 @@ export function WallCalculator() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
           {/* Luas Dinding */}
           <div>
-            <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1.5">
+            <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1.5">
               Luas Bidang Dinding
             </label>
             <div className="relative max-w-xs">
@@ -185,7 +185,7 @@ export function WallCalculator() {
 
           {/* Segmented Jenis Bata */}
           <div>
-            <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1.5">
+            <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1.5">
               Pilih Material Pasangan
             </label>
             <div className="inline-flex p-1 rounded-xl bg-paper-100 border border-paper-300">
@@ -220,19 +220,19 @@ export function WallCalculator() {
           <div className="mt-5 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-300/80 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">🤝</span>
+                <span className="w-5 h-5 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">🤝</span>
                 <span className="text-xs font-heading font-bold text-emerald-950 uppercase tracking-wide">
                   Parameter Dinding Pembatas Bersama (Shared / Party Wall)
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-emerald-800 font-bold">
+              <span className="text-xs font-mono text-emerald-800 font-bold">
                 Deret: {rowN} Unit / Blok · Rasio Batas: {(sharedWallRatio * 100).toFixed(1)}%
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
               <div className="sm:col-span-6">
-                <label className="block text-[11px] font-semibold text-emerald-900 font-mono mb-1">
+                <label className="block text-xs font-semibold text-emerald-900 font-mono mb-1">
                   Luas Dinding Pembatas Samping per Unit (m²)
                 </label>
                 <div className="relative max-w-xs">
@@ -247,13 +247,13 @@ export function WallCalculator() {
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-emerald-600">m²/unit</span>
                 </div>
-                <p className="text-[10.5px] text-emerald-700 mt-1 leading-snug">
+                <p className="text-xs text-emerald-700 mt-1 leading-snug">
                   Dinding batas antar-unit hanya dibangun 1 bidang di as kavling (bukan rangkap 2 dinding).
                 </p>
               </div>
 
               <div className="sm:col-span-6 bg-white/90 p-3 rounded-xl border border-emerald-200 shadow-xs space-y-1 text-xs">
-                <div className="flex justify-between font-mono text-paper-600 text-[11px]">
+                <div className="flex justify-between font-mono text-paper-600 text-xs">
                   <span>Total Bata Dinding Ganda:</span>
                   <span className="font-bold">{(baseLuas * effectiveMultiplier).toFixed(1)} m²</span>
                 </div>
@@ -262,7 +262,7 @@ export function WallCalculator() {
                   <span className="text-emerald-700 font-bold">{luasVal.toFixed(1)} m²</span>
                 </div>
                 {luasHematBata > 0 && (
-                  <div className="flex justify-between font-mono text-emerald-700 font-bold pt-1 border-t border-emerald-100 text-[11.5px]">
+                  <div className="flex justify-between font-mono text-emerald-700 font-bold pt-1 border-t border-emerald-100 text-xs">
                     <span>🎉 Penghematan Pasangan Bata:</span>
                     <span className="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-black">
                       - {luasHematBata.toFixed(1)} m² ({((luasHematBata / (baseLuas * effectiveMultiplier)) * 100).toFixed(0)}%)
@@ -334,53 +334,53 @@ export function WallCalculator() {
           {jenisBata === 'merah' ? (
             <>
               <div className="p-4 rounded-xl bg-terracotta-50 border border-terracotta-300 text-terracotta-950">
-                <span className="text-[10px] font-mono uppercase font-bold text-terracotta-700">Jumlah Bata Merah</span>
+                <span className="text-xs font-mono uppercase font-bold text-terracotta-700">Jumlah Bata Merah</span>
                 <span className="font-heading text-2xl font-bold block my-1 text-terracotta-900">
                   {luasVal > 0 ? formatNumber(ceilQty(calc.bataMerahJumlah)) : '–'} <span className="text-sm font-sans font-medium text-terracotta-700">buah</span>
                 </span>
-                <span className="text-[10px] text-terracotta-700 font-mono">Ukuran 5×11×22 cm (70 bh/m²)</span>
+                <span className="text-xs text-terracotta-700 font-mono">Ukuran 5×11×22 cm (70 bh/m²)</span>
               </div>
 
               <div className="p-4 rounded-xl bg-paper-900 text-white">
-                <span className="text-[10px] font-mono uppercase font-bold text-paper-300">Semen Spesi Pasangan</span>
+                <span className="text-xs font-mono uppercase font-bold text-paper-300">Semen Spesi Pasangan</span>
                 <span className="font-heading text-2xl font-bold block my-1">
                   {luasVal > 0 ? formatNumber(calc.semenSpesi) : '–'} <span className="text-sm font-sans font-medium text-paper-300">kg</span>
                 </span>
-                <span className="text-[10px] text-paper-300 font-mono">≈ {sak(calc.semenSpesi)} sak @ 40 kg</span>
+                <span className="text-xs text-paper-300 font-mono">≈ {sak(calc.semenSpesi)} sak @ 40 kg</span>
               </div>
 
               <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950">
-                <span className="text-[10px] font-mono uppercase font-bold text-amber-700">Pasir Spesi Pasangan</span>
+                <span className="text-xs font-mono uppercase font-bold text-amber-700">Pasir Spesi Pasangan</span>
                 <span className="font-heading text-2xl font-bold block my-1 text-amber-900">
                   {luasVal > 0 ? formatNumber(calc.pasirSpesi, 3) : '–'} <span className="text-sm font-sans font-medium text-amber-700">m³</span>
                 </span>
-                <span className="text-[10px] text-amber-700 font-mono">Campuran 1PC : 4PP</span>
+                <span className="text-xs text-amber-700 font-mono">Campuran 1PC : 4PP</span>
               </div>
             </>
           ) : (
             <>
               <div className="p-4 rounded-xl bg-slate-100 border border-slate-300 text-slate-900">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-600">Volume Bata Ringan</span>
+                <span className="text-xs font-mono uppercase font-bold text-slate-600">Volume Bata Ringan</span>
                 <span className="font-heading text-2xl font-bold block my-1 text-slate-900">
                   {luasVal > 0 ? formatNumber(calc.bataRinganVolume, 3) : '–'} <span className="text-sm font-sans font-medium text-slate-600">m³</span>
                 </span>
-                <span className="text-[10px] text-slate-500 font-mono">Asumsi tebal 10 cm</span>
+                <span className="text-xs text-slate-500 font-mono">Asumsi tebal 10 cm</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-100 border border-slate-300 text-slate-900">
-                <span className="text-[10px] font-mono uppercase font-bold text-slate-600">Jumlah Bata Ringan</span>
+                <span className="text-xs font-mono uppercase font-bold text-slate-600">Jumlah Bata Ringan</span>
                 <span className="font-heading text-2xl font-bold block my-1 text-slate-900">
                   {luasVal > 0 ? formatNumber(ceilQty(calc.bataRinganJumlah)) : '–'} <span className="text-sm font-sans font-medium text-slate-600">buah</span>
                 </span>
-                <span className="text-[10px] text-slate-500 font-mono">Ukuran 60×20×10 cm</span>
+                <span className="text-xs text-slate-500 font-mono">Ukuran 60×20×10 cm</span>
               </div>
 
               <div className="p-4 rounded-xl bg-paper-900 text-white">
-                <span className="text-[10px] font-mono uppercase font-bold text-paper-300">Mortar Instan Perekat</span>
+                <span className="text-xs font-mono uppercase font-bold text-paper-300">Mortar Instan Perekat</span>
                 <span className="font-heading text-2xl font-bold block my-1">
                   {luasVal > 0 ? formatNumber(calc.mortarInstan) : '–'} <span className="text-sm font-sans font-medium text-paper-300">kg</span>
                 </span>
-                <span className="text-[10px] text-paper-300 font-mono">≈ {sak(calc.mortarInstan)} sak @ 40 kg</span>
+                <span className="text-xs text-paper-300 font-mono">≈ {sak(calc.mortarInstan)} sak @ 40 kg</span>
               </div>
             </>
           )}
@@ -405,7 +405,7 @@ export function WallCalculator() {
           </div>
           <table className="w-full text-left text-xs font-mono border-collapse">
             <thead>
-              <tr className="border-b border-paper-300 text-paper-500 text-[10.5px]">
+              <tr className="border-b border-paper-300 text-paper-500 text-xs">
                 <th className="py-1.5 font-sans">Komponen</th>
                 <th className="py-1.5 text-right">1 Sisi</th>
                 <th className="py-1.5 text-right font-bold text-blueprint-800">2 Sisi (Luar & Dalam)</th>
@@ -436,7 +436,7 @@ export function WallCalculator() {
             </span>
             <table className="w-full text-left text-xs font-mono border-collapse">
               <thead>
-                <tr className="border-b border-paper-300 text-paper-500 text-[10.5px]">
+                <tr className="border-b border-paper-300 text-paper-500 text-xs">
                   <th className="py-1.5 font-sans">Komponen</th>
                   <th className="py-1.5 text-right">1 Sisi</th>
                   <th className="py-1.5 text-right font-bold text-blueprint-800">2 Sisi</th>
@@ -450,7 +450,7 @@ export function WallCalculator() {
                 </tr>
               </tbody>
             </table>
-            <p className="text-[10px] text-paper-500 font-sans mt-2">
+            <p className="text-xs text-paper-500 font-sans mt-2">
               Acian murni hanya semen dan air tanpa pasir.
             </p>
           </div>
@@ -462,7 +462,7 @@ export function WallCalculator() {
             </span>
             <table className="w-full text-left text-xs font-mono border-collapse">
               <thead>
-                <tr className="border-b border-paper-300 text-paper-500 text-[10.5px]">
+                <tr className="border-b border-paper-300 text-paper-500 text-xs">
                   <th className="py-1.5 font-sans">Kebutuhan</th>
                   <th className="py-1.5 text-right">1 Sisi</th>
                   <th className="py-1.5 text-right font-bold text-terracotta-800">2 Sisi</th>
@@ -488,25 +488,25 @@ export function WallCalculator() {
         {/* Ringkasan Total Semen & Pasir */}
         <div className="pt-4 border-t border-paper-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 rounded-xl bg-blueprint-900 text-white">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300 font-bold block mb-1">
+            <span className="text-xs font-mono uppercase tracking-widest text-blueprint-300 font-bold block mb-1">
               Total Semen (Spesi + Plester + Acian)
             </span>
             <div className="flex items-baseline justify-between mt-2">
               <div>
                 <span className="text-xs text-blueprint-300 block font-mono">1 Sisi:</span>
                 <span className="font-mono text-base font-bold">{luasVal > 0 ? formatNumber(calc.totalSemen1) + ' kg' : '–'}</span>
-                <span className="text-[10px] text-blueprint-300 font-mono block">({sak(calc.totalSemen1)} sak)</span>
+                <span className="text-xs text-blueprint-300 font-mono block">({sak(calc.totalSemen1)} sak)</span>
               </div>
               <div className="text-right border-l border-blueprint-700 pl-4">
                 <span className="text-xs text-amber-300 block font-mono font-bold">2 Sisi:</span>
                 <span className="font-mono text-xl font-bold text-white">{luasVal > 0 ? formatNumber(calc.totalSemen2) + ' kg' : '–'}</span>
-                <span className="text-[11px] text-amber-300 font-mono font-semibold block">({sak(calc.totalSemen2)} sak)</span>
+                <span className="text-xs text-amber-300 font-mono font-semibold block">({sak(calc.totalSemen2)} sak)</span>
               </div>
             </div>
           </div>
 
           <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-amber-800 font-bold block mb-1">
+            <span className="text-xs font-mono uppercase tracking-widest text-amber-800 font-bold block mb-1">
               Total Pasir (Spesi + Plester)
             </span>
             <div className="flex items-baseline justify-between mt-2">
@@ -529,7 +529,7 @@ export function WallCalculator() {
           <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Satuan Bahan</span>
-            <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+            <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
               opsional untuk diisi (default 0)
             </span>
           </h2>
@@ -540,7 +540,7 @@ export function WallCalculator() {
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono">
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               {sendBataVol
                 ? (jenisBata === 'merah' ? 'Bata Merah (Rp/m³)' : 'Bata Ringan (Rp/m³)')
                 : (jenisBata === 'merah' ? 'Bata Merah (Rp/Buah)' : 'Bata Ringan (Rp/Buah)')}
@@ -559,7 +559,7 @@ export function WallCalculator() {
 
           {jenisBata === 'ringan' && (
             <div>
-              <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Mortar (Rp/sak 40kg)</label>
+              <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Mortar (Rp/sak 40kg)</label>
               <input
                 type="number"
                 min="0"
@@ -572,7 +572,7 @@ export function WallCalculator() {
           )}
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak 40kg)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak 40kg)</label>
             <input
               type="number"
               min="0"
@@ -584,7 +584,7 @@ export function WallCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Pasir Pasang (Rp/m³)</label>
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Pasir Pasang (Rp/m³)</label>
             <input
               type="number"
               min="0"
@@ -596,7 +596,7 @@ export function WallCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               {sendCatPail ? 'Cat Tembok (Rp/Pail @20kg)' : (sendCatGalon ? 'Cat Tembok (Rp/Galon @5kg)' : 'Cat Tembok (Rp/L)')}
             </label>
             <input
@@ -637,7 +637,7 @@ export function WallCalculator() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
-                <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Jumlah Bata Merah (bh/m²)</label>
+                <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Jumlah Bata Merah (bh/m²)</label>
                 <input
                   type="number"
                   value={koef.bataMerahJumlah}
@@ -646,7 +646,7 @@ export function WallCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Semen Spesi Bata (kg/m²)</label>
+                <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Semen Spesi Bata (kg/m²)</label>
                 <input
                   type="number"
                   value={koef.bataMerahSemenSpesi}
@@ -655,7 +655,7 @@ export function WallCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Pasir Spesi Bata (m³/m²)</label>
+                <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Pasir Spesi Bata (m³/m²)</label>
                 <input
                   type="number"
                   value={koef.bataMerahPasirSpesi}
@@ -664,7 +664,7 @@ export function WallCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Mortar Bata Ringan (kg/m²)</label>
+                <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Mortar Bata Ringan (kg/m²)</label>
                 <input
                   type="number"
                   value={koef.bataRinganMortar}
@@ -673,7 +673,7 @@ export function WallCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Semen Plester / sisi (kg/m²)</label>
+                <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Semen Plester / sisi (kg/m²)</label>
                 <input
                   type="number"
                   value={koef.plesterSemen}
@@ -682,7 +682,7 @@ export function WallCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Semen Acian / sisi (kg/m²)</label>
+                <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Semen Acian / sisi (kg/m²)</label>
                 <input
                   type="number"
                   value={koef.acianSemen}
@@ -720,7 +720,7 @@ export function WallCalculator() {
 
           {/* Kelompok Bata */}
           <div className="bg-white p-3.5 rounded-xl border border-terracotta-200">
-            <span className="text-[11px] font-mono font-bold uppercase text-terracotta-800 block mb-2">
+            <span className="text-xs font-mono font-bold uppercase text-terracotta-800 block mb-2">
               1. Material Pasangan Bata
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -775,7 +775,7 @@ export function WallCalculator() {
 
           {/* Kelompok Semen (1 Sisi vs 2 Sisi) */}
           <div className="bg-white p-3.5 rounded-xl border border-terracotta-200">
-            <span className="text-[11px] font-mono font-bold uppercase text-terracotta-800 block mb-2">
+            <span className="text-xs font-mono font-bold uppercase text-terracotta-800 block mb-2">
               2. Kebutuhan Semen (Spesi + Plester + Acian)
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -823,7 +823,7 @@ export function WallCalculator() {
 
           {/* Kelompok Pasir (1 Sisi vs 2 Sisi) */}
           <div className="bg-white p-3.5 rounded-xl border border-terracotta-200">
-            <span className="text-[11px] font-mono font-bold uppercase text-terracotta-800 block mb-2">
+            <span className="text-xs font-mono font-bold uppercase text-terracotta-800 block mb-2">
               3. Kebutuhan Pasir Pasang (Spesi + Plester)
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -851,7 +851,7 @@ export function WallCalculator() {
 
           {/* Kelompok Cat Tembok (1 Sisi vs 2 Sisi) */}
           <div className="bg-white p-3.5 rounded-xl border border-terracotta-200">
-            <span className="text-[11px] font-mono font-bold uppercase text-terracotta-800 block mb-2">
+            <span className="text-xs font-mono font-bold uppercase text-terracotta-800 block mb-2">
               4. Kebutuhan Cat Tembok (2 Lapis)
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

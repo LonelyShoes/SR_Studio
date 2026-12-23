@@ -38,17 +38,17 @@ export function ClusterMultiplierBar({
               <span className="text-xs sm:text-sm font-heading font-black tracking-wide text-white uppercase whitespace-nowrap">
                 Tipologi Cluster & Multi-Unit
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 whitespace-nowrap inline-flex items-center gap-1.5">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 whitespace-nowrap inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                 &times;{multiplier} {unitLabel}
               </span>
               {clusterTypology === 'shared' && (
-                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap inline-flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap inline-flex items-center gap-1">
                   🤝 1 Dinding Bersama
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+            <p className="text-xs text-slate-400 mt-0.5 leading-snug">
               {clusterTypology === 'shared'
                 ? `Mode Dinding Bersama (Party Wall): Deret ${rowN} unit menghemat ~${sharedSavingsPct}% struktur dinding & sloof/kolom perbatasan.`
                 : 'Mode Dinding Ganda (2 Dinding): Setiap unit mandiri 100% dengan dinding & struktur pemisah tersendiri.'}
@@ -79,7 +79,7 @@ export function ClusterMultiplierBar({
       {/* Tier 2: Tipologi Konstruksi Dinding (Dinding Ganda vs Dinding Bersama) */}
       <div className="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-slate-400 shrink-0">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 shrink-0">
             Sistem Dinding:
           </span>
           <div className="inline-flex flex-wrap max-w-full rounded-xl bg-slate-950 p-1 border border-slate-800">
@@ -111,7 +111,7 @@ export function ClusterMultiplierBar({
           <button
             type="button"
             onClick={() => setShowGuide(prev => !prev)}
-            className="px-2.5 py-1.5 rounded-xl text-[11px] font-mono text-slate-300 hover:text-white bg-slate-800/80 border border-slate-700/80 flex items-center gap-1.5 transition-all hover:bg-slate-700 active:scale-95"
+            className="px-2.5 py-1.5 rounded-xl text-xs font-mono text-slate-300 hover:text-white bg-slate-800/80 border border-slate-700/80 flex items-center gap-1.5 transition-all hover:bg-slate-700 active:scale-95"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
             <span>{showGuide ? 'Tutup Panduan' : '💡 Pelajari Cara Kerja'}</span>
@@ -121,7 +121,7 @@ export function ClusterMultiplierBar({
         {/* Setting Deret jika Dinding Bersama */}
         {clusterTypology === 'shared' && (
           <div className="flex items-center gap-2 bg-emerald-950/40 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs text-emerald-300 self-start sm:self-auto">
-            <span className="text-[11px] font-mono font-bold">Deret:</span>
+            <span className="text-xs font-mono font-bold">Deret:</span>
             <input
               type="number"
               min="2"
@@ -130,8 +130,8 @@ export function ClusterMultiplierBar({
               onChange={(e) => updateClusterRowUnits(e.target.value)}
               className="w-12 text-center font-mono font-black text-xs text-emerald-300 bg-slate-900 border border-emerald-500/40 rounded-lg py-0.5 focus:outline-none focus:border-emerald-400"
             />
-            <span className="text-[11px] font-mono">Unit / Blok</span>
-            <span className="text-[10px] text-emerald-400/90 font-mono hidden md:inline">
+            <span className="text-xs font-mono">Unit / Blok</span>
+            <span className="text-xs text-emerald-400/90 font-mono hidden md:inline">
               (Faktor Batas: {((rowN + 1) / (2 * rowN)).toFixed(3)})
             </span>
           </div>
@@ -161,10 +161,10 @@ export function ClusterMultiplierBar({
               <div className="font-bold text-amber-300 font-heading text-xs flex items-center gap-1.5">
                 <span>🧱 1. Pekerjaan Pasangan Dinding</span>
               </div>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 <strong>Dinding Ganda (2 Dinding):</strong> Setiap rumah membangun dinding batasnya sendiri (ada 2 lapis bata yang berdiri berdampingan).
               </p>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 <strong>Dinding Bersama (1 Dinding):</strong> Hanya <strong>1 bidang dinding bata</strong> dibangun di garis batas tanah dan dipakai bersama oleh 2 rumah tetangga. Pasangan bata samping dihemat hingga <strong>~38% s/d 45%</strong> se-cluster.
               </p>
             </div>
@@ -174,10 +174,10 @@ export function ClusterMultiplierBar({
               <div className="font-bold text-cyan-300 font-heading text-xs flex items-center gap-1.5">
                 <span>🏢 2. Pekerjaan Cor Beton</span>
               </div>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 <strong>Dinding Ganda (2 Dinding):</strong> Di batas tanah terdapat 2 jalur sloof dan 2 baris kolom praktis mandiri.
               </p>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 <strong>Dinding Bersama (1 Dinding):</strong> Di as perbatasan hanya <strong>dicor 1 baris sloof dan 1 kolom bersama</strong>. Saat input sloof/kolom, pilih <em>&quot;Struktur Batas Kavling&quot;</em> agar volumenya otomatis disesuaikan secara proporsional.
               </p>
             </div>
@@ -187,16 +187,16 @@ export function ClusterMultiplierBar({
               <div className="font-bold text-indigo-300 font-heading text-xs flex items-center gap-1.5">
                 <span>✂️ 3. Pekerjaan Besi Tulangan</span>
               </div>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 <strong>Dinding Ganda (2 Dinding):</strong> Butuh besi tulangan untuk 2 set kolom dan sloof perbatasan mandiri.
               </p>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 <strong>Dinding Bersama (1 Dinding):</strong> Pembesian sloof dan kolom batas tengah hanya dibuat 1 set. Jumlah lonjor 12m dan kilogram besi otomatis berkurang mengikuti pengurangan sloof & kolom bersama tersebut.
               </p>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-[11.5px] text-emerald-300 flex items-start gap-2">
+          <div className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-xs text-emerald-300 flex items-start gap-2">
             <span className="text-base mt-0.5">💡</span>
             <div className="leading-relaxed">
               <strong>Rumus Deret Cluster:</strong> Untuk 1 deret berisi $N$ unit kavling, kebutuhan bidang dinding dan struktur batas samping adalah <strong>(N + 1) / (2 &times; N)</strong> per unit. Struktur dalam/fasad selalu dihitung 100% penuh untuk setiap unit.
@@ -210,7 +210,7 @@ export function ClusterMultiplierBar({
         
         {/* Number Input */}
         <div className="flex items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700 shrink-0 self-start sm:self-auto">
-          <span className="text-[11px] font-mono font-bold text-slate-300">Pengali:</span>
+          <span className="text-xs font-mono font-bold text-slate-300">Pengali:</span>
           <input
             type="number"
             min="1"
@@ -222,12 +222,12 @@ export function ClusterMultiplierBar({
             }}
             className="w-14 text-center font-mono font-black text-xs text-amber-400 bg-slate-900/80 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400 py-1"
           />
-          <span className="text-[11px] font-mono text-slate-400">Unit</span>
+          <span className="text-xs font-mono text-slate-400">Unit</span>
         </div>
 
         {/* Quick Preset Buttons (Horizontal Scrollable on Mobile) */}
         <div className="flex items-center gap-1.5 overflow-x-auto py-1 custom-scrollbar w-full sm:w-auto -mx-1 px-1">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mr-1 hidden lg:inline shrink-0">
+          <span className="text-xs font-mono uppercase tracking-wider text-slate-400 mr-1 hidden lg:inline shrink-0">
             Preset:
           </span>
           {quickPresets.map(n => (
@@ -235,7 +235,7 @@ export function ClusterMultiplierBar({
               key={n}
               type="button"
               onClick={() => onChange && onChange(n)}
-              className={`px-2.5 py-1 rounded-lg text-[10.5px] font-mono font-bold transition-all shrink-0 ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all shrink-0 ${
                 multiplier === n
                   ? 'bg-amber-500 text-slate-950 shadow-sm font-black ring-1 ring-amber-400'
                   : 'bg-slate-800/80 text-slate-300 border border-slate-700/60 hover:bg-slate-700 hover:text-white'

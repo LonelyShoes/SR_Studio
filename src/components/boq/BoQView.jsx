@@ -34,7 +34,6 @@ import {
   ChevronDown,
   RotateCcw,
   Trash2,
-  FileSpreadsheet,
   Layers,
   Grid,
   SquareAsterisk,
@@ -64,7 +63,9 @@ import {
   Calculator,
   FileUp,
   Percent,
+  Coins,
 } from 'lucide-react';
+import { Disclosure } from '../common/Disclosure';
 import { formatRp, formatNumber, toRoman, parseNum } from '../../utils/formatters';
 import { exportBoQToExcel } from '../../utils/exportExcel';
 import { ApplySharedWallModal } from './ApplySharedWallModal';
@@ -439,6 +440,8 @@ export function BoQView() {
   const totalBuildingArea = areaPerUnit * unitsCount;
   const costPerM2 = totalBuildingArea > 0 ? (grandTotal / totalBuildingArea) : 0;
 
+  const projectSummary = [state.project.client, state.project.location, `${unitsCount} unit × ${areaPerUnit} m²`].filter(Boolean).join(', ');
+
   // Analisa Penghematan Dinding Bersama vs Dinding Ganda
   const sharedWallItems = useMemo(() => {
     const items = [];
@@ -509,7 +512,7 @@ export function BoQView() {
                 <span className="font-heading font-bold text-sm text-white">
                   ✏️ Mode Editor
                 </span>
-                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase font-bold">
+                <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase font-bold">
                   Database Harga Terkunci
                 </span>
               </div>
@@ -521,41 +524,14 @@ export function BoQView() {
         </div>
       )}
 
-      {/* ==================== TITLE BLOCK ==================== */}
-      <div className="rounded-2xl border-2 border-paper-900 bg-white shadow-blueprint overflow-hidden mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x-2 divide-paper-900">
-          
-          {/* Brand Block */}
-          <div className="md:col-span-5 bg-gradient-to-br from-blueprint-700 via-blueprint-800 to-blueprint-900 p-6 text-white flex flex-col justify-between relative overflow-hidden">
-            <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-x-4 translate-y-4">
-              <FileSpreadsheet className="w-48 h-48 text-white" />
-            </div>
-            
-            <div>
-              <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-widest bg-blueprint-600/80 text-blueprint-100 border border-blueprint-400/30 mb-2 font-semibold">
-                Made With Love by SR Studio
-              </span>
-              <h1 className="font-heading text-3xl font-bold tracking-tight text-white uppercase">
-                BoQ & RAB Tools
-              </h1>
-              <p className="text-xs text-blueprint-200 mt-1 max-w-sm leading-relaxed">
-                Work Breakdown Structure & Rencana Anggaran Biaya dengan Analisa Standarisasi Resmi.
-              </p>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-blueprint-600/40 flex items-center justify-between text-[11px] font-mono text-blueprint-300">
-              <span className="truncate pr-2" title={`Daftar harga: ${priceListName}`}>{priceListName.toUpperCase()}</span>
-              <span className="flex items-center gap-1.5 text-emerald-300 font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Terverifikasi
-              </span>
-            </div>
-          </div>
-
-          {/* Project Fields Block */}
-          <div className="md:col-span-7 p-5 bg-paper-50/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {/* ==================== RINGKASAN PROYEK (panel lipat → tabel RAB langsung terlihat) ==================== */}
+      <div className="mb-4 rounded-2xl border border-paper-300 bg-white shadow-sm divide-y divide-paper-300 overflow-hidden">
+        <h1 className="sr-only">Rencana Anggaran Biaya</h1>
+        <Disclosure id="proyek" icon={Building} title={state.project.name || 'Isi data proyek'} summary={projectSummary} defaultOpen={!state.project.name}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             
             <div className="flex flex-col justify-center bg-white p-2.5 rounded-xl border border-paper-300 shadow-sm focus-within:ring-2 focus-within:ring-blueprint-600">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
+              <label className="text-xs font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
                 <Building className="w-3 h-3 text-blueprint-600" />
                 Nama Proyek
               </label>
@@ -569,7 +545,7 @@ export function BoQView() {
             </div>
 
             <div className="flex flex-col justify-center bg-white p-2.5 rounded-xl border border-paper-300 shadow-sm focus-within:ring-2 focus-within:ring-blueprint-600">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
+              <label className="text-xs font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
                 <MapPin className="w-3 h-3 text-blueprint-600" />
                 Lokasi
               </label>
@@ -583,7 +559,7 @@ export function BoQView() {
             </div>
 
             <div className="flex flex-col justify-center bg-white p-2.5 rounded-xl border border-paper-300 shadow-sm focus-within:ring-2 focus-within:ring-blueprint-600">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
+              <label className="text-xs font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
                 <User className="w-3 h-3 text-blueprint-600" />
                 Pemilik / Klien
               </label>
@@ -597,7 +573,7 @@ export function BoQView() {
             </div>
 
             <div className="flex flex-col justify-center bg-white p-2.5 rounded-xl border border-paper-300 shadow-sm focus-within:ring-2 focus-within:ring-blueprint-600">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
+              <label className="text-xs font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
                 <Calendar className="w-3 h-3 text-blueprint-600" />
                 Tanggal RAB
               </label>
@@ -610,7 +586,7 @@ export function BoQView() {
             </div>
 
             <div className="flex flex-col justify-center bg-white p-2.5 rounded-xl border border-paper-300 shadow-sm focus-within:ring-2 focus-within:ring-blueprint-600">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
+              <label className="text-xs font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
                 <Building2 className="w-3 h-3 text-blueprint-600" />
                 Jumlah Unit Kavling
               </label>
@@ -625,7 +601,7 @@ export function BoQView() {
             </div>
 
             <div className="flex flex-col justify-center bg-white p-2.5 rounded-xl border border-paper-300 shadow-sm focus-within:ring-2 focus-within:ring-blueprint-600">
-              <label className="text-[10px] font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
+              <label className="text-xs font-mono uppercase tracking-wider text-paper-600 font-bold flex items-center gap-1.5 mb-0.5">
                 <Layers className="w-3 h-3 text-blueprint-600" />
                 Tipe Luas Bangunan
               </label>
@@ -638,44 +614,38 @@ export function BoQView() {
                   onChange={(e) => updateProjectField('buildingAreaPerUnit', e.target.value)}
                   className="w-full bg-transparent text-xs font-mono font-bold text-amber-700 focus:outline-none"
                 />
-                <span className="text-[10px] text-slate-400 font-mono">m²</span>
+                <span className="text-xs text-slate-400 font-mono">m²</span>
               </div>
             </div>
 
           </div>
+        </Disclosure>
 
-        </div>
-      </div>
-
-      {/* ==================== DISCLAIMER BANNER ==================== */}
-      <div className="mb-6 p-4 rounded-xl bg-terracotta-50 border-l-4 border-terracotta-500 border border-terracotta-200 text-xs leading-relaxed text-paper-700 flex items-start gap-3 shadow-sm">
-        <Info className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" />
-        <div className="flex-1 min-w-0">
-          <strong className="text-terracotta-700 font-semibold">Sumber Acuan Harga: </strong>
-          <strong className="text-paper-900">{priceListName}</strong>
-          {usingBuiltinList ? ` — ${BUILTIN_PRICE_LIST_SOURCE}, ditetapkan 4 Juli 2025.` : ' (daftar harga workspace).'} Sebagian harga pekerjaan gabungan bersifat estimasi umum.
-          <span className="font-semibold text-paper-800"> Verifikasi ulang</span> terhadap survei harga pasar terkini sebelum dipakai untuk RAB final atau penawaran resmi.
-          <div className="mt-2 flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-xs text-paper-700">
+          <Info className="w-4 h-4 text-terracotta-600 shrink-0" />
+          <p className="min-w-0 flex-1 basis-60" title={usingBuiltinList ? `${BUILTIN_PRICE_LIST_SOURCE}, ditetapkan 4 Juli 2025.` : 'Daftar harga workspace.'}>
+            Harga: <strong className="text-paper-900">{priceListName}</strong>. Sebagian berupa estimasi, cek harga pasar sebelum penawaran final.
+          </p>
+          <div className="flex flex-wrap gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setPriceListModal('apply')}
-              className="px-2.5 py-1 rounded-lg bg-white border border-terracotta-300 hover:bg-terracotta-100 text-terracotta-800 font-semibold"
+              className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-white border border-paper-400 hover:bg-paper-100 text-paper-900 font-semibold"
             >
               {isMaster ? 'Ganti / terapkan daftar harga' : 'Daftar harga proyek'}
             </button>
             <button
               type="button"
               onClick={() => setPriceListModal('manage')}
-              className="px-2.5 py-1 rounded-lg text-terracotta-800 hover:underline font-semibold"
+              className="px-2 sm:px-2.5 py-1.5 rounded-lg text-blueprint-700 hover:underline font-semibold"
             >
               {isMaster ? 'Kelola daftar harga' : 'Lihat daftar harga'}
             </button>
           </div>
         </div>
-      </div>
 
-      {/* ==================== FINANCIAL DASHBOARD / HPP CARD ==================== */}
-      <div className="mb-6 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-blueprint-950 p-5 sm:p-6 text-white border border-slate-800 shadow-xl space-y-4">
+        <Disclosure id="hpp" icon={Coins} title="HPP per unit" summary={`${formatRp(costPerUnit)} per unit, ${formatRp(costPerM2)} per m²`}>
+      <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-blueprint-950 p-5 sm:p-6 text-white border border-slate-800 shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center font-bold text-lg shadow-inner shrink-0">
@@ -685,7 +655,7 @@ export function BoQView() {
               <h2 className="text-sm sm:text-base font-heading font-black text-white uppercase tracking-wide flex items-center gap-2">
                 <span>Analisa Finansial & HPP per Unit Rumah</span>
                 {unitsCount > 1 && (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
                     Proyek Multi-Unit ({unitsCount} Kavling)
                   </span>
                 )}
@@ -721,82 +691,82 @@ export function BoQView() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* Card 1: Total Anggaran RAB Proyek */}
           <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 flex flex-col justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold">
               1. Total Anggaran Proyek ({unitsCount} Unit)
             </span>
             <div className="my-2">
               <span className="font-mono text-xl sm:text-2xl font-black text-white tracking-tight">
                 {formatRp(grandTotal)}
               </span>
-              <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
+              <p className="text-xs text-slate-400 mt-0.5 font-mono">
                 {[totals.hasAdjustments ? 'Termasuk komponen biaya' : null, state.ppn ? `termasuk ${ppnText}` : 'tanpa PPN']
                   .filter(Boolean)
                   .join(', ')
                   .replace(/^./, (char) => char.toUpperCase())}
               </p>
             </div>
-            <span className="text-[10.5px] text-slate-500 font-mono">Total WBS seluruh kategori</span>
+            <span className="text-xs text-slate-500 font-mono">Total WBS seluruh kategori</span>
           </div>
 
           {/* Card 2: HPP per Pintu / Unit Rumah */}
           <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/15 via-amber-500/10 to-transparent border border-amber-500/30 flex flex-col justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold flex items-center justify-between">
               <span>2. HPP per Unit Rumah</span>
-              <span className="bg-amber-400/20 text-amber-300 px-1.5 py-0.2 rounded text-[9px]">Modal/Pintu</span>
+              <span className="bg-amber-400/20 text-amber-300 px-1.5 py-0.2 rounded text-xs">Modal/Pintu</span>
             </span>
             <div className="my-2">
               <span className="font-mono text-xl sm:text-2xl font-black text-amber-400 tracking-tight">
                 {formatRp(costPerUnit)}
               </span>
-              <p className="text-[11px] text-amber-200/80 mt-0.5 font-mono">
+              <p className="text-xs text-amber-200/80 mt-0.5 font-mono">
                 Alokasi rata-rata per kavling
               </p>
             </div>
-            <span className="text-[10.5px] text-amber-300/70 font-mono">Modal dasar sebelum margin & tanah</span>
+            <span className="text-xs text-amber-300/70 font-mono">Modal dasar sebelum margin & tanah</span>
           </div>
 
           {/* Card 3: Biaya Konstruksi per m2 */}
           <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 flex flex-col justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold">
               3. Biaya Konstruksi / m² Bangunan
             </span>
             <div className="my-2">
               <span className="font-mono text-xl sm:text-2xl font-black text-cyan-300 tracking-tight">
                 {formatRp(costPerM2)}
               </span>
-              <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
+              <p className="text-xs text-slate-400 mt-0.5 font-mono">
                 Total Luas: {(areaPerUnit * unitsCount).toFixed(0)} m² ({unitsCount} × {areaPerUnit}m²)
               </p>
             </div>
-            <span className="text-[10.5px] text-slate-500 font-mono">Indikator efisiensi spesifikasi</span>
+            <span className="text-xs text-slate-500 font-mono">Indikator efisiensi spesifikasi</span>
           </div>
 
           {/* Card 4: Status Tipologi Dinding & Penghematan */}
           <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 flex flex-col justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold flex items-center justify-between">
               <span>4. Sistem Tipologi Dinding</span>
               {state.project.clusterTypology === 'shared' ? (
-                <span className="bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded text-[9px] font-bold">1 Dinding</span>
+                <span className="bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded text-xs font-bold">1 Dinding</span>
               ) : (
-                <span className="bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded text-[9px] font-bold">2 Dinding</span>
+                <span className="bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded text-xs font-bold">2 Dinding</span>
               )}
             </span>
             <div className="my-2">
               <span className="font-heading text-base sm:text-lg font-bold text-white block">
                 {state.project.clusterTypology === 'shared' ? '🤝 Dinding Bersama' : '🧱 Dinding Ganda'}
               </span>
-              <p className="text-[11px] text-emerald-400 mt-0.5 font-mono leading-tight">
+              <p className="text-xs text-emerald-400 mt-0.5 font-mono leading-tight">
                 {state.project.clusterTypology === 'shared'
                   ? `Deret ${rowUnits} unit · Hemat batas ~${boundarySavingsPercent.toFixed(0)}%`
                   : 'Setiap unit mandiri dengan dinding & struktur sendiri'}
               </p>
             </div>
             {estimatedRupiahSaved > 0 ? (
-              <span className="text-[10.5px] text-emerald-300 font-mono font-bold block">
+              <span className="text-xs text-emerald-300 font-mono font-bold block">
                 Hemat ± {formatRp(estimatedRupiahSaved)}
               </span>
             ) : (
-              <span className="text-[10.5px] text-slate-400 font-mono block">
+              <span className="text-xs text-slate-400 font-mono block">
                 {state.project.clusterTypology === 'shared' ? 'Kirim item dari kalkulator cluster' : 'Tanpa penghematan batas kavling'}
               </span>
             )}
@@ -805,7 +775,7 @@ export function BoQView() {
             {state.project.clusterTypology === 'shared' && hasClusterCalculatorItems && (
               <div className="mt-2 p-2 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 text-xs flex items-start gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                <div className="text-[10px] leading-tight">
+                <div className="text-xs leading-tight">
                   <b className="text-emerald-300 font-bold block">✓ Dihitung di Kalkulator Cluster</b>
                   <span className="text-emerald-400/80">Item dinding sudah akurat. Tidak perlu reduksi manual di BoQ.</span>
                 </div>
@@ -818,7 +788,7 @@ export function BoQView() {
                 <button
                   type="button"
                   onClick={() => setSharedWallModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shadow-sm transition-all"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm transition-all"
                   title="Reduksi cepat untuk item yang diinput manual tanpa kalkulator"
                 >
                   <Sparkles className="w-3 h-3" />
@@ -829,7 +799,7 @@ export function BoQView() {
                   <button
                     type="button"
                     onClick={() => revertSharedWallReduction()}
-                    className="inline-flex items-center gap-1 text-[10.5px] font-mono text-slate-400 hover:text-rose-300 underline transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-mono text-slate-400 hover:text-rose-300 underline transition-colors"
                     title="Batalkan reduksi dan kembalikan ke volume penuh Dinding Ganda"
                   >
                     <RotateCcw className="w-3 h-3" />
@@ -841,36 +811,18 @@ export function BoQView() {
           </div>
         </div>
       </div>
+        </Disclosure>
 
-      {/* ==================== AUXILIARY CALCULATORS LAUNCHER ==================== */}
-      <div className="mb-6 p-4 sm:p-5 rounded-3xl bg-white border border-paper-300 shadow-sm transition-all">
+        <Disclosure id="kalkulator" icon={Calculator} title="Kalkulator bantu" summary="11 kalkulator, hasilnya dikirim ke antrean RAB">
+      <div>
         {/* Header with Title & Category Filter Pills */}
-        <div className="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-paper-200/80">
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-blueprint-50 text-blueprint-600 flex items-center justify-center border border-blueprint-200 shrink-0 shadow-xs">
-              <Sparkles className="w-4 h-4 text-blueprint-600" />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wide text-slate-900">
-                  Kalkulator Bantu Cepat
-                </h3>
-                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blueprint-100/80 text-blueprint-800 border border-blueprint-200/60">
-                  11 Modul Siap Pakai
-                </span>
-              </div>
-              <p className="text-[11px] text-paper-600">
-                Hitung volume material otomatis &amp; kirim langsung ke antrian BoQ
-              </p>
-            </div>
-          </div>
-
+        <div className="mb-3">
           {/* Quick Category Filter Switcher */}
           <div className="inline-flex flex-wrap max-w-full items-center gap-1 p-1 rounded-2xl bg-paper-100/90 border border-paper-300/80 text-xs shadow-inner">
             <button
               type="button"
               onClick={() => setCalcCategoryFilter('all')}
-              className={`px-3 py-1.5 rounded-xl font-bold text-[11px] transition-all ${
+              className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-all ${
                 calcCategoryFilter === 'all'
                   ? 'bg-white text-blueprint-800 shadow-sm border border-paper-300'
                   : 'text-paper-600 hover:text-paper-900'
@@ -881,38 +833,38 @@ export function BoQView() {
             <button
               type="button"
               onClick={() => setCalcCategoryFilter('structure')}
-              className={`px-3 py-1.5 rounded-xl font-bold text-[11px] transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 ${
                 calcCategoryFilter === 'structure'
                   ? 'bg-white text-emerald-800 shadow-sm border border-paper-300'
                   : 'text-paper-600 hover:text-paper-900'
               }`}
             >
               <span>🏗️ Struktur</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold ${calcCategoryFilter === 'structure' ? 'bg-emerald-100 text-emerald-800' : 'bg-paper-200 text-paper-700'}`}>4</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-xs font-mono font-bold ${calcCategoryFilter === 'structure' ? 'bg-emerald-100 text-emerald-800' : 'bg-paper-200 text-paper-700'}`}>4</span>
             </button>
             <button
               type="button"
               onClick={() => setCalcCategoryFilter('architecture')}
-              className={`px-3 py-1.5 rounded-xl font-bold text-[11px] transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 ${
                 calcCategoryFilter === 'architecture'
                   ? 'bg-white text-terracotta-800 shadow-sm border border-paper-300'
                   : 'text-paper-600 hover:text-paper-900'
               }`}
             >
               <span>🎨 Arsitektur</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold ${calcCategoryFilter === 'architecture' ? 'bg-terracotta-100 text-terracotta-800' : 'bg-paper-200 text-paper-700'}`}>4</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-xs font-mono font-bold ${calcCategoryFilter === 'architecture' ? 'bg-terracotta-100 text-terracotta-800' : 'bg-paper-200 text-paper-700'}`}>4</span>
             </button>
             <button
               type="button"
               onClick={() => setCalcCategoryFilter('mep')}
-              className={`px-3 py-1.5 rounded-xl font-bold text-[11px] transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 ${
                 calcCategoryFilter === 'mep'
                   ? 'bg-white text-amber-800 shadow-sm border border-paper-300'
                   : 'text-paper-600 hover:text-paper-900'
               }`}
             >
               <span>⚡ MEP &amp; Kawasan</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold ${calcCategoryFilter === 'mep' ? 'bg-amber-100 text-amber-800' : 'bg-paper-200 text-paper-700'}`}>3</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-xs font-mono font-bold ${calcCategoryFilter === 'mep' ? 'bg-amber-100 text-amber-800' : 'bg-paper-200 text-paper-700'}`}>3</span>
             </button>
           </div>
         </div>
@@ -934,7 +886,7 @@ export function BoQView() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[9px] font-mono uppercase font-bold text-slate-500 tracking-wider">
+                    <span className="text-xs font-mono uppercase font-bold text-slate-500 tracking-wider">
                       {calc.categoryName}
                     </span>
                     <ArrowUpRight className="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 -translate-y-0.5 transition-all shrink-0" />
@@ -942,7 +894,7 @@ export function BoQView() {
                   <p className={`font-heading font-bold text-xs ${calc.textColor} leading-tight mt-0.5 whitespace-normal`}>
                     {calc.label}
                   </p>
-                  <p className={`text-[10px] sm:text-[10.5px] ${calc.subtextColor} font-sans leading-snug mt-1 whitespace-normal`}>
+                  <p className={`text-xs ${calc.subtextColor} font-sans leading-snug mt-1 whitespace-normal`}>
                     {calc.sublabel}
                   </p>
                 </div>
@@ -950,6 +902,8 @@ export function BoQView() {
             );
           })}
         </div>
+      </div>
+        </Disclosure>
       </div>
 
       {/* ==================== PENDING QUEUE PANEL ==================== */}
@@ -973,13 +927,13 @@ export function BoQView() {
           </div>
 
           {/* Quick Filters */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto scrollbar-none sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 max-w-[calc(100%+2rem)]">
             <button
               type="button"
               onClick={() => setOnlyFilled(prev => !prev)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold font-display border transition-all ${
                 onlyFilled
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                  ? 'bg-emerald-700 text-white border-emerald-600 shadow-sm'
                   : 'bg-paper-100 text-paper-700 border-paper-300 hover:bg-paper-200'
               }`}
             >
@@ -1009,7 +963,7 @@ export function BoQView() {
         {/* Action Row */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-paper-200">
           
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto scrollbar-none sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 max-w-[calc(100%+2rem)]">
             {!isAddingCategory ? (
               <button
                 type="button"
@@ -1061,7 +1015,7 @@ export function BoQView() {
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               Periksa RAB
-              <span data-audit-badge={auditBadge.tone} className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${auditBadge.tone === 'error' ? 'bg-red-600 text-white' : auditBadge.tone === 'warning' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white'}`}>
+              <span data-audit-badge={auditBadge.tone} className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${auditBadge.tone === 'error' ? 'bg-red-600 text-white' : auditBadge.tone === 'warning' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-700 text-white'}`}>
                 {auditBadge.tone === 'ok' ? '✓' : audit.counts.error + audit.counts.warning}
               </span>
             </button>
@@ -1111,7 +1065,7 @@ export function BoQView() {
             </button>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto scrollbar-none sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 max-w-[calc(100%+2rem)] sm:gap-4">
             <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold font-display text-paper-800">
               <input
                 type="checkbox"
@@ -1137,7 +1091,7 @@ export function BoQView() {
             <button
               type="button"
               onClick={() => exportBoQToExcel(state, { scheduleConfig })}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold font-display shadow-sm transition-all"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold font-display shadow-sm transition-all"
             >
               <Download className="w-3.5 h-3.5" />
               Download Excel
@@ -1206,7 +1160,7 @@ export function BoQView() {
                         </span>
                       )}
                       {cat.custom && (
-                        <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 font-semibold border border-purple-200 shrink-0">
+                        <span className="text-xs font-mono uppercase px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 font-semibold border border-purple-200 shrink-0">
                           Kustom
                         </span>
                       )}
@@ -1220,7 +1174,7 @@ export function BoQView() {
                           style={{ width: `${progressPct}%` }}
                         />
                       </div>
-                      <span className="text-[11px] font-mono text-paper-600">
+                      <span className="text-xs font-mono text-paper-600">
                         <b>{catFilledCount}</b> / {totalItems} item terisi
                       </span>
                     </div>
@@ -1272,7 +1226,7 @@ export function BoQView() {
                         className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-paper-300 bg-white focus:outline-none focus:ring-2 focus:ring-blueprint-500 font-sans"
                       />
                     </div>
-                    <span className="text-[11px] font-mono text-paper-600 hidden sm:inline">
+                    <span className="text-xs font-mono text-paper-600 hidden sm:inline">
                       Menampilkan {visibleItems.length} dari {totalItems} item
                     </span>
                   </div>
@@ -1284,7 +1238,7 @@ export function BoQView() {
                   <div className="overflow-x-auto custom-scrollbar">
                     <table className="w-full text-left text-xs border-collapse min-w-[700px]">
                       <thead>
-                        <tr className="bg-paper-100 border-b border-paper-300 text-paper-600 font-mono text-[10.5px] uppercase tracking-wider">
+                        <tr className="bg-paper-100 border-b border-paper-300 text-paper-600 font-mono text-xs uppercase tracking-wider">
                           <th className="py-2.5 px-3 w-10 text-center">No</th>
                           <th className="py-2.5 px-3 w-20">Kode</th>
                           <th className="py-2.5 px-3 min-w-[220px]">Uraian Pekerjaan</th>
@@ -1325,7 +1279,7 @@ export function BoQView() {
                                   {editors ? (
                                     <span className="inline-flex -space-x-1" role="status" aria-label={`Sedang diedit oleh ${editors.map((e) => e.name).join(', ')}`} title={`Sedang diedit oleh ${editors.map((e) => e.name).join(', ')}`}>
                                       {editors.slice(0, 2).map((editor) => (
-                                        <span key={editor.sessionId} className="w-5 h-5 rounded-full text-[8.5px] font-bold text-white flex items-center justify-center ring-2 ring-white" style={{ backgroundColor: editor.color }}>
+                                        <span key={editor.sessionId} className="w-5 h-5 rounded-full text-xs font-bold text-white flex items-center justify-center ring-2 ring-white" style={{ backgroundColor: editor.color }}>
                                           {initialsOf(editor.name)}
                                         </span>
                                       ))}
@@ -1334,14 +1288,14 @@ export function BoQView() {
                                     iIdx + 1
                                   )}
                                   {remote && (
-                                    <span className="block text-[8.5px] leading-tight font-sans font-semibold text-amber-800 truncate max-w-[3.5rem]" title={`Baru diubah ${remote.name}`}>
+                                    <span className="block text-xs leading-tight font-sans font-semibold text-amber-800 truncate max-w-[3.5rem]" title={`Baru diubah ${remote.name}`}>
                                       ✎ {remote.name.split(' ')[0]}
                                     </span>
                                   )}
                                 </td>
 
                                 {/* Kode */}
-                                <td className="py-2 px-3 font-mono text-[11px] text-paper-600 whitespace-nowrap">
+                                <td className="py-2 px-3 font-mono text-xs text-paper-600 whitespace-nowrap">
                                   {it.code || "—"}
                                 </td>
 
@@ -1360,7 +1314,7 @@ export function BoQView() {
                                         <button
                                           type="button"
                                           onClick={() => setAhspEditor({ catId: cat.id, itemKey: it.key })}
-                                          className="shrink-0 px-1.5 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-300 text-[9.5px] font-mono font-bold"
+                                          className="shrink-0 px-1.5 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-300 text-xs font-mono font-bold"
                                           title="Buka analisa harga satuan (koefisien upah, bahan & alat)"
                                           aria-label={`Analisa harga ${it.uraian}`}
                                         >
@@ -1372,7 +1326,7 @@ export function BoQView() {
                                           type="button"
                                           onClick={() => setTraceTarget({ catId: cat.id, itemKey: it.key })}
                                           data-trace-chip={it.key}
-                                          className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[9.5px] font-bold whitespace-nowrap"
+                                          className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold whitespace-nowrap"
                                           title="Asal angka: kiriman kalkulator yang membentuk volume ini"
                                           aria-label={`Asal angka ${it.uraian}`}
                                         >
@@ -1385,7 +1339,7 @@ export function BoQView() {
                                       <span>{typeof it.uraian === 'string' ? it.uraian : (it.uraian?.uraian || String(it.uraian || ''))}</span>
                                       {it.sharedWallReduced && (
                                         <span 
-                                          className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[9.5px] font-mono font-bold"
+                                          className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-300 text-xs font-mono font-bold"
                                           title={`Volume asli: ${it.originalVolume} ${it.satuan} (Tereduksi efisiensi dinding bersama -${it.sharedWallPercent}%)`}
                                         >
                                           🤝 Bersama -{it.sharedWallPercent}%
@@ -1396,7 +1350,7 @@ export function BoQView() {
                                           type="button"
                                           onClick={() => setTraceTarget({ catId: cat.id, itemKey: it.key })}
                                           data-trace-chip={it.key}
-                                          className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[9.5px] font-bold whitespace-nowrap"
+                                          className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold whitespace-nowrap"
                                           title="Asal angka: kiriman kalkulator yang membentuk volume ini"
                                           aria-label={`Asal angka ${it.uraian}`}
                                         >
@@ -1602,10 +1556,6 @@ export function BoQView() {
             <span className="font-mono">
               Total Item: <b>{filledItemsCount}</b> terisi
             </span>
-            <span className="text-blueprint-600">•</span>
-            <span className="truncate max-w-xs text-blueprint-200 font-medium">
-              {state.project.name || "Tanpa Nama Proyek"}
-            </span>
           </div>
 
           {/* Totals & Action */}
@@ -1647,7 +1597,7 @@ export function BoQView() {
             </button>
             
             <div className="hidden sm:flex flex-col items-end">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">Biaya langsung</span>
+              <span className="text-xs font-mono uppercase tracking-widest text-blueprint-300">Biaya langsung</span>
               <span className="text-sm font-mono font-semibold text-white">
                 {formatRp(subtotal)}
               </span>
@@ -1660,7 +1610,7 @@ export function BoQView() {
                 className="hidden md:flex flex-col items-end animate-fadeIn hover:opacity-80"
                 title="Komponen biaya (biaya umum, kontingensi, diskon, pembulatan)"
               >
-                <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">Penyesuaian</span>
+                <span className="text-xs font-mono uppercase tracking-widest text-blueprint-300">Penyesuaian</span>
                 <span className="text-sm font-mono font-semibold text-amber-200">
                   {adjustment > 0 ? '+' : '−'}
                   {formatRp(Math.abs(adjustment))}
@@ -1670,7 +1620,7 @@ export function BoQView() {
 
             {state.ppn && (
               <div className="hidden sm:flex flex-col items-end animate-fadeIn">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-blueprint-300">{ppnText}</span>
+                <span className="text-xs font-mono uppercase tracking-widest text-blueprint-300">{ppnText}</span>
                 <span className="text-sm font-mono font-semibold text-blueprint-200">
                   {formatRp(ppnAmount)}
                 </span>
@@ -1678,7 +1628,7 @@ export function BoQView() {
             )}
 
             <div className="flex flex-col items-end pl-2 sm:pl-3 border-l border-blueprint-800 min-w-0">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300 font-bold">Total RAB</span>
+              <span className="text-xs font-mono uppercase tracking-widest text-amber-300 font-bold">Total RAB</span>
               <span className="text-base sm:text-xl font-mono font-extrabold text-white tracking-tight">
                 {formatRp(grandTotal)}
               </span>

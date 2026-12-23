@@ -113,7 +113,7 @@ export function ApplySharedWallModal({ isOpen, onClose }) {
             <div>
               <h2 className="font-heading font-black text-base sm:text-lg uppercase tracking-wide text-white flex items-center gap-2">
                 <span>Sinkronisasi Dinding Bersama ke BoQ</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
                   Tipologi Cluster
                 </span>
               </h2>
@@ -135,7 +135,7 @@ export function ApplySharedWallModal({ isOpen, onClose }) {
         {/* ==================== SISTEM PROTEKSI INFO BANNER ==================== */}
         <div className="bg-blue-50/90 border-b border-blue-200 p-3.5 px-4 sm:px-5 flex items-start gap-2.5 text-xs text-blue-900">
           <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-          <div className="text-[11px] leading-relaxed">
+          <div className="text-xs leading-relaxed">
             <b className="font-bold text-blue-950">🛡️ Proteksi Pencegah Pemotongan Ganda (Anti-Double Reduction):</b>
             <p className="text-blue-800 mt-0.5">
               Jika Anda sudah menghitung volume melalui <b>Kalkulator Dinding Cluster (1 Dinding Bersama)</b>, maka item tersebut <b>sudah tereduksi otomatis</b> dan tidak dicentang di bawah ini agar volume material di lapangan tidak tekor. Fitur ini khusus untuk item yang diinput manual.
@@ -147,7 +147,7 @@ export function ApplySharedWallModal({ isOpen, onClose }) {
         <div className="bg-amber-50/70 border-b border-amber-200 p-4 sm:p-5 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span className="text-[10.5px] font-mono uppercase font-bold text-amber-900 block">
+              <span className="text-xs font-mono uppercase font-bold text-amber-900 block">
                 Faktor Reduksi Efisiensi Dinding Samping:
               </span>
               <p className="text-xs text-amber-800">
@@ -164,7 +164,7 @@ export function ApplySharedWallModal({ isOpen, onClose }) {
                   onClick={() => setReductionPercent(val)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all border ${
                     reductionPercent === val
-                      ? 'bg-amber-600 text-white border-amber-700 shadow-sm'
+                      ? 'bg-amber-700 text-white border-amber-700 shadow-sm'
                       : 'bg-white text-slate-700 border-amber-300 hover:bg-amber-100'
                   }`}
                 >
@@ -217,7 +217,7 @@ export function ApplySharedWallModal({ isOpen, onClose }) {
               <span>Pilih Semua Item ({candidateItems.length} Terdeteksi)</span>
             </button>
 
-            <span className="text-[11px] font-mono text-slate-500">
+            <span className="text-xs font-mono text-slate-500">
               {Object.values(selectedItems).filter(Boolean).length} dipilih
             </span>
           </div>
@@ -259,26 +259,26 @@ export function ApplySharedWallModal({ isOpen, onClose }) {
                           <p className="font-heading font-bold text-xs text-slate-900 truncate">
                             {item.uraian}
                           </p>
-                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                          <span className="text-xs font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
                             {item.catName}
                           </span>
 
                           {/* Proteksi Badge */}
                           {item.isFromClusterCalc && (
-                            <span className="inline-flex items-center gap-1 text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold shrink-0">
+                            <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold shrink-0">
                               <ShieldCheck className="w-3 h-3 text-emerald-600" />
                               Sudah Tereduksi di Kalkulator
                             </span>
                           )}
                         </div>
 
-                        <p className="text-[10.5px] font-mono text-slate-500 mt-0.5">
+                        <p className="text-xs font-mono text-slate-500 mt-0.5">
                           Harga Satuan: {formatRp(item.harga || 0)} / {item.satuan}
                         </p>
 
                         {/* Peringatan jika pengguna tetap mencentang item kalkulator cluster */}
                         {item.isFromClusterCalc && isChecked && (
-                          <p className="text-[10px] text-amber-700 font-mono font-semibold mt-1 flex items-center gap-1">
+                          <p className="text-xs text-amber-700 font-mono font-semibold mt-1 flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
                             Perhatian: Item ini sudah tereduksi di kalkulator. Mencentang ulang akan memotong volume 2x.
                           </p>
@@ -289,11 +289,11 @@ export function ApplySharedWallModal({ isOpen, onClose }) {
                     {/* Volume Comparison Pill */}
                     <div className="text-right shrink-0 font-mono text-xs">
                       <div className="flex items-center gap-2 justify-end">
-                        <span className="text-slate-500 line-through text-[11px]">{formatNumber(origVol)}</span>
+                        <span className="text-slate-500 line-through text-xs">{formatNumber(origVol)}</span>
                         <span className="text-slate-400">→</span>
                         <span className="font-bold text-amber-900">{formatNumber(newVol)} {item.satuan}</span>
                       </div>
-                      <span className="text-[10px] text-emerald-700 font-bold block mt-0.5">
+                      <span className="text-xs text-emerald-700 font-bold block mt-0.5">
                         Hemat {formatRp(itemSavings)} (-{pct}%)
                       </span>
                     </div>
@@ -324,7 +324,7 @@ export function ApplySharedWallModal({ isOpen, onClose }) {
               type="button"
               onClick={handleApply}
               disabled={Object.values(selectedItems).filter(Boolean).length === 0}
-              className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-heading font-bold shadow-md shadow-amber-900/30 flex items-center gap-2 transition-all transform hover:-translate-y-0.5"
+              className="px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-50 text-white text-xs font-heading font-bold shadow-md shadow-amber-900/30 flex items-center gap-2 transition-all transform hover:-translate-y-0.5"
             >
               <Sparkles className="w-4 h-4" />
               <span>Terapkan Efisiensi ke BoQ (-{formatRp(totalProjectedSavings)})</span>

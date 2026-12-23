@@ -248,7 +248,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
 
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className={`inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full ${activeMode === 'mep' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' : 'bg-sky-500/10 border-sky-500/20 text-sky-400'} text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate`}>
+            <div className={`inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full ${activeMode === 'mep' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' : 'bg-sky-500/10 border-sky-500/20 text-sky-400'} text-xs font-mono font-bold tracking-wide truncate`}>
               {activeMode === 'mep' ? <Zap className="w-3.5 h-3.5 shrink-0" /> : <Droplets className="w-3.5 h-3.5 shrink-0" />}
               <span className="truncate">{activeMode === 'mep' ? 'ELECTRICAL & MEP TOPOLOGY' : 'PLUMBING & SANITATION'}</span>
             </div>
@@ -283,7 +283,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           onClick={() => setActiveMode('mep')}
           className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-heading font-bold text-xs sm:text-sm uppercase tracking-wide transition-all ${
             activeMode === 'mep'
-              ? 'bg-amber-600 text-white shadow-md shadow-amber-900/30'
+              ? 'bg-amber-700 text-white shadow-md shadow-amber-900/30'
               : 'text-paper-700 hover:bg-paper-100'
           }`}
         >
@@ -490,30 +490,30 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-xs">
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
                 <span className="font-mono font-bold text-amber-900 text-xs block mb-1.5 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded bg-amber-600 text-white flex items-center justify-center text-[10px]">①</span>
+                  <span className="w-5 h-5 rounded bg-amber-700 text-white flex items-center justify-center text-xs">①</span>
                   Jarak Feeder (Home-Run)
                 </span>
-                <p className="text-amber-800 text-[11px] leading-relaxed">
+                <p className="text-amber-800 text-xs leading-relaxed">
                   Jarak kabel dari <b>Box MCB Induk</b> menuju titik percabangan (T-Dus #1) pertama di atas plafond (mis. 8.0 m).
                 </p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
                 <span className="font-mono font-bold text-sky-900 text-xs block mb-1.5 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded bg-sky-600 text-white flex items-center justify-center text-[10px]">②</span>
+                  <span className="w-5 h-5 rounded bg-sky-600 text-white flex items-center justify-center text-xs">②</span>
                   Jarak Span (Looping Antar Titik)
                 </span>
-                <p className="text-sky-800 text-[11px] leading-relaxed">
+                <p className="text-sky-800 text-xs leading-relaxed">
                   Jarak bentang mendatar di atas plafond dari T-1 ke T-2, T-3, dst. (mis. 3.5 m).
                 </p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
                 <span className="font-mono font-bold text-indigo-900 text-xs block mb-1.5 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded bg-indigo-600 text-white flex items-center justify-center text-[10px]">③/④</span>
+                  <span className="w-5 h-5 rounded bg-indigo-600 text-white flex items-center justify-center text-xs">③/④</span>
                   Drop Turun Saklar & Stop Kontak
                 </span>
-                <p className="text-indigo-800 text-[11px] leading-relaxed">
+                <p className="text-indigo-800 text-xs leading-relaxed">
                   Panjang kabel vertikal dari T-Dus plafond ke saklar (1.5 m) dan ke stop kontak dinding bawah (2.5 m).
                 </p>
               </div>
@@ -550,7 +550,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                     <span className="text-xs font-bold text-slate-900 block">
                       🏢 Sub-Distribution Panel (SDP Lantai 2)
                     </span>
-                    <p className="text-[11px] text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Tambahkan 1 unit Box Panel pembagi di Lantai 2 + 15 meter kabel feeder NYM 3x4mm² dari panel induk (MDP Lt. 1).
                     </p>
                   </div>
@@ -570,7 +570,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                     <span className="text-xs font-bold text-slate-900 block">
                       ⚡ KWH Meter PLN Mandiri per Unit
                     </span>
-                    <p className="text-[11px] text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Ideal untuk kontrakan/kost/cluster: 1 KWH meter prabayar per pintu unit (dikalikan otomatis dengan jumlah unit cluster).
                     </p>
                   </div>
@@ -594,7 +594,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             <form onSubmit={handleAddSirkuit} className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1 font-semibold">Nama / Kode Sirkuit</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1 font-semibold">Nama / Kode Sirkuit</label>
                   <input
                     type="text"
                     value={cNama}
@@ -605,7 +605,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1 font-semibold">Jenis Kabel Sirkuit</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1 font-semibold">Jenis Kabel Sirkuit</label>
                   <select
                     value={cJenisKabel}
                     onChange={e => setCJenisKabel(e.target.value)}
@@ -619,7 +619,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1 font-semibold">Kapasitas MCB</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1 font-semibold">Kapasitas MCB</label>
                   <select
                     value={cMcbAmp}
                     onChange={e => setCMcbAmp(e.target.value)}
@@ -636,7 +636,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               {/* Topologi Parameter */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono p-3 bg-white rounded-xl border border-amber-200">
                 <div>
-                  <label className="block text-[10px] text-amber-900 uppercase mb-1 font-bold">
+                  <label className="block text-xs text-amber-900 uppercase mb-1 font-bold">
                     Jarak dari Panel (Feeder)
                   </label>
                   <div className="flex items-center gap-1">
@@ -649,12 +649,12 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                       placeholder="mis. 8"
                       className="w-full p-2 rounded-lg border border-paper-300 bg-paper-50"
                     />
-                    <span className="text-[11px] text-paper-500">m</span>
+                    <span className="text-xs text-paper-500">m</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-amber-900 uppercase mb-1 font-bold">
+                  <label className="block text-xs text-amber-900 uppercase mb-1 font-bold">
                     Jarak Antar Titik (Span)
                   </label>
                   <div className="flex items-center gap-1">
@@ -667,12 +667,12 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                       placeholder="mis. 3.5"
                       className="w-full p-2 rounded-lg border border-paper-300 bg-paper-50"
                     />
-                    <span className="text-[11px] text-paper-500">m</span>
+                    <span className="text-xs text-paper-500">m</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">
+                  <label className="block text-xs text-paper-600 uppercase mb-1">
                     Drop Turun Saklar
                   </label>
                   <div className="flex items-center gap-1">
@@ -684,12 +684,12 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                       placeholder="mis. 1.5"
                       className="w-full p-2 rounded-lg border border-paper-300 bg-paper-50"
                     />
-                    <span className="text-[11px] text-paper-500">m</span>
+                    <span className="text-xs text-paper-500">m</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">
+                  <label className="block text-xs text-paper-600 uppercase mb-1">
                     Drop Turun Stop Kontak
                   </label>
                   <div className="flex items-center gap-1">
@@ -701,7 +701,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                       placeholder="mis. 2.5"
                       className="w-full p-2 rounded-lg border border-paper-300 bg-paper-50"
                     />
-                    <span className="text-[11px] text-paper-500">m</span>
+                    <span className="text-xs text-paper-500">m</span>
                   </div>
                 </div>
               </div>
@@ -709,7 +709,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               {/* Titik Beban pada Grup ini */}
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-xs font-mono">
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Titik Lampu</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Titik Lampu</label>
                   <input
                     type="number"
                     min="0"
@@ -721,7 +721,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Saklar Tunggal</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Saklar Tunggal</label>
                   <input
                     type="number"
                     min="0"
@@ -733,7 +733,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Saklar Ganda</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Saklar Ganda</label>
                   <input
                     type="number"
                     min="0"
@@ -745,7 +745,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Saklar Triple</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Saklar Triple</label>
                   <input
                     type="number"
                     min="0"
@@ -757,7 +757,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Stop Kontak</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Stop Kontak</label>
                   <input
                     type="number"
                     min="0"
@@ -769,7 +769,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">SK Khusus / AC</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">SK Khusus / AC</label>
                   <input
                     type="number"
                     min="0"
@@ -790,7 +790,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                   + Tambah Grup Sirkuit ke Daftar
                 </button>
 
-                <div className="text-[11px] text-amber-900/80 font-mono flex items-center gap-1.5">
+                <div className="text-xs text-amber-900/80 font-mono flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                   <span>Panjang kabel dihitung otomatis termasuk waste standar 10%.</span>
                 </div>
@@ -801,7 +801,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             <div className="mt-5 border-t border-paper-200 pt-4 overflow-x-auto custom-scrollbar">
               <table className="w-full text-left text-xs border-collapse font-mono">
                 <thead>
-                  <tr className="border-b border-paper-300 text-paper-600 text-[11px] uppercase">
+                  <tr className="border-b border-paper-300 text-paper-600 text-xs uppercase">
                     <th className="py-2 px-3 font-sans">Grup Sirkuit</th>
                     <th className="py-2 px-3">Jenis Kabel</th>
                     <th className="py-2 px-3">MCB</th>
@@ -879,61 +879,61 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-amber-800 font-bold block">
+                  <span className="text-xs font-mono uppercase tracking-wider text-amber-800 font-bold block">
                     Total Panjang Kabel
                   </span>
                   <span className="font-heading text-2xl font-bold text-amber-950 block mt-1">
                     {formatNumber(mepSummary.totalKabelAll, 1)} m
                   </span>
-                  <p className="text-[11px] text-amber-800 font-mono mt-1">
+                  <p className="text-xs text-amber-800 font-mono mt-1">
                     ≈ {ceilQty(mepSummary.totalKabelAll / 50)} roll (@50m)
                   </p>
-                  <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-amber-800 border border-amber-200 mt-2">
+                  <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-amber-800 border border-amber-200 mt-2">
                     Termasuk waste 10%
                   </span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-paper-700 font-bold block">
+                  <span className="text-xs font-mono uppercase tracking-wider text-paper-700 font-bold block">
                     Pipa Konduit PVC 20mm
                   </span>
                   <span className="font-heading text-2xl font-bold text-paper-900 block mt-1">
                     {mepSummary.totalBatangKonduit} btg
                   </span>
-                  <p className="text-[11px] text-paper-600 font-mono mt-1">
+                  <p className="text-xs text-paper-600 font-mono mt-1">
                     Total {formatNumber(mepSummary.totalKabelAll, 0)} m konduit
                   </p>
-                  <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
+                  <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
                     Standar batang 3.0 m
                   </span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-paper-700 font-bold block">
+                  <span className="text-xs font-mono uppercase tracking-wider text-paper-700 font-bold block">
                     Saklar & Stop Kontak
                   </span>
                   <span className="font-heading text-2xl font-bold text-paper-900 block mt-1">
                     {mepSummary.totalInbowDus} unit
                   </span>
-                  <p className="text-[11px] text-paper-600 font-mono mt-1">
+                  <p className="text-xs text-paper-600 font-mono mt-1">
                     + {mepSummary.totalTDus} T-Dus percabangan
                   </p>
-                  <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
+                  <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
                     {mepSummary.totalInbowDus} Inbow dus tanam
                   </span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-paper-700 font-bold block">
+                  <span className="text-xs font-mono uppercase tracking-wider text-paper-700 font-bold block">
                     Panel Box & MCB
                   </span>
                   <span className="font-heading text-2xl font-bold text-paper-900 block mt-1">
                     {mepSummary.totalMcbAll} MCB
                   </span>
-                  <p className="text-[11px] text-paper-600 font-mono mt-1">
+                  <p className="text-xs text-paper-600 font-mono mt-1">
                     1 Box + {mepSummary.totalMcbGrup} Grup + 1 Utama
                   </p>
-                  <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
+                  <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
                     MCB Box 4-8 Group
                   </span>
                 </div>
@@ -947,7 +947,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                 <span>Harga Satuan Bahan Elektrikal (MEP)</span>
-                <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+                <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
                   opsional untuk diisi (default 0)
                 </span>
               </h2>
@@ -958,7 +958,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono">
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Kabel 2x1.5 (Rp/m)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Kabel 2x1.5 (Rp/m)</label>
                 <input
                   type="number"
                   value={hargaKabel2x15}
@@ -969,7 +969,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Kabel 3x1.5 (Rp/m)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Kabel 3x1.5 (Rp/m)</label>
                 <input
                   type="number"
                   value={hargaKabel3x15}
@@ -980,7 +980,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Kabel 3x2.5 (Rp/m)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Kabel 3x2.5 (Rp/m)</label>
                 <input
                   type="number"
                   value={hargaKabel3x25}
@@ -991,7 +991,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Kabel 3x4 Feeder (Rp/m)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Kabel 3x4 Feeder (Rp/m)</label>
                 <input
                   type="number"
                   value={hargaKabel3x4}
@@ -1002,7 +1002,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Pipa Konduit (Rp/btg)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Pipa Konduit (Rp/btg)</label>
                 <input
                   type="number"
                   value={hargaPipaKonduit}
@@ -1013,7 +1013,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Saklar Tunggal (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Saklar Tunggal (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaSaklarTunggal}
@@ -1024,7 +1024,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Saklar Ganda (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Saklar Ganda (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaSaklarGanda}
@@ -1035,7 +1035,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Saklar Triple (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Saklar Triple (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaSaklarTriple}
@@ -1046,7 +1046,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Stop Kontak (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Stop Kontak (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaStopKontak}
@@ -1057,7 +1057,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Stop Kontak AC (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Stop Kontak AC (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaStopKontakAC}
@@ -1068,7 +1068,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Fitting Downlight (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Fitting Downlight (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaFittingLampu}
@@ -1079,7 +1079,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Lampu LED 10W (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Lampu LED 10W (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaLampuLED}
@@ -1090,7 +1090,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Box MCB Pre-Wired (Rp)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Box MCB Pre-Wired (Rp)</label>
                 <input
                   type="number"
                   value={hargaMcbBox}
@@ -1101,7 +1101,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">MCB Unit / Group (Rp)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">MCB Unit / Group (Rp)</label>
                 <input
                   type="number"
                   value={hargaMcbUnit}
@@ -1112,7 +1112,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Inbow Dus (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Inbow Dus (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaInbowDus}
@@ -1123,7 +1123,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">T-Dus Cabang (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">T-Dus Cabang (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaTDus}
@@ -1134,7 +1134,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">SDP Box Lt.2 (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">SDP Box Lt.2 (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaSdp}
@@ -1145,7 +1145,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">KWH Meter PLN (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">KWH Meter PLN (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaKwh}
@@ -1379,28 +1379,28 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             {/* 3 Parameter Explanations Cards for Sanitasi */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-xs">
               <div className="p-3 rounded-xl bg-sky-50 border border-sky-200">
-                <span className="font-mono font-bold text-sky-900 text-[11px] block mb-1">
+                <span className="font-mono font-bold text-sky-900 text-xs block mb-1">
                   ① Pipa Utama vs Cabang Air Bersih
                 </span>
-                <p className="text-sky-800 text-[11px] leading-relaxed">
+                <p className="text-sky-800 text-xs leading-relaxed">
                   Pipa utama (3/4&quot; atau 1&quot;) menyalurkan air dari tandon, lalu dibagi melalui cabang 1/2&quot; ke tiap kran/shower.
                 </p>
               </div>
 
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-                <span className="font-mono font-bold text-amber-900 text-[11px] block mb-1">
+                <span className="font-mono font-bold text-amber-900 text-xs block mb-1">
                   ② Pipa Air Kotor 4&quot; (Black Water)
                 </span>
-                <p className="text-amber-800 text-[11px] leading-relaxed">
+                <p className="text-amber-800 text-xs leading-relaxed">
                   Pipa buangan feses dari kloset langsung menuju septic tank dengan kemiringan (slope) standar 1-2%.
                 </p>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-100 border border-slate-300">
-                <span className="font-mono font-bold text-slate-900 text-[11px] block mb-1">
+                <span className="font-mono font-bold text-slate-900 text-xs block mb-1">
                   ③ Pipa Air Bekas 2&quot;/3&quot; & Bak Kontrol
                 </span>
-                <p className="text-slate-800 text-[11px] leading-relaxed">
+                <p className="text-slate-800 text-xs leading-relaxed">
                   Saluran air buangan sabun dari floor drain dan wastafel dialirkan menuju bak kontrol sebelum ke drainase kota.
                 </p>
               </div>
@@ -1422,7 +1422,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             {/* Jalur Air Bersih Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono p-4 rounded-xl bg-sky-50/60 border border-sky-200 mb-4">
               <div>
-                <label className="block text-[10px] text-sky-900 uppercase mb-1 font-bold">
+                <label className="block text-xs text-sky-900 uppercase mb-1 font-bold">
                   Jarak Jalur Utama dari Tandon/PDAM (m)
                 </label>
                 <input
@@ -1437,7 +1437,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-sky-900 uppercase mb-1 font-bold">
+                <label className="block text-xs text-sky-900 uppercase mb-1 font-bold">
                   Diameter Pipa Utama
                 </label>
                 <select
@@ -1451,7 +1451,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-sky-900 uppercase mb-1 font-bold">
+                <label className="block text-xs text-sky-900 uppercase mb-1 font-bold">
                   Rata-rata Cabang 1/2&quot; per Titik (m)
                 </label>
                 <input
@@ -1472,7 +1472,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs font-mono">
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Kran Dinding</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Kran Dinding</label>
                 <input
                   type="number"
                   min="0"
@@ -1484,7 +1484,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Shower Set</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Shower Set</label>
                 <input
                   type="number"
                   min="0"
@@ -1496,7 +1496,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Wastafel</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Wastafel</label>
                 <input
                   type="number"
                   min="0"
@@ -1508,7 +1508,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Closet Duduk</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Closet Duduk</label>
                 <input
                   type="number"
                   min="0"
@@ -1520,7 +1520,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Closet Jongkok</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Closet Jongkok</label>
                 <input
                   type="number"
                   min="0"
@@ -1532,7 +1532,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Sink Dapur</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Sink Dapur</label>
                 <input
                   type="number"
                   min="0"
@@ -1544,7 +1544,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Mesin Cuci</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Mesin Cuci</label>
                 <input
                   type="number"
                   min="0"
@@ -1571,7 +1571,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono p-4 rounded-xl bg-slate-50 border border-slate-300 mb-4">
               <div>
-                <label className="block text-[10px] text-slate-800 uppercase mb-1 font-bold">
+                <label className="block text-xs text-slate-800 uppercase mb-1 font-bold">
                   Jarak ke Septic Tank (m)
                 </label>
                 <input
@@ -1583,11 +1583,11 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                   placeholder="mis. 12"
                   className="w-full p-2 rounded-lg border border-paper-300 bg-white"
                 />
-                <span className="text-[10px] text-paper-500">Pipa PVC 4&quot; Kloset</span>
+                <span className="text-xs text-paper-500">Pipa PVC 4&quot; Kloset</span>
               </div>
 
               <div>
-                <label className="block text-[10px] text-slate-800 uppercase mb-1 font-bold">
+                <label className="block text-xs text-slate-800 uppercase mb-1 font-bold">
                   Jarak Saluran Air Bekas (m)
                 </label>
                 <input
@@ -1599,11 +1599,11 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                   placeholder="mis. 18"
                   className="w-full p-2 rounded-lg border border-paper-300 bg-white"
                 />
-                <span className="text-[10px] text-paper-500">Pipa PVC 2&quot;/3&quot; Floor Drain & Wastafel</span>
+                <span className="text-xs text-paper-500">Pipa PVC 2&quot;/3&quot; Floor Drain & Wastafel</span>
               </div>
 
               <div>
-                <label className="block text-[10px] text-slate-800 uppercase mb-1 font-bold">
+                <label className="block text-xs text-slate-800 uppercase mb-1 font-bold">
                   Jumlah Bak Kontrol (pcs)
                 </label>
                 <input
@@ -1614,7 +1614,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                   placeholder="mis. 2"
                   className="w-full p-2 rounded-lg border border-paper-300 bg-white"
                 />
-                <span className="text-[10px] text-paper-500">Bak kontrol 40x40cm</span>
+                <span className="text-xs text-paper-500">Bak kontrol 40x40cm</span>
               </div>
             </div>
           </div>
@@ -1654,7 +1654,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 {enableRiser && (
                   <div className="space-y-2.5 text-xs font-mono">
                     <div>
-                      <label className="block text-[10px] text-sky-900 uppercase mb-1 font-semibold">Tinggi Antar Lantai (m)</label>
+                      <label className="block text-xs text-sky-900 uppercase mb-1 font-semibold">Tinggi Antar Lantai (m)</label>
                       <input
                         type="number"
                         step="0.1"
@@ -1665,7 +1665,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-sky-900 uppercase mb-1 font-semibold">Jumlah Shaft Pipa</label>
+                      <label className="block text-xs text-sky-900 uppercase mb-1 font-semibold">Jumlah Shaft Pipa</label>
                       <input
                         type="number"
                         step="1"
@@ -1675,7 +1675,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                         className="w-full p-2 rounded-lg border border-sky-200 bg-white"
                       />
                     </div>
-                    <div className="p-2 bg-white rounded-lg border border-sky-100 text-[10px] text-sky-900 space-y-0.5">
+                    <div className="p-2 bg-white rounded-lg border border-sky-100 text-xs text-sky-900 space-y-0.5">
                       <p>• Pipa 4&quot; Kotor: {((parseNum(inRiserTinggi) || 3.6) * (parseInt(inRiserShafts) || 1)).toFixed(1)} m</p>
                       <p>• Pipa 3&quot; Bekas: {((parseNum(inRiserTinggi) || 3.6) * (parseInt(inRiserShafts) || 1)).toFixed(1)} m</p>
                       <p>• Pipa 3/4&quot; Bersih: {((parseNum(inRiserTinggi) || 3.6) * (parseInt(inRiserShafts) || 1)).toFixed(1)} m</p>
@@ -1692,7 +1692,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 </span>
                 <div className="space-y-2.5 text-xs font-mono">
                   <div>
-                    <label className="block text-[10px] text-sky-900 uppercase mb-1 font-semibold">Kapasitas Toren</label>
+                    <label className="block text-xs text-sky-900 uppercase mb-1 font-semibold">Kapasitas Toren</label>
                     <select
                       value={inRoofTank}
                       onChange={e => setInRoofTank(e.target.value)}
@@ -1732,7 +1732,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                     <span>Pompa Booster Pendorong</span>
                   </label>
                   <div>
-                    <label className="block text-[10px] text-sky-900 uppercase mb-1 font-semibold">Tipe Septic Tank Biofil</label>
+                    <label className="block text-xs text-sky-900 uppercase mb-1 font-semibold">Tipe Septic Tank Biofil</label>
                     <select
                       value={inBiofilType}
                       onChange={e => setInBiofilType(e.target.value)}
@@ -1764,61 +1764,61 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="p-4 rounded-xl bg-sky-50 border border-sky-200">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-sky-800 font-bold block">
+                  <span className="text-xs font-mono uppercase tracking-wider text-sky-800 font-bold block">
                     Pipa Air Bersih AW (4m)
                   </span>
                   <span className="font-heading text-2xl font-bold text-sky-950 block mt-1">
                     {sanitasiSummary.btgPipaCabang12 + sanitasiSummary.btgPipaUtama} btg
                   </span>
-                  <p className="text-[11px] text-sky-800 font-mono mt-1">
+                  <p className="text-xs text-sky-800 font-mono mt-1">
                     {sanitasiSummary.btgPipaCabang12} btg (1/2&quot;) + {sanitasiSummary.btgPipaUtama} btg ({pipaUtamaDia}&quot;)
                   </p>
-                  <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-sky-800 border border-sky-200 mt-2">
+                  <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-sky-800 border border-sky-200 mt-2">
                     Total {formatNumber(sanitasiSummary.totalMeterPipaCabang + sanitasiSummary.totalMeterPipaUtama, 1)} m
                   </span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-paper-700 font-bold block">
+                  <span className="text-xs font-mono uppercase tracking-wider text-paper-700 font-bold block">
                     Pipa Air Kotor 4&quot; (4m)
                   </span>
                   <span className="font-heading text-2xl font-bold text-paper-900 block mt-1">
                     {sanitasiSummary.btgPipaKotor} btg
                   </span>
-                  <p className="text-[11px] text-paper-600 font-mono mt-1">
+                  <p className="text-xs text-paper-600 font-mono mt-1">
                     Total {formatNumber(sanitasiSummary.totalMeterPipaKotor, 1)} m ke Septic Tank
                   </p>
-                  <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
+                  <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
                     Kemiringan slope 1-2%
                   </span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-paper-700 font-bold block">
+                  <span className="text-xs font-mono uppercase tracking-wider text-paper-700 font-bold block">
                     Pipa Air Bekas 2&quot;/3&quot; (4m)
                   </span>
                   <span className="font-heading text-2xl font-bold text-paper-900 block mt-1">
                     {sanitasiSummary.btgPipaBekas} btg
                   </span>
-                  <p className="text-[11px] text-paper-600 font-mono mt-1">
+                  <p className="text-xs text-paper-600 font-mono mt-1">
                     Total {formatNumber(sanitasiSummary.totalMeterPipaBekas, 1)} m ke Bak Kontrol
                   </p>
-                  <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
+                  <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
                     + {sanitasiSummary.btgPipaVent} btg vent udara
                   </span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-paper-700 font-bold block">
+                  <span className="text-xs font-mono uppercase tracking-wider text-paper-700 font-bold block">
                     Fitting & Aksesoris
                   </span>
                   <span className="font-heading text-2xl font-bold text-paper-900 block mt-1">
                     {sanitasiSummary.totalKddKuningan} KDD
                   </span>
-                  <p className="text-[11px] text-paper-600 font-mono mt-1">
+                  <p className="text-xs text-paper-600 font-mono mt-1">
                     KDD Kuningan + {sanitasiSummary.totalFittingTeeElbow} Tee/Elbow
                   </p>
-                  <span className="inline-block text-[10px] font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
+                  <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-paper-700 border border-paper-300 mt-2">
                     {sanitasiSummary.totalBakKontrol > 0 ? `${sanitasiSummary.totalBakKontrol} Bak Kontrol` : 'Standar SNI'}
                   </span>
                 </div>
@@ -1832,7 +1832,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                 <span>Harga Satuan Bahan Plumbing & Sanitasi</span>
-                <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+                <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
                   opsional untuk diisi (default 0)
                 </span>
               </h2>
@@ -1843,7 +1843,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono">
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Pipa AW 1/2&quot; (Rp/btg)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Pipa AW 1/2&quot; (Rp/btg)</label>
                 <input
                   type="number"
                   value={hargaPipaAW12}
@@ -1854,7 +1854,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Pipa AW 3/4&quot; (Rp/btg)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Pipa AW 3/4&quot; (Rp/btg)</label>
                 <input
                   type="number"
                   value={hargaPipaAW34}
@@ -1865,7 +1865,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Pipa AW 1&quot; (Rp/btg)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Pipa AW 1&quot; (Rp/btg)</label>
                 <input
                   type="number"
                   value={hargaPipaAW1}
@@ -1876,7 +1876,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Pipa D 2&quot; Bekas (Rp/btg)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Pipa D 2&quot; Bekas (Rp/btg)</label>
                 <input
                   type="number"
                   value={hargaPipaD2}
@@ -1887,7 +1887,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Pipa D 3&quot; Kotor (Rp/btg)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Pipa D 3&quot; Kotor (Rp/btg)</label>
                 <input
                   type="number"
                   value={hargaPipaD3}
@@ -1898,7 +1898,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Pipa D 4&quot; Kotor (Rp/btg)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Pipa D 4&quot; Kotor (Rp/btg)</label>
                 <input
                   type="number"
                   value={hargaPipaD4}
@@ -1909,7 +1909,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Kran Air 1/2&quot; (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Kran Air 1/2&quot; (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaKranAir}
@@ -1920,7 +1920,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Shower Set (Rp/set)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Shower Set (Rp/set)</label>
                 <input
                   type="number"
                   value={hargaShower}
@@ -1931,7 +1931,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Floor Drain (Rp/bh)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Floor Drain (Rp/bh)</label>
                 <input
                   type="number"
                   value={hargaFloorDrainUnit}
@@ -1942,7 +1942,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Closet Duduk (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Closet Duduk (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaClosetDudukUnit}
@@ -1953,7 +1953,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Closet Jongkok (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Closet Jongkok (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaClosetJongkokUnit}
@@ -1964,7 +1964,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Wastafel Set (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Wastafel Set (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaWastafelUnit}
@@ -1975,7 +1975,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Septictank Biofil (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Septictank Biofil (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaBiotankUnit}
@@ -1986,7 +1986,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Bak Kontrol (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Bak Kontrol (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaBakKontrolUnit}
@@ -1997,7 +1997,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Toren Air (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Toren Air (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaRoofTank}
@@ -2008,7 +2008,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Booster Pump (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Booster Pump (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaBoosterPump}
@@ -2019,7 +2019,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </div>
 
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Radar Toren (Rp/unit)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Radar Toren (Rp/unit)</label>
                 <input
                   type="number"
                   value={hargaRadar}

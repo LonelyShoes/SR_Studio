@@ -36,7 +36,7 @@ export function ItemEditSheet({ cat, item, canEditPrice, hasHistory, onVolume, o
       <div className="w-full max-w-lg bg-white rounded-t-3xl shadow-2xl text-paper-900 max-h-[88vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="item-sheet-title" data-row-key={`${cat.id}/${item.key}`}>
         <div className="sticky top-0 bg-white px-4 pt-3 pb-2 border-b border-paper-200 flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <p className="text-[10.5px] text-paper-500 truncate">{cat.name}</p>
+            <p className="text-xs text-paper-500 truncate">{cat.name}</p>
             <h3 id="item-sheet-title" className="font-heading font-bold text-sm leading-snug">
               {uraian || 'Item'}
             </h3>
@@ -85,7 +85,7 @@ export function ItemEditSheet({ cat, item, canEditPrice, hasHistory, onVolume, o
                 </span>
                 <span>
                   {formatRp(price)}
-                  {analyzed !== null && analyzed !== Math.round(price) && <span className="block text-[10px] text-amber-700 font-sans">analisa: {formatRp(analyzed)}</span>}
+                  {analyzed !== null && analyzed !== Math.round(price) && <span className="block text-xs text-amber-700 font-sans">analisa: {formatRp(analyzed)}</span>}
                 </span>
               </button>
             ) : canEditPrice ? (

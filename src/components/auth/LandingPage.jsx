@@ -40,7 +40,7 @@ function Notice({ tone = 'error', children }) {
         : 'bg-slate-800/70 border-slate-700 text-slate-300';
   return (
     <div
-      className={`p-2.5 rounded-lg border text-[11px] flex items-start gap-2 ${styles}`}
+      className={`p-2.5 rounded-lg border text-xs flex items-start gap-2 ${styles}`}
       role={tone === 'error' ? 'alert' : 'status'}
     >
       {tone === 'ok' ? (
@@ -103,10 +103,10 @@ function PasteEmailLink({ hint }) {
       onSubmit={submit}
       className="space-y-2 p-3 rounded-xl border border-amber-500/30 bg-amber-500/5"
     >
-      <label htmlFor="email-link" className="block text-[11px] font-semibold text-amber-200">
+      <label htmlFor="email-link" className="block text-xs font-semibold text-amber-200">
         Tempel tautan dari email
       </label>
-      <p className="text-[10px] text-slate-400 leading-relaxed">{hint}</p>
+      <p className="text-xs text-slate-400 leading-relaxed">{hint}</p>
       <div className="flex gap-2">
         <input
           id="email-link"
@@ -183,7 +183,7 @@ function SignInForm() {
           <div>
             <label
               htmlFor="auth-name"
-              className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1"
+              className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1"
             >
               Nama (terlihat oleh pengguna lain)
             </label>
@@ -204,7 +204,7 @@ function SignInForm() {
         <div>
           <label
             htmlFor="auth-email"
-            className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1"
+            className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1"
           >
             Email
           </label>
@@ -224,7 +224,7 @@ function SignInForm() {
           <div>
             <label
               htmlFor="auth-password"
-              className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1"
+              className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1"
             >
               Kata sandi{mode === 'signup' ? ' (minimal 8 karakter)' : ''}
             </label>
@@ -254,7 +254,7 @@ function SignInForm() {
           </span>
         </button>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1">
           {mode === 'signin' ? (
             <>
               <button
@@ -419,7 +419,7 @@ function NoAccess({ user, request, isOwner }) {
       <div>
         <label
           htmlFor="request-name"
-          className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1"
+          className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1"
         >
           Nama Anda
         </label>
@@ -533,7 +533,7 @@ export function LandingPage() {
           <div className="w-16 h-16 rounded-2xl bg-white/10 p-2.5 border border-white/20 shadow-2xl backdrop-blur-md flex items-center justify-center">
             <img src="/icon.png" alt="SR Studio Logo" className="w-full h-full object-contain" />
           </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-amber-300 text-[11px] font-mono tracking-wider uppercase shadow-inner">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-amber-300 text-xs font-mono tracking-wider uppercase shadow-inner">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span>SR Studio Architecture & Engineering Suite</span>
           </div>
@@ -553,7 +553,7 @@ export function LandingPage() {
           <GateBody />
         </div>
 
-        <div className="mt-6 max-w-md mx-auto w-full grid grid-cols-2 gap-3 text-[11px] text-slate-400">
+        <div className="mt-6 max-w-md mx-auto w-full grid grid-cols-2 gap-3 text-xs text-slate-400">
           <div className="flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
@@ -599,8 +599,8 @@ export function LandingPage() {
           ].map(({ Icon, color, title, text }) => (
             <div key={title} className="p-3 rounded-2xl bg-white/5 border border-white/5">
               <Icon className={`w-5 h-5 ${color} mx-auto mb-1.5`} />
-              <p className="text-[11px] font-bold text-slate-200">{title}</p>
-              <p className="text-[10px] text-slate-400">{text}</p>
+              <p className="text-xs font-bold text-slate-200">{title}</p>
+              <p className="text-xs text-slate-400">{text}</p>
             </div>
           ))}
         </div>

@@ -191,7 +191,7 @@ export function RoofTrussStudio() {
             <div>
               <h2 className="font-heading font-black text-base sm:text-lg uppercase tracking-wide text-paper-900 flex items-center gap-2">
                 <span>Studio Geometri Kuda-Kuda Interaktif</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 font-bold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 font-bold">
                   BOM Komprehensif SNI
                 </span>
               </h2>
@@ -268,7 +268,7 @@ export function RoofTrussStudio() {
                     }`}
                   >
                     <span className="font-heading text-xs uppercase block">{t.name}</span>
-                    <span className="text-[10px] font-mono text-paper-500 block mt-1">{t.desc}</span>
+                    <span className="text-xs font-mono text-paper-500 block mt-1">{t.desc}</span>
                   </button>
                 ))}
               </div>
@@ -414,7 +414,7 @@ export function RoofTrussStudio() {
                 </span>
 
                 <div>
-                  <label className="block text-[10.5px] text-paper-600 uppercase mb-1">Jenis Lembar Penutup Atap</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Jenis Lembar Penutup Atap</label>
                   <select
                     value={coveringType}
                     onChange={e => setCoveringType(e.target.value)}
@@ -429,11 +429,11 @@ export function RoofTrussStudio() {
 
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <div>
-                    <label className="block text-[10px] text-paper-500 uppercase">Luas Bidang Atap</label>
+                    <label className="block text-xs text-paper-500 uppercase">Luas Bidang Atap</label>
                     <span className="font-bold text-paper-900 text-sm">{formatNumber(materialTakeoff.roofArea, 2)} m²</span>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-500 uppercase">Panjang Rafter</label>
+                    <label className="block text-xs text-paper-500 uppercase">Panjang Rafter</label>
                     <span className="font-bold text-paper-900 text-sm">{formatNumber(materialTakeoff.slopeLength, 2)} m</span>
                   </div>
                 </div>
@@ -448,7 +448,7 @@ export function RoofTrussStudio() {
                   </span>
 
                   {/* Mode Auto / Manual Toggle */}
-                  <div className="flex items-center bg-white p-0.5 rounded-lg border border-amber-300 text-[10px]">
+                  <div className="flex items-center bg-white p-0.5 rounded-lg border border-amber-300 text-xs">
                     <button
                       type="button"
                       onClick={() => setNokMode('auto')}
@@ -468,7 +468,7 @@ export function RoofTrussStudio() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-amber-800 uppercase mb-1">Tipe Profil Nok</label>
+                    <label className="block text-xs text-amber-800 uppercase mb-1">Tipe Profil Nok</label>
                     <select
                       value={nokType}
                       onChange={e => setNokType(e.target.value)}
@@ -482,7 +482,7 @@ export function RoofTrussStudio() {
 
                   {nokMode === 'manual' ? (
                     <div>
-                      <label className="block text-[10px] text-amber-800 uppercase mb-1">Panjang Manual (m&apos;)</label>
+                      <label className="block text-xs text-amber-800 uppercase mb-1">Panjang Manual (m&apos;)</label>
                       <input 
                         type="number"
                         step="0.5"
@@ -494,7 +494,7 @@ export function RoofTrussStudio() {
                     </div>
                   ) : (
                     <div>
-                      <label className="block text-[10px] text-amber-800 uppercase mb-1">Panjang Bubungan Efektif</label>
+                      <label className="block text-xs text-amber-800 uppercase mb-1">Panjang Bubungan Efektif</label>
                       <div className="p-2 rounded-xl bg-amber-100/70 border border-amber-300 font-bold text-amber-950">
                         {formatNumber(materialTakeoff.ridgeMeters, 2)} meter lari
                       </div>
@@ -502,7 +502,7 @@ export function RoofTrussStudio() {
                   )}
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-white border border-amber-200 text-[11px] text-amber-950 flex items-center justify-between">
+                <div className="p-2.5 rounded-xl bg-white border border-amber-200 text-xs text-amber-950 flex items-center justify-between">
                   <span>Hasil Estimasi Kebutuhan Nok:</span>
                   <span className="font-bold text-amber-800">
                     {materialTakeoff.nokPieces} {materialTakeoff.nokUnitLabel} ({formatNumber(materialTakeoff.ridgeMeters, 1)} m&apos;)
@@ -532,7 +532,7 @@ export function RoofTrussStudio() {
                   </label>
                 </div>
 
-                <div className="flex items-center bg-white p-0.5 rounded-lg border border-emerald-300 text-[10px]">
+                <div className="flex items-center bg-white p-0.5 rounded-lg border border-emerald-300 text-xs">
                   <button
                     type="button"
                     disabled={!lisplangActive}
@@ -556,7 +556,7 @@ export function RoofTrussStudio() {
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[10px] text-emerald-800 uppercase mb-1">Tipe Material Lisplang</label>
+                      <label className="block text-xs text-emerald-800 uppercase mb-1">Tipe Material Lisplang</label>
                       <select
                         value={lisplangType}
                         onChange={e => setLisplangType(e.target.value)}
@@ -570,7 +570,7 @@ export function RoofTrussStudio() {
 
                     {lisplangMode === 'manual' ? (
                       <div>
-                        <label className="block text-[10px] text-emerald-800 uppercase mb-1">Panjang Lisplang Manual (m&apos;)</label>
+                        <label className="block text-xs text-emerald-800 uppercase mb-1">Panjang Lisplang Manual (m&apos;)</label>
                         <input 
                           type="number"
                           step="0.5"
@@ -581,8 +581,8 @@ export function RoofTrussStudio() {
                       </div>
                     ) : (
                       <div className="sm:col-span-2">
-                        <label className="block text-[10px] text-emerald-800 uppercase mb-1">Sisi Pemasangan Lisplang (Keliling)</label>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                        <label className="block text-xs text-emerald-800 uppercase mb-1">Sisi Pemasangan Lisplang (Keliling)</label>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                           <label className="flex items-center gap-1.5 p-2 rounded-xl bg-white border border-emerald-200 cursor-pointer">
                             <input type="checkbox" checked={lisplangSisiDepan} onChange={e => setLisplangSisiDepan(e.target.checked)} className="rounded text-emerald-600" />
                             <span>Tritis Depan</span>
@@ -614,7 +614,7 @@ export function RoofTrussStudio() {
                   </div>
                 </>
               ) : (
-                <p className="text-[11px] text-paper-500 italic">
+                <p className="text-xs text-paper-500 italic">
                   Lisplang dinonaktifkan. Centang opsi di atas untuk mengaktifkan perhitungan dan visualisasi.
                 </p>
               )}
@@ -641,7 +641,7 @@ export function RoofTrussStudio() {
                   </label>
                 </div>
 
-                <span className="text-[10.5px] px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 font-bold border border-cyan-200">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 font-bold border border-cyan-200">
                   {talangActive ? 'Aktif di Tampak Atas' : 'Nonaktif'}
                 </span>
               </div>
@@ -650,7 +650,7 @@ export function RoofTrussStudio() {
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[10px] text-cyan-800 uppercase mb-1">Tipe Profil Talang</label>
+                      <label className="block text-xs text-cyan-800 uppercase mb-1">Tipe Profil Talang</label>
                       <select
                         value={talangType}
                         onChange={e => setTalangType(e.target.value)}
@@ -663,7 +663,7 @@ export function RoofTrussStudio() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] text-cyan-800 uppercase mb-1">Posisi / Sisi Talang</label>
+                      <label className="block text-xs text-cyan-800 uppercase mb-1">Posisi / Sisi Talang</label>
                       <select
                         value={talangLoc}
                         onChange={e => setTalangLoc(e.target.value)}
@@ -684,7 +684,7 @@ export function RoofTrussStudio() {
 
                     {talangLoc === 'manual' && (
                       <div>
-                        <label className="block text-[10px] text-cyan-800 uppercase mb-1">Panjang Talang Manual (m&apos;)</label>
+                        <label className="block text-xs text-cyan-800 uppercase mb-1">Panjang Talang Manual (m&apos;)</label>
                         <input 
                           type="number"
                           step="0.5"
@@ -699,32 +699,32 @@ export function RoofTrussStudio() {
                   {/* Rincian Komponen Talang Air */}
                   <div className="p-3 rounded-2xl bg-white border border-cyan-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                     <div className="p-2 rounded-xl bg-cyan-50/50">
-                      <span className="text-[10px] text-cyan-700 block uppercase">Batang Talang</span>
+                      <span className="text-xs text-cyan-700 block uppercase">Batang Talang</span>
                       <span className="text-base font-bold text-cyan-950">{materialTakeoff.talangBatang} btg</span>
-                      <span className="text-[9.5px] text-cyan-600 block">Total {formatNumber(materialTakeoff.talangMeters, 1)} m&apos;</span>
+                      <span className="text-xs text-cyan-600 block">Total {formatNumber(materialTakeoff.talangMeters, 1)} m&apos;</span>
                     </div>
 
                     <div className="p-2 rounded-xl bg-cyan-50/50">
-                      <span className="text-[10px] text-cyan-700 block uppercase">Bracket Gantungan</span>
+                      <span className="text-xs text-cyan-700 block uppercase">Bracket Gantungan</span>
                       <span className="text-base font-bold text-cyan-950">{materialTakeoff.talangBracket} unit</span>
-                      <span className="text-[9.5px] text-cyan-600 block">Interval ~0.8m</span>
+                      <span className="text-xs text-cyan-600 block">Interval ~0.8m</span>
                     </div>
 
                     <div className="p-2 rounded-xl bg-cyan-50/50">
-                      <span className="text-[10px] text-cyan-700 block uppercase">Corong Drop Outlet</span>
+                      <span className="text-xs text-cyan-700 block uppercase">Corong Drop Outlet</span>
                       <span className="text-base font-bold text-cyan-950">{materialTakeoff.talangCorong} unit</span>
-                      <span className="text-[9.5px] text-cyan-600 block">Pipa Tegak Ø3&quot;</span>
+                      <span className="text-xs text-cyan-600 block">Pipa Tegak Ø3&quot;</span>
                     </div>
 
                     <div className="p-2 rounded-xl bg-cyan-50/50">
-                      <span className="text-[10px] text-cyan-700 block uppercase">Aksesoris Tutup & Sambung</span>
+                      <span className="text-xs text-cyan-700 block uppercase">Aksesoris Tutup & Sambung</span>
                       <span className="text-base font-bold text-cyan-950">{materialTakeoff.talangTutup} Tutup / {materialTakeoff.talangSambungan} Sok</span>
-                      <span className="text-[9.5px] text-cyan-600 block">End cap & joint</span>
+                      <span className="text-xs text-cyan-600 block">End cap & joint</span>
                     </div>
                   </div>
                 </>
               ) : (
-                <p className="text-[11px] text-paper-500 italic">
+                <p className="text-xs text-paper-500 italic">
                   Talang air dinonaktifkan. Centang checkbox di atas untuk mengaktifkan kalkulasi dan visualisasi denah atas.
                 </p>
               )}
@@ -743,7 +743,7 @@ export function RoofTrussStudio() {
                 </span>
 
                 <div className="flex items-center gap-2">
-                  <label className="text-[10.5px] text-amber-800">Satuan Output:</label>
+                  <label className="text-xs text-amber-800">Satuan Output:</label>
                   <select
                     value={sekrupUnit}
                     onChange={e => setSekrupUnit(e.target.value)}
@@ -758,41 +758,41 @@ export function RoofTrussStudio() {
               {/* Rincian Komponen Baut */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center">
                 <div className="p-2.5 rounded-xl bg-white border border-amber-200">
-                  <span className="text-[10px] text-paper-500 uppercase block">Rangka Truss C75</span>
+                  <span className="text-xs text-paper-500 uppercase block">Rangka Truss C75</span>
                   <span className="text-sm font-black text-slate-800 mt-0.5 block">{materialTakeoff.screwsTruss} pcs</span>
-                  <span className="text-[9px] text-paper-400 block">Hex 10x19 / 12x20</span>
+                  <span className="text-xs text-paper-400 block">Hex 10x19 / 12x20</span>
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-white border border-amber-200">
-                  <span className="text-[10px] text-paper-500 uppercase block">Reng Asimetris</span>
+                  <span className="text-xs text-paper-500 uppercase block">Reng Asimetris</span>
                   <span className="text-sm font-black text-slate-800 mt-0.5 block">{materialTakeoff.screwsReng} pcs</span>
-                  <span className="text-[9px] text-paper-400 block">Wafer Head 10x16</span>
+                  <span className="text-xs text-paper-400 block">Wafer Head 10x16</span>
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-white border border-amber-200">
-                  <span className="text-[10px] text-paper-500 uppercase block">Penutup Atap</span>
+                  <span className="text-xs text-paper-500 uppercase block">Penutup Atap</span>
                   <span className="text-sm font-black text-slate-800 mt-0.5 block">{materialTakeoff.screwsRoof} pcs</span>
-                  <span className="text-[9px] text-paper-400 block">Hex + EPDM Washer</span>
+                  <span className="text-xs text-paper-400 block">Hex + EPDM Washer</span>
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-white border border-amber-200">
-                  <span className="text-[10px] text-paper-500 uppercase block">Lisplang</span>
+                  <span className="text-xs text-paper-500 uppercase block">Lisplang</span>
                   <span className="text-sm font-black text-slate-800 mt-0.5 block">{materialTakeoff.screwsLisplang} pcs</span>
-                  <span className="text-[9px] text-paper-400 block">Sekrup GRC / Kayu</span>
+                  <span className="text-xs text-paper-400 block">Sekrup GRC / Kayu</span>
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-white border border-amber-200">
-                  <span className="text-[10px] text-paper-500 uppercase block">Bracket Talang</span>
+                  <span className="text-xs text-paper-500 uppercase block">Bracket Talang</span>
                   <span className="text-sm font-black text-slate-800 mt-0.5 block">{materialTakeoff.screwsTalang} pcs</span>
-                  <span className="text-[9px] text-paper-400 block">Pengunci Gantungan</span>
+                  <span className="text-xs text-paper-400 block">Pengunci Gantungan</span>
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-amber-100/60 border border-amber-300">
-                  <span className="text-[10px] text-amber-800 font-bold uppercase block">Grand Total</span>
+                  <span className="text-xs text-amber-800 font-bold uppercase block">Grand Total</span>
                   <span className="text-sm font-black text-amber-950 mt-0.5 block">
                     {sekrupUnit === 'dus' ? `${materialTakeoff.sekrupDus} Dus` : `${materialTakeoff.totalScrews} Pcs`}
                   </span>
-                  <span className="text-[9px] text-amber-700 block">Safety loss +5%</span>
+                  <span className="text-xs text-amber-700 block">Safety loss +5%</span>
                 </div>
               </div>
             </div>
@@ -842,7 +842,7 @@ export function RoofTrussStudio() {
 
           <div className="flex items-center gap-3 text-xs font-mono flex-wrap">
             {/* View Mode Toggle: Skala Tetap vs Auto-Fit */}
-            <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-[10.5px]">
+            <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
               <button
                 type="button"
                 onClick={() => setViewMode('fixed')}
@@ -881,7 +881,7 @@ export function RoofTrussStudio() {
                     <span><strong>{hoveredMember.name}</strong>: {formatNumber(hoveredMember.len, 2)} meter</span>
                   </div>
                 ) : (
-                  <span className="text-slate-400 italic px-3 py-1 flex items-center text-[11px]">
+                  <span className="text-slate-400 italic px-3 py-1 flex items-center text-xs">
                     Arahkan kursor pada batang rangka untuk melihat panjang
                   </span>
                 )
@@ -892,7 +892,7 @@ export function RoofTrussStudio() {
                     <span><strong>{hoveredPlanItem.title}</strong>: {hoveredPlanItem.desc}</span>
                   </div>
                 ) : (
-                  <span className="text-slate-400 italic px-3 py-1 flex items-center text-[11px]">
+                  <span className="text-slate-400 italic px-3 py-1 flex items-center text-xs">
                     Arahkan kursor pada kuda-kuda, nok, lisplang, atau talang air
                   </span>
                 )
@@ -1599,7 +1599,7 @@ export function RoofTrussStudio() {
               Kebutuhan Material Hasil Rancangan Kuda-Kuda & Aksesoris Atap
             </h2>
           </div>
-          <span className="text-[10px] font-mono uppercase bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full border border-emerald-200 font-bold">
+          <span className="text-xs font-mono uppercase bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full border border-emerald-200 font-bold">
             {materialTakeoff.trussCount} Unit Kuda-Kuda (P={P}m &bull; S={S}m)
           </span>
         </div>
@@ -1608,66 +1608,66 @@ export function RoofTrussStudio() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* 1. Kanal C-75 */}
           <div className="p-3.5 rounded-2xl bg-cyan-50/80 border border-cyan-200 font-mono">
-            <span className="text-[10px] font-bold uppercase text-cyan-800 block">Kanal C-75.75</span>
+            <span className="text-xs font-bold uppercase text-cyan-800 block">Kanal C-75.75</span>
             <span className="text-xl font-black text-cyan-950 mt-1 block">
               {materialTakeoff.c75Batang} <span className="text-xs font-normal">btg</span>
             </span>
-            <p className="text-[10px] text-cyan-700 mt-1">
+            <p className="text-xs text-cyan-700 mt-1">
               Total {formatNumber(materialTakeoff.totalTrussC75Meters, 1)} m (incl. bracing)
             </p>
           </div>
 
           {/* 2. Reng R-32 */}
           <div className="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200 font-mono">
-            <span className="text-[10px] font-bold uppercase text-blue-800 block">Reng Asimetris</span>
+            <span className="text-xs font-bold uppercase text-blue-800 block">Reng Asimetris</span>
             <span className="text-xl font-black text-blue-950 mt-1 block">
               {materialTakeoff.rengBatang} <span className="text-xs font-normal">btg</span>
             </span>
-            <p className="text-[10px] text-blue-700 mt-1">
+            <p className="text-xs text-blue-700 mt-1">
               {materialTakeoff.totalRengLines} lajur &bull; {formatNumber(materialTakeoff.totalRengMeters, 1)} m
             </p>
           </div>
 
           {/* 3. Penutup Atap */}
           <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 font-mono">
-            <span className="text-[10px] font-bold uppercase text-emerald-800 block">Penutup Atap</span>
+            <span className="text-xs font-bold uppercase text-emerald-800 block">Penutup Atap</span>
             <span className="text-xl font-black text-emerald-950 mt-1 block">
               {formatNumber(materialTakeoff.roofArea, 1)} <span className="text-xs font-normal">m²</span>
             </span>
-            <p className="text-[10px] text-emerald-700 mt-1">
+            <p className="text-xs text-emerald-700 mt-1">
               {coveringType.replace('_', ' ').toUpperCase()}
             </p>
           </div>
 
           {/* 4. Nok Bubungan */}
           <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 font-mono">
-            <span className="text-[10px] font-bold uppercase text-amber-800 block">Nok / Bubungan</span>
+            <span className="text-xs font-bold uppercase text-amber-800 block">Nok / Bubungan</span>
             <span className="text-xl font-black text-amber-950 mt-1 block">
               {formatNumber(materialTakeoff.ridgeMeters, 1)} <span className="text-xs font-normal">m&apos;</span>
             </span>
-            <p className="text-[10px] text-amber-700 mt-1">
+            <p className="text-xs text-amber-700 mt-1">
               {materialTakeoff.nokPieces} {materialTakeoff.nokUnitLabel}
             </p>
           </div>
 
           {/* 5. Lisplang */}
           <div className="p-3.5 rounded-2xl bg-teal-50/80 border border-teal-200 font-mono">
-            <span className="text-[10px] font-bold uppercase text-teal-800 block">Lisplang Keliling</span>
+            <span className="text-xs font-bold uppercase text-teal-800 block">Lisplang Keliling</span>
             <span className="text-xl font-black text-teal-950 mt-1 block">
               {materialTakeoff.lisplangActive ? materialTakeoff.lisplangLembar : 0} <span className="text-xs font-normal">{materialTakeoff.lisplangUnitLabel}</span>
             </span>
-            <p className="text-[10px] text-teal-700 mt-1">
+            <p className="text-xs text-teal-700 mt-1">
               {materialTakeoff.lisplangActive ? `${formatNumber(materialTakeoff.lisplangMeters, 1)} m'` : 'Nonaktif'}
             </p>
           </div>
 
           {/* 6. Talang & Sekrup */}
           <div className="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 font-mono">
-            <span className="text-[10px] font-bold uppercase text-sky-800 block">Talang & Sekrup</span>
+            <span className="text-xs font-bold uppercase text-sky-800 block">Talang & Sekrup</span>
             <span className="text-xl font-black text-sky-950 mt-1 block">
               {materialTakeoff.talangActive ? `${materialTakeoff.talangBatang} btg` : `${materialTakeoff.totalScrews} pcs`}
             </span>
-            <p className="text-[10px] text-sky-700 mt-1">
+            <p className="text-xs text-sky-700 mt-1">
               {materialTakeoff.talangActive ? `${materialTakeoff.talangCorong} Corong & ${materialTakeoff.talangBracket} Brkt` : `${materialTakeoff.sekrupDus} Dus Sekrup`}
             </p>
           </div>
@@ -1681,7 +1681,7 @@ export function RoofTrussStudio() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 text-xs font-mono">
             <div>
-              <label className="block text-[9.5px] text-paper-600 uppercase mb-1">C-75 / Btg</label>
+              <label className="block text-xs text-paper-600 uppercase mb-1">C-75 / Btg</label>
               <input 
                 type="number"
                 value={hargaC75}
@@ -1691,7 +1691,7 @@ export function RoofTrussStudio() {
             </div>
 
             <div>
-              <label className="block text-[9.5px] text-paper-600 uppercase mb-1">Reng / Btg</label>
+              <label className="block text-xs text-paper-600 uppercase mb-1">Reng / Btg</label>
               <input 
                 type="number"
                 value={hargaReng}
@@ -1701,7 +1701,7 @@ export function RoofTrussStudio() {
             </div>
 
             <div>
-              <label className="block text-[9.5px] text-paper-600 uppercase mb-1">Penutup / m²</label>
+              <label className="block text-xs text-paper-600 uppercase mb-1">Penutup / m²</label>
               <input 
                 type="number"
                 value={hargaPenutup}
@@ -1711,7 +1711,7 @@ export function RoofTrussStudio() {
             </div>
 
             <div>
-              <label className="block text-[9.5px] text-paper-600 uppercase mb-1">Nok / m&apos;</label>
+              <label className="block text-xs text-paper-600 uppercase mb-1">Nok / m&apos;</label>
               <input 
                 type="number"
                 value={hargaNok}
@@ -1721,7 +1721,7 @@ export function RoofTrussStudio() {
             </div>
 
             <div>
-              <label className="block text-[9.5px] text-paper-600 uppercase mb-1">Lisplang / Lbr</label>
+              <label className="block text-xs text-paper-600 uppercase mb-1">Lisplang / Lbr</label>
               <input 
                 type="number"
                 value={hargaLisplang}
@@ -1731,7 +1731,7 @@ export function RoofTrussStudio() {
             </div>
 
             <div>
-              <label className="block text-[9.5px] text-paper-600 uppercase mb-1">Talang / Btg</label>
+              <label className="block text-xs text-paper-600 uppercase mb-1">Talang / Btg</label>
               <input 
                 type="number"
                 value={hargaTalang}
@@ -1741,7 +1741,7 @@ export function RoofTrussStudio() {
             </div>
 
             <div>
-              <label className="block text-[9.5px] text-paper-600 uppercase mb-1">Sekrup / Pcs</label>
+              <label className="block text-xs text-paper-600 uppercase mb-1">Sekrup / Pcs</label>
               <input 
                 type="number"
                 value={hargaSekrup}
@@ -1755,7 +1755,7 @@ export function RoofTrussStudio() {
         {/* Checklist Pengiriman ke BoQ */}
         <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 flex-wrap text-xs">
-            <span className="font-mono text-paper-600 font-bold uppercase text-[10px]">Item Dikirim ke BoQ:</span>
+            <span className="font-mono text-paper-600 font-bold uppercase text-xs">Item Dikirim ke BoQ:</span>
             
             <label className="flex items-center gap-1.5 cursor-pointer text-slate-700">
               <input type="checkbox" checked={sendC75} onChange={e => setSendC75(e.target.checked)} className="rounded text-cyan-600" />

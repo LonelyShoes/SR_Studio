@@ -128,7 +128,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                 <h3 className="font-heading text-base sm:text-lg font-bold tracking-wide">
                   Riwayat Versi & Snapshot Cadangan
                 </h3>
-                <span className="text-[10px] font-mono font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-mono font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 px-2 py-0.5 rounded-md">
                   {LIMITS.manualRevisions} manual + {LIMITS.autoRevisions} otomatis
                 </span>
               </div>
@@ -209,11 +209,11 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-600 text-white flex items-center gap-1 shadow-xs">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase bg-emerald-700 text-white flex items-center gap-1 shadow-xs">
                     <CheckCircle2 className="w-3 h-3" />
                     Versi Aktif Saat Ini
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500 flex items-center gap-1">
+                  <span className="text-xs font-mono text-slate-500 flex items-center gap-1">
                     <Clock className="w-3 h-3 text-slate-400" />
                     Terakhir diperbarui: {formatDateTime(currentProject.updatedAt || currentProject.createdAt)}
                     {currentProject.updatedBy?.name ? ` oleh ${currentProject.updatedBy.name}` : ''}
@@ -228,7 +228,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
               </div>
 
               <div className="flex sm:flex-col items-end justify-between sm:justify-center border-t sm:border-t-0 pt-2 sm:pt-0 border-indigo-200">
-                <span className="text-[10px] font-mono uppercase text-slate-500 block">Total RAB Aktif:</span>
+                <span className="text-xs font-mono uppercase text-slate-500 block">Total RAB Aktif:</span>
                 <span className="font-heading text-lg font-bold text-slate-950 block">
                   {formatRp(currentProject.grandTotal || 0)}
                 </span>
@@ -242,7 +242,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
               <span className="font-mono uppercase tracking-wider font-bold">
                 Snapshot Riwayat Cadangan ({revisions.length} Tersimpan)
               </span>
-              <span className="text-[11px]">
+              <span className="text-xs">
                 {manualCount}/{LIMITS.manualRevisions} manual • {autoCount}/{LIMITS.autoRevisions} otomatis (yang terlama dirotasi)
               </span>
             </div>
@@ -294,20 +294,20 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-slate-100 text-slate-800 border border-slate-300">
+                            <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase bg-slate-100 text-slate-800 border border-slate-300">
                               Revisi #{revisions.length - idx}
                             </span>
-                            <span className="text-[11px] font-mono text-slate-500 flex items-center gap-1">
+                            <span className="text-xs font-mono text-slate-500 flex items-center gap-1">
                               <Clock className="w-3 h-3 text-slate-400" />
                               {revDateStr}
                             </span>
                             {idx === 0 && (
-                              <span className="text-[10px] font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold">
+                              <span className="text-xs font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold">
                                 Snapshot Terbaru
                               </span>
                             )}
                             {rev.auto && (
-                              <span className="text-[10px] font-mono bg-slate-100 text-slate-700 border border-slate-300 px-2 py-0.5 rounded font-semibold">
+                              <span className="text-xs font-mono bg-slate-100 text-slate-700 border border-slate-300 px-2 py-0.5 rounded font-semibold">
                                 Otomatis
                               </span>
                             )}
@@ -316,7 +316,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                           <p className="text-xs font-medium text-slate-800">
                             {rev.note || 'Pembaruan data RAB'}
                           </p>
-                          <p className="text-[11px] text-slate-500 font-mono mt-0.5">
+                          <p className="text-xs text-slate-500 font-mono mt-0.5">
                             {rev.filledItemsCount || 0} item terisi{rev.by ? ` • oleh ${rev.by}` : ''}
                           </p>
                         </div>
@@ -326,7 +326,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                           <span className="font-heading text-base font-bold text-slate-900 block">
                             {formatRp(rev.grandTotal || 0)}
                           </span>
-                          <div className="flex items-center sm:justify-end gap-1 text-[11px] font-mono">
+                          <div className="flex items-center sm:justify-end gap-1 text-xs font-mono">
                             {diff === 0 ? (
                               <span className="text-slate-500 flex items-center gap-0.5">
                                 <Minus className="w-3 h-3" /> Sama dengan versi aktif
@@ -411,7 +411,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
 
                         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                           <table className="w-full text-left text-xs font-mono">
-                            <thead className="bg-slate-100 text-[10px] uppercase font-bold text-slate-700 border-b border-slate-200">
+                            <thead className="bg-slate-100 text-xs uppercase font-bold text-slate-700 border-b border-slate-200">
                               <tr>
                                 <th className="py-2 px-3">Divisi Pekerjaan</th>
                                 <th className="py-2 px-3 text-right">Biaya Snapshot</th>

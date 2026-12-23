@@ -124,7 +124,7 @@ export function ImportRabModal({ onClose, defaultMode = 'merge', onImported }) {
           </div>
 
           {parsed && parsed.warnings.length > 0 && (
-            <ul className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 max-h-24 overflow-y-auto">
+            <ul className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 max-h-24 overflow-y-auto">
               {parsed.warnings.slice(0, 15).map((message) => (
                 <li key={message}>{message}</li>
               ))}
@@ -134,7 +134,7 @@ export function ImportRabModal({ onClose, defaultMode = 'merge', onImported }) {
           {parsed && parsed.itemCount > 0 && (
             <>
               <div className="rounded-xl border border-paper-200 overflow-hidden">
-                <table className="w-full text-[11px]">
+                <table className="w-full text-xs">
                   <thead className="bg-paper-50 text-paper-600">
                     <tr>
                       <th className="text-left font-semibold px-2.5 py-1.5">Kategori</th>
@@ -159,7 +159,7 @@ export function ImportRabModal({ onClose, defaultMode = 'merge', onImported }) {
                 </table>
               </div>
               {parsed.project?.name && (
-                <p className="text-[11px] text-paper-600">
+                <p className="text-xs text-paper-600">
                   Kop proyek: <strong>{parsed.project.name}</strong>
                   {parsed.project.location ? ` · ${parsed.project.location}` : ''}
                   {parsed.project.client ? ` · ${parsed.project.client}` : ''}
@@ -167,7 +167,7 @@ export function ImportRabModal({ onClose, defaultMode = 'merge', onImported }) {
               )}
 
               <fieldset className="space-y-1.5">
-                <legend className="text-[11px] font-semibold text-paper-700 mb-1">Tujuan impor</legend>
+                <legend className="text-xs font-semibold text-paper-700 mb-1">Tujuan impor</legend>
                 {canEdit && (
                   <label className="flex items-start gap-2">
                     <input type="radio" checked={mode === 'merge'} onChange={() => setMode('merge')} className="mt-0.5" />
@@ -196,7 +196,7 @@ export function ImportRabModal({ onClose, defaultMode = 'merge', onImported }) {
               </label>
 
               {report && (
-                <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] bg-paper-50 border border-paper-200 rounded-xl p-3" aria-live="polite">
+                <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs bg-paper-50 border border-paper-200 rounded-xl p-3" aria-live="polite">
                   <li>
                     Item cocok (volume diisi): <strong>{report.matched}</strong>
                   </li>
@@ -224,7 +224,7 @@ export function ImportRabModal({ onClose, defaultMode = 'merge', onImported }) {
             </>
           )}
           {parsed && parsed.itemCount === 0 && (
-            <p className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">Tidak ada item RAB yang terbaca dari berkas ini.</p>
+            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">Tidak ada item RAB yang terbaca dari berkas ini.</p>
           )}
         </div>
 

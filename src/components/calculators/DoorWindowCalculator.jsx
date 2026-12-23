@@ -157,7 +157,7 @@ export function DoorWindowCalculator() {
         
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate">
+            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-mono font-bold tracking-wide truncate">
               <DoorOpen className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">DOOR & WINDOW SCHEDULE</span>
             </div>
@@ -236,7 +236,7 @@ export function DoorWindowCalculator() {
 
             {/* Glass Selector */}
             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-[11px] font-bold text-slate-500 uppercase">Pilihan Kaca:</span>
+              <span className="text-xs font-bold text-slate-500 uppercase">Pilihan Kaca:</span>
               <div className="flex gap-2">
                 {[
                   { id: 'kaca_5mm', label: 'Kaca Polos 5mm', price: '125600' },
@@ -250,7 +250,7 @@ export function DoorWindowCalculator() {
                       setGlassType(g.id);
                       setHargaKaca(g.price);
                     }}
-                    className={`px-2.5 py-1 rounded-lg border font-mono text-[11px] transition-all ${
+                    className={`px-2.5 py-1 rounded-lg border font-mono text-xs transition-all ${
                       glassType === g.id 
                         ? 'border-sky-600 bg-sky-50 text-sky-950 font-bold' 
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -282,7 +282,7 @@ export function DoorWindowCalculator() {
             <div className="overflow-x-auto custom-scrollbar">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-900 text-white font-heading uppercase text-[10.5px]">
+                  <tr className="bg-slate-900 text-white font-heading uppercase text-xs">
                     <th className="py-2.5 px-2 text-center w-12">Kode</th>
                     <th className="py-2.5 px-3 text-left">Nama Tipe Bukaan</th>
                     <th className="py-2.5 px-2 text-center w-20">Lebar (m)</th>
@@ -310,13 +310,13 @@ export function DoorWindowCalculator() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span>{item.name}</span>
                             {item.isHookOnly ? (
-                              <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-bold inline-flex items-center gap-1">
+                              <span className="text-xs font-mono px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-bold inline-flex items-center gap-1">
                                 <span>🏠 Khusus Hook</span>
                                 <span className="text-amber-700">(Maks 2)</span>
                               </span>
                             ) : null}
                           </div>
-                          <label className="inline-flex items-center gap-1 mt-1 cursor-pointer text-[10.5px] text-slate-500 hover:text-amber-800" onClick={e => e.stopPropagation()}>
+                          <label className="inline-flex items-center gap-1 mt-1 cursor-pointer text-xs text-slate-500 hover:text-amber-800" onClick={e => e.stopPropagation()}>
                             <input
                               type="checkbox"
                               checked={!!item.isHookOnly}
@@ -399,7 +399,7 @@ export function DoorWindowCalculator() {
                 onChange={(e) => setNewName(e.target.value)}
                 className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-xl border border-slate-300"
               />
-              <label className="inline-flex items-center gap-1.5 px-2 py-1 bg-amber-50 border border-amber-200 rounded-xl cursor-pointer text-[11px] text-amber-900 font-medium">
+              <label className="inline-flex items-center gap-1.5 px-2 py-1 bg-amber-50 border border-amber-200 rounded-xl cursor-pointer text-xs text-amber-900 font-medium">
                 <input
                   type="checkbox"
                   checked={newIsHookOnly}
@@ -437,7 +437,7 @@ export function DoorWindowCalculator() {
               </div>
 
               <div className="text-right">
-                <span className="text-[10px] text-slate-400 uppercase block">Total Estimasi Kusen & Bukaan</span>
+                <span className="text-xs text-slate-400 uppercase block">Total Estimasi Kusen & Bukaan</span>
                 <span className="text-sm sm:text-base font-black font-mono text-sky-600">
                   {formatRp(totalCost)}
                 </span>
@@ -459,7 +459,7 @@ export function DoorWindowCalculator() {
                     <div className="font-bold text-slate-900">
                       Kusen {kusenProfile === 'alum_3' ? 'Aluminium 3 Inch' : kusenProfile === 'alum_4' ? 'Aluminium 4 Inch' : 'Kayu Kamper'}
                     </div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       {kusenDispatchUnit === 'batang' 
                         ? <>Volume: <strong>{ceilQty(totals.totalKusenMeter / 6.0)} Batang (6m)</strong> ({totals.totalKusenMeter.toFixed(2)} m&apos;)</>
                         : <>Keliling: <strong>{totals.totalKusenMeter.toFixed(2)} m&apos;</strong> (termasuk waste 5%)</>}
@@ -474,7 +474,7 @@ export function DoorWindowCalculator() {
                     placeholder={kusenDispatchUnit === 'batang' ? 'mis. 245000' : 'mis. 199880'}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">
+                  <span className="text-xs text-slate-400 text-right block">
                     {kusenDispatchUnit === 'batang' ? 'Rp / Batang 6m' : 'Rp / m\''}
                   </span>
                 </div>
@@ -493,7 +493,7 @@ export function DoorWindowCalculator() {
                     <div className="font-bold text-slate-900">
                       {glassType === 'kaca_5mm' ? 'Kaca Polos 5mm' : glassType === 'kaca_rayban' ? 'Kaca Rayban 5mm' : 'Kaca Tempered 8mm'}
                     </div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       Luas Bidang Kaca: <strong>{totals.totalKacaM2.toFixed(2)} m²</strong>
                     </div>
                   </div>
@@ -505,7 +505,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaKaca(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">Rp / m²</span>
+                  <span className="text-xs text-slate-400 text-right block">Rp / m²</span>
                 </div>
               </div>
 
@@ -520,7 +520,7 @@ export function DoorWindowCalculator() {
                   />
                   <div>
                     <div className="font-bold text-slate-900">Kunci Tanam / Mortise Lock Pintu</div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       Jumlah: <strong>{totals.totalKunci} Buah</strong> (1 set / daun pintu utama & kamar)
                     </div>
                   </div>
@@ -532,7 +532,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaKunci(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">Rp / Buah</span>
+                  <span className="text-xs text-slate-400 text-right block">Rp / Buah</span>
                 </div>
               </div>
 
@@ -547,7 +547,7 @@ export function DoorWindowCalculator() {
                   />
                   <div>
                     <div className="font-bold text-slate-900">Engsel Kupu-kupu 4 Inch (Pintu)</div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       Jumlah: <strong>{totals.totalEngselPintu} Buah</strong> (3 pcs / daun)
                     </div>
                   </div>
@@ -559,7 +559,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaEngselPintu(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">Rp / Buah</span>
+                  <span className="text-xs text-slate-400 text-right block">Rp / Buah</span>
                 </div>
               </div>
 
@@ -574,7 +574,7 @@ export function DoorWindowCalculator() {
                   />
                   <div>
                     <div className="font-bold text-slate-900">Engsel Casement 8 Inch / Friction Stay (Jendela)</div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       Jumlah: <strong>{totals.totalEngselJendela} Set</strong>
                     </div>
                   </div>
@@ -586,7 +586,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaEngselJendela(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">Rp / Set</span>
+                  <span className="text-xs text-slate-400 text-right block">Rp / Set</span>
                 </div>
               </div>
 
@@ -601,7 +601,7 @@ export function DoorWindowCalculator() {
                   />
                   <div>
                     <div className="font-bold text-slate-900">Door Closer Otomatis (Pintu Utama)</div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       Jumlah: <strong>{totals.totalDoorCloser} Set</strong>
                     </div>
                   </div>
@@ -613,7 +613,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaDoorCloser(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">Rp / Set</span>
+                  <span className="text-xs text-slate-400 text-right block">Rp / Set</span>
                 </div>
               </div>
 
@@ -667,7 +667,7 @@ export function DoorWindowCalculator() {
                   Elevasi Bukaan: {selectedItem.id}
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-sky-400 font-bold">
+              <span className="text-xs font-mono text-sky-400 font-bold">
                 {selectedItem.width}m × {selectedItem.height}m
               </span>
             </div>
@@ -726,7 +726,7 @@ export function DoorWindowCalculator() {
               </svg>
             </div>
 
-            <div className="mt-3 text-[11px] text-slate-400 font-mono flex justify-between">
+            <div className="mt-3 text-xs text-slate-400 font-mono flex justify-between">
               <span>Tipe: <strong>{selectedItem.type.toUpperCase()}</strong></span>
               <span>Jumlah: <strong>{selectedItem.qty} Unit</strong></span>
             </div>
@@ -770,7 +770,7 @@ export function DoorWindowCalculator() {
               </div>
             </div>
 
-            <div className="pt-2 text-[11px] text-slate-500 leading-relaxed border-t border-slate-100 flex items-start gap-1.5">
+            <div className="pt-2 text-xs text-slate-500 leading-relaxed border-t border-slate-100 flex items-start gap-1.5">
               <Info className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
               <span>
                 Kusen pintu dihitung 3 sisi (2 tinggi + 1 lebar), sedangkan jendela dihitung 4 sisi keliling penuh.

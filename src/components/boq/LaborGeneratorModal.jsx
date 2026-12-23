@@ -75,11 +75,11 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
                 <h3 className="font-heading font-black text-sm sm:text-base text-white uppercase tracking-wide">
                   Alokasi Upah Tenaga Kerja Otomatis
                 </h3>
-                <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
                   Standar HOK SNI
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-400">
                 Dekomposisi kebutuhan Hari Orang Kerja (OH) dari seluruh volume pekerjaan di BoQ.
               </p>
             </div>
@@ -102,7 +102,7 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {/* KPI 1: Total Upah */}
             <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-950/60 via-slate-800/80 to-slate-900 border border-amber-500/30 flex flex-col justify-between">
-              <span className="text-[10.5px] font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5">
+              <span className="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5">
                 <Coins className="w-3.5 h-3.5" /> Total Alokasi Upah
               </span>
               <div className="my-2">
@@ -110,14 +110,14 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
                   {formatRp(totalLaborCost)}
                 </span>
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-xs text-slate-400 font-mono">
                 Estimasi upah seluruh tukang & pekerja
               </span>
             </div>
 
             {/* KPI 2: Total HOK */}
             <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-950/60 via-slate-800/80 to-slate-900 border border-blue-500/30 flex flex-col justify-between">
-              <span className="text-[10.5px] font-mono uppercase tracking-wider text-blue-400 font-bold flex items-center gap-1.5">
+              <span className="text-xs font-mono uppercase tracking-wider text-blue-400 font-bold flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5" /> Total Hari Orang Kerja
               </span>
               <div className="my-2">
@@ -125,14 +125,14 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
                   {totalLaborHok.toFixed(1)} <span className="text-sm font-sans font-normal text-blue-300">OH</span>
                 </span>
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-xs text-slate-400 font-mono">
                 Akumulasi mandays (1 OH = 8 jam kerja)
               </span>
             </div>
 
             {/* KPI 3: Rasio Upah */}
             <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-slate-800/80 to-slate-900 border border-emerald-500/30 flex flex-col justify-between">
-              <span className="text-[10.5px] font-mono uppercase tracking-wider text-emerald-400 font-bold flex items-center gap-1.5">
+              <span className="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold flex items-center gap-1.5">
                 <Briefcase className="w-3.5 h-3.5" /> Rasio Biaya Tenaga
               </span>
               <div className="my-2">
@@ -140,7 +140,7 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
                   {laborRatio.toFixed(1)}% <span className="text-xs font-sans text-slate-400">dari total</span>
                 </span>
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-xs text-slate-400 font-mono">
                 Rasio ideal konstruksi: 25% - 40%
               </span>
             </div>
@@ -149,7 +149,7 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
           {/* Info Banner */}
           <div className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 text-slate-300 flex items-start gap-2.5">
             <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <div className="text-[11px] leading-relaxed">
+            <div className="text-xs leading-relaxed">
               <strong className="text-white">Standar Acuan Koefisien: </strong>
               Dihitung berdasarkan koefisien resmi <strong>AHSP SNI / Permen PUPR & Standarisasi Upah Kota Semarang TA 2026</strong>. 
               Saat diterapkan, sistem akan otomatis membuat atau memperbarui baris item <strong>Upah Tenaga Kerja</strong> di tabel BoQ Anda.
@@ -163,7 +163,7 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
                 <Hammer className="w-3.5 h-3.5 text-amber-400" />
                 Rincian Kebutuhan Tenaga Kerja ({laborList.length} Profesi)
               </span>
-              <span className="text-[10px] font-mono text-slate-500">
+              <span className="text-xs font-mono text-slate-500">
                 Satuan: OH (Orang Hari)
               </span>
             </div>
@@ -176,7 +176,7 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
               <div className="overflow-x-auto custom-scrollbar">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="bg-slate-900/90 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                    <tr className="bg-slate-900/90 text-xs font-mono uppercase tracking-wider text-slate-400 border-b border-slate-800">
                       <th className="py-2.5 px-3.5">Klasifikasi Profesi</th>
                       <th className="py-2.5 px-3 text-center w-20">Satuan</th>
                       <th className="py-2.5 px-3 text-right w-28">Kebutuhan (OH)</th>
@@ -190,7 +190,7 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
                         <td className="py-2.5 px-3.5">
                           <p className="font-bold text-slate-100">{lab.name}</p>
                           {lab.sources && lab.sources.length > 0 && (
-                            <p className="text-[10px] text-slate-400 truncate max-w-sm" title={lab.sources.join(', ')}>
+                            <p className="text-xs text-slate-400 truncate max-w-sm" title={lab.sources.join(', ')}>
                               Dari: {lab.sources.slice(0, 2).join(', ')}{lab.sources.length > 2 ? ` (+${lab.sources.length - 2} lainnya)` : ''}
                             </p>
                           )}
@@ -218,7 +218,7 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
                       <td className="py-3 px-3 text-right font-mono text-amber-300">
                         {totalLaborHok.toFixed(2)} OH
                       </td>
-                      <td className="py-3 px-3 text-right text-slate-400 font-mono text-[10px]">
+                      <td className="py-3 px-3 text-right text-slate-400 font-mono text-xs">
                         Rata-rata HOK
                       </td>
                       <td className="py-3 px-3.5 text-right font-mono text-base text-emerald-400">

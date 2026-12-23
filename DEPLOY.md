@@ -97,6 +97,17 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.24.0 (Kurva S baru & keterbacaan) — urutan
+
+Tidak ada perubahan Security Rules maupun skema data. Cukup `npm run check` lalu deploy aplikasi.
+
+- `src/utils/sCurve.js` (interpolasi kubik monoton, +tes) → `SCurveChart.jsx` dipakai layar & dokumen cetak.
+- `Disclosure.jsx`: panel lipat, status di localStorage `sr_studio_panel_*` (tidak disinkronkan).
+- `tailwind.config.js` `textColor.paper`: warna TEKS paper-400/500/600 lebih gelap daripada warna garis/latarnya.
+- `index.css`: target sentuh 44 px hanya untuk `pointer: coarse`.
+
+**Rollback 4.24.0:** deploy ulang `5b022e8` (4.23.0).
+
 ## Rilis 4.23.0 (pustaka AHSP resmi) — urutan
 
 Tidak ada perubahan Security Rules maupun skema data. Cukup `npm run check` lalu deploy aplikasi.

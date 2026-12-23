@@ -21,18 +21,18 @@ const GROUPS = [
 function Stat({ icon: Icon, label, value, sub, tone = 'text-paper-900', className = '' }) {
   return (
     <div className={`rounded-2xl border border-paper-200 bg-white px-3.5 py-2.5 ${className}`}>
-      <p className="text-[10px] uppercase tracking-wide text-paper-500 flex items-center gap-1">
+      <p className="text-xs uppercase tracking-wide text-paper-500 flex items-center gap-1">
         <Icon className="w-3 h-3" /> {label}
       </p>
       <p className={`font-heading text-lg font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-[10.5px] text-paper-500">{sub}</p>}
+      {sub && <p className="text-xs text-paper-500">{sub}</p>}
     </div>
   );
 }
 
 function StatusChip({ status }) {
   const meta = PROCUREMENT_STATUS[status];
-  return <span className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap ${meta.className}`}>{meta.label}</span>;
+  return <span className={`inline-block px-2 py-0.5 rounded-md border text-xs font-bold whitespace-nowrap ${meta.className}`}>{meta.label}</span>;
 }
 
 /**
@@ -116,7 +116,7 @@ export function ProcurementView() {
             <p className="text-xs text-paper-600">
               Kebutuhan dari BOM proyek <strong>{state.project.name || 'tanpa nama'}</strong>: bandingkan penawaran pemasok, catat pesanan, dan pantau penerimaan di lokasi.
             </p>
-            <p className="text-[11px] text-paper-500 mt-1">
+            <p className="text-xs text-paper-500 mt-1">
               Peran Anda: <strong>{ROLE_LABELS[activeRole] || 'Peninjau'}</strong>
               {canEdit ? ' — mengelola penawaran, pesanan & penerimaan.' : canReceive ? ' — mencatat penerimaan material.' : ' — hanya melihat.'}
             </p>
@@ -183,9 +183,9 @@ export function ProcurementView() {
         <EmptyState title="Tidak ada material yang cocok">Ubah saringan atau kata kunci pencarian.</EmptyState>
       ) : (
         <section className="rounded-3xl bg-white border border-paper-300 shadow-sm overflow-hidden" aria-label="Daftar material">
-          {loading && <p className="text-[11px] text-paper-500 px-4 pt-3">Memuat catatan pengadaan…</p>}
+          {loading && <p className="text-xs text-paper-500 px-4 pt-3">Memuat catatan pengadaan…</p>}
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-[11.5px]">
+            <table className="w-full text-xs">
               <thead className="bg-paper-50 text-paper-600 text-left">
                 <tr>
                   <th className="font-semibold px-3 py-2">Material</th>
@@ -205,11 +205,11 @@ export function ProcurementView() {
                     <tr key={row.key} className="hover:bg-paper-50/70">
                       <td className="px-3 py-2">
                         <p className="font-semibold text-paper-900">{row.name}</p>
-                        <p className="text-[10px] text-paper-500">{row.orphan ? 'Tidak lagi di BOM' : row.note}</p>
+                        <p className="text-xs text-paper-500">{row.orphan ? 'Tidak lagi di BOM' : row.note}</p>
                       </td>
                       <td className="px-3 py-2 text-right font-mono whitespace-nowrap">
                         {qtyText(row.need, row)}
-                        {row.buy && <span className="block text-[10px] text-paper-500">{baseQtyText(row.need, row)}</span>}
+                        {row.buy && <span className="block text-xs text-paper-500">{baseQtyText(row.need, row)}</span>}
                       </td>
                       <td className="px-3 py-2 text-right font-mono whitespace-nowrap">{row.budgetPrice > 0 ? priceText(row.budgetPrice, row) : '—'}</td>
                       <td className="px-3 py-2">
@@ -217,7 +217,7 @@ export function ProcurementView() {
                           <>
                             <span className="font-semibold">{reference.supplier}</span> <span className="font-mono">{priceText(reference.price, row)}</span>{' '}
                             <span className={`font-mono ${deltaTone(row.priceDelta)}`}>{deltaText(row.priceDelta)}</span>
-                            <span className="block text-[10px] text-paper-500">
+                            <span className="block text-xs text-paper-500">
                               {row.chosen ? 'dipilih' : 'termurah'} · {row.quotes.length} penawaran
                             </span>
                           </>
@@ -251,11 +251,11 @@ export function ProcurementView() {
                       <p className="font-semibold text-paper-900 text-xs">{row.name}</p>
                       <StatusChip status={row.status} />
                     </div>
-                    <p className="text-[11px] text-paper-600">
+                    <p className="text-xs text-paper-600">
                       Butuh {qtyText(row.need, row)} · dipesan {qtyText(row.ordered, row)} · diterima {qtyText(row.received, row)}
                     </p>
                     {reference && (
-                      <p className="text-[11px]">
+                      <p className="text-xs">
                         {reference.supplier} {priceText(reference.price, row)} <span className={deltaTone(row.priceDelta)}>{deltaText(row.priceDelta)}</span>
                       </p>
                     )}
@@ -273,7 +273,7 @@ export function ProcurementView() {
             <Store className="w-4 h-4 text-teal-700" /> Rekap pemasok
           </h3>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[460px] text-[11.5px]">
+            <table className="w-full min-w-[460px] text-xs">
               <thead className="text-paper-600 text-left">
                 <tr>
                   <th className="font-semibold py-1.5 pr-3">Pemasok</th>

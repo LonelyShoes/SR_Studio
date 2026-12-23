@@ -21,7 +21,7 @@ const FILTERS = [
 function Stat({ icon: Icon, label, value, tone = 'text-paper-900', className = '' }) {
   return (
     <div className={`rounded-2xl border border-paper-200 bg-white px-3.5 py-2.5 ${className}`}>
-      <p className="text-[10px] uppercase tracking-wide text-paper-500 flex items-center gap-1">
+      <p className="text-xs uppercase tracking-wide text-paper-500 flex items-center gap-1">
         <Icon className="w-3 h-3" /> {label}
       </p>
       <p className={`font-heading text-lg font-bold ${tone}`}>{value}</p>
@@ -132,7 +132,7 @@ export function FieldReportsView() {
             <p className="text-xs text-paper-600">
               Laporan harian &amp; mingguan proyek <strong>{state.project.name || 'tanpa nama'}</strong>: cuaca, tenaga kerja, pekerjaan, material, kendala, foto, dan opname progres.
             </p>
-            <p className="text-[11px] text-paper-500 mt-1 flex items-center gap-1">
+            <p className="text-xs text-paper-500 mt-1 flex items-center gap-1">
               <HardHat className="w-3.5 h-3.5" /> Peran Anda di proyek ini: <strong>{ROLE_LABELS[activeRole] || 'Peninjau'}</strong>
               {!canReport && ' — hanya melihat. Minta Master memberi peran Tim Lapangan atau Editor untuk melapor.'}
             </p>
@@ -195,7 +195,7 @@ export function FieldReportsView() {
       ) : (
         groups.map((group) => (
           <section key={group.label} className="space-y-2" aria-label={`Laporan ${group.label}`}>
-            <h3 className="text-[11px] font-bold uppercase tracking-wide text-paper-500 px-1">{group.label}</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wide text-paper-500 px-1">{group.label}</h3>
             <ul className="space-y-2">
               {group.items.map((report) => (
                 <li key={report.id}>
@@ -270,12 +270,12 @@ function ReportCard({ report, categories, onOpen }) {
       aria-label={`Buka laporan ${isWeekly ? 'mingguan' : 'harian'} ${report.date}`}
     >
       <div className={`shrink-0 w-14 rounded-xl text-center py-1.5 ${isWeekly ? 'bg-orange-600 text-white' : 'bg-slate-900 text-white'}`}>
-        <p className="text-[10px] uppercase opacity-80">{weekday}</p>
+        <p className="text-xs uppercase opacity-80">{weekday}</p>
         <p className="font-heading text-xl font-bold leading-none">{day}</p>
-        <p className="text-[10px] uppercase opacity-80">{month}</p>
+        <p className="text-xs uppercase opacity-80">{month}</p>
       </div>
       <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className={`px-2 py-0.5 rounded-md font-bold ${isWeekly ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-700'}`}>
             {isWeekly ? `Mingguan · mg ${report.week}` : 'Harian'}
           </span>
@@ -293,7 +293,7 @@ function ReportCard({ report, categories, onOpen }) {
           {opname !== null && <span className="font-mono font-semibold text-orange-800">opname {formatPct(opname, 1)}</span>}
         </div>
         <p className="text-xs text-paper-800 line-clamp-2">{report.work || <span className="text-paper-400">Tanpa uraian pekerjaan</span>}</p>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-paper-500">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-paper-500">
           <span>
             {report.by.name || 'Anggota'} · {formatRelativeTime(report.updatedAt || report.createdAt)}
           </span>

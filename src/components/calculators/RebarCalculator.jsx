@@ -440,7 +440,7 @@ export function RebarCalculator() {
 
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate">
+            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-mono font-bold tracking-wide truncate">
               <Scissors className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">REINFORCING REBAR & CUTTING-STOCK</span>
             </div>
@@ -492,7 +492,7 @@ export function RebarCalculator() {
           {/* Main Attributes */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 p-4 rounded-xl bg-paper-50 border border-paper-200">
             <div>
-              <label className="block text-[10px] font-semibold text-paper-600 uppercase font-mono mb-1">Kode / Label</label>
+              <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Kode / Label</label>
               <input
                 type="text"
                 value={kode}
@@ -502,7 +502,7 @@ export function RebarCalculator() {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-semibold text-paper-600 uppercase font-mono mb-1">Tipe Struktur</label>
+              <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Tipe Struktur</label>
               <select
                 value={tipeStruktur}
                 onChange={e => setTipeStruktur(e.target.value)}
@@ -515,7 +515,7 @@ export function RebarCalculator() {
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-semibold text-paper-600 uppercase font-mono mb-1">Panjang Struktur (m)</label>
+              <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Panjang Struktur (m)</label>
               <input
                 type="number"
                 step="0.01"
@@ -526,7 +526,7 @@ export function RebarCalculator() {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-semibold text-paper-600 uppercase font-mono mb-1">Jumlah Elemen (Qty)</label>
+              <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Jumlah Elemen (Qty)</label>
               <input
                 type="number"
                 step="1"
@@ -541,11 +541,11 @@ export function RebarCalculator() {
           {/* Pilihan Posisi Tulangan Struktur: Mandiri vs Berhimpitan Batas Kavling */}
           <div className="p-3.5 rounded-2xl bg-paper-50 border border-paper-300 space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-              <label className="block text-[11px] font-semibold text-paper-700 uppercase font-mono">
+              <label className="block text-xs font-semibold text-paper-700 uppercase font-mono">
                 Posisi Struktur Pembesian (Peruntukan):
               </label>
               {clusterTypology === 'shared' && (
-                <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 self-start sm:self-auto">
+                <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 self-start sm:self-auto">
                   Mode 1 Dinding Bersama Aktif
                 </span>
               )}
@@ -566,7 +566,7 @@ export function RebarCalculator() {
                   <div className="text-xs font-bold font-display text-paper-900">
                     Tulangan Struktur Dalam / Fasad
                   </div>
-                  <p className="text-[11px] text-paper-600 mt-0.5 leading-snug">
+                  <p className="text-xs text-paper-600 mt-0.5 leading-snug">
                     Kolom praktis dalam, balok lantai, atau sloof interior. Dihitung 100% per unit untuk seluruh {effectiveMultiplier} unit cluster.
                   </p>
                 </div>
@@ -586,12 +586,12 @@ export function RebarCalculator() {
                   <div className="text-xs font-bold font-display text-emerald-950 flex items-center gap-1.5">
                     <span>Tulangan Batas Kavling (Berhimpitan)</span>
                     {clusterTypology === 'shared' && (
-                      <span className="text-[10px] font-mono bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded font-bold">
+                      <span className="text-xs font-mono bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded font-bold">
                         Hemat {(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-emerald-800 mt-0.5 leading-snug">
+                  <p className="text-xs text-emerald-800 mt-0.5 leading-snug">
                     Besi sloof atau kolom di as dinding pembatas samping yang menempel dengan rumah tetangga (berbagi struktur).
                   </p>
                 </div>
@@ -604,7 +604,7 @@ export function RebarCalculator() {
                 <div className="font-bold flex items-center gap-1.5">
                   <span>💡 Mengapa jumlah besi elemen batas ini berkurang di Dinding Bersama?</span>
                 </div>
-                <p className="text-[11.5px] leading-relaxed text-emerald-800">
+                <p className="text-xs leading-relaxed text-emerald-800">
                   Karena dinding batas dibangun <strong>1 bidang bersama di as tengah</strong>, maka jalur sloof dan kolom praktis perbatasan tidak dibangun rangkap dua. Kebutuhan besi tulangan pokok dan begel untuk elemen ini otomatis dihemat hingga <strong>{(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%</strong> se-cluster.
                 </p>
               </div>
@@ -618,7 +618,7 @@ export function RebarCalculator() {
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Jumlah Tulangan Pokok</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Jumlah Tulangan Pokok</label>
                 <input
                   type="number"
                   min="1"
@@ -629,7 +629,7 @@ export function RebarCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Diameter (D mm)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Diameter (D mm)</label>
                 <input
                   type="number"
                   step="1"
@@ -640,7 +640,7 @@ export function RebarCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Tipe Besi</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Tipe Besi</label>
                 <select
                   value={pokokTipe}
                   onChange={e => setPokokTipe(e.target.value)}
@@ -651,7 +651,7 @@ export function RebarCalculator() {
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] text-paper-600 uppercase mb-1">Kait / Penjangkaran (m)</label>
+                <label className="block text-xs text-paper-600 uppercase mb-1">Kait / Penjangkaran (m)</label>
                 <input
                   type="number"
                   step="0.05"
@@ -681,7 +681,7 @@ export function RebarCalculator() {
             {hasSengkang && (
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono animate-fadeIn">
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Panjang (cm)</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Panjang (cm)</label>
                   <input
                     type="number"
                     step="0.5"
@@ -692,7 +692,7 @@ export function RebarCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Lebar (cm)</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Lebar (cm)</label>
                   <input
                     type="number"
                     step="0.5"
@@ -703,7 +703,7 @@ export function RebarCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Jarak Sengkang (cm)</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Jarak Sengkang (cm)</label>
                   <input
                     type="number"
                     step="1"
@@ -714,7 +714,7 @@ export function RebarCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Diameter (Ø mm)</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Diameter (Ø mm)</label>
                   <input
                     type="number"
                     step="1"
@@ -725,7 +725,7 @@ export function RebarCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-paper-600 uppercase mb-1">Tipe Besi</label>
+                  <label className="block text-xs text-paper-600 uppercase mb-1">Tipe Besi</label>
                   <select
                     value={sengkangTipe}
                     onChange={e => setSengkangTipe(e.target.value)}
@@ -755,7 +755,7 @@ export function RebarCalculator() {
               {hasAnchor && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono animate-fadeIn">
                   <div>
-                    <label className="block text-[10px] text-paper-600 uppercase mb-1">Faktor Tanam ke Sloof (×D)</label>
+                    <label className="block text-xs text-paper-600 uppercase mb-1">Faktor Tanam ke Sloof (×D)</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -764,13 +764,13 @@ export function RebarCalculator() {
                         placeholder="40"
                         className="w-full p-2 rounded-lg border border-paper-300 bg-white"
                       />
-                      <span className="text-[11px] text-paper-500 whitespace-nowrap">
+                      <span className="text-xs text-paper-500 whitespace-nowrap">
                         = {formatNumber((parseNum(anchorFaktorTanam) * parseNum(pokokDia)) / 1000, 2)} m
                       </span>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-600 uppercase mb-1">Faktor Lewatan ke Kolom (×D)</label>
+                    <label className="block text-xs text-paper-600 uppercase mb-1">Faktor Lewatan ke Kolom (×D)</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -779,7 +779,7 @@ export function RebarCalculator() {
                         placeholder="40"
                         className="w-full p-2 rounded-lg border border-paper-300 bg-white"
                       />
-                      <span className="text-[11px] text-paper-500 whitespace-nowrap">
+                      <span className="text-xs text-paper-500 whitespace-nowrap">
                         = {formatNumber((parseNum(anchorFaktorLewatan) * parseNum(pokokDia)) / 1000, 2)} m
                       </span>
                     </div>
@@ -808,7 +808,7 @@ export function RebarCalculator() {
         <div className="mt-5 border-t border-paper-200 pt-4 overflow-x-auto custom-scrollbar">
           <table className="w-full text-left text-xs border-collapse font-mono">
             <thead>
-              <tr className="border-b border-paper-300 text-paper-600 text-[11px] uppercase">
+              <tr className="border-b border-paper-300 text-paper-600 text-xs uppercase">
                 <th className="py-2 px-3 font-sans">Kode / Tipe</th>
                 <th className="py-2 px-3">Panjang & Qty</th>
                 <th className="py-2 px-3">Tulangan Pokok</th>
@@ -828,9 +828,9 @@ export function RebarCalculator() {
                 elements.map(el => (
                   <tr key={el.id} className="hover:bg-paper-50">
                     <td className="py-2.5 px-3 font-sans font-bold text-paper-900">
-                      {el.kode} <span className="text-[10px] font-normal text-paper-500 font-mono">({el.tipeStruktur})</span>
+                      {el.kode} <span className="text-xs font-normal text-paper-500 font-mono">({el.tipeStruktur})</span>
                       {el.isSharedBoundary && (
-                        <span className="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                           🤝 As Bersama
                         </span>
                       )}
@@ -873,7 +873,7 @@ export function RebarCalculator() {
               Rekapitulasi Kebutuhan Besi Tulangan
             </h2>
           </div>
-          <span className="text-[10px] font-mono uppercase bg-indigo-50 text-indigo-800 px-2 py-1 rounded border border-indigo-200">
+          <span className="text-xs font-mono uppercase bg-indigo-50 text-indigo-800 px-2 py-1 rounded border border-indigo-200">
             Standard Bar = 12.00 m
           </span>
         </div>
@@ -886,7 +886,7 @@ export function RebarCalculator() {
           <div className="overflow-x-auto custom-scrollbar">
             <table className="w-full text-left text-xs border-collapse font-mono">
               <thead>
-                <tr className="border-b border-paper-300 text-paper-600 text-[11px] uppercase bg-paper-50">
+                <tr className="border-b border-paper-300 text-paper-600 text-xs uppercase bg-paper-50">
                   <th className="py-2.5 px-3">Tipe & Diameter</th>
                   <th className="py-2.5 px-3 text-right">Berat / Meter</th>
                   <th className="py-2.5 px-3 text-right">Total Panjang</th>
@@ -910,10 +910,10 @@ export function RebarCalculator() {
                       <td className="py-3 px-3 text-right text-paper-800 font-semibold">{formatNumber(g.totalPanjang, 2)} m</td>
                       <td className="py-3 px-3 text-right font-bold text-paper-900">{formatNumber(g.totalBerat, 2)} kg</td>
                       <td className="py-3 px-3 text-right font-bold text-emerald-700 bg-emerald-50/40">
-                        {g.totalLonjor} <span className="text-[10px] font-normal text-emerald-600">btg</span>
+                        {g.totalLonjor} <span className="text-xs font-normal text-emerald-600">btg</span>
                       </td>
                       <td className="py-3 px-3 text-right text-paper-600">
-                        <span className="inline-block px-1.5 py-0.5 rounded bg-paper-100 text-[10px] font-semibold">
+                        <span className="inline-block px-1.5 py-0.5 rounded bg-paper-100 text-xs font-semibold">
                           {formatNumber(g.wastePct, 1)}%
                         </span>
                       </td>
@@ -944,7 +944,7 @@ export function RebarCalculator() {
             {/* Kawat Bendrat Summary Card */}
             <div className="mt-4 p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-300 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-amber-700 text-white flex items-center justify-center font-bold shadow-xs">
                   <Boxes className="w-5 h-5" />
                 </div>
                 <div>
@@ -952,7 +952,7 @@ export function RebarCalculator() {
                     <h3 className="font-heading font-bold text-sm text-paper-900 uppercase">
                       Kebutuhan Kawat Bendrat (Kawat Ikat Beton)
                     </h3>
-                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
+                    <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
                       SNI 7394:2008 (1.5%)
                     </span>
                   </div>
@@ -964,13 +964,13 @@ export function RebarCalculator() {
 
               <div className="flex items-center gap-4 text-right font-mono">
                 <div>
-                  <span className="text-[10px] uppercase text-paper-500 block">Kebutuhan Netto</span>
+                  <span className="text-xs uppercase text-paper-500 block">Kebutuhan Netto</span>
                   <span className="font-heading text-xl font-bold text-amber-900 block">
                     {formatNumber(totalBendratKg, 2)} <span className="text-xs font-sans font-normal text-paper-600">kg</span>
                   </span>
                 </div>
                 <div className="pl-4 border-l border-amber-300">
-                  <span className="text-[10px] uppercase text-paper-500 block">Estimasi Roll (@20kg)</span>
+                  <span className="text-xs uppercase text-paper-500 block">Estimasi Roll (@20kg)</span>
                   <span className="font-mono text-sm font-bold text-paper-800 block">
                     ≈ {formatNumber(totalBendratKg / 20, 2)} roll
                   </span>
@@ -995,7 +995,7 @@ export function RebarCalculator() {
               <div>
                 <h2 className="font-heading font-black text-base sm:text-lg uppercase tracking-wide text-paper-900 flex items-center gap-2">
                   <span>Smart Rebar Cut-List Optimizer (12m)</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">
                     Panduan Mandor Besi
                   </span>
                 </h2>
@@ -1024,12 +1024,12 @@ export function RebarCalculator() {
                     Optimasi Gabungan: Potong Sengkang dari Sisa Tulangan Utama
                   </span>
                   {hasSameDiameterMainAndStirrup ? (
-                    <span className="inline-flex items-center gap-1 text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">
+                    <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">
                       <Sparkles className="w-3 h-3 text-emerald-600" />
                       Ukuran Sama Terdeteksi
                     </span>
                   ) : (
-                    <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
                       Diameter Pokok & Sengkang Berbeda
                     </span>
                   )}
@@ -1065,7 +1065,7 @@ export function RebarCalculator() {
 
             {/* Keterangan Edukatif */}
             {!hasSameDiameterMainAndStirrup && (
-              <div className="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start gap-2">
+              <div className="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
                 <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <span>
                   <strong>Informasi Teknis:</strong> Tulangan pokok dan sengkang saat ini menggunakan diameter berbeda (misal D10/D13 vs Ø8). Sisa potongan pokok tidak dapat dijadikan sengkang karena beda ukuran besi. Pemotongan otomatis dioptimalkan terpisah per masing-masing diameter.
@@ -1074,7 +1074,7 @@ export function RebarCalculator() {
             )}
 
             {hasSameDiameterMainAndStirrup && combineMainAndStirrupWaste && (
-              <div className="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px] text-emerald-950 flex items-start gap-2">
+              <div className="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex items-start gap-2">
                 <Sparkles className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
                   <strong>Efisiensi Maksimal Aktif:</strong> Potongan sengkang otomatis disisipkan ke dalam sisa potongan lonjor 12m tulangan pokok. Sisa potongan terbuang ditekan hingga batas terendah (&lt; 2%)!
@@ -1104,11 +1104,11 @@ export function RebarCalculator() {
                       <div>
                         <h3 className="font-heading font-bold text-sm text-paper-900 flex items-center gap-2">
                           <span>{g.labelName}</span>
-                          <span className="text-[10.5px] font-mono px-2 py-0.5 rounded bg-paper-100 text-paper-700 border border-paper-200">
+                          <span className="text-xs font-mono px-2 py-0.5 rounded bg-paper-100 text-paper-700 border border-paper-200">
                             {g.totalLonjor} Lonjor 12m
                           </span>
                         </h3>
-                        <p className="text-[11px] text-paper-600 font-mono">
+                        <p className="text-xs text-paper-600 font-mono">
                           Total Panjang Efektif: {formatNumber(g.totalPanjang, 2)}m &bull; Total Berat: {formatNumber(g.totalBerat, 2)} kg
                         </p>
                       </div>
@@ -1116,7 +1116,7 @@ export function RebarCalculator() {
 
                     <div className="flex items-center gap-3">
                       <div className="text-right font-mono text-xs">
-                        <span className="text-paper-500 text-[10px] uppercase block">Tingkat Limbah (Waste)</span>
+                        <span className="text-paper-500 text-xs uppercase block">Tingkat Limbah (Waste)</span>
                         <span className={`font-bold ${g.wastePct <= 3 ? 'text-emerald-700' : g.wastePct <= 8 ? 'text-amber-700' : 'text-rose-700'}`}>
                           {formatNumber(g.wastePct, 1)}% ({formatNumber((g.totalLonjor * 12) - g.totalPanjang, 2)}m sisa)
                         </span>
@@ -1136,14 +1136,14 @@ export function RebarCalculator() {
                               {/* Pattern Title & Bar Summary */}
                               <div className="flex flex-wrap items-center justify-between text-xs font-mono gap-2">
                                 <div className="flex items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[11px]">
+                                  <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-xs">
                                     Pola #{pIdx + 1}
                                   </span>
                                   <span className="font-bold text-slate-900">
                                     Gunakan untuk {pat.count} Lonjor 12m
                                   </span>
                                 </div>
-                                <span className="text-[11px] text-slate-600">
+                                <span className="text-xs text-slate-600">
                                   Terpakai: <strong>{formatNumber(pat.usedLength, 2)}m</strong> &bull; Sisa Potongan: <strong className="text-amber-800">{formatNumber(pat.wasteLength, 2)}m ({pat.wastePct}%)</strong>
                                 </span>
                               </div>
@@ -1159,7 +1159,7 @@ export function RebarCalculator() {
                                     <div
                                       key={pcIdx}
                                       style={{ width: `${widthPct}%` }}
-                                      className={`h-full border-r border-white/70 flex items-center justify-center text-[10px] font-mono font-bold text-white transition-all hover:opacity-90 relative ${
+                                      className={`h-full border-r border-white/70 flex items-center justify-center text-xs font-mono font-bold text-white transition-all hover:opacity-90 relative ${
                                         isStirrup
                                           ? 'bg-emerald-600'
                                           : isAnchor
@@ -1179,7 +1179,7 @@ export function RebarCalculator() {
                                 {pat.wasteLength > 0 && (
                                   <div
                                     style={{ width: `${(pat.wasteLength / 12) * 100}%` }}
-                                    className="h-full bg-slate-300 text-slate-600 flex items-center justify-center text-[9px] font-mono italic"
+                                    className="h-full bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-mono italic"
                                     title={`Sisa potongan limbah: ${formatNumber(pat.wasteLength, 2)}m`}
                                   >
                                     <span className="truncate px-0.5">
@@ -1190,8 +1190,8 @@ export function RebarCalculator() {
                               </div>
 
                               {/* Detail Instruksi Kerja Potong */}
-                              <div className="flex flex-wrap items-center gap-2 text-[10.5px] text-slate-700 pt-0.5">
-                                <span className="font-semibold text-slate-500 font-mono text-[10px] uppercase">
+                              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 pt-0.5">
+                                <span className="font-semibold text-slate-500 font-mono text-xs uppercase">
                                   Instruksi Potong per Lonjor:
                                 </span>
                                 {Object.entries(
@@ -1209,7 +1209,7 @@ export function RebarCalculator() {
                                   </span>
                                 ))}
                                 {pat.wasteLength > 0 && (
-                                  <span className="text-slate-500 font-mono text-[10px] italic">
+                                  <span className="text-slate-500 font-mono text-xs italic">
                                     (sisa {formatNumber(pat.wasteLength, 2)}m)
                                   </span>
                                 )}
@@ -1238,7 +1238,7 @@ export function RebarCalculator() {
           <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Bahan yang Akan Dibeli</span>
-            <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+            <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
               opsional untuk diisi (default 0)
             </span>
           </h2>
@@ -1249,7 +1249,7 @@ export function RebarCalculator() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs font-mono">
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Harga Besi Polos BJTP (Rp / kg)
             </label>
             <input
@@ -1263,7 +1263,7 @@ export function RebarCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Harga Besi Ulir BJTD (Rp / kg)
             </label>
             <input
@@ -1277,7 +1277,7 @@ export function RebarCalculator() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+            <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
               Harga Kawat Bendrat (Rp / kg)
             </label>
             <input
@@ -1382,7 +1382,7 @@ export function RebarCalculator() {
                   <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-center gap-2">
                       Kawat Bendrat — <b className="font-mono text-amber-900">{formatNumber(totalBendratKg, 2)} kg</b> ({ceilQty(totalBendratKg / 20)} Roll)
-                      <span className="inline-flex rounded bg-white p-0.5 border border-amber-300 text-[10px]">
+                      <span className="inline-flex rounded bg-white p-0.5 border border-amber-300 text-xs">
                         <button
                           type="button"
                           onClick={() => setBendratDispatchUnit('kg')}
@@ -1400,7 +1400,7 @@ export function RebarCalculator() {
                       </span>
                     </span>
                     {parseNum(hargaBendrat) > 0 && (
-                      <span className="text-[11px] font-mono text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
+                      <span className="text-xs font-mono text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
                         @{formatNumber(parseNum(hargaBendrat))} /kg
                       </span>
                     )}

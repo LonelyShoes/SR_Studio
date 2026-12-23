@@ -235,7 +235,7 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
             <div className="grid grid-cols-3 gap-2">
               {DAY_PARTS.map(([key, label]) => (
                 <label key={key} className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">{label}</span>
+                  <span className="text-xs text-paper-500">{label}</span>
                   <select value={form.weather[key]} onChange={(event) => set({ weather: { ...form.weather, [key]: event.target.value } })} className={field} aria-label={`Cuaca ${label.toLowerCase()}`}>
                     {WEATHER_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -255,7 +255,7 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {WORKFORCE_ROLES.map(([key, label]) => (
                 <label key={key} className="space-y-0.5">
-                  <span className="text-[10px] text-paper-500">{label}</span>
+                  <span className="text-xs text-paper-500">{label}</span>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -297,7 +297,7 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
                 <h4 id="opname-title" className="font-semibold text-paper-700">
                   Opname progres minggu ke-{form.week} <span className="font-normal text-paper-500">(% selesai kumulatif)</span>
                 </h4>
-                <button type="button" onClick={fillFromRecorded} className="px-2.5 py-1 rounded-lg border border-paper-300 hover:bg-paper-50 font-semibold text-[11px]">
+                <button type="button" onClick={fillFromRecorded} className="px-2.5 py-1 rounded-lg border border-paper-300 hover:bg-paper-50 font-semibold text-xs">
                   Isi dari progres tercatat
                 </button>
               </div>
@@ -305,7 +305,7 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
                 <p className="text-paper-500">Belum ada pekerjaan berbiaya di RAB.</p>
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-paper-200">
-                  <table className="w-full min-w-[520px] text-[11px]">
+                  <table className="w-full min-w-[520px] text-xs">
                     <thead className="bg-paper-50 text-paper-600">
                       <tr>
                         <th className="text-left font-semibold px-2.5 py-1.5">Pekerjaan</th>
@@ -330,7 +330,7 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
                                 emptyValue={null}
                                 maxDigits={2}
                                 placeholder={recorded[cat.id] === null || recorded[cat.id] === undefined ? '' : String(recorded[cat.id])}
-                                className="w-16 text-right font-mono rounded border border-paper-300 bg-white py-1 px-1.5 text-[11px]"
+                                className="w-16 text-right font-mono rounded border border-paper-300 bg-white py-1 px-1.5 text-xs"
                                 aria-label={`Opname ${cat.name || 'pekerjaan'}`}
                               />
                               %
@@ -352,7 +352,7 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
                   </table>
                 </div>
               )}
-              <p className="text-[10px] text-paper-500">Opname masuk ke Kurva S setelah diterapkan Editor/Master (tab Kurva S → Progres per pekerjaan).</p>
+              <p className="text-xs text-paper-500">Opname masuk ke Kurva S setelah diterapkan Editor/Master (tab Kurva S → Progres per pekerjaan).</p>
             </section>
           )}
 
@@ -362,10 +362,10 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
                 Foto dokumentasi <span className="font-normal text-paper-500">({photoCount}/{MAX_PHOTOS})</span>
               </h4>
               <div className="flex gap-1.5">
-                <button type="button" onClick={() => cameraRef.current?.click()} disabled={photoCount >= MAX_PHOTOS} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-paper-300 hover:bg-paper-50 font-semibold text-[11px] disabled:opacity-50">
+                <button type="button" onClick={() => cameraRef.current?.click()} disabled={photoCount >= MAX_PHOTOS} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-paper-300 hover:bg-paper-50 font-semibold text-xs disabled:opacity-50">
                   <Camera className="w-3.5 h-3.5" /> Kamera
                 </button>
-                <button type="button" onClick={() => galleryRef.current?.click()} disabled={photoCount >= MAX_PHOTOS} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-paper-300 hover:bg-paper-50 font-semibold text-[11px] disabled:opacity-50">
+                <button type="button" onClick={() => galleryRef.current?.click()} disabled={photoCount >= MAX_PHOTOS} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-paper-300 hover:bg-paper-50 font-semibold text-xs disabled:opacity-50">
                   <ImagePlus className="w-3.5 h-3.5" /> Tambah foto
                 </button>
               </div>
@@ -410,7 +410,7 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
                       value={photo.caption}
                       onChange={(event) => setExisting((list) => list.map((item) => (item.id === photo.id ? { ...item, caption: event.target.value.slice(0, 200) } : item)))}
                       placeholder="Keterangan"
-                      className="w-full rounded border border-paper-200 py-0.5 px-1 text-[10px]"
+                      className="w-full rounded border border-paper-200 py-0.5 px-1 text-xs"
                       aria-label="Keterangan foto"
                       disabled={removed.has(photo.id)}
                     />
@@ -424,7 +424,7 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
                           return next;
                         })
                       }
-                      className="w-full text-[10px] font-semibold text-rose-700 hover:underline"
+                      className="w-full text-xs font-semibold text-rose-700 hover:underline"
                     >
                       {removed.has(photo.id) ? 'Batal hapus' : 'Hapus foto'}
                     </button>
@@ -439,10 +439,10 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
                       value={photo.caption}
                       onChange={(event) => setAdded((list) => list.map((item) => (item.key === photo.key ? { ...item, caption: event.target.value.slice(0, 200) } : item)))}
                       placeholder="Keterangan"
-                      className="w-full rounded border border-paper-200 py-0.5 px-1 text-[10px]"
+                      className="w-full rounded border border-paper-200 py-0.5 px-1 text-xs"
                       aria-label="Keterangan foto"
                     />
-                    <div className="flex items-center justify-between text-[10px] text-paper-500">
+                    <div className="flex items-center justify-between text-xs text-paper-500">
                       <span>{formatBytes(photo.size)}</span>
                       <button type="button" onClick={() => setAdded((list) => list.filter((item) => item.key !== photo.key))} className="inline-flex items-center gap-0.5 font-semibold text-rose-700 hover:underline" aria-label="Buang foto baru">
                         <Trash2 className="w-3 h-3" /> Buang
@@ -457,7 +457,7 @@ export function FieldReportEditor({ docId, report, initialType = 'harian', categ
 
         <div className="border-t border-paper-200 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-end gap-2 shrink-0 bg-paper-50">
           {error && (
-            <p className="mr-auto text-[11px] text-rose-700" role="alert">
+            <p className="mr-auto text-xs text-rose-700" role="alert">
               {error}
             </p>
           )}

@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.24.0 — 2026-12-23 · Kurva S baru & tampilan lebih mudah dipakai
+- **Kurva S** digambar ulang (layar & dokumen cetak): mulai dari 0%, garis halus tanpa anak tangga, bobot per minggu di
+  bawahnya, garis "Hari ini", dan penanda termin yang mengikuti pengaturan termin proyek (dulu tetap 50% & 80%).
+  Angka jadwal, bobot, dan ekspor Excel tidak berubah. Tanpa laporan, status menjadi "Belum ada progres".
+- **RAB langsung ke tabel**: data proyek, HPP, dan kalkulator bantu menjadi panel lipat dengan ringkasan (pilihan
+  buka/tutup diingat per perangkat). Label "Terverifikasi" dihapus karena sebagian harga masih estimasi.
+- **Lebih terbaca**: teks antarmuka minimal 12 px dan abu-abu lebih gelap. Lembar dokumen cetak & gambar teknik tetap.
+- **HP**: tombol dan isian minimal 44 px di layar sentuh; nama proyek punya baris sendiri di bilah atas.
+
+**Urutan rilis 4.24.0:** cukup deploy aplikasi.
+
 ### 4.23.0 — 2026-12-23 · Pustaka AHSP mengikuti tabel resmi
 - Koefisien 38 analisa kini sama dengan tabel resmi (SE DJBK 47/SE/Dk/2026 Lamp. VI dan Permen PUPR 8/2023); beton seri K
   (SNI 7394:2008) ditandai **tabel lama** dengan tautan ke padanan f'c terdekat. Pustaka bertambah menjadi 44 analisa.

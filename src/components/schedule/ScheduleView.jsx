@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import {
   TrendingUp,
@@ -15,26 +15,12 @@ import {
 } from 'lucide-react';
 import { formatRp, toRoman } from '../../utils/formatters';
 import { ScheduleAdvanced } from './ScheduleAdvanced';
+import { SCurveChart, SCurveLegend } from './SCurveChart';
 import { useCalculatorValues } from '../../hooks/usePersistentCalculatorState';
-import { SCHEDULE_KEYS, overallActualSeries, readCosts, readProgress } from '../../utils/scheduleAnalytics';
+import { SCHEDULE_KEYS, overallActualSeries, paymentSchedule, readCosts, readProgress } from '../../utils/scheduleAnalytics';
+import { finishWeek, weeksElapsed } from '../../utils/sCurve';
 import { useFieldReports } from '../../hooks/useFieldReports';
 import { engine } from '../../context/cloudStore';
-
-// Geometri grafik Kurva S (konstan → di luar komponen agar stabil antar render).
-const chartW = 920;
-const chartH = 340;
-const padL = 55;
-const padR = 35;
-const padT = 30;
-const padB = 45;
-const plotW = chartW - padL - padR;
-const plotH = chartH - padT - padB;
-
-/** Posisi Y (px) untuk persentase kumulatif 0–100. */
-function getY(percentage) {
-  const clamped = Math.max(0, Math.min(100, percentage));
-  return padT + plotH - (clamped / 100) * plotH;
-}
 
 export function ScheduleView() {
   const {
@@ -54,8 +40,6 @@ export function ScheduleView() {
     activeProject,
     showToast,
   } = useBoQ();
-
-  const [hoveredWeek, setHoveredWeek] = useState(null);
 
   const durationWeeks = scheduleConfig.durationWeeks || 12;
   const startDateStr = scheduleConfig.startDate || state.project.date || new Date().toISOString().slice(0, 10);
@@ -226,59 +210,18 @@ export function ScheduleView() {
     return filled[filled.length - 1];
   }, [scheduleData]);
 
-  const getX = useCallback(
-    (weekNum) => (durationWeeks <= 1 ? padL : padL + ((weekNum - 1) / (durationWeeks - 1)) * plotW),
-    [durationWeeks]
+  // Termin mengikuti pengaturan di "Termin & arus kas", bukan persentase tetap.
+  const termRows = useMemo(
+    () => paymentSchedule({ terms: advancedValues[SCHEDULE_KEYS.terms], contractValue: grandTotal, planCum: scheduleData.weeks.map((w) => w.planCum), actualCum: null }).rows,
+    [advancedValues, grandTotal, scheduleData.weeks]
   );
-
-  // SVG Paths
-  const planPath = useMemo(() => {
-    if (scheduleData.weeks.length === 0) return '';
-    return scheduleData.weeks.reduce((path, w, i) => {
-      const x = getX(w.weekNum);
-      const y = getY(w.planCum);
-      if (i === 0) return `M ${x} ${y}`;
-      // Smooth curve with quadratic bezier
-      const prevW = scheduleData.weeks[i - 1];
-      const prevX = getX(prevW.weekNum);
-      const prevY = getY(prevW.planCum);
-      const cx = (prevX + x) / 2;
-      return `${path} C ${cx} ${prevY}, ${cx} ${y}, ${x} ${y}`;
-    }, '');
-  }, [scheduleData.weeks, getX]);
-
-  const planAreaPath = useMemo(() => {
-    if (!planPath) return '';
-    const lastX = getX(durationWeeks);
-    const firstX = getX(1);
-    const bottomY = getY(0);
-    return `${planPath} L ${lastX} ${bottomY} L ${firstX} ${bottomY} Z`;
-  }, [planPath, durationWeeks, getX]);
-
-  const actualPath = useMemo(() => {
-    const actualWeeks = scheduleData.weeks.filter(w => w.actualCum !== null);
-    if (actualWeeks.length === 0) return '';
-    return actualWeeks.reduce((path, w, i) => {
-      const x = getX(w.weekNum);
-      const y = getY(w.actualCum);
-      if (i === 0) return `M ${x} ${y}`;
-      return `${path} L ${x} ${y}`;
-    }, '');
-  }, [scheduleData.weeks, getX]);
-
-  // Temukan minggu perkiraan Termin
-  const termin1Week = useMemo(() => {
-    const match = scheduleData.weeks.find(w => w.planCum >= 50);
-    return match ? match.weekNum : Math.round(durationWeeks * 0.5);
-  }, [scheduleData.weeks, durationWeeks]);
-
-  const termin2Week = useMemo(() => {
-    const match = scheduleData.weeks.find(w => w.planCum >= 80);
-    return match ? match.weekNum : Math.round(durationWeeks * 0.8);
-  }, [scheduleData.weeks, durationWeeks]);
+  const planFinish = useMemo(() => finishWeek(scheduleData.weeks.map((w) => w.planCum)), [scheduleData.weeks]);
+  const today = weeksElapsed(startDateStr, durationWeeks);
+  // Tanpa laporan, kartu progres menunjuk rencana minggu yang sedang berjalan.
+  const currentWeek = scheduleData.weeks[today === null ? 0 : Math.min(durationWeeks - 1, Math.floor(today))];
 
   return (
-    <div className="space-y-6 pb-20 max-w-7xl mx-auto px-2 sm:px-4">
+    <div className="space-y-6 pt-6 pb-20 max-w-7xl mx-auto px-2 sm:px-4">
 
       {/* ==================== 1. EXECUTIVE HERO BANNER ==================== */}
       <div className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-5 sm:p-7 border border-slate-800 shadow-2xl">
@@ -351,7 +294,7 @@ export function ScheduleView() {
         {/* Card 1: Durasi Pelaksanaan */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-paper-300 shadow-sm relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Durasi Proyek</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Durasi Proyek</span>
             <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
@@ -362,21 +305,21 @@ export function ScheduleView() {
               <span className="text-2xl sm:text-3xl font-black font-mono text-slate-900">{durationWeeks}</span>
               <span className="text-xs font-bold text-slate-600 uppercase">Minggu</span>
             </div>
-            <p className="text-[11px] text-slate-500 font-mono mt-0.5">
+            <p className="text-xs text-slate-500 font-mono mt-0.5">
               Setara {durationWeeks * 7} Hari Kalender
             </p>
           </div>
 
           {/* Durasi Quick Switch */}
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-[10px] text-slate-400">Pilihan Cepat:</span>
+            <span className="text-xs text-slate-600">Pilihan Cepat:</span>
             <div className="inline-flex gap-1">
               {[8, 12, 16, 24].map((w) => (
                 <button
                   key={w}
                   type="button"
                   onClick={() => updateScheduleDuration(w)}
-                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold transition-colors ${
+                  className={`px-1.5 py-0.5 rounded text-xs font-mono font-bold transition-colors ${
                     durationWeeks === w
                       ? 'bg-blue-600 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -392,7 +335,7 @@ export function ScheduleView() {
         {/* Card 2: Periode Kalender */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-paper-300 shadow-sm relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Target Waktu (PHO)</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Target Waktu (PHO)</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
               <CalendarDays className="w-4 h-4" />
             </div>
@@ -402,19 +345,19 @@ export function ScheduleView() {
             <span className="text-sm sm:text-base font-bold text-slate-900 block truncate">
               {targetCompletionDate}
             </span>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Mulai: {new Date(startDateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
             </p>
           </div>
 
           {/* Start Date Picker Input */}
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-[10px] text-slate-400">Mulai Kerja:</span>
+            <span className="text-xs text-slate-600">Mulai Kerja:</span>
             <input
               type="date"
               value={startDateStr}
               onChange={(e) => updateScheduleStartDate(e.target.value)}
-              className="text-[11px] font-mono text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 focus:outline-none focus:border-blue-500"
+              className="text-xs font-mono text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 focus:outline-none focus:border-blue-500"
             />
           </div>
         </div>
@@ -422,7 +365,7 @@ export function ScheduleView() {
         {/* Card 3: Rencana vs Aktual Terakhir */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-paper-300 shadow-sm relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Progres Fisik</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Progres Fisik</span>
             <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
               <Percent className="w-4 h-4" />
             </div>
@@ -431,25 +374,25 @@ export function ScheduleView() {
           <div className="my-2">
             <div className="flex items-baseline gap-3">
               <div>
-                <span className="text-[10px] text-slate-400 block uppercase font-mono">Rencana</span>
+                <span className="text-xs text-slate-600 block uppercase font-mono">Rencana</span>
                 <span className="text-xl sm:text-2xl font-black font-mono text-blue-600">
-                  {latestDeviasi ? latestDeviasi.planCum.toFixed(2) : scheduleData.weeks[0]?.planCum.toFixed(2)}%
+                  {(latestDeviasi || currentWeek)?.planCum.toFixed(2)}%
                 </span>
               </div>
               <span className="text-slate-300 text-xl font-light">/</span>
               <div>
-                <span className="text-[10px] text-slate-400 block uppercase font-mono">Aktual</span>
-                <span className="text-xl sm:text-2xl font-black font-mono text-emerald-600">
-                  {latestDeviasi && latestDeviasi.actualCum !== null ? latestDeviasi.actualCum.toFixed(2) : '0.00'}%
+                <span className="text-xs text-slate-600 block uppercase font-mono">Aktual</span>
+                <span className="text-xl sm:text-2xl font-black font-mono text-emerald-700">
+                  {latestDeviasi ? `${latestDeviasi.actualCum.toFixed(2)}%` : '–'}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-            <span>Minggu Berjalan:</span>
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-mono">
+            <span>{latestDeviasi ? 'Laporan terakhir:' : 'Minggu berjalan:'}</span>
             <span className="font-bold text-slate-800">
-              {latestDeviasi ? `Minggu ke-${latestDeviasi.weekNum}` : 'Minggu ke-1'}
+              Minggu ke-{(latestDeviasi || currentWeek)?.weekNum}
             </span>
           </div>
         </div>
@@ -457,7 +400,7 @@ export function ScheduleView() {
         {/* Card 4: Deviasi Waktu (Ahead/Behind) */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-paper-300 shadow-sm relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Status Deviasi Waktu</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Status Deviasi Waktu</span>
             <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
               !latestDeviasi || latestDeviasi.deviasi === 0
                 ? 'bg-blue-500/10 text-blue-600'
@@ -465,7 +408,9 @@ export function ScheduleView() {
                 ? 'bg-emerald-500/10 text-emerald-600'
                 : 'bg-rose-500/10 text-rose-600'
             }`}>
-              {!latestDeviasi || latestDeviasi.deviasi === 0 ? (
+              {!latestDeviasi ? (
+                <Clock className="w-4 h-4" />
+              ) : latestDeviasi.deviasi === 0 ? (
                 <CheckCircle2 className="w-4 h-4" />
               ) : latestDeviasi.deviasi > 0 ? (
                 <ArrowUpRight className="w-4 h-4" />
@@ -478,32 +423,32 @@ export function ScheduleView() {
           <div className="my-2">
             {!latestDeviasi ? (
               <div>
-                <span className="text-base sm:text-lg font-black text-slate-800">Tepat Waktu</span>
-                <p className="text-[10px] text-slate-500 mt-0.5">Belum ada deviasi tercatat</p>
+                <span className="text-base sm:text-lg font-black text-slate-800">Belum ada progres</span>
+                <p className="text-xs text-slate-500 mt-0.5">Isi progres aktual untuk melihat deviasi</p>
               </div>
             ) : latestDeviasi.deviasi > 0 ? (
               <div>
-                <span className="text-xl sm:text-2xl font-black font-mono text-emerald-600">
+                <span className="text-xl sm:text-2xl font-black font-mono text-emerald-700">
                   +{latestDeviasi.deviasi.toFixed(2)}%
                 </span>
-                <p className="text-[10px] text-emerald-700 font-semibold mt-0.5">Proyek Lebih Cepat (Ahead)</p>
+                <p className="text-xs text-emerald-700 font-semibold mt-0.5">Proyek Lebih Cepat (Ahead)</p>
               </div>
             ) : latestDeviasi.deviasi < 0 ? (
               <div>
                 <span className="text-xl sm:text-2xl font-black font-mono text-rose-600">
                   {latestDeviasi.deviasi.toFixed(2)}%
                 </span>
-                <p className="text-[10px] text-rose-700 font-semibold mt-0.5">Proyek Terlambat (Behind)</p>
+                <p className="text-xs text-rose-700 font-semibold mt-0.5">Proyek Terlambat (Behind)</p>
               </div>
             ) : (
               <div>
                 <span className="text-xl sm:text-2xl font-black font-mono text-blue-600">0.00%</span>
-                <p className="text-[10px] text-blue-700 font-semibold mt-0.5">Tepat Sesuai Rencana</p>
+                <p className="text-xs text-blue-700 font-semibold mt-0.5">Tepat Sesuai Rencana</p>
               </div>
             )}
           </div>
 
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
             <span>Toleransi Kritis: &plusmn;5%</span>
             <span className="text-slate-600 font-mono">Standar PU</span>
           </div>
@@ -511,283 +456,27 @@ export function ScheduleView() {
 
       </div>
 
-      {/* ==================== 3. INTERACTIVE SVG S-CURVE CHART ==================== */}
-      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-paper-300 shadow-xl relative">
-
-        {/* Chart Header & Legend */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      {/* ==================== 3. GRAFIK KURVA S ==================== */}
+      <div className="bg-white rounded-3xl p-4 sm:p-7 border border-paper-300 shadow-xl">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-4">
           <div>
-            <h2 className="text-base sm:text-lg font-heading font-black text-slate-900 flex items-center gap-2">
-              Grafik Kurva &quot;S&quot; Pelaksanaan Pekerjaan
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-blue-50 text-blue-700 border border-blue-200">
-                0% - 100%
-              </span>
-            </h2>
-            <p className="text-xs text-slate-500">
-              Visualisasi laju penyerapan bobot kumulatif rencana (biru) dibandingkan realisasi progres fisik lapangan (hijau/merah).
-            </p>
+            <h2 className="text-base sm:text-lg font-heading font-black text-slate-900">Kurva S pelaksanaan pekerjaan</h2>
+            <p className="text-xs text-slate-600 mt-0.5">Progres kumulatif di akhir tiap minggu, dalam persen bobot biaya.</p>
           </div>
-
-          {/* Chart Legend */}
-          <div className="flex flex-wrap items-center gap-4 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-1 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full"></span>
-              <span className="font-semibold text-slate-700">Rencana Kumulatif</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-1 bg-emerald-500 rounded-full border border-emerald-600"></span>
-              <span className="font-semibold text-slate-700">Realisasi Lapangan</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
-              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span>Titik Termin (TOP)</span>
-            </div>
-          </div>
+          <SCurveLegend />
         </div>
 
-        {/* SVG Canvas */}
-        <div className="relative overflow-x-auto custom-scrollbar pt-2">
-          <svg
-            viewBox={`0 0 ${chartW} ${chartH}`}
-            className="w-full h-auto min-w-[700px] select-none"
-          >
-            <defs>
-              {/* Gradient Area Rencana */}
-              <linearGradient id="planAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.0" />
-              </linearGradient>
+        <SCurveChart weeks={scheduleData.weeks} termRows={termRows} today={today} contractValue={grandTotal} />
 
-              {/* Gradient Garis Rencana */}
-              <linearGradient id="planStrokeGradient" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#2563eb" />
-                <stop offset="50%" stopColor="#4f46e5" />
-                <stop offset="100%" stopColor="#0891b2" />
-              </linearGradient>
-            </defs>
-
-            {/* Horizontal Gridlines (Y-Axis: 0%, 20%, 40%, 60%, 80%, 100%) */}
-            {[0, 20, 40, 60, 80, 100].map((pct) => {
-              const y = getY(pct);
-              return (
-                <g key={pct}>
-                  <line
-                    x1={padL}
-                    y1={y}
-                    x2={chartW - padR}
-                    y2={y}
-                    stroke="#e2e8f0"
-                    strokeWidth={pct === 0 || pct === 100 ? "1.5" : "1"}
-                    strokeDasharray={pct === 0 || pct === 100 ? "none" : "4 4"}
-                  />
-                  <text
-                    x={padL - 10}
-                    y={y + 4}
-                    textAnchor="end"
-                    fontSize="11"
-                    fontFamily="monospace"
-                    fill="#64748b"
-                  >
-                    {pct}%
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Vertical Week Guidelines (X-Axis) */}
-            {scheduleData.weeks.map((w) => {
-              const x = getX(w.weekNum);
-              return (
-                <g key={w.weekNum}>
-                  <line
-                    x1={x}
-                    y1={padT}
-                    x2={x}
-                    y2={padT + plotH}
-                    stroke="#f1f5f9"
-                    strokeWidth="1"
-                  />
-                  <text
-                    x={x}
-                    y={padT + plotH + 20}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fontWeight="600"
-                    fontFamily="monospace"
-                    fill={hoveredWeek?.weekNum === w.weekNum ? "#0f172a" : "#64748b"}
-                  >
-                    M{w.weekNum}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Area Fill Kurva Rencana */}
-            {planAreaPath && (
-              <path d={planAreaPath} fill="url(#planAreaGradient)" />
-            )}
-
-            {/* Garis Kurva Rencana */}
-            {planPath && (
-              <path
-                d={planPath}
-                fill="none"
-                stroke="url(#planStrokeGradient)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            )}
-
-            {/* Garis Kurva Realisasi Lapangan */}
-            {actualPath && (
-              <path
-                d={actualPath}
-                fill="none"
-                stroke="#10b981"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray="1 0"
-              />
-            )}
-
-            {/* Marker Titik Termin Pembayaran (TOP) */}
-            {/* Termin 1: 50% */}
-            <g>
-              <line
-                x1={getX(termin1Week)}
-                y1={getY(0)}
-                x2={getX(termin1Week)}
-                y2={getY(50)}
-                stroke="#f59e0b"
-                strokeWidth="1.5"
-                strokeDasharray="3 3"
-              />
-              <circle cx={getX(termin1Week)} cy={getY(50)} r="5" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
-              <text x={getX(termin1Week)} y={getY(50) - 10} textAnchor="middle" fontSize="9" fontWeight="bold" fill="#b45309">
-                Termin I (50%)
-              </text>
-            </g>
-
-            {/* Termin 2: 80% */}
-            <g>
-              <line
-                x1={getX(termin2Week)}
-                y1={getY(0)}
-                x2={getX(termin2Week)}
-                y2={getY(80)}
-                stroke="#f59e0b"
-                strokeWidth="1.5"
-                strokeDasharray="3 3"
-              />
-              <circle cx={getX(termin2Week)} cy={getY(80)} r="5" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
-              <text x={getX(termin2Week)} y={getY(80) - 10} textAnchor="middle" fontSize="9" fontWeight="bold" fill="#b45309">
-                Termin II (80%)
-              </text>
-            </g>
-
-            {/* Interactive Points on Kurva Rencana */}
-            {scheduleData.weeks.map((w) => {
-              const x = getX(w.weekNum);
-              const y = getY(w.planCum);
-              const isHovered = hoveredWeek?.weekNum === w.weekNum;
-
-              return (
-                <g
-                  key={w.weekNum}
-                  onMouseEnter={() => setHoveredWeek(w)}
-                  onMouseLeave={() => setHoveredWeek(null)}
-                  className="cursor-pointer"
-                >
-                  {/* Invisible broad hitbox */}
-                  <circle cx={x} cy={y} r="18" fill="transparent" />
-
-                  {/* Visual Point */}
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r={isHovered ? "6" : "4"}
-                    fill="#ffffff"
-                    stroke="#2563eb"
-                    strokeWidth={isHovered ? "3" : "2"}
-                    className="transition-all"
-                  />
-
-                  {/* Point for Actual if exists */}
-                  {w.actualCum !== null && (
-                    <circle
-                      cx={x}
-                      cy={getY(w.actualCum)}
-                      r={isHovered ? "6" : "4"}
-                      fill="#10b981"
-                      stroke="#ffffff"
-                      strokeWidth="2"
-                    />
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-
-          {/* Interactive Hover HUD Tooltip */}
-          {hoveredWeek && (
-            <div
-              className="absolute z-20 bg-slate-950/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700 pointer-events-none text-xs backdrop-blur-md min-w-[220px]"
-              style={{
-                left: `${Math.max(10, Math.min(85, (hoveredWeek.weekNum / durationWeeks) * 100))}%`,
-                top: '15px'
-              }}
-            >
-              <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-2">
-                <span className="font-heading font-black text-amber-400">
-                  Minggu ke-{hoveredWeek.weekNum}
-                </span>
-                <span className="text-[10px] font-mono text-slate-400">
-                  {hoveredWeek.dateLabel}
-                </span>
-              </div>
-
-              <div className="space-y-1.5 text-[11px]">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Rencana Mingguan:</span>
-                  <span className="font-mono font-bold text-blue-300">{hoveredWeek.planWeekly.toFixed(2)}%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Kumulatif Rencana:</span>
-                  <span className="font-mono font-black text-blue-400">{hoveredWeek.planCum.toFixed(2)}%</span>
-                </div>
-
-                {hoveredWeek.actualCum !== null && (
-                  <>
-                    <div className="flex justify-between border-t border-slate-800/80 pt-1">
-                      <span className="text-slate-400">Realisasi Aktual:</span>
-                      <span className="font-mono font-bold text-emerald-300">{hoveredWeek.actualCum.toFixed(2)}%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Deviasi:</span>
-                      <span className={`font-mono font-bold ${
-                        hoveredWeek.deviasi >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                      }`}>
-                        {hoveredWeek.deviasi >= 0 ? `+${hoveredWeek.deviasi.toFixed(2)}%` : `${hoveredWeek.deviasi.toFixed(2)}%`}
-                      </span>
-                    </div>
-                  </>
-                )}
-
-                <div className="border-t border-slate-800 pt-1 flex justify-between text-[10px]">
-                  <span className="text-slate-500">Nilai Fisik (Rp):</span>
-                  <span className="font-mono text-slate-200 font-bold">
-                    {formatRp(grandTotal * (hoveredWeek.planCum / 100))}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
+        {planFinish !== null && planFinish < durationWeeks && (
+          <p className="mt-3 flex items-start gap-2 text-xs text-slate-700" data-testid="s-curve-note">
+            <Info className="w-4 h-4 shrink-0 text-amber-600" />
+            <span>
+              Rencana sudah 100% di minggu ke-{planFinish}, sedangkan durasi proyek {durationWeeks} minggu. Atur minggu mulai dan selesai
+              tiap divisi di tabel bawah, atau sesuaikan durasinya.
+            </span>
+          </p>
+        )}
       </div>
 
       {/* ==================== 4. TIME SCHEDULE MATRIX & GANTT TABLE ==================== */}
@@ -798,7 +487,7 @@ export function ScheduleView() {
           <div>
             <h3 className="text-base sm:text-lg font-heading font-black text-slate-900 flex items-center gap-2">
               Matriks Penjadwalan Kerja & Distribusi Bobot
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-slate-100 text-slate-700">
+              <span className="px-2 py-0.5 rounded text-xs font-mono uppercase bg-slate-100 text-slate-700">
                 {categoriesWithWeight.length} Divisi Aktif
               </span>
             </h3>
@@ -809,7 +498,7 @@ export function ScheduleView() {
 
           {/* Quick Info & Helper */}
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-medium text-[11px]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-medium text-xs">
               <Info className="w-3.5 h-3.5" />
               {categorySeries ? 'Realisasi dihitung dari progres per pekerjaan (Kurva S lanjutan di bawah)' : 'Ketik realisasi mingguan di baris tabel bawah'}
             </span>
@@ -820,7 +509,7 @@ export function ScheduleView() {
         <div className="overflow-x-auto custom-scrollbar mt-4">
           <table className="w-full text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-900 text-white font-heading uppercase text-[11px] tracking-wider">
+              <tr className="bg-slate-900 text-white font-heading uppercase text-xs tracking-wider">
                 <th className="py-2.5 px-2 border-r border-slate-800 text-center w-10 sticky left-0 z-10 bg-slate-900">No</th>
                 <th className="py-2.5 px-3 border-r border-slate-800 text-left min-w-[200px] sticky left-10 z-10 bg-slate-900">Uraian Divisi Pekerjaan</th>
                 <th className="py-2.5 px-2.5 border-r border-slate-800 text-right w-20 sticky left-[250px] z-10 bg-slate-900">Bobot (%)</th>
@@ -860,17 +549,17 @@ export function ScheduleView() {
                         <select
                           value={cat.startWeek}
                           onChange={(e) => updateCategorySchedule(cat.id, e.target.value, cat.endWeek)}
-                          className="bg-slate-100 border border-slate-300 rounded text-[10px] font-mono px-1 py-0.5 focus:outline-none focus:border-blue-500"
+                          className="bg-slate-100 border border-slate-300 rounded text-xs font-mono px-1 py-0.5 focus:outline-none focus:border-blue-500"
                         >
                           {Array.from({ length: durationWeeks }, (_, i) => i + 1).map(w => (
                             <option key={w} value={w}>W{w}</option>
                           ))}
                         </select>
-                        <span className="text-slate-400 font-light">-</span>
+                        <span className="text-slate-600 font-light">-</span>
                         <select
                           value={cat.endWeek}
                           onChange={(e) => updateCategorySchedule(cat.id, cat.startWeek, e.target.value)}
-                          className="bg-slate-100 border border-slate-300 rounded text-[10px] font-mono px-1 py-0.5 focus:outline-none focus:border-blue-500"
+                          className="bg-slate-100 border border-slate-300 rounded text-xs font-mono px-1 py-0.5 focus:outline-none focus:border-blue-500"
                         >
                           {Array.from({ length: durationWeeks }, (_, i) => i + 1).map(w => (
                             <option key={w} value={w} disabled={w < cat.startWeek}>W{w}</option>
@@ -886,10 +575,10 @@ export function ScheduleView() {
                       return (
                         <td
                           key={w.weekNum}
-                          className={`py-1.5 px-1 text-center border-r border-slate-200 font-mono text-[10px] transition-colors ${
+                          className={`py-1.5 px-1 text-center border-r border-slate-200 font-mono text-xs transition-colors ${
                             isActive
                               ? 'bg-blue-50/80 font-bold text-blue-900'
-                              : 'text-slate-300'
+                              : 'text-slate-500'
                           }`}
                         >
                           {isActive ? (
@@ -920,7 +609,7 @@ export function ScheduleView() {
                 </td>
                 <td className="border-r border-slate-300 bg-slate-100"></td>
                 {scheduleData.weeks.map(w => (
-                  <td key={w.weekNum} className="py-2 px-1 text-center font-mono text-slate-800 border-r border-slate-300 text-[10.5px]">
+                  <td key={w.weekNum} className="py-2 px-1 text-center font-mono text-slate-800 border-r border-slate-300 text-xs">
                     {w.planWeekly.toFixed(2)}%
                   </td>
                 ))}
@@ -936,7 +625,7 @@ export function ScheduleView() {
                 </td>
                 <td className="border-r border-slate-300 bg-blue-50"></td>
                 {scheduleData.weeks.map(w => (
-                  <td key={w.weekNum} className="py-2 px-1 text-center font-mono font-black text-blue-700 border-r border-slate-300 text-[10.5px]">
+                  <td key={w.weekNum} className="py-2 px-1 text-center font-mono font-black text-blue-700 border-r border-slate-300 text-xs">
                     {w.planCum.toFixed(2)}%
                   </td>
                 ))}
@@ -963,7 +652,7 @@ export function ScheduleView() {
                       readOnly={Boolean(categorySeries)}
                       title={categorySeries ? 'Dihitung dari progres per pekerjaan (Kurva S lanjutan)' : undefined}
                       onChange={(e) => updateActualProgress(w.weekNum, e.target.value)}
-                      className="w-full text-center font-mono font-bold text-[10.5px] bg-white border border-emerald-300 rounded py-1 px-0.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-emerald-900"
+                      className="w-full text-center font-mono font-bold text-xs bg-white border border-emerald-300 rounded py-1 px-0.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-emerald-900"
                     />
                   </td>
                 ))}
@@ -979,7 +668,7 @@ export function ScheduleView() {
                 </td>
                 <td className="border-r border-slate-300 bg-emerald-100/70"></td>
                 {scheduleData.weeks.map(w => (
-                  <td key={w.weekNum} className="py-2 px-1 text-center font-mono font-black text-emerald-800 border-r border-slate-300 text-[10.5px]">
+                  <td key={w.weekNum} className="py-2 px-1 text-center font-mono font-black text-emerald-800 border-r border-slate-300 text-xs">
                     {w.actualCum !== null ? `${w.actualCum.toFixed(2)}%` : '-'}
                   </td>
                 ))}
@@ -1001,9 +690,9 @@ export function ScheduleView() {
                 {scheduleData.weeks.map(w => (
                   <td
                     key={w.weekNum}
-                    className={`py-2 px-1 text-center font-mono font-black border-r border-slate-300 text-[10.5px] ${
+                    className={`py-2 px-1 text-center font-mono font-black border-r border-slate-300 text-xs ${
                       w.deviasi === null
-                        ? 'text-slate-400'
+                        ? 'text-slate-600'
                         : w.deviasi >= 0
                         ? 'text-emerald-700 bg-emerald-100/50'
                         : 'text-rose-700 bg-rose-100/50'

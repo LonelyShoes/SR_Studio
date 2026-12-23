@@ -68,7 +68,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
   const saveTerms = (patch) => write(SCHEDULE_KEYS.terms, { ...terms, ...patch });
   const setTerm = (id, field, value) => saveTerms({ terms: terms.terms.map((term) => (term.id === id ? { ...term, [field]: value } : term)) });
 
-  const input = 'w-20 text-right font-mono rounded border border-paper-300 bg-white py-1 px-1.5 text-[11px] disabled:bg-paper-100 disabled:text-paper-500';
+  const input = 'w-20 text-right font-mono rounded border border-paper-300 bg-white py-1 px-1.5 text-xs disabled:bg-paper-100 disabled:text-paper-500';
 
   return (
     <section className="rounded-3xl bg-white border border-paper-300 shadow-sm overflow-hidden" aria-labelledby="schedule-advanced-title">
@@ -148,7 +148,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
             </div>
           )}
           <div className="overflow-x-auto rounded-xl border border-paper-200">
-            <table className="w-full min-w-[560px] text-[11px]">
+            <table className="w-full min-w-[560px] text-xs">
               <thead className="bg-paper-50 text-paper-600">
                 <tr>
                   <th className="text-left font-semibold px-2.5 py-1.5">Pekerjaan</th>
@@ -204,7 +204,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
               </tfoot>
             </table>
           </div>
-          <p className="text-[11px] text-paper-500">
+          <p className="text-xs text-paper-500">
             Isi progres kumulatif (% selesai) tiap pekerjaan. Kolom kosong memakai laporan terakhir sebelumnya (abu-abu). Progres total
             tertimbang bobot biaya menggantikan input progres mingguan tunggal pada grafik Kurva S.
           </p>
@@ -222,14 +222,14 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
                 ['CPI (biaya)', ratio(latestEv.cpi), latestEv.cpi === null ? '' : latestEv.cpi >= 1 ? 'text-emerald-700' : 'text-rose-700'],
               ].map(([label, value, tone]) => (
                 <div key={label} className="rounded-xl border border-paper-200 bg-paper-50 p-2.5">
-                  <p className="text-[10px] uppercase tracking-wider text-paper-500 font-semibold">{label}</p>
+                  <p className="text-xs uppercase tracking-wider text-paper-500 font-semibold">{label}</p>
                   <p className={`font-mono font-bold text-sm ${tone || 'text-paper-900'}`}>{value}</p>
                 </div>
               ))}
             </div>
           )}
           <div className="overflow-x-auto rounded-xl border border-paper-200 max-h-[420px] overflow-y-auto">
-            <table className="w-full min-w-[720px] text-[11px]">
+            <table className="w-full min-w-[720px] text-xs">
               <thead className="bg-paper-50 text-paper-600 sticky top-0">
                 <tr>
                   <th className="text-left font-semibold px-2.5 py-1.5">Minggu</th>
@@ -255,7 +255,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
                         maxDigits={0}
                         disabled={!canEdit}
                         placeholder="0"
-                        className="w-28 text-right font-mono rounded border border-paper-300 bg-white py-1 px-1.5 text-[11px] disabled:bg-paper-100"
+                        className="w-28 text-right font-mono rounded border border-paper-300 bg-white py-1 px-1.5 text-xs disabled:bg-paper-100"
                         aria-label={`Biaya aktual minggu ${row.week}`}
                       />
                     </td>
@@ -267,7 +267,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
               </tbody>
             </table>
           </div>
-          <p className="text-[11px] text-paper-500">
+          <p className="text-xs text-paper-500">
             Anggaran acuan = jumlah biaya langsung RAB ({formatRp(budget)}). EV = progres aktual × anggaran. SPI &lt; 1 berarti terlambat dari
             jadwal; CPI &lt; 1 berarti biaya aktual melebihi nilai pekerjaan yang sudah selesai.
           </p>
@@ -291,7 +291,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-paper-200">
-            <table className="w-full min-w-[820px] text-[11px]">
+            <table className="w-full min-w-[820px] text-xs">
               <thead className="bg-paper-50 text-paper-600">
                 <tr>
                   <th className="text-left font-semibold px-2.5 py-1.5">Termin</th>
@@ -326,7 +326,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
                         <input
                           value={row.label}
                           onChange={(event) => setTerm(row.id, 'label', event.target.value)}
-                          className="w-28 rounded border border-paper-300 py-1 px-1.5 text-[11px]"
+                          className="w-28 rounded border border-paper-300 py-1 px-1.5 text-xs"
                           aria-label="Nama termin"
                         />
                       ) : (
@@ -391,7 +391,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
               <span />
             )}
             {Math.abs(payments.totalPercent - 100) > 0.001 && (
-              <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
+              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
                 Jumlah porsi termin {pct(payments.totalPercent, 2)} — seharusnya 100%.
               </p>
             )}
@@ -404,7 +404,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
               {flow.peakWeek ? ` (minggu ${flow.peakWeek})` : ''}
             </p>
             <div className="overflow-x-auto rounded-xl border border-paper-200 max-h-[360px] overflow-y-auto">
-              <table className="w-full min-w-[520px] text-[11px]">
+              <table className="w-full min-w-[520px] text-xs">
                 <thead className="bg-paper-50 text-paper-600 sticky top-0">
                   <tr>
                     <th className="text-left font-semibold px-2.5 py-1.5">Minggu</th>
@@ -428,7 +428,7 @@ export function ScheduleAdvanced({ categories, weeks, progressByWeek, costByWeek
                 </tbody>
               </table>
             </div>
-            <p className="text-[11px] text-paper-500 mt-1">
+            <p className="text-xs text-paper-500 mt-1">
               Kas keluar = biaya langsung ({formatRp(budget)}) × bobot rencana mingguan. Kas masuk = uang muka &amp; termin bersih pada minggu
               rencana tercapainya syarat progres.
             </p>

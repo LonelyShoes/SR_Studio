@@ -90,7 +90,7 @@ export function StructuralCrossSectionVisualizer({
               <h4 className="font-heading text-xs sm:text-sm font-bold text-slate-100">
                 {getTitle()}
               </h4>
-              <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+              <span className={`text-xs font-mono font-bold px-1.5 py-0.5 rounded border ${
                 isCustomInput 
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' 
                   : 'bg-amber-500/20 text-amber-300 border-amber-400/30'
@@ -123,7 +123,7 @@ export function StructuralCrossSectionVisualizer({
                 onClick={() => setViewMode('top')}
                 className={`px-2.5 py-1 rounded-lg transition-all ${
                   viewMode === 'top' 
-                    ? 'bg-amber-600 text-white font-bold shadow-xs' 
+                    ? 'bg-amber-700 text-white font-bold shadow-xs' 
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -197,7 +197,7 @@ export function StructuralCrossSectionVisualizer({
         </div>
 
         {/* Floating Real-time Input HUD */}
-        <div className="absolute bottom-2 left-2 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 px-2.5 py-1 rounded-lg text-[10px] font-mono text-slate-300 pointer-events-none flex items-center gap-2 shadow-lg">
+        <div className="absolute bottom-2 left-2 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 px-2.5 py-1 rounded-lg text-xs font-mono text-slate-300 pointer-events-none flex items-center gap-2 shadow-lg">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span>
             {type === 'batukali' 
@@ -352,7 +352,7 @@ function renderDynamicBeam2D(b, h, cover, dMain, dStirrup, sStirrup, showAnno) {
 
       {/* 6. Dimensi Ukuran & Notasi CAD */}
       {showAnno && (
-        <g className="text-[11px] font-mono select-none">
+        <g className="text-xs font-mono select-none">
           {/* Garis Dimensi Lebar b (Bawah) */}
           <line x1={x1} y1={y1 + hPx + 16} x2={x1 + wPx} y2={y1 + hPx + 16} stroke="#cbd5e1" strokeWidth="1.2" />
           <line x1={x1} y1={y1 + hPx + 10} x2={x1} y2={y1 + hPx + 22} stroke="#cbd5e1" strokeWidth="1.2" />
@@ -479,7 +479,7 @@ function renderDynamicBeam3D(b, h, lengthM, stirrupSpacingMm, showAnno) {
 
       {/* Keterangan Ukuran */}
       {showAnno && (
-        <g className="text-[11px] font-mono fill-slate-300">
+        <g className="text-xs font-mono fill-slate-300">
           <text x={fx + bPx / 2} y={fy + hPx + 18} textAnchor="middle" fill="#f8fafc" fontWeight="bold">
             b = {b} cm
           </text>
@@ -575,7 +575,7 @@ function renderDynamicColumn2D(b, h, cover, dMain, dStirrup, sStirrup, showAnno)
       ))}
 
       {showAnno && (
-        <g className="text-[11px] font-mono select-none">
+        <g className="text-xs font-mono select-none">
           <text x={cx} y={y1 + hPx + 24} textAnchor="middle" fill="#f8fafc" fontWeight="bold">
             {b} × {h} cm (Selimut {cover} cm)
           </text>
@@ -655,7 +655,7 @@ function renderDynamicColumn3D(b, h, lengthM, showAnno) {
       })}
 
       {showAnno && (
-        <g className="text-[11px] font-mono fill-slate-300">
+        <g className="text-xs font-mono fill-slate-300">
           <text x={cx + wPx + 15} y={cy - colHeight / 2} textAnchor="start" fill="#38bdf8" fontWeight="bold">
             Tinggi H = {lengthM} m
           </text>
@@ -725,7 +725,7 @@ function renderDynamicSlab2D(thickness, metode, showAnno) {
       )}
 
       {showAnno && (
-        <g className="text-[11px] font-mono select-none">
+        <g className="text-xs font-mono select-none">
           <text x={190} y={y1 - 12} textAnchor="middle" fill="#f8fafc" fontWeight="bold">
             Tebal Pelat t = {thickness} cm (Wiremesh M8 2 Lapis)
           </text>
@@ -799,7 +799,7 @@ function renderDynamicFootplat2D(pM, lM, tM, dX, jX, dY, jY, hasLeher, lbM, lhM,
       />
 
       {showAnno && (
-        <g className="text-[11px] font-mono select-none">
+        <g className="text-xs font-mono select-none">
           <text x={cx} y={yBase + 36} textAnchor="middle" fill="#f8fafc" fontWeight="bold">
             Lebar Telapak L = {lM} m &bull; Tebal = {Math.round(tM * 100)} cm
           </text>
@@ -873,7 +873,7 @@ function renderDynamicFootplatTopView(pM, lM, dX, jX, dY, jY, hasLeher, lbM, sho
       <circle cx={cx + pedPx / 2 - 5} cy={cy + pedPx / 2 - 5} r="3" fill="#38bdf8" />
 
       {showAnno && (
-        <g className="text-[11px] font-mono select-none">
+        <g className="text-xs font-mono select-none">
           <text x={cx} y={y1 - 10} textAnchor="middle" fill="#f8fafc" fontWeight="bold">
             Denah Anyaman: P.{pM}m × L.{lM}m ({numX}×{numY} Anyaman Rebar)
           </text>
@@ -940,7 +940,7 @@ function renderDynamicFootplat3D(pM, lM, tM, lbM, lhM, showAnno) {
       />
 
       {showAnno && (
-        <g className="text-[11px] font-mono fill-slate-300">
+        <g className="text-xs font-mono fill-slate-300">
           <text x={cx} y={45} textAnchor="middle" fill="#38bdf8" fontWeight="bold">
             Footing 3D: {pM} × {lM} m &bull; Tebal {Math.round(tM * 100)} cm
           </text>
@@ -1021,7 +1021,7 @@ function renderDynamicBatuKali2D(bAtasM, bBawahM, hM, aanM, pasirM, showAnno) {
       <circle cx={cx + wBawahPx * 0.3} cy={y1 + hBatuPx * 0.75} r="12" fill="#71717a" stroke="#3f3f46" />
 
       {showAnno && (
-        <g className="text-[11px] font-mono select-none">
+        <g className="text-xs font-mono select-none">
           {/* Garis Dimensi Lebar Atas */}
           <line x1={cx - wAtasPx / 2} y1={y1 - 6} x2={cx + wAtasPx / 2} y2={y1 - 6} stroke="#cbd5e1" strokeWidth="1" />
           <text x={cx} y={y1 - 12} textAnchor="middle" fill="#f8fafc" fontWeight="bold">

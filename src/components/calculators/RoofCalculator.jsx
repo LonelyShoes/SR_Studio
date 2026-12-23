@@ -112,7 +112,7 @@ export function RoofCalculator() {
         
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate">
+            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-mono font-bold tracking-wide truncate">
               <Home className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">ROOF STRUCTURE & STEEL TRUSS</span>
             </div>
@@ -162,7 +162,7 @@ export function RoofCalculator() {
             >
               <Compass className="w-4 h-4" />
               <span>Studio Rangka Kuda-Kuda Kreatif (3D Interaktif)</span>
-              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-950/60 text-cyan-300 font-bold border border-cyan-400/40">
+              <span className="text-xs font-mono px-1.5 py-0.2 rounded bg-cyan-950/60 text-cyan-300 font-bold border border-cyan-400/40">
                 BARU
               </span>
             </button>
@@ -201,7 +201,7 @@ export function RoofCalculator() {
 
             {/* Model Atap Buttons */}
             <div>
-              <label className="text-[11px] font-bold text-slate-600 uppercase block mb-2">Model Bentuk Atap</label>
+              <label className="text-xs font-bold text-slate-600 uppercase block mb-2">Model Bentuk Atap</label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
                   { id: 'pelana', label: 'Pelana', desc: 'Gable (2 Lereng)' },
@@ -222,7 +222,7 @@ export function RoofCalculator() {
                     <div className={`font-bold text-xs ${roofType === item.id ? 'text-amber-900' : 'text-slate-900'}`}>
                       {item.label}
                     </div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">{item.desc}</div>
+                    <div className="text-xs text-slate-500 mt-0.5">{item.desc}</div>
                   </button>
                 ))}
               </div>
@@ -230,7 +230,7 @@ export function RoofCalculator() {
 
             {/* Penutup Atap Selector */}
             <div>
-              <label className="text-[11px] font-bold text-slate-600 uppercase block mb-2">Jenis Penutup Atap</label>
+              <label className="text-xs font-bold text-slate-600 uppercase block mb-2">Jenis Penutup Atap</label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
                   { id: 'metal_pasir', label: 'Genteng Metal', sub: 'Berpasir 2×4' },
@@ -255,7 +255,7 @@ export function RoofCalculator() {
                     }`}
                   >
                     <div className={`font-bold text-xs ${coveringType === c.id ? 'text-blue-950' : 'text-slate-900'}`}>{c.label}</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">{c.sub}</div>
+                    <div className="text-xs text-slate-500 mt-0.5">{c.sub}</div>
                   </button>
                 ))}
               </div>
@@ -273,7 +273,7 @@ export function RoofCalculator() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div>
-                <label className="text-[11px] font-bold text-slate-600 uppercase block mb-1">Panjang Denah (m)</label>
+                <label className="text-xs font-bold text-slate-600 uppercase block mb-1">Panjang Denah (m)</label>
                 <input
                   type="number"
                   step="0.1"
@@ -286,7 +286,7 @@ export function RoofCalculator() {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-600 uppercase block mb-1">Lebar Denah (m)</label>
+                <label className="text-xs font-bold text-slate-600 uppercase block mb-1">Lebar Denah (m)</label>
                 <input
                   type="number"
                   step="0.1"
@@ -299,7 +299,7 @@ export function RoofCalculator() {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-600 uppercase block mb-1">Tritisan Overstek (m)</label>
+                <label className="text-xs font-bold text-slate-600 uppercase block mb-1">Tritisan Overstek (m)</label>
                 <input
                   type="number"
                   step="0.05"
@@ -312,7 +312,7 @@ export function RoofCalculator() {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-600 uppercase block mb-1">Sudut Kemiringan (°)</label>
+                <label className="text-xs font-bold text-slate-600 uppercase block mb-1">Sudut Kemiringan (°)</label>
                 <input
                   type="number"
                   step="1"
@@ -328,13 +328,13 @@ export function RoofCalculator() {
 
             {/* Quick Angle Badges */}
             <div className="flex items-center gap-2 pt-1 text-xs">
-              <span className="text-[10px] text-slate-400">Rekomendasi Sudut:</span>
+              <span className="text-xs text-slate-600">Rekomendasi Sudut:</span>
               {[25, 30, 35, 40].map(deg => (
                 <button
                   key={deg}
                   type="button"
                   onClick={() => setPitch(deg.toString())}
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold transition-colors ${
+                  className={`px-2 py-0.5 rounded text-xs font-mono font-bold transition-colors ${
                     pVal === deg 
                       ? 'bg-amber-500 text-slate-950 font-black' 
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -357,8 +357,8 @@ export function RoofCalculator() {
               </div>
 
               <div className="text-right">
-                <span className="text-[10px] text-slate-400 uppercase block">Estimasi Biaya Atap</span>
-                <span className="text-sm sm:text-base font-black font-mono text-emerald-600">
+                <span className="text-xs text-slate-600 uppercase block">Estimasi Biaya Atap</span>
+                <span className="text-sm sm:text-base font-black font-mono text-emerald-700">
                   {formatRp(totalCost)}
                 </span>
               </div>
@@ -377,7 +377,7 @@ export function RoofCalculator() {
                   />
                   <div>
                     <div className="font-bold text-slate-900">Baja Ringan Truss C75.75 (Kuda-kuda Utama)</div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       {calc.trussMeter.toFixed(1)} m&apos; &bull; <strong>{calc.trussBatang} Batang</strong> (panjang 6m)
                     </div>
                   </div>
@@ -389,7 +389,7 @@ export function RoofCalculator() {
                     onChange={(e) => setHargaTrussC75(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">Rp / Batang</span>
+                  <span className="text-xs text-slate-600 text-right block">Rp / Batang</span>
                 </div>
               </div>
 
@@ -404,7 +404,7 @@ export function RoofCalculator() {
                   />
                   <div>
                     <div className="font-bold text-slate-900">Reng Baja Ringan R.32 (0.45mm)</div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       {calc.rengMeter.toFixed(1)} m&apos; &bull; <strong>{calc.rengBatang} Batang</strong> (panjang 6m)
                     </div>
                   </div>
@@ -416,7 +416,7 @@ export function RoofCalculator() {
                     onChange={(e) => setHargaRengR32(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">Rp / Batang</span>
+                  <span className="text-xs text-slate-600 text-right block">Rp / Batang</span>
                 </div>
               </div>
 
@@ -431,7 +431,7 @@ export function RoofCalculator() {
                   />
                   <div>
                     <div className="font-bold text-slate-900">{calc.coveringDesc}</div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       Kebutuhan: <strong>{calc.coveringQty} {calc.coveringUnit}</strong>
                     </div>
                   </div>
@@ -443,7 +443,7 @@ export function RoofCalculator() {
                     onChange={(e) => setHargaPenutup(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">Rp / {calc.coveringUnit}</span>
+                  <span className="text-xs text-slate-600 text-right block">Rp / {calc.coveringUnit}</span>
                 </div>
               </div>
 
@@ -461,12 +461,12 @@ export function RoofCalculator() {
                       <div className="font-bold text-slate-900 flex items-center gap-2">
                         <span>Nok / Bubungan Puncak Atap</span>
                         {nokMode === 'manual' && (
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-bold">
+                          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-bold">
                             Manual Meter
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-500 font-mono">
+                      <div className="text-xs text-slate-500 font-mono">
                         Panjang <strong>{calc.ridgeLength.toFixed(1)} m&apos;</strong> &bull; <strong>{calc.nokQty} Buah</strong>
                       </div>
                     </div>
@@ -478,7 +478,7 @@ export function RoofCalculator() {
                       onChange={(e) => setHargaNok(e.target.value)}
                       className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                     />
-                    <span className="text-[9px] text-slate-400 text-right block">Rp / Buah</span>
+                    <span className="text-xs text-slate-600 text-right block">Rp / Buah</span>
                   </div>
                 </div>
 
@@ -487,7 +487,7 @@ export function RoofCalculator() {
                     <button
                       type="button"
                       onClick={() => setNokMode(prev => prev === 'auto' ? 'manual' : 'auto')}
-                      className="text-[10.5px] font-mono text-blue-600 hover:text-blue-800 underline cursor-pointer"
+                      className="text-xs font-mono text-blue-600 hover:text-blue-800 underline cursor-pointer"
                     >
                       {nokMode === 'auto' ? '✏️ Ingin custom panjang nok manual?' : '🔄 Kembalikan ke panjang otomatis'}
                     </button>
@@ -502,7 +502,7 @@ export function RoofCalculator() {
                           placeholder="mis. 8.5"
                           className="w-20 px-2 py-0.5 text-xs font-mono font-bold bg-slate-50 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
-                        <span className="text-[11px] font-mono text-slate-500">meter lari</span>
+                        <span className="text-xs font-mono text-slate-500">meter lari</span>
                       </div>
                     )}
                   </div>
@@ -522,11 +522,11 @@ export function RoofCalculator() {
                     <div>
                       <div className="font-bold text-slate-900 flex items-center gap-2">
                         <span>Lisplang GRC / Kayu</span>
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                           {lisplangMode === 'sides' ? '🎯 Pilihan Sisi Aktif' : lisplangMode === 'manual' ? '✏️ Manual Meter' : '🔄 4 Sisi Keliling'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 font-mono">
+                      <div className="text-xs text-slate-500 font-mono">
                         Panjang <strong>{calc.perimeterLisplang.toFixed(1)} m&apos;</strong> &bull; <strong>{calc.lisplangQty} Lembar</strong> (papan 2.4m)
                       </div>
                     </div>
@@ -538,7 +538,7 @@ export function RoofCalculator() {
                       onChange={(e) => setHargaLisplang(e.target.value)}
                       className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                     />
-                    <span className="text-[9px] text-slate-400 text-right block">Rp / Lembar</span>
+                    <span className="text-xs text-slate-600 text-right block">Rp / Lembar</span>
                   </div>
                 </div>
 
@@ -546,10 +546,10 @@ export function RoofCalculator() {
                 {sendLisplang && (
                   <div className="ml-7 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[10.5px] font-mono font-bold text-slate-700 uppercase tracking-wide">
+                      <span className="text-xs font-mono font-bold text-slate-700 uppercase tracking-wide">
                         Mode Perhitungan Sisi Lisplang:
                       </span>
-                      <div className="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-[11px] font-mono">
+                      <div className="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-xs font-mono">
                         <button
                           type="button"
                           onClick={() => setLisplangMode('auto')}
@@ -585,9 +585,9 @@ export function RoofCalculator() {
                               onChange={e => setLisplangSisiDepan(e.target.checked)}
                               className="w-3.5 h-3.5 text-blue-600 rounded"
                             />
-                            <div className="text-[11px] leading-tight">
+                            <div className="text-xs leading-tight">
                               <div>Sisi Depan</div>
-                              <div className="text-[9.5px] font-mono text-slate-500">{calc.sisiDepanM.toFixed(1)} m</div>
+                              <div className="text-xs font-mono text-slate-500">{calc.sisiDepanM.toFixed(1)} m</div>
                             </div>
                           </label>
 
@@ -598,9 +598,9 @@ export function RoofCalculator() {
                               onChange={e => setLisplangSisiBelakang(e.target.checked)}
                               className="w-3.5 h-3.5 text-blue-600 rounded"
                             />
-                            <div className="text-[11px] leading-tight">
+                            <div className="text-xs leading-tight">
                               <div>Sisi Belakang</div>
-                              <div className="text-[9.5px] font-mono text-slate-500">{calc.sisiBelakangM.toFixed(1)} m</div>
+                              <div className="text-xs font-mono text-slate-500">{calc.sisiBelakangM.toFixed(1)} m</div>
                             </div>
                           </label>
 
@@ -611,9 +611,9 @@ export function RoofCalculator() {
                               onChange={e => setLisplangSisiKiri(e.target.checked)}
                               className="w-3.5 h-3.5 text-blue-600 rounded"
                             />
-                            <div className="text-[11px] leading-tight">
+                            <div className="text-xs leading-tight">
                               <div>Samping Kiri</div>
-                              <div className="text-[9.5px] font-mono text-slate-500">{calc.sisiKiriM.toFixed(1)} m</div>
+                              <div className="text-xs font-mono text-slate-500">{calc.sisiKiriM.toFixed(1)} m</div>
                             </div>
                           </label>
 
@@ -624,13 +624,13 @@ export function RoofCalculator() {
                               onChange={e => setLisplangSisiKanan(e.target.checked)}
                               className="w-3.5 h-3.5 text-blue-600 rounded"
                             />
-                            <div className="text-[11px] leading-tight">
+                            <div className="text-xs leading-tight">
                               <div>Samping Kanan</div>
-                              <div className="text-[9.5px] font-mono text-slate-500">{calc.sisiKananM.toFixed(1)} m</div>
+                              <div className="text-xs font-mono text-slate-500">{calc.sisiKananM.toFixed(1)} m</div>
                             </div>
                           </label>
                         </div>
-                        <p className="text-[10.5px] text-slate-500 italic">
+                        <p className="text-xs text-slate-500 italic">
                           💡 <em>Tips Cluster:</em> Rumah deret/kopel yang sisi sampingnya menempel dinding tetangga cukup mencentang <strong>Sisi Depan</strong> dan <strong>Sisi Belakang</strong> saja.
                         </p>
                       </div>
@@ -639,7 +639,7 @@ export function RoofCalculator() {
                     {/* Mode 2: Input Manual Meter */}
                     {lisplangMode === 'manual' && (
                       <div className="flex items-center gap-2 pt-1 border-t border-slate-200/80 animate-fadeIn">
-                        <label className="text-[11px] text-slate-700 font-mono">Panjang Lisplang Custom:</label>
+                        <label className="text-xs text-slate-700 font-mono">Panjang Lisplang Custom:</label>
                         <input
                           type="number"
                           step="0.1"
@@ -669,11 +669,11 @@ export function RoofCalculator() {
                     <div>
                       <div className="font-bold text-slate-900 flex items-center gap-2">
                         <span>Talang Air Hujan / Seng Jurai Atap</span>
-                        <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                        <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                           Opsional
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 font-mono">
+                      <div className="text-xs text-slate-500 font-mono">
                         Panjang <strong>{(calc.talangMeter || 0).toFixed(1)} m&apos;</strong>
                       </div>
                     </div>
@@ -685,13 +685,13 @@ export function RoofCalculator() {
                       onChange={(e) => setHargaTalang(e.target.value)}
                       className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                     />
-                    <span className="text-[9px] text-slate-400 text-right block">Rp / m&apos;</span>
+                    <span className="text-xs text-slate-600 text-right block">Rp / m&apos;</span>
                   </div>
                 </div>
 
                 {sendTalang && (
                   <div className="ml-7 flex items-center gap-2 text-xs animate-fadeIn">
-                    <label className="text-[11px] font-mono text-slate-600">Panjang Talang Air:</label>
+                    <label className="text-xs font-mono text-slate-600">Panjang Talang Air:</label>
                     <input
                       type="number"
                       step="0.1"
@@ -716,9 +716,9 @@ checked={sendSekrup}
                   />
                     <div>
                       <div className="font-bold text-slate-900">Sekrup / Baut Roofing Baja Ringan</div>
-                      <div className="text-[11px] text-slate-500 font-mono flex items-center gap-2 mt-0.5">
+                      <div className="text-xs text-slate-500 font-mono flex items-center gap-2 mt-0.5">
                         <span>Kebutuhan: <strong>{calc.sekrupQty} Buah</strong> ({ceilQty(calc.sekrupQty / 500)} Dus)</span>
-                        <div className="inline-flex rounded bg-slate-200 p-0.5 text-[10px]">
+                        <div className="inline-flex rounded bg-slate-200 p-0.5 text-xs">
                           <button
                             type="button"
                             onClick={() => setSekrupDispatchUnit('buah')}
@@ -745,7 +745,7 @@ checked={sendSekrup}
                     placeholder={sekrupDispatchUnit === 'dus' ? 'mis. 125000' : 'mis. 450'}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-[9px] text-slate-400 text-right block">
+                  <span className="text-xs text-slate-600 text-right block">
                     {sekrupDispatchUnit === 'dus' ? 'Rp / Dus @500' : 'Rp / Buah'}
                   </span>
                 </div>
@@ -786,7 +786,7 @@ checked={sendSekrup}
                   Visual Skematik Atap (2D Blueprint)
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-amber-400 uppercase font-bold">
+              <span className="text-xs font-mono text-amber-400 uppercase font-bold">
                 Model: {roofType.toUpperCase()}
               </span>
             </div>
@@ -890,7 +890,7 @@ checked={sendSekrup}
             </div>
 
             {/* Legend */}
-            <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400 font-mono">
+            <div className="mt-3 flex items-center justify-between text-xs text-slate-400 font-mono">
               <span className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 bg-blue-500/20 border border-blue-400 rounded-sm"></span> Dinding Bangunan
               </span>
@@ -911,47 +911,47 @@ checked={sendSekrup}
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200">
-                <span className="text-[10px] font-bold text-amber-800 uppercase block">Luas Bidang Miring</span>
+                <span className="text-xs font-bold text-amber-800 uppercase block">Luas Bidang Miring</span>
                 <span className="text-xl font-black font-mono text-amber-950">
                   {calc.slopedArea.toFixed(2)} m²
                 </span>
-                <span className="text-[10px] text-amber-700 block mt-0.5 font-mono">
+                <span className="text-xs text-amber-700 block mt-0.5 font-mono">
                   Datar: {calc.flatArea.toFixed(1)} m²
                 </span>
               </div>
 
               <div className="p-3 rounded-2xl bg-blue-50/80 border border-blue-200">
-                <span className="text-[10px] font-bold text-blue-800 uppercase block">Faktor Kemiringan</span>
+                <span className="text-xs font-bold text-blue-800 uppercase block">Faktor Kemiringan</span>
                 <span className="text-xl font-black font-mono text-blue-950">
                   {calc.pitchFactor.toFixed(3)}
                 </span>
-                <span className="text-[10px] text-blue-700 block mt-0.5 font-mono">
+                <span className="text-xs text-blue-700 block mt-0.5 font-mono">
                   1 / cos({pVal}°)
                 </span>
               </div>
 
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] font-bold text-slate-500 uppercase block">Panjang Garis Nok</span>
+                <span className="text-xs font-bold text-slate-500 uppercase block">Panjang Garis Nok</span>
                 <span className="text-lg font-black font-mono text-slate-800">
                   {calc.ridgeLength.toFixed(1)} m&apos;
                 </span>
-                <span className="text-[10px] text-slate-400 block mt-0.5 font-mono">
+                <span className="text-xs text-slate-600 block mt-0.5 font-mono">
                   {calc.nokQty} keping bubungan
                 </span>
               </div>
 
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] font-bold text-slate-500 uppercase block">Keliling Lisplang</span>
+                <span className="text-xs font-bold text-slate-500 uppercase block">Keliling Lisplang</span>
                 <span className="text-lg font-black font-mono text-slate-800">
                   {calc.perimeterLisplang.toFixed(1)} m&apos;
                 </span>
-                <span className="text-[10px] text-slate-400 block mt-0.5 font-mono">
+                <span className="text-xs text-slate-600 block mt-0.5 font-mono">
                   {calc.lisplangQty} lembar papan
                 </span>
               </div>
             </div>
 
-            <div className="pt-2 text-[11px] text-slate-500 leading-relaxed border-t border-slate-100 flex items-start gap-1.5">
+            <div className="pt-2 text-xs text-slate-500 leading-relaxed border-t border-slate-100 flex items-start gap-1.5">
               <Info className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <span>
                 Kebutuhan batang Truss C75 dan Reng R.32 dihitung berdasarkan pedoman SNI baja ringan dengan faktor cadangan (*waste*) 5%.

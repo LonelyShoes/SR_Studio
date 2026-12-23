@@ -106,7 +106,7 @@ export function SaveToLibraryModal() {
         <form onSubmit={handleSave}>
           <div className="p-5 space-y-4 bg-paper-50">
             <div>
-              <label htmlFor="save-project-name" className="block text-[11px] font-mono font-bold uppercase text-paper-700 mb-1">
+              <label htmlFor="save-project-name" className="block text-xs font-mono font-bold uppercase text-paper-700 mb-1">
                 Nama Proyek RAB
               </label>
               <input
@@ -123,19 +123,19 @@ export function SaveToLibraryModal() {
 
             <dl className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-white border border-paper-300 text-xs font-mono">
               <div>
-                <dt className="text-[10px] text-paper-500 uppercase">Klien / Pemilik</dt>
+                <dt className="text-xs text-paper-500 uppercase">Klien / Pemilik</dt>
                 <dd className="font-semibold text-paper-800 truncate">{state.project.client || '-'}</dd>
               </div>
               <div>
-                <dt className="text-[10px] text-paper-500 uppercase">Total Anggaran</dt>
+                <dt className="text-xs text-paper-500 uppercase">Total Anggaran</dt>
                 <dd className="font-bold text-amber-800 truncate">{formatRp(grandTotal)}</dd>
               </div>
               <div>
-                <dt className="text-[10px] text-paper-500 uppercase">Lokasi</dt>
+                <dt className="text-xs text-paper-500 uppercase">Lokasi</dt>
                 <dd className="font-medium text-paper-700 truncate">{state.project.location || '-'}</dd>
               </div>
               <div>
-                <dt className="text-[10px] text-paper-500 uppercase">Item Terisi</dt>
+                <dt className="text-xs text-paper-500 uppercase">Item Terisi</dt>
                 <dd className="font-medium text-paper-700">{filledItemsCount} item</dd>
               </div>
             </dl>
@@ -153,7 +153,7 @@ export function SaveToLibraryModal() {
                   />
                   <span>
                     <span className="font-bold text-xs text-paper-900 block">{primaryLabel} (Rekomendasi)</span>
-                    <span className="text-[10px] text-paper-600">{primaryHint}</span>
+                    <span className="text-xs text-paper-600">{primaryHint}</span>
                   </span>
                 </label>
 
@@ -169,7 +169,7 @@ export function SaveToLibraryModal() {
                     <span className="font-bold text-xs text-paper-900 block">
                       {isSavedProject ? 'Simpan sebagai salinan / proyek baru' : 'Simpan sebagai proyek baru'}
                     </span>
-                    <span className="text-[10px] text-paper-600">
+                    <span className="text-xs text-paper-600">
                       {isSavedProject
                         ? 'Membuat proyek baru berisi keadaan saat ini, lalu melanjutkan pekerjaan di salinan tersebut.'
                         : 'Membuat rekaman baru di Library tanpa mengubah proyek yang sudah ada.'}
@@ -179,7 +179,7 @@ export function SaveToLibraryModal() {
 
                 {!asNewProject && (
                   <div className="pt-2 border-t border-blue-200">
-                    <label htmlFor="save-revision-note" className="block text-[10px] font-mono font-bold uppercase text-blue-950 mb-1">
+                    <label htmlFor="save-revision-note" className="block text-xs font-mono font-bold uppercase text-blue-950 mb-1">
                       Catatan versi (opsional)
                     </label>
                     <input
@@ -196,7 +196,7 @@ export function SaveToLibraryModal() {
               </fieldset>
             )}
 
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-[11px] flex items-start gap-2.5">
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs flex items-start gap-2.5">
               <Cloud className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
               <p className="leading-snug">
                 Setiap input tersimpan & tersinkron otomatis ke semua perangkat. Untuk bereksperimen tanpa mengubah proyek
@@ -205,7 +205,7 @@ export function SaveToLibraryModal() {
             </div>
 
             {!isMaster && !canCreate && (
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] leading-snug">
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-snug">
                 <strong>Peran default Anda Peninjau:</strong> Anda dapat menyimpan versi proyek yang Anda sunting, tetapi
                 membuat proyek baru atau salinan memerlukan peran Editor dari Master.
               </div>
@@ -222,7 +222,7 @@ export function SaveToLibraryModal() {
             </button>
             <button
               type="submit"
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold font-display shadow-md shadow-amber-950/20 transition-all"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold font-display shadow-md shadow-amber-950/20 transition-all"
             >
               <BookmarkCheck className="w-4 h-4" />
               <span>{submitLabel}</span>

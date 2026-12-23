@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import {
   Printer,
@@ -9,29 +9,14 @@ import { toRoman } from '../../utils/formatters';
 import { Letterhead } from '../document/Letterhead';
 import { useCompanyProfile } from '../../hooks/useCompanyProfile';
 import { useCalculatorValues } from '../../hooks/usePersistentCalculatorState';
-import { SCHEDULE_KEYS, readProgress, weeklyActualFromReports } from '../../utils/scheduleAnalytics';
+import { SCurveChart, SCurveLegend } from './SCurveChart';
+import { SCHEDULE_KEYS, paymentSchedule, readProgress, weeklyActualFromReports } from '../../utils/scheduleAnalytics';
 
 export function ScheduleDocumentModal() {
   const { scheduleModalOpen } = useBoQ();
   // Hooks di komponen isi hanya dipanggil saat modal terbuka (rules-of-hooks).
   if (!scheduleModalOpen) return null;
   return <ScheduleDocumentModalContent />;
-}
-
-// Geometri grafik A4 landscape (konstan → di luar komponen agar stabil antar render).
-const chartW = 980;
-const chartH = 220;
-const padL = 45;
-const padR = 25;
-const padT = 20;
-const padB = 30;
-const plotW = chartW - padL - padR;
-const plotH = chartH - padT - padB;
-
-/** Posisi Y (px) untuk persentase kumulatif 0–100. */
-function getY(percentage) {
-  const clamped = Math.max(0, Math.min(100, percentage));
-  return padT + plotH - (clamped / 100) * plotH;
 }
 
 function ScheduleDocumentModalContent() {
@@ -93,7 +78,7 @@ function ScheduleDocumentModalContent() {
 
   // Kalkulasi data mingguan
   // Laporan progres per pekerjaan (Kurva S lanjutan) menggantikan input mingguan tunggal bila ada.
-  const progressKeys = useMemo(() => Array.from({ length: durationWeeks }, (_, i) => SCHEDULE_KEYS.progress(i + 1)), [durationWeeks]);
+  const progressKeys = useMemo(() => [SCHEDULE_KEYS.terms, ...Array.from({ length: durationWeeks }, (_, i) => SCHEDULE_KEYS.progress(i + 1))], [durationWeeks]);
   const progressValues = useCalculatorValues(progressKeys);
   const actualProgress = useMemo(
     () => weeklyActualFromReports(categoriesWithWeight, readProgress(progressValues, durationWeeks), durationWeeks) || scheduleConfig.actualProgress || {},
@@ -171,35 +156,10 @@ function ScheduleDocumentModalContent() {
     window.print();
   };
 
-  const getX = useCallback(
-    (weekNum) => (durationWeeks <= 1 ? padL : padL + ((weekNum - 1) / (durationWeeks - 1)) * plotW),
-    [durationWeeks]
+  const termRows = useMemo(
+    () => paymentSchedule({ terms: progressValues[SCHEDULE_KEYS.terms], contractValue: 0, planCum: scheduleData.weeks.map((w) => w.planCum), actualCum: null }).rows,
+    [progressValues, scheduleData.weeks]
   );
-
-  const planPath = useMemo(() => {
-    if (scheduleData.weeks.length === 0) return '';
-    return scheduleData.weeks.reduce((path, w, i) => {
-      const x = getX(w.weekNum);
-      const y = getY(w.planCum);
-      if (i === 0) return `M ${x} ${y}`;
-      const prevW = scheduleData.weeks[i - 1];
-      const prevX = getX(prevW.weekNum);
-      const prevY = getY(prevW.planCum);
-      const cx = (prevX + x) / 2;
-      return `${path} C ${cx} ${prevY}, ${cx} ${y}, ${x} ${y}`;
-    }, '');
-  }, [scheduleData.weeks, getX]);
-
-  const actualPath = useMemo(() => {
-    const actualWeeks = scheduleData.weeks.filter(w => w.actualCum !== null);
-    if (actualWeeks.length === 0) return '';
-    return actualWeeks.reduce((path, w, i) => {
-      const x = getX(w.weekNum);
-      const y = getY(w.actualCum);
-      if (i === 0) return `M ${x} ${y}`;
-      return `${path} L ${x} ${y}`;
-    }, '');
-  }, [scheduleData.weeks, getX]);
 
   return (
     <div className="schedule-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-label="Pratinjau dokumen jadwal">
@@ -279,58 +239,10 @@ function ScheduleDocumentModalContent() {
             <div className="my-2 border border-slate-300 rounded p-2 bg-slate-50/50 print-break-inside-avoid">
               <div className="flex items-center justify-between text-[9px] font-bold text-slate-700 mb-1 px-1">
                 <span>PROGRESS BOBOT KUMULATIF (%)</span>
-                <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1 text-blue-700">
-                    <span className="w-3 h-0.5 bg-blue-600 inline-block"></span> Rencana
-                  </span>
-                  <span className="flex items-center gap-1 text-emerald-700">
-                    <span className="w-3 h-0.5 bg-emerald-600 inline-block"></span> Realisasi Lapangan
-                  </span>
-                </div>
+                <SCurveLegend compact />
               </div>
 
-              <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full h-auto max-h-[160px]">
-                {/* Horizontal gridlines */}
-                {[0, 25, 50, 75, 100].map((pct) => {
-                  const y = getY(pct);
-                  return (
-                    <g key={pct}>
-                      <line x1={padL} y1={y} x2={chartW - padR} y2={y} stroke="#cbd5e1" strokeWidth="0.8" strokeDasharray="3 3" />
-                      <text x={padL - 6} y={y + 3} textAnchor="end" fontSize="9" fontFamily="monospace" fill="#64748b">
-                        {pct}%
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Week vertical lines */}
-                {scheduleData.weeks.map((w) => {
-                  const x = getX(w.weekNum);
-                  return (
-                    <g key={w.weekNum}>
-                      <line x1={x} y1={padT} x2={x} y2={padT + plotH} stroke="#e2e8f0" strokeWidth="0.8" />
-                      <text x={x} y={padT + plotH + 14} textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="bold" fill="#475569">
-                        M{w.weekNum}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Plan Curve */}
-                {planPath && (
-                  <path d={planPath} fill="none" stroke="#2563eb" strokeWidth="2.5" />
-                )}
-
-                {/* Actual Curve */}
-                {actualPath && (
-                  <path d={actualPath} fill="none" stroke="#10b981" strokeWidth="2.5" />
-                )}
-
-                {/* Points on Plan */}
-                {scheduleData.weeks.map(w => (
-                  <circle key={w.weekNum} cx={getX(w.weekNum)} cy={getY(w.planCum)} r="3" fill="#ffffff" stroke="#2563eb" strokeWidth="1.5" />
-                ))}
-              </svg>
+              <SCurveChart weeks={scheduleData.weeks} termRows={termRows} print />
             </div>
 
             {/* 4. MATRIKS TABEL TIME SCHEDULE (GANTT TABLE) */}

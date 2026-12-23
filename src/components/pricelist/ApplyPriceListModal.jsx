@@ -110,7 +110,7 @@ export function ApplyPriceListModal({ onClose, onManage }) {
 
         <div className="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
           <label className="block">
-            <span className="text-[11px] text-paper-600">Pilih daftar harga</span>
+            <span className="text-xs text-paper-600">Pilih daftar harga</span>
             <select
               value={listId}
               onChange={(event) => setListId(event.target.value)}
@@ -142,7 +142,7 @@ export function ApplyPriceListModal({ onClose, onManage }) {
             </label>
           </fieldset>
 
-          {error && <p className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">{error}</p>}
+          {error && <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">{error}</p>}
 
           {!plan && !error ? (
             <p className="flex items-center gap-1.5 text-paper-500">
@@ -150,7 +150,7 @@ export function ApplyPriceListModal({ onClose, onManage }) {
             </p>
           ) : plan ? (
             <div className="rounded-xl border border-paper-200 bg-paper-50 p-3 space-y-2" aria-live="polite">
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                 <li>
                   Harga diperbarui: <strong>{plan.changes.length}</strong>
                 </li>
@@ -175,7 +175,7 @@ export function ApplyPriceListModal({ onClose, onManage }) {
                 )}
               </ul>
               {plan.delta !== 0 && (
-                <p className="text-[11px]">
+                <p className="text-xs">
                   Perkiraan perubahan total (item bervolume, sebelum AHSP):{' '}
                   <strong className={plan.delta > 0 ? 'text-rose-700' : 'text-emerald-700'}>
                     {plan.delta > 0 ? '+' : '−'}
@@ -186,20 +186,20 @@ export function ApplyPriceListModal({ onClose, onManage }) {
               {plan.changes.length > 0 && (
                 <ul className="max-h-48 overflow-y-auto divide-y divide-paper-200 bg-white rounded-lg border border-paper-200">
                   {plan.changes.slice(0, 60).map((change) => (
-                    <li key={`${change.catId}:${change.itemKey}`} className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-[11px]">
+                    <li key={`${change.catId}:${change.itemKey}`} className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs">
                       <span className="truncate">{change.uraian}</span>
                       <span className="font-mono whitespace-nowrap shrink-0">
                         {formatMoney(change.from)} <ArrowRight className="inline w-3 h-3" /> <strong>{formatMoney(change.to)}</strong>
                       </span>
                     </li>
                   ))}
-                  {plan.changes.length > 60 && <li className="px-2.5 py-1.5 text-[11px] text-paper-500">…dan {plan.changes.length - 60} lainnya</li>}
+                  {plan.changes.length > 60 && <li className="px-2.5 py-1.5 text-xs text-paper-500">…dan {plan.changes.length - 60} lainnya</li>}
                 </ul>
               )}
             </div>
           ) : null}
           {!isMaster && (
-            <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
+            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
               Hanya Master yang dapat menerapkan daftar harga ke harga standar RAB.
             </p>
           )}

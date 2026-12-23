@@ -80,6 +80,14 @@ try {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check('HP: tanpa scroll horizontal', overflow <= 1, `${overflow}px`);
 
+  const searchTop = await page.getByPlaceholder(/Cari item di seluruh kategori/).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  check('HP: pencarian RAB ada di layar pertama', searchTop < PHONE.height, `${Math.round(searchTop)}px`);
+  const panel = page.locator('[data-panel="proyek"]');
+  await panel.getByRole('button').first().click();
+  const fieldCount = await panel.locator('input').count();
+  await panel.getByRole('button').first().click();
+  check('Panel data proyek bisa dibuka & ditutup', fieldCount === 6 && (await panel.locator('input').count()) === 0, `${fieldCount} isian`);
+
   // Ketuk item → lembar sunting satu item.
   const first = page.locator('li[data-row-key="persiapan/persiapan-1"] button');
   await first.click();

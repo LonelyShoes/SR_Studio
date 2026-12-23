@@ -192,23 +192,23 @@ export function PendingQueuePanel() {
               <div className="flex-1 min-w-[200px]">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-xs text-paper-900">{p.label}</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-terracotta-100 text-terracotta-700 font-bold border border-terracotta-300/60">
+                  <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-terracotta-100 text-terracotta-700 font-bold border border-terracotta-300/60">
                     {formatNumber(p.jumlah, 3)} {p.satuan}
                   </span>
                   {p.harga > 0 && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold border border-emerald-300">
+                    <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold border border-emerald-300">
                       @{formatNumber(p.harga)}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2 mt-0.5 text-[11px] text-paper-600 font-sans">
+                <div className="flex items-center gap-2 mt-0.5 text-xs text-paper-600 font-sans">
                   <span>Sumber: <b className="font-medium text-blueprint-700">{p.source}</b></span>
                   {p.harga > 0 && (
                     <span className="font-mono text-emerald-700 font-medium">
                       · Est: Rp {formatNumber(p.harga * p.jumlah)}
                     </span>
                   )}
-                  <span data-queue-mode={isReplace ? 'replace' : isNewItem ? 'new' : 'add'} className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9.5px] font-bold ${
+                  <span data-queue-mode={isReplace ? 'replace' : isNewItem ? 'new' : 'add'} className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-xs font-bold ${
                     isReplace
                       ? 'bg-amber-50 text-amber-800 border border-amber-300'
                       : isNewItem

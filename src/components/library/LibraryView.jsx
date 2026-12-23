@@ -82,13 +82,13 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               {isActive && (
-                <span className="px-2 py-0.5 rounded-md bg-blueprint-100 text-blueprint-800 text-[10px] font-mono font-bold uppercase border border-blueprint-300">
+                <span className="px-2 py-0.5 rounded-md bg-blueprint-100 text-blueprint-800 text-xs font-mono font-bold uppercase border border-blueprint-300">
                   Sedang Dibuka
                 </span>
               )}
               {isDraft && (
                 <span
-                  className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-mono font-bold uppercase border border-amber-300"
+                  className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-mono font-bold uppercase border border-amber-300"
                   title="Draf: sudah tersinkron realtime, tetapi belum disimpan sebagai proyek resmi di Library"
                 >
                   Draf{project.owner?.name ? ` • ${project.owner.name}` : ''}
@@ -96,21 +96,21 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
               )}
               {!isMaster && (
                 <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border flex items-center gap-1 ${badge.className}`}
+                  className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase border flex items-center gap-1 ${badge.className}`}
                   title={canEditProject ? 'Anda dapat menyunting proyek ini' : role === 'lapangan' ? 'Anda dapat melihat proyek ini & mengirim laporan lapangan' : 'Anda hanya dapat melihat proyek ini'}
                 >
                   <badge.Icon className="w-3 h-3" />
                   {ROLE_LABELS[role]}
                 </span>
               )}
-              <span className="text-[11px] font-mono text-paper-500 flex items-center gap-1">
+              <span className="text-xs font-mono text-paper-500 flex items-center gap-1">
                 <Calendar className="w-3 h-3 text-paper-400" />
                 {project.date}
               </span>
               <button
                 type="button"
                 onClick={onRevisions}
-                className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border flex items-center gap-1 transition-all ${
+                className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase border flex items-center gap-1 transition-all ${
                   project.revisionCount > 0
                     ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
                     : 'bg-paper-100 hover:bg-paper-200 text-paper-600 border-paper-300'
@@ -124,7 +124,7 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
                 type="button"
                 onClick={onToggleCompare}
                 aria-pressed={isSelectedForCompare}
-                className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border flex items-center gap-1 transition-all ${
+                className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase border flex items-center gap-1 transition-all ${
                   isSelectedForCompare
                     ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-xs'
                     : 'bg-paper-100 hover:bg-paper-200 text-paper-700 border-paper-300'
@@ -141,7 +141,7 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
           </div>
 
           <div className="text-right shrink-0">
-            <span className="text-[10px] font-mono uppercase text-paper-500 block">Total RAB</span>
+            <span className="text-xs font-mono uppercase text-paper-500 block">Total RAB</span>
             <span className="font-heading text-lg font-bold text-amber-700 block">{formatRp(project.grandTotal || 0)}</span>
           </div>
         </div>
@@ -159,7 +159,7 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
             <Layers className="w-3.5 h-3.5 text-paper-400 shrink-0" />
             <span>{project.filledItemsCount || 0} item terisi</span>
           </div>
-          <div className="flex items-center gap-1.5 text-paper-600 text-[10px]" title={formatDateTime(project.updatedAt)}>
+          <div className="flex items-center gap-1.5 text-paper-600 text-xs" title={formatDateTime(project.updatedAt)}>
             <Clock className="w-3 h-3 text-paper-400 shrink-0" />
             <span className="truncate">
               {formatRelativeTime(project.updatedAt)}
@@ -169,7 +169,7 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
         </div>
 
         {viewers.length > 0 && (
-          <div className="flex items-center gap-1.5 mb-3 text-[10px] text-paper-600" title={viewers.map((viewer) => viewer.name).join(', ')}>
+          <div className="flex items-center gap-1.5 mb-3 text-xs text-paper-600" title={viewers.map((viewer) => viewer.name).join(', ')}>
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -178,8 +178,8 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
               {viewers.slice(0, 4).map((viewer) => (
                 <span
                   key={viewer.sessionId}
-                  className={`w-5 h-5 rounded-full border border-white flex items-center justify-center text-[8px] font-bold ${
-                    viewer.role === 'master' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white'
+                  className={`w-5 h-5 rounded-full border border-white flex items-center justify-center text-xs font-bold ${
+                    viewer.role === 'master' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-700 text-white'
                   }`}
                 >
                   {initialsOf(viewer.name)}
@@ -279,7 +279,7 @@ function ProjectCard({ project, isActive, isMaster, viewers, isSelectedForCompar
         </div>
       </div>
       {!isMaster && !isDraft && !canEditProject && onRequestAccess && (
-        <div className="mt-3 pt-3 border-t border-paper-200 flex items-center justify-between gap-2 text-[11px]">
+        <div className="mt-3 pt-3 border-t border-paper-200 flex items-center justify-between gap-2 text-xs">
           <span className="text-paper-600">{role === 'lapangan' ? 'Perlu menyunting RAB?' : 'Perlu menyunting proyek ini?'}</span>
           {requestStatus === 'pending' ? (
             <span className="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold">Menunggu persetujuan</span>
@@ -309,7 +309,7 @@ function TrashPanel({ trash, onRestore, onPurge }) {
           <Trash2 className="w-4 h-4 text-paper-500" />
           Sampah ({trash.length}) — proyek terhapus dapat dipulihkan selama 30 hari
         </span>
-        <span className="text-[11px] font-mono text-blueprint-700">{open ? 'Sembunyikan' : 'Tampilkan'}</span>
+        <span className="text-xs font-mono text-blueprint-700">{open ? 'Sembunyikan' : 'Tampilkan'}</span>
       </button>
       {open && (
         <ul className="border-t border-paper-200 divide-y divide-paper-200">
@@ -317,7 +317,7 @@ function TrashPanel({ trash, onRestore, onPurge }) {
             <li key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="min-w-0">
                 <p className="font-semibold text-paper-900 truncate">{item.name}</p>
-                <p className="text-[11px] text-paper-500 font-mono">
+                <p className="text-xs text-paper-500 font-mono">
                   {formatRp(item.grandTotal)} • {item.filledItemsCount} item • dihapus {formatRelativeTime(item.deletedAt)}
                   {item.deletedBy ? ` oleh ${item.deletedBy}` : ''}
                 </p>
@@ -326,7 +326,7 @@ function TrashPanel({ trash, onRestore, onPurge }) {
                 <button
                   type="button"
                   onClick={() => onRestore(item.id)}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Pulihkan
@@ -524,7 +524,7 @@ export function LibraryView() {
           <button
             type="button"
             onClick={() => setPriceListsOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
             title="Daftar harga satuan dasar per daerah & tahun"
             aria-label="Daftar Harga"
           >
@@ -534,7 +534,7 @@ export function LibraryView() {
           <button
             type="button"
             onClick={() => setCompanyOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
             title="Kop surat, logo, penanda tangan & penomoran dokumen"
             aria-label="Kop & Nomor Surat"
           >
@@ -545,7 +545,7 @@ export function LibraryView() {
             <button
               type="button"
               onClick={() => setBackupOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
+              className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
               title="Backup otomatis harian & pemulihan proyek dari backup"
             >
               <DatabaseBackup className="w-3.5 h-3.5 text-emerald-600" />
@@ -555,7 +555,7 @@ export function LibraryView() {
           <button
             type="button"
             onClick={exportLibraryBackup}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
             title="Unduh file backup seluruh proyek Library (.json)"
           >
             <Download className="w-3.5 h-3.5 text-amber-600" />
@@ -566,7 +566,7 @@ export function LibraryView() {
             <button
               type="button"
               onClick={() => setImportRabOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
+              className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all"
               title="Buat proyek baru dari berkas RAB Excel / CSV"
               aria-label="Impor RAB Excel"
             >
@@ -575,7 +575,7 @@ export function LibraryView() {
             </button>
           )}
           <label
-            className="inline-flex items-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 rounded-xl border border-paper-300 shadow-sm transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold font-display text-paper-700 hover:text-paper-900 bg-white hover:bg-paper-50 px-3 py-2 min-h-[44px] sm:min-h-0 min-w-[44px] rounded-xl border border-paper-300 shadow-sm transition-all cursor-pointer"
             title="Impor file backup Library (.json)"
           >
             <Upload className="w-3.5 h-3.5 text-blueprint-600" />
@@ -601,7 +601,7 @@ export function LibraryView() {
                 {isMaster ? 'Master Studio' : `Peran default: ${ROLE_LABELS[sessionRole] || 'Anggota'}`}
               </span>
               <span
-                className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold uppercase border ${
+                className={`text-xs font-mono px-2 py-0.5 rounded-full font-bold uppercase border ${
                   canCreate
                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
                     : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
@@ -632,7 +632,7 @@ export function LibraryView() {
       {/* Hero */}
       <div className="flex flex-wrap items-end justify-between gap-4 p-6 rounded-2xl bg-slate-900 text-white shadow-blueprint mb-6">
         <div>
-          <span className="inline-block text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 mb-2 font-semibold">
+          <span className="inline-block text-xs font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 mb-2 font-semibold">
             Arsip & Manajemen Proyek • {savedCount} proyek{draftCount > 0 ? ` • ${draftCount} draf` : ''}
           </span>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-tight flex items-center gap-2.5">
@@ -649,7 +649,7 @@ export function LibraryView() {
           <button
             type="button"
             onClick={() => setSaveModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-display font-semibold text-xs shadow-md transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-display font-semibold text-xs shadow-md transition-all"
           >
             <BookmarkCheck className="w-4 h-4" />
             Simpan Proyek Aktif
@@ -679,13 +679,13 @@ export function LibraryView() {
           />
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
           <button
             type="button"
             onClick={handleOpenCompare}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold font-display border transition-all ${
               selectedForCompare.length === 2
-                ? 'bg-amber-600 hover:bg-amber-700 text-white border-amber-500 shadow-md'
+                ? 'bg-amber-700 hover:bg-amber-800 text-white border-amber-500 shadow-md'
                 : 'bg-paper-50 hover:bg-white text-paper-800 border-paper-300 shadow-xs'
             }`}
             title="Bandingkan 2 proyek secara berdampingan"
@@ -694,7 +694,7 @@ export function LibraryView() {
             <span>Bandingkan ({selectedForCompare.length}/2)</span>
           </button>
 
-          <label htmlFor="library-sort" className="text-paper-600 text-[11px] font-sans ml-1">
+          <label htmlFor="library-sort" className="text-paper-600 text-xs font-sans ml-1">
             Urutkan:
           </label>
           <select
@@ -737,7 +737,7 @@ export function LibraryView() {
             <button
               type="button"
               onClick={() => setSaveModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold font-display shadow-md transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold font-display shadow-md transition-all"
             >
               <BookmarkCheck className="w-4 h-4" />
               Simpan Proyek Aktif ({formatRp(currentGrandTotal)}) ke Library

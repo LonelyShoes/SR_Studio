@@ -107,7 +107,7 @@ function ResetPasswordAction({ code }) {
           <p className="text-xs text-slate-300">
             Akun: <strong className="text-white">{check.email}</strong>
           </p>
-          <label htmlFor="new-password" className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
+          <label htmlFor="new-password" className="block text-xs font-mono uppercase tracking-wider text-slate-400">
             Kata sandi baru (minimal 8 karakter)
           </label>
           <input
@@ -156,7 +156,7 @@ export function AuthActionPage({ mode, code }) {
       <div className="max-w-md w-full rounded-3xl p-6 sm:p-8 border border-slate-800 bg-slate-900/80 shadow-2xl">
         <div className="flex items-center gap-3 mb-5">
           <img src="/icon.png" alt="" className="w-9 h-9 rounded-xl bg-white/10 p-1" />
-          <span className="text-[11px] font-mono uppercase tracking-wider text-amber-300">SR Studio</span>
+          <span className="text-xs font-mono uppercase tracking-wider text-amber-300">SR Studio</span>
         </div>
         {body}
       </div>

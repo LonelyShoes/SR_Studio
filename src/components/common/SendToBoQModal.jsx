@@ -66,14 +66,14 @@ export function SendToBoQModal() {
         <div className="p-5 max-h-60 overflow-y-auto custom-scrollbar border-b border-paper-300 bg-paper-100/50">
           <p className="text-xs font-mono font-semibold uppercase text-paper-700 mb-2.5 flex items-center justify-between">
             <span>Daftar Material yang Dikirim:</span>
-            <span className="text-[11px] text-paper-500 font-sans normal-case font-normal">({items.length} item)</span>
+            <span className="text-xs text-paper-500 font-sans normal-case font-normal">({items.length} item)</span>
           </p>
           <div className="space-y-2">
             {items.map((item, idx) => (
               <div key={idx} className="flex items-center justify-between p-2.5 bg-white rounded-lg border border-paper-300 text-xs shadow-sm hover:border-blueprint-300 transition-colors">
                 <div>
                   <p className="font-semibold text-paper-900">{item.label}</p>
-                  <p className="text-[11px] text-paper-600 font-sans">{item.source}</p>
+                  <p className="text-xs text-paper-600 font-sans">{item.source}</p>
                 </div>
                 <div className="text-right shrink-0">
                   <span className="font-mono font-bold text-blueprint-700 bg-blueprint-50 px-2 py-0.5 rounded border border-blueprint-200">
@@ -108,7 +108,7 @@ export function SendToBoQModal() {
           <button
             type="button"
             onClick={handleApplyDirectlyAndGo}
-            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold font-display shadow-md shadow-emerald-900/20 transition-all flex items-center justify-center gap-1.5 order-1 sm:order-3"
+            className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold font-display shadow-md shadow-emerald-900/20 transition-all flex items-center justify-center gap-1.5 order-1 sm:order-3"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             Terapkan & Buka BoQ

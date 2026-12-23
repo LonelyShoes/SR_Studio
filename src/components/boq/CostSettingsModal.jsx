@@ -71,20 +71,20 @@ export function CostSettingsModal({ onClose }) {
           <fieldset className="space-y-2.5" disabled={!canEdit}>
             <legend className="sr-only">Pengaturan</legend>
             <label className="block">
-              <span className="text-[11px] text-paper-600">Biaya umum &amp; keuntungan (%)</span>
+              <span className="text-xs text-paper-600">Biaya umum &amp; keuntungan (%)</span>
               <DecimalInput value={draft.overhead} onValue={(value) => set('overhead', value)} maxDigits={2} className={field} aria-label="Biaya umum dan keuntungan dalam persen" />
             </label>
             {hasAhsp && draft.overhead > 0 && (
-              <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
+              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
                 Item beranalisa (AHSP) sudah memuat biaya umum &amp; keuntungan di harga satuannya — hindari menghitungnya dua kali.
               </p>
             )}
             <label className="block">
-              <span className="text-[11px] text-paper-600">Kontingensi / biaya tak terduga (%)</span>
+              <span className="text-xs text-paper-600">Kontingensi / biaya tak terduga (%)</span>
               <DecimalInput value={draft.contingency} onValue={(value) => set('contingency', value)} maxDigits={2} className={field} aria-label="Kontingensi dalam persen" />
             </label>
             <div>
-              <span className="text-[11px] text-paper-600">Diskon</span>
+              <span className="text-xs text-paper-600">Diskon</span>
               <div className="mt-0.5 flex gap-1.5">
                 <DecimalInput
                   value={draft.discount}
@@ -110,23 +110,23 @@ export function CostSettingsModal({ onClose }) {
                 Sertakan PPN
               </label>
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-paper-600 shrink-0">Tarif (%)</span>
+                <span className="text-xs text-paper-600 shrink-0">Tarif (%)</span>
                 <DecimalInput value={draft.ppnRate} onValue={(value) => set('ppnRate', value)} maxDigits={2} className={field} aria-label="Tarif PPN dalam persen" />
                 {[11, 12].map((rate) => (
                   <button
                     key={rate}
                     type="button"
                     onClick={() => set('ppnRate', rate)}
-                    className={`px-2 py-1 rounded-lg border text-[11px] font-semibold ${draft.ppnRate === rate ? 'bg-blueprint-700 text-white border-blueprint-700' : 'bg-white border-paper-300'}`}
+                    className={`px-2 py-1 rounded-lg border text-xs font-semibold ${draft.ppnRate === rate ? 'bg-blueprint-700 text-white border-blueprint-700' : 'bg-white border-paper-300'}`}
                   >
                     {rate}%
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-paper-500">Jasa konstruksi umumnya 11% efektif (DPP nilai lain 11/12 × 12%).</p>
+              <p className="text-xs text-paper-500">Jasa konstruksi umumnya 11% efektif (DPP nilai lain 11/12 × 12%).</p>
             </div>
             <label className="block">
-              <span className="text-[11px] text-paper-600">Pembulatan total</span>
+              <span className="text-xs text-paper-600">Pembulatan total</span>
               <select
                 value={draft.rounding}
                 onChange={(event) => set('rounding', Number(event.target.value))}
@@ -144,7 +144,7 @@ export function CostSettingsModal({ onClose }) {
 
           <div className="rounded-xl border border-paper-200 bg-paper-50 p-3 self-start" aria-live="polite">
             <p className="font-semibold text-paper-800 mb-2">Rincian total</p>
-            <dl className="space-y-1 text-[11px]">
+            <dl className="space-y-1 text-xs">
               {lines.map((line) => (
                 <div key={line.key} className={`flex justify-between gap-3 ${line.subtotal ? 'border-t border-paper-300 pt-1 font-semibold' : ''}`}>
                   <dt className="text-paper-600">{line.label}</dt>
@@ -160,7 +160,7 @@ export function CostSettingsModal({ onClose }) {
               </div>
             </dl>
             {totals.grandTotal !== preview.grandTotal && (
-              <p className="mt-2 text-[11px] text-paper-500">Sebelumnya {formatRp(totals.grandTotal)}</p>
+              <p className="mt-2 text-xs text-paper-500">Sebelumnya {formatRp(totals.grandTotal)}</p>
             )}
           </div>
         </div>

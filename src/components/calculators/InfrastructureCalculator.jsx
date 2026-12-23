@@ -114,7 +114,7 @@ export function InfrastructureCalculator() {
         
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate">
+            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold tracking-wide truncate">
               <Trees className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">CLUSTER INFRASTRUCTURE & SITE WORKS</span>
             </div>
@@ -155,10 +155,10 @@ export function InfrastructureCalculator() {
                   <h2 className="text-sm font-heading font-black text-slate-900 uppercase">
                     1. Jalan Paving & Kanstin
                   </h2>
-                  <p className="text-[10px] text-slate-500">Perkerasan jalan lingkungan cluster</p>
+                  <p className="text-xs text-slate-500">Perkerasan jalan lingkungan cluster</p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-mono font-bold text-[11px] border border-amber-200">
+              <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-mono font-bold text-xs border border-amber-200">
                 {formatNumber(calc.totalLuasPaving, 1)} m²
               </span>
             </div>
@@ -166,7 +166,7 @@ export function InfrastructureCalculator() {
             {/* Inputs Jalan */}
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <label className="block text-[10px] text-slate-500 uppercase mb-1">Panjang Jalan (m)</label>
+                <label className="block text-xs text-slate-500 uppercase mb-1">Panjang Jalan (m)</label>
                 <input
                   type="number"
                   step="1"
@@ -176,7 +176,7 @@ export function InfrastructureCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-500 uppercase mb-1">Lebar Jalan (m)</label>
+                <label className="block text-xs text-slate-500 uppercase mb-1">Lebar Jalan (m)</label>
                 <input
                   type="number"
                   step="0.5"
@@ -188,7 +188,7 @@ export function InfrastructureCalculator() {
             </div>
 
             <div>
-              <label className="block text-[10px] text-slate-500 uppercase font-mono mb-1">Area Tambahan (Carport/Belokan m²)</label>
+              <label className="block text-xs text-slate-500 uppercase font-mono mb-1">Area Tambahan (Carport/Belokan m²)</label>
               <input
                 type="number"
                 step="1"
@@ -201,7 +201,7 @@ export function InfrastructureCalculator() {
 
             {/* Tipe Paving */}
             <div>
-              <label className="block text-[10px] text-slate-500 uppercase font-mono mb-1">Jenis Paving Block</label>
+              <label className="block text-xs text-slate-500 uppercase font-mono mb-1">Jenis Paving Block</label>
               <select
                 value={pavingType}
                 onChange={e => setPavingType(e.target.value)}
@@ -230,14 +230,14 @@ export function InfrastructureCalculator() {
                   value={sisiKanstin}
                   onChange={e => setSisiKanstin(e.target.value)}
                   disabled={!hitungKanstin}
-                  className="p-1 text-[10px] font-mono bg-white border border-amber-300 rounded"
+                  className="p-1 text-xs font-mono bg-white border border-amber-300 rounded"
                 >
                   <option value="2">2 Sisi (Kiri & Kanan)</option>
                   <option value="1">1 Sisi Saja</option>
                 </select>
               </label>
               {hitungKanstin && (
-                <p className="text-[10px] font-mono text-amber-800">
+                <p className="text-xs font-mono text-amber-800">
                   Panjang: <b>{calc.panjangKanstinMeter} m&apos;</b> (≈ <b>{calc.pcsKanstin} pcs</b> kanstin 40cm)
                 </p>
               )}
@@ -273,17 +273,17 @@ export function InfrastructureCalculator() {
                   <h2 className="text-sm font-heading font-black text-slate-900 uppercase">
                     2. Drainase U-Ditch
                   </h2>
-                  <p className="text-[10px] text-slate-500">Saluran air hujan depan kavling</p>
+                  <p className="text-xs text-slate-500">Saluran air hujan depan kavling</p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-mono font-bold text-[11px] border border-sky-200">
+              <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-mono font-bold text-xs border border-sky-200">
                 {parseNum(panjangSaluran)} m&apos;
               </span>
             </div>
 
             {/* Inputs Drainase */}
             <div>
-              <label className="block text-[10px] text-slate-500 uppercase font-mono mb-1">Panjang Saluran Total (m&apos;)</label>
+              <label className="block text-xs text-slate-500 uppercase font-mono mb-1">Panjang Saluran Total (m&apos;)</label>
               <input
                 type="number"
                 step="1"
@@ -291,11 +291,11 @@ export function InfrastructureCalculator() {
                 onChange={e => setPanjangSaluran(e.target.value)}
                 className="w-full p-2 rounded-xl border border-slate-200 text-xs font-mono font-bold bg-slate-50 focus:bg-white"
               />
-              <span className="text-[10px] text-slate-400">Total panjang saluran di sisi kiri & kanan jalan</span>
+              <span className="text-xs text-slate-400">Total panjang saluran di sisi kiri & kanan jalan</span>
             </div>
 
             <div>
-              <label className="block text-[10px] text-slate-500 uppercase font-mono mb-1">Tipe Saluran Precast</label>
+              <label className="block text-xs text-slate-500 uppercase font-mono mb-1">Tipe Saluran Precast</label>
               <select
                 value={tipeSaluran}
                 onChange={e => setTipeSaluran(e.target.value)}
@@ -324,14 +324,14 @@ export function InfrastructureCalculator() {
                   value={tipeTutup}
                   onChange={e => setTipeTutup(e.target.value)}
                   disabled={!pakaiTutupUditch}
-                  className="p-1 text-[10px] font-mono bg-white border border-sky-300 rounded"
+                  className="p-1 text-xs font-mono bg-white border border-sky-300 rounded"
                 >
                   <option value="heavy">Heavy Duty (Mobil)</option>
                   <option value="light">Light Duty (Pedestrian)</option>
                 </select>
               </label>
               {pakaiTutupUditch && (
-                <p className="text-[10px] font-mono text-sky-800">
+                <p className="text-xs font-mono text-sky-800">
                   Kebutuhan Cover: <b>{calc.tutupUditch} buah</b> (modul 60cm)
                 </p>
               )}
@@ -367,10 +367,10 @@ export function InfrastructureCalculator() {
                   <h2 className="text-sm font-heading font-black text-slate-900 uppercase">
                     3. Pagar & Keamanan
                   </h2>
-                  <p className="text-[10px] text-slate-500">Batas kawasan, pos & gerbang</p>
+                  <p className="text-xs text-slate-500">Batas kawasan, pos & gerbang</p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-mono font-bold text-[11px] border border-indigo-200">
+              <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-mono font-bold text-xs border border-indigo-200">
                 {parseNum(panjangPagar)} m&apos;
               </span>
             </div>
@@ -378,7 +378,7 @@ export function InfrastructureCalculator() {
             {/* Inputs Pagar */}
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <label className="block text-[10px] text-slate-500 uppercase mb-1">Panjang Pagar (m)</label>
+                <label className="block text-xs text-slate-500 uppercase mb-1">Panjang Pagar (m)</label>
                 <input
                   type="number"
                   step="1"
@@ -388,7 +388,7 @@ export function InfrastructureCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-500 uppercase mb-1">Tinggi Pagar (m)</label>
+                <label className="block text-xs text-slate-500 uppercase mb-1">Tinggi Pagar (m)</label>
                 <input
                   type="number"
                   step="0.2"
@@ -400,7 +400,7 @@ export function InfrastructureCalculator() {
             </div>
 
             <div>
-              <label className="block text-[10px] text-slate-500 uppercase font-mono mb-1">Tipe Konstruksi Pagar</label>
+              <label className="block text-xs text-slate-500 uppercase font-mono mb-1">Tipe Konstruksi Pagar</label>
               <select
                 value={tipePagar}
                 onChange={e => setTipePagar(e.target.value)}
@@ -428,7 +428,7 @@ export function InfrastructureCalculator() {
                   value={tipePos}
                   onChange={e => setTipePos(e.target.value)}
                   disabled={!includePosSatpam}
-                  className="p-1 text-[10px] font-mono bg-white border border-indigo-300 rounded"
+                  className="p-1 text-xs font-mono bg-white border border-indigo-300 rounded"
                 >
                   <option value="standar">2×2m Standar</option>
                   <option value="lengkap">2×3m + Toilet</option>
@@ -452,9 +452,9 @@ export function InfrastructureCalculator() {
                     value={lebarGerbang}
                     onChange={e => setLebarGerbang(e.target.value)}
                     disabled={!includeGerbang}
-                    className="w-12 p-0.5 text-center font-mono text-[10px] bg-white border border-indigo-300 rounded"
+                    className="w-12 p-0.5 text-center font-mono text-xs bg-white border border-indigo-300 rounded"
                   />
-                  <span className="text-[10px] text-slate-500">m</span>
+                  <span className="text-xs text-slate-500">m</span>
                 </div>
               </label>
             </div>
@@ -489,7 +489,7 @@ export function InfrastructureCalculator() {
           <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
             <span>Harga Satuan Pekerjaan Infrastruktur</span>
-            <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+            <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
               Acuan Pasar & Perwali Kota Semarang TA 2026
             </span>
           </h2>
@@ -497,7 +497,7 @@ export function InfrastructureCalculator() {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs font-mono pt-2">
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">Paving Block (Rp/m²)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">Paving Block (Rp/m²)</label>
             <input
               type="number"
               value={hargaPaving}
@@ -506,7 +506,7 @@ export function InfrastructureCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">Abu Batu (Rp/m³)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">Abu Batu (Rp/m³)</label>
             <input
               type="number"
               value={hargaAbuBatu}
@@ -515,7 +515,7 @@ export function InfrastructureCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">Sirtu Urug (Rp/m³)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">Sirtu Urug (Rp/m³)</label>
             <input
               type="number"
               value={hargaSirtu}
@@ -524,7 +524,7 @@ export function InfrastructureCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">Kanstin (Rp/buah)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">Kanstin (Rp/buah)</label>
             <input
               type="number"
               value={hargaKanstin}
@@ -533,7 +533,7 @@ export function InfrastructureCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">U-Ditch (Rp/btg)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">U-Ditch (Rp/btg)</label>
             <input
               type="number"
               value={hargaUditch}
@@ -542,7 +542,7 @@ export function InfrastructureCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">Cover U-Ditch (Rp/bh)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">Cover U-Ditch (Rp/bh)</label>
             <input
               type="number"
               value={hargaTutupUditch}
@@ -551,7 +551,7 @@ export function InfrastructureCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">Pagar Kawasan (Rp/m&apos;)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">Pagar Kawasan (Rp/m&apos;)</label>
             <input
               type="number"
               value={hargaPagar}
@@ -560,7 +560,7 @@ export function InfrastructureCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">Galian Saluran (Rp/m³)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">Galian Saluran (Rp/m³)</label>
             <input
               type="number"
               value={hargaGalian}
@@ -569,7 +569,7 @@ export function InfrastructureCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">Pos Satpam (Rp/unit)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">Pos Satpam (Rp/unit)</label>
             <input
               type="number"
               value={hargaPosSatpam}
@@ -578,7 +578,7 @@ export function InfrastructureCalculator() {
             />
           </div>
           <div>
-            <label className="block text-[10px] text-slate-500 uppercase mb-1">Main Gate Gerbang (Rp/m²)</label>
+            <label className="block text-xs text-slate-500 uppercase mb-1">Main Gate Gerbang (Rp/m²)</label>
             <input
               type="number"
               value={hargaGerbang}
@@ -605,7 +605,7 @@ export function InfrastructureCalculator() {
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-800 block">Total Estimasi Infrastruktur</span>
+            <span className="text-xs font-mono uppercase tracking-wider text-emerald-800 block">Total Estimasi Infrastruktur</span>
             <span className="font-mono text-xl sm:text-2xl font-black text-emerald-950">
               {formatRp(totalEstimasiBiaya)}
             </span>
@@ -678,7 +678,7 @@ export function InfrastructureCalculator() {
           <button
             type="button"
             onClick={handleSendToBoQ}
-            className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-heading font-bold text-sm shadow-lg shadow-emerald-900/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+            className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-800 text-white font-heading font-bold text-sm shadow-lg shadow-emerald-900/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
           >
             <Send className="w-4 h-4" />
             <span>Kirim Terpilih ke Antrian BoQ</span>

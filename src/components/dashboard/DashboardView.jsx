@@ -233,7 +233,7 @@ export function DashboardView() {
                 className="w-10 h-10 object-contain rounded-xl bg-white/10 p-1.5 border border-white/20 shadow-inner backdrop-blur-md"
               />
               <div>
-                <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/30 font-semibold">
+                <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/30 font-semibold">
                   Executive Dashboard TA 2026
                 </span>
                 <p className="text-xs text-slate-300 font-sans">
@@ -311,7 +311,7 @@ export function DashboardView() {
         {/* KPI 1: Grand Total */}
         <div className="rounded-2xl bg-white border border-paper-300 p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="flex items-center justify-between text-paper-500 mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-paper-600">Total Nilai Proyek</span>
+            <span className="text-xs font-mono uppercase tracking-wider font-semibold text-paper-600">Total Nilai Proyek</span>
             <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
               <Coins className="w-4 h-4" />
             </div>
@@ -321,7 +321,7 @@ export function DashboardView() {
           </div>
           <div className="mt-2 flex items-center justify-between text-xs text-paper-500 pt-2 border-t border-paper-100">
             <span>Subtotal: {formatRp(subtotal)}</span>
-            <span className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono ${state.ppn ? 'bg-emerald-100 text-emerald-700' : 'bg-paper-100 text-paper-600'}`}>
+            <span className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${state.ppn ? 'bg-emerald-100 text-emerald-700' : 'bg-paper-100 text-paper-600'}`}>
               {state.ppn ? `+ ${ppnLabel(state.costs)}` : 'Tanpa PPN'}
               {totals.hasAdjustments ? ' · + komponen biaya' : ''}
             </span>
@@ -331,7 +331,7 @@ export function DashboardView() {
         {/* KPI 2: Kategori Dominan */}
         <div className="rounded-2xl bg-white border border-paper-300 p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="flex items-center justify-between text-paper-500 mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-paper-600">Divisi Dominan</span>
+            <span className="text-xs font-mono uppercase tracking-wider font-semibold text-paper-600">Divisi Dominan</span>
             <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
               <Layers className="w-4 h-4" />
             </div>
@@ -350,7 +350,7 @@ export function DashboardView() {
         {/* KPI 3: Item Terisi */}
         <div className="rounded-2xl bg-white border border-paper-300 p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="flex items-center justify-between text-paper-500 mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-paper-600">Kelengkapan RAB</span>
+            <span className="text-xs font-mono uppercase tracking-wider font-semibold text-paper-600">Kelengkapan RAB</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
@@ -367,7 +367,7 @@ export function DashboardView() {
         {/* KPI 4: Rasio Belanja Bahan vs Upah */}
         <div className="rounded-2xl bg-white border border-paper-300 p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="flex items-center justify-between text-paper-500 mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-paper-600">Bahan vs Tenaga Kerja</span>
+            <span className="text-xs font-mono uppercase tracking-wider font-semibold text-paper-600">Bahan vs Tenaga Kerja</span>
             <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
               <Hammer className="w-4 h-4" />
             </div>
@@ -382,7 +382,7 @@ export function DashboardView() {
             <div className="bg-blue-600 h-full transition-all duration-500" style={{ width: `${materialPercent}%` }} />
             <div className="bg-amber-500 h-full transition-all duration-500" style={{ width: `${labourPercent}%` }} />
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-paper-500 pt-1">
+          <div className="mt-2 flex items-center justify-between text-xs text-paper-500 pt-1">
             <span>Est. Bahan: {formatRp(materialCost)}</span>
           </div>
         </div>
@@ -405,7 +405,7 @@ export function DashboardView() {
                   Visualisasi sebaran alokasi biaya seluruh kategori pekerjaan
                 </p>
               </div>
-              <span className="text-[11px] font-mono text-paper-400 font-medium">
+              <span className="text-xs font-mono text-paper-400 font-medium">
                 {activeCategories.length} Divisi Aktif
               </span>
             </div>
@@ -451,25 +451,25 @@ export function DashboardView() {
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none p-4">
                     {activeHoveredCat ? (
                       <>
-                        <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-paper-500 line-clamp-1 max-w-[110px]">
+                        <span className="text-xs uppercase font-mono font-bold tracking-wider text-paper-500 line-clamp-1 max-w-[110px]">
                           {activeHoveredCat.name}
                         </span>
                         <span className="font-heading text-lg font-black text-paper-900 leading-tight">
                           {activeHoveredCat.weight.toFixed(1)}%
                         </span>
-                        <span className="text-[11px] font-mono text-paper-600 font-semibold mt-0.5">
+                        <span className="text-xs font-mono text-paper-600 font-semibold mt-0.5">
                           {formatRp(activeHoveredCat.subtotal)}
                         </span>
                       </>
                     ) : (
                       <>
-                        <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-paper-500">
+                        <span className="text-xs uppercase font-mono font-bold tracking-wider text-paper-500">
                           Total Proyek
                         </span>
                         <span className="font-heading text-base font-black text-paper-900 leading-tight">
                           {formatRp(subtotal)}
                         </span>
-                        <span className="text-[10px] text-paper-400 font-sans mt-0.5">
+                        <span className="text-xs text-paper-400 font-sans mt-0.5">
                           Hover segmen
                         </span>
                       </>
@@ -503,7 +503,7 @@ export function DashboardView() {
                           <span className="font-mono font-bold text-paper-900 block">
                             {cat.weight.toFixed(1)}%
                           </span>
-                          <span className="text-[10px] font-mono text-paper-500">
+                          <span className="text-xs font-mono text-paper-500">
                             {formatRp(cat.subtotal)}
                           </span>
                         </div>
@@ -535,7 +535,7 @@ export function DashboardView() {
                   Analisis Pareto 80/20 untuk evaluasi efisiensi biaya (*Value Engineering*)
                 </p>
               </div>
-              <span className="text-[11px] font-mono uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">
+              <span className="text-xs font-mono uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">
                 Prioritas Biaya
               </span>
             </div>
@@ -555,13 +555,13 @@ export function DashboardView() {
                     <div key={idx} className="group">
                       <div className="flex items-center justify-between text-xs mb-1">
                         <div className="flex items-center gap-2 min-w-0 pr-3">
-                          <span className="w-5 h-5 rounded-md bg-paper-100 group-hover:bg-amber-100 text-paper-700 group-hover:text-amber-800 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 transition-colors">
+                          <span className="w-5 h-5 rounded-md bg-paper-100 group-hover:bg-amber-100 text-paper-700 group-hover:text-amber-800 font-mono text-xs font-bold flex items-center justify-center shrink-0 transition-colors">
                             #{idx + 1}
                           </span>
                           <span className="font-semibold text-paper-800 truncate" title={it.uraian}>
                             {it.uraian}
                           </span>
-                          <span className="text-[10px] text-paper-400 shrink-0 font-mono">
+                          <span className="text-xs text-paper-400 shrink-0 font-mono">
                             ({it.volume} {it.satuan})
                           </span>
                         </div>
@@ -569,7 +569,7 @@ export function DashboardView() {
                           <span className="font-mono font-bold text-paper-900">
                             {formatRp(it.total)}
                           </span>
-                          <span className="text-[10px] font-mono text-amber-600 font-semibold ml-1.5">
+                          <span className="text-xs font-mono text-amber-600 font-semibold ml-1.5">
                             ({it.weight.toFixed(1)}%)
                           </span>
                         </div>
@@ -631,7 +631,7 @@ export function DashboardView() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-paper-300 text-paper-500 font-mono uppercase text-[11px]">
+              <tr className="border-b border-paper-300 text-paper-500 font-mono uppercase text-xs">
                 <th className="py-2.5 px-3 w-12 text-center">No</th>
                 <th className="py-2.5 px-3">Uraian Divisi Pekerjaan</th>
                 <th className="py-2.5 px-3 text-center">Item Terisi</th>

@@ -77,6 +77,7 @@ try {
     await card(page, 'Proyek A').getByRole('button', { name: /Buka & Revisi di BoQ/ }).click();
     await page.getByText('Mode Editor').waitFor({ timeout: 10000 });
     check('Peninjau: Proyek A (akses Editor) → BoQ terbuka', true);
+    await page.locator('[data-panel="proyek"]').getByRole('button').first().click();
     const input = page.locator('input[type=text]').and(page.locator(':near(:text("Lokasi"))')).first();
     await input.fill('Semarang Uji');
     await page.waitForTimeout(2500);

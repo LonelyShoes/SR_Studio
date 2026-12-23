@@ -36,7 +36,7 @@ function TemplateProvenance({ template, reference, onSelect }) {
   const successor = template.successor ? findTemplate(template.successor) : null;
   if (template.legacy) {
     return (
-      <div className="rounded-xl border border-paper-300 bg-paper-50 p-2.5 text-[11px] text-paper-700" data-provenance="legacy">
+      <div className="rounded-xl border border-paper-300 bg-paper-50 p-2.5 text-xs text-paper-700" data-provenance="legacy">
         <p>
           <span className="font-semibold">Koefisien {reference?.short || 'tabel lama'} sudah digantikan.</span> Dipertahankan untuk RAB lama yang
           memakai mutu seri K.
@@ -51,14 +51,14 @@ function TemplateProvenance({ template, reference, onSelect }) {
   }
   if (template.source === 'estimasi') {
     return (
-      <p className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900" data-provenance="estimate">
+      <p className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900" data-provenance="estimate">
         {template.note || 'Tidak tercakup tabel resmi — koefisien perkiraan.'} Cocokkan dengan analisa resmi daerah/instansi.
       </p>
     );
   }
   if (!reference) return null;
   return (
-    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-[11px] text-emerald-900" data-provenance="official">
+    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-900" data-provenance="official">
       <p>
         Koefisien sesuai tabel <span className="font-semibold">{reference.code}</span> — {reference.title}.
       </p>
@@ -167,7 +167,7 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
             Harga satuan dihitung dari koefisien × harga satuan dasar, lalu ditambah biaya umum &amp; keuntungan. Koefisien bawaan
             mengacu pada SNI / AHSP PUPR yang umum — periksa dan sesuaikan dengan analisa resmi daerah Anda.
           </p>
-          <p className="text-[11px] text-amber-300 mt-1">
+          <p className="text-xs text-amber-300 mt-1">
             Harga dasar: {priceListName}
             {catalogLoading ? ' (memuat…)' : ''}
           </p>
@@ -188,12 +188,12 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                   aria-label="Cari analisa"
                 />
               </div>
-              <label className="flex items-center gap-2 text-[11px] text-paper-600">
+              <label className="flex items-center gap-2 text-xs text-paper-600">
                 <span className="shrink-0">Kelompok</span>
                 <select
                   value={filter}
                   onChange={(event) => setFilter(event.target.value)}
-                  className="flex-1 min-w-0 rounded-lg border border-paper-300 bg-white py-1 px-1.5 text-[11px] text-paper-800"
+                  className="flex-1 min-w-0 rounded-lg border border-paper-300 bg-white py-1 px-1.5 text-xs text-paper-800"
                 >
                   <option value="all">Semua kelompok</option>
                   {templateCategories.map((id) => (
@@ -217,11 +217,11 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                   <PenLine className="w-4 h-4 text-indigo-600 shrink-0" />
                   <span>
                     <span className="font-semibold block">Analisa kustom</span>
-                    <span className="text-[10px] text-paper-500">Susun sendiri komponen upah, bahan &amp; alat</span>
+                    <span className="text-xs text-paper-500">Susun sendiri komponen upah, bahan &amp; alat</span>
                   </span>
                 </button>
               </li>
-              {results.length === 0 && <li className="p-3 text-[11px] text-paper-500">Tidak ada analisa yang cocok.</li>}
+              {results.length === 0 && <li className="p-3 text-xs text-paper-500">Tidak ada analisa yang cocok.</li>}
               {results.map((item) => {
                 const price = computeAnalysis(createAnalysis(item, { overhead, catalog })).unitPrice;
                 const active = item.id === selectedId;
@@ -239,13 +239,13 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                       <span className="font-semibold text-paper-900 block leading-snug">{item.uraian}</span>
                       <span className="flex items-center justify-between gap-2 mt-1">
                         <span
-                          className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full border ${BADGE_TONES[badge.tone]}`}
+                          className={`text-xs font-mono uppercase px-1.5 py-0.5 rounded-full border ${BADGE_TONES[badge.tone]}`}
                           title={badge.title}
                           data-template-badge={badge.tone}
                         >
                           {badge.label}
                         </span>
-                        <span className="font-mono text-[11px] text-paper-700">
+                        <span className="font-mono text-xs text-paper-700">
                           {formatRp(price)}/{item.satuan}
                         </span>
                       </span>
@@ -267,7 +267,7 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                 <div className="space-y-2">
                   <p className="font-semibold text-paper-900">Analisa kustom</p>
                   <label className="block">
-                    <span className="text-[11px] text-paper-600">Nama pekerjaan</span>
+                    <span className="text-xs text-paper-600">Nama pekerjaan</span>
                     <input
                       type="text"
                       value={customName}
@@ -277,7 +277,7 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                     />
                   </label>
                   <label className="block w-40">
-                    <span className="text-[11px] text-paper-600">Satuan</span>
+                    <span className="text-xs text-paper-600">Satuan</span>
                     <input
                       type="text"
                       value={customUnit}
@@ -285,19 +285,19 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                       className="mt-0.5 w-full px-3 py-2 rounded-xl border border-paper-300 focus:outline-none focus:ring-2 focus:ring-blueprint-600"
                     />
                   </label>
-                  <p className="text-[11px] text-paper-500">Setelah ditambahkan, editor analisa terbuka untuk mengisi komponennya.</p>
+                  <p className="text-xs text-paper-500">Setelah ditambahkan, editor analisa terbuka untuk mengisi komponennya.</p>
                 </div>
               ) : (
                 <>
                   <div>
                     <p className="font-semibold text-paper-900 text-sm leading-snug">{template.uraian}</p>
-                    <p className="text-[11px] text-paper-500">
+                    <p className="text-xs text-paper-500">
                       Per 1 {template.satuan} · {reference ? <span title={reference.title}>{reference.label}</span> : SOURCE_LABELS[template.source]}
                     </p>
                   </div>
                   <TemplateProvenance template={template} reference={reference} onSelect={select} />
                   <div className="overflow-x-auto rounded-xl border border-paper-200">
-                    <table className="w-full text-[11px] min-w-[420px]">
+                    <table className="w-full text-xs min-w-[420px]">
                       <thead className="bg-paper-50 text-paper-600">
                         <tr>
                           <th className="text-left font-semibold px-2.5 py-1.5">Komponen</th>
@@ -321,7 +321,7 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                                   <td className="px-2.5 py-1">
                                     {component.uraian}
                                     {component.note && <span className="text-paper-400"> ({component.note})</span>}
-                                    {component.est && <span className="ml-1 text-[9px] text-amber-700 font-semibold">estimasi</span>}
+                                    {component.est && <span className="ml-1 text-xs text-amber-700 font-semibold">estimasi</span>}
                                   </td>
                                   <td className="px-2.5 py-1 text-right font-mono whitespace-nowrap">
                                     {koefText(component.koef)} {component.satuan}
@@ -336,7 +336,7 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                       </tbody>
                     </table>
                   </div>
-                  <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 text-[11px] font-mono">
+                  <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 text-xs font-mono">
                     <dt className="font-sans text-paper-600">D. Jumlah (A + B + C)</dt>
                     <dd className="text-right">{formatMoney(result.subtotal)}</dd>
                     <dt className="font-sans text-paper-600">E. Biaya umum &amp; keuntungan {koefText(overhead)}%</dt>
@@ -351,11 +351,11 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
             <div className="p-4 border-t border-paper-200 bg-paper-50 shrink-0 space-y-3 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <label className="block sm:col-span-1">
-                  <span className="text-[11px] text-paper-600">Masukkan ke kategori</span>
+                  <span className="text-xs text-paper-600">Masukkan ke kategori</span>
                   <select
                     value={targetCat}
                     onChange={(event) => setTargetCat(event.target.value)}
-                    className="mt-0.5 w-full rounded-lg border border-paper-300 bg-white py-1.5 px-2 text-[11px]"
+                    className="mt-0.5 w-full rounded-lg border border-paper-300 bg-white py-1.5 px-2 text-xs"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -365,28 +365,28 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-[11px] text-paper-600">Biaya umum &amp; keuntungan (%)</span>
+                  <span className="text-xs text-paper-600">Biaya umum &amp; keuntungan (%)</span>
                   <DecimalInput
                     value={overhead}
                     onValue={setOverhead}
                     maxDigits={2}
-                    className="mt-0.5 w-full rounded-lg border border-paper-300 bg-white py-1.5 px-2 text-[11px] font-mono"
+                    className="mt-0.5 w-full rounded-lg border border-paper-300 bg-white py-1.5 px-2 text-xs font-mono"
                     aria-label="Biaya umum dan keuntungan dalam persen"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[11px] text-paper-600">Volume awal (opsional)</span>
+                  <span className="text-xs text-paper-600">Volume awal (opsional)</span>
                   <DecimalInput
                     value={volume}
                     onValue={setVolume}
                     maxDigits={3}
-                    className="mt-0.5 w-full rounded-lg border border-paper-300 bg-white py-1.5 px-2 text-[11px] font-mono"
+                    className="mt-0.5 w-full rounded-lg border border-paper-300 bg-white py-1.5 px-2 text-xs font-mono"
                     aria-label="Volume awal"
                   />
                 </label>
               </div>
               {overhead > MAX_RECOMMENDED_OVERHEAD && (
-                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
                   Permen PUPR No. 1/2022 membatasi biaya umum &amp; keuntungan maksimal {MAX_RECOMMENDED_OVERHEAD}%.
                 </p>
               )}

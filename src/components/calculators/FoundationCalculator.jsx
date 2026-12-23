@@ -436,7 +436,7 @@ export function FoundationCalculator() {
         
         <div className="relative z-10 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] sm:text-xs font-mono font-bold tracking-wide truncate">
+            <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold tracking-wide truncate">
               <Building2 className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">FOUNDATION & SUBSTRUCTURE</span>
             </div>
@@ -492,7 +492,7 @@ export function FoundationCalculator() {
               onClick={() => setActiveSub(tab.id)}
               className={`px-4 py-2.5 rounded-xl font-display text-xs font-bold transition-all ${
                 activeSub === tab.id
-                  ? 'bg-emerald-600 text-white shadow-md ring-2 ring-emerald-400/40'
+                  ? 'bg-emerald-700 text-white shadow-md ring-2 ring-emerald-400/40'
                   : 'bg-paper-100 hover:bg-paper-200 text-paper-700'
               }`}
             >
@@ -524,7 +524,7 @@ export function FoundationCalculator() {
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Panjang Total</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Panjang Total</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -534,11 +534,11 @@ export function FoundationCalculator() {
                     placeholder="mis. 40"
                     className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-paper-50 focus:bg-white"
                   />
-                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-paper-500 font-mono">m</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-paper-500 font-mono">m</span>
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Atas</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Atas</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -548,11 +548,11 @@ export function FoundationCalculator() {
                     placeholder="mis. 0.3"
                     className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-paper-50 focus:bg-white"
                   />
-                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-paper-500 font-mono">m</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-paper-500 font-mono">m</span>
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Bawah</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Bawah</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -562,11 +562,11 @@ export function FoundationCalculator() {
                     placeholder="mis. 0.6"
                     className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-paper-50 focus:bg-white"
                   />
-                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-paper-500 font-mono">m</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-paper-500 font-mono">m</span>
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Tinggi</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Tinggi</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -576,11 +576,11 @@ export function FoundationCalculator() {
                     placeholder="mis. 0.8"
                     className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-paper-50 focus:bg-white"
                   />
-                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-paper-500 font-mono">m</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-paper-500 font-mono">m</span>
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-paper-600 uppercase font-mono mb-1">Rasio Adukan</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Rasio Adukan</label>
                 <select
                   value={bkRasio}
                   onChange={e => setBkRasio(e.target.value)}
@@ -599,19 +599,19 @@ export function FoundationCalculator() {
               <div className="mt-5 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-300/80 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">🤝</span>
+                    <span className="w-5 h-5 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">🤝</span>
                     <span className="text-xs font-heading font-bold text-emerald-950 uppercase tracking-wide">
                       Parameter Jalur Pondasi Batas Kavling (Shared Foundation)
                     </span>
                   </div>
-                  <span className="text-[11px] font-mono text-emerald-800 font-bold">
+                  <span className="text-xs font-mono text-emerald-800 font-bold">
                     Deret: {rowN} Unit / Blok · Rasio Batas: {(sharedRatio * 100).toFixed(1)}%
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                   <div className="sm:col-span-6">
-                    <label className="block text-[11px] font-semibold text-emerald-900 font-mono mb-1">
+                    <label className="block text-xs font-semibold text-emerald-900 font-mono mb-1">
                       Panjang Jalur Pondasi Batas Samping per Unit (m)
                     </label>
                     <div className="relative max-w-xs">
@@ -626,13 +626,13 @@ export function FoundationCalculator() {
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-emerald-600">m/unit</span>
                     </div>
-                    <p className="text-[10.5px] text-emerald-700 mt-1 leading-snug">
+                    <p className="text-xs text-emerald-700 mt-1 leading-snug">
                       Jalur pondasi batu kali di bawah dinding pembatas hanya digali dan dipasang 1 jalur bersama di as tanah perbatasan.
                     </p>
                   </div>
 
                   <div className="sm:col-span-6 bg-white/90 p-3 rounded-xl border border-emerald-200 shadow-xs space-y-1 text-xs">
-                    <div className="flex justify-between font-mono text-paper-600 text-[11px]">
+                    <div className="flex justify-between font-mono text-paper-600 text-xs">
                       <span>Total Jalur Dinding Ganda:</span>
                       <span className="font-bold">{(bkBasePanjang * effectiveMultiplier).toFixed(1)} m</span>
                     </div>
@@ -641,7 +641,7 @@ export function FoundationCalculator() {
                       <span className="text-emerald-700 font-bold">{bkPanjangEffective.toFixed(1)} m</span>
                     </div>
                     {bkPanjangHemat > 0 && (
-                      <div className="flex justify-between font-mono text-emerald-700 font-bold pt-1 border-t border-emerald-100 text-[11.5px]">
+                      <div className="flex justify-between font-mono text-emerald-700 font-bold pt-1 border-t border-emerald-100 text-xs">
                         <span>🎉 Penghematan Jalur Galian & Pasangan:</span>
                         <span className="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-black">
                           - {bkPanjangHemat.toFixed(1)} m ({((bkPanjangHemat / (bkBasePanjang * effectiveMultiplier)) * 100).toFixed(0)}%)
@@ -678,7 +678,7 @@ export function FoundationCalculator() {
                 {bkTGalian && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 ml-6 animate-fadeIn">
                     <div>
-                      <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Kedalaman Galian (m)</label>
+                      <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Kedalaman Galian (m)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -689,7 +689,7 @@ export function FoundationCalculator() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Lebar Galian (m)</label>
+                      <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Lebar Galian (m)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -716,7 +716,7 @@ export function FoundationCalculator() {
                 </label>
                 {bkTUrug && (
                   <div className="max-w-xs mt-3 ml-6 animate-fadeIn">
-                    <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Tebal Urugan Pasir (m)</label>
+                    <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Tebal Urugan Pasir (m)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -741,7 +741,7 @@ export function FoundationCalculator() {
                 </label>
                 {bkTAan && (
                   <div className="max-w-xs mt-3 ml-6 animate-fadeIn">
-                    <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Tebal Aanstamping (m)</label>
+                    <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Tebal Aanstamping (m)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -767,53 +767,53 @@ export function FoundationCalculator() {
             {bkCalc.has ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 animate-fadeIn">
                 <div className="p-4 rounded-xl bg-amber-900 text-white">
-                  <span className="text-[10px] font-mono uppercase font-bold text-amber-200">Volume Pasangan</span>
+                  <span className="text-xs font-mono uppercase font-bold text-amber-200">Volume Pasangan</span>
                   <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bkCalc.volPasangan, 3)} m³</span>
-                  <span className="text-[10px] text-amber-200 font-mono">Trapesium {bkPanjang} m</span>
+                  <span className="text-xs text-amber-200 font-mono">Trapesium {bkPanjang} m</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-800 text-white">
-                  <span className="text-[10px] font-mono uppercase font-bold text-slate-300">Batu Belah</span>
+                  <span className="text-xs font-mono uppercase font-bold text-slate-300">Batu Belah</span>
                   <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bkCalc.batuM3, 3)} m³</span>
-                  <span className="text-[10px] text-slate-300 font-mono">Koefisien 1,2 m³/m³</span>
+                  <span className="text-xs text-slate-300 font-mono">Koefisien 1,2 m³/m³</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-paper-900 text-white">
-                  <span className="text-[10px] font-mono uppercase font-bold text-paper-300">Semen Pasangan</span>
+                  <span className="text-xs font-mono uppercase font-bold text-paper-300">Semen Pasangan</span>
                   <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bkCalc.semenKg)} kg</span>
-                  <span className="text-[10px] text-paper-300 font-mono">≈ {bkCalc.semenZak} sak (40 kg)</span>
+                  <span className="text-xs text-paper-300 font-mono">≈ {bkCalc.semenZak} sak (40 kg)</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950">
-                  <span className="text-[10px] font-mono uppercase font-bold text-amber-700">Pasir Pasang</span>
+                  <span className="text-xs font-mono uppercase font-bold text-amber-700">Pasir Pasang</span>
                   <span className="font-heading text-2xl font-bold block my-1 text-amber-900">{formatNumber(bkCalc.pasirM3, 3)} m³</span>
-                  <span className="text-[10px] text-amber-700 font-mono">1PC : {bkRasio}PP</span>
+                  <span className="text-xs text-amber-700 font-mono">1PC : {bkRasio}PP</span>
                 </div>
 
                 {bkCalc.volGalian !== undefined && (
                   <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                    <span className="text-[10px] font-mono uppercase font-bold text-paper-600">Galian Tanah</span>
+                    <span className="text-xs font-mono uppercase font-bold text-paper-600">Galian Tanah</span>
                     <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bkCalc.volGalian, 3)} m³</span>
                   </div>
                 )}
 
                 {bkCalc.volUrug !== undefined && (
                   <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                    <span className="text-[10px] font-mono uppercase font-bold text-paper-600">Urugan Pasir Dasar</span>
+                    <span className="text-xs font-mono uppercase font-bold text-paper-600">Urugan Pasir Dasar</span>
                     <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bkCalc.volUrug, 3)} m³</span>
                   </div>
                 )}
 
                 {bkCalc.volAan !== undefined && (
                   <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                    <span className="text-[10px] font-mono uppercase font-bold text-paper-600">Aanstamping</span>
+                    <span className="text-xs font-mono uppercase font-bold text-paper-600">Aanstamping</span>
                     <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bkCalc.volAan, 3)} m³</span>
                   </div>
                 )}
 
                 {bkCalc.volUrugKembali !== undefined && (
                   <div className="p-4 rounded-xl bg-paper-100 border border-paper-300">
-                    <span className="text-[10px] font-mono uppercase font-bold text-paper-600">Urugan Tanah Kembali</span>
+                    <span className="text-xs font-mono uppercase font-bold text-paper-600">Urugan Tanah Kembali</span>
                     <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bkCalc.volUrugKembali, 3)} m³</span>
                   </div>
                 )}
@@ -831,14 +831,14 @@ export function FoundationCalculator() {
               <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
               <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                 <span>Harga Satuan Bahan Batu Kali</span>
-                <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+                <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
                   opsional (default 0)
                 </span>
               </h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 text-xs font-mono">
               <div>
-                <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+                <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
                   {bkBahanUnit === 'rit' ? 'Batu Belah (Rp/Rit ~5m³)' : 'Batu Belah (Rp/m³)'}
                 </label>
                 <input
@@ -851,7 +851,7 @@ export function FoundationCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak 40kg)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak 40kg)</label>
                 <input
                   type="number"
                   min="0"
@@ -862,7 +862,7 @@ export function FoundationCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+                <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
                   {bkBahanUnit === 'rit' ? 'Pasir Pasang (Rp/Rit ~6m³)' : 'Pasir Pasang (Rp/m³)'}
                 </label>
                 <input
@@ -875,7 +875,7 @@ export function FoundationCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Galian Tanah (Rp/m³)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Galian Tanah (Rp/m³)</label>
                 <input
                   type="number"
                   min="0"
@@ -886,7 +886,7 @@ export function FoundationCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Pasir Urug (Rp/m³)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Pasir Urug (Rp/m³)</label>
                 <input
                   type="number"
                   min="0"
@@ -897,7 +897,7 @@ export function FoundationCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Aanstamping (Rp/m³)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Aanstamping (Rp/m³)</label>
                 <input
                   type="number"
                   min="0"
@@ -908,7 +908,7 @@ export function FoundationCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Urug Kembali (Rp/m³)</label>
+                <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Urug Kembali (Rp/m³)</label>
                 <input
                   type="number"
                   min="0"
@@ -976,7 +976,7 @@ export function FoundationCalculator() {
             <button
               type="button"
               onClick={handleSendBatuKali}
-              className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-semibold text-xs shadow-md"
+              className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-display font-semibold text-xs shadow-md"
             >
               <Send className="w-4 h-4" />
               Kirim yang Dicentang ke BoQ
@@ -1013,7 +1013,7 @@ export function FoundationCalculator() {
             <form onSubmit={handleAddFootplat} className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Nama Tipe</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Nama Tipe</label>
                   <input
                     type="text"
                     value={fpNama}
@@ -1023,7 +1023,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Panjang (m)</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Panjang (m)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -1034,7 +1034,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Lebar (m)</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Lebar (m)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -1045,7 +1045,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Tebal (m)</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Tebal (m)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -1056,7 +1056,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Jumlah Titik</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Jumlah Titik</label>
                   <input
                     type="number"
                     step="1"
@@ -1067,7 +1067,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Mutu Beton</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Mutu Beton</label>
                   <select
                     value={fpMutu}
                     onChange={e => setFpMutu(e.target.value)}
@@ -1083,24 +1083,24 @@ export function FoundationCalculator() {
 
               {/* Tulangan Pelat */}
               <div className="p-3 bg-paper-50 rounded-xl border border-paper-200">
-                <span className="text-[11px] font-mono font-bold uppercase text-paper-700 block mb-2">
+                <span className="text-xs font-mono font-bold uppercase text-paper-700 block mb-2">
                   Tulangan Pelat Footplat (2 Lapis: Atas & Bawah)
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
                   <div>
-                    <label className="block text-[10px] text-paper-600 mb-1">Ø Arah X (mm)</label>
+                    <label className="block text-xs text-paper-600 mb-1">Ø Arah X (mm)</label>
                     <input type="number" value={fpDiaX} onChange={e => setFpDiaX(e.target.value)} className="w-full p-1.5 rounded border border-paper-300" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-600 mb-1">Jarak Arah X (mm)</label>
+                    <label className="block text-xs text-paper-600 mb-1">Jarak Arah X (mm)</label>
                     <input type="number" value={fpJarakX} onChange={e => setFpJarakX(e.target.value)} className="w-full p-1.5 rounded border border-paper-300" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-600 mb-1">Ø Arah Y (mm)</label>
+                    <label className="block text-xs text-paper-600 mb-1">Ø Arah Y (mm)</label>
                     <input type="number" value={fpDiaY} onChange={e => setFpDiaY(e.target.value)} className="w-full p-1.5 rounded border border-paper-300" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-600 mb-1">Jarak Arah Y (mm)</label>
+                    <label className="block text-xs text-paper-600 mb-1">Jarak Arah Y (mm)</label>
                     <input type="number" value={fpJarakY} onChange={e => setFpJarakY(e.target.value)} className="w-full p-1.5 rounded border border-paper-300" />
                   </div>
                 </div>
@@ -1121,19 +1121,19 @@ export function FoundationCalculator() {
                 {fpTLeher && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 text-xs font-mono animate-fadeIn">
                     <div>
-                      <label className="block text-[10px] text-paper-600 mb-1">Lebar Leher (m)</label>
+                      <label className="block text-xs text-paper-600 mb-1">Lebar Leher (m)</label>
                       <input type="number" step="0.01" value={fpLeherLebar} onChange={e => setFpLeherLebar(e.target.value)} placeholder="0.25" className="w-full p-1.5 rounded border border-paper-300" />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-paper-600 mb-1">Tebal Leher (m)</label>
+                      <label className="block text-xs text-paper-600 mb-1">Tebal Leher (m)</label>
                       <input type="number" step="0.01" value={fpLeherTebal} onChange={e => setFpLeherTebal(e.target.value)} placeholder="0.25" className="w-full p-1.5 rounded border border-paper-300" />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-paper-600 mb-1">Tinggi Leher (m)</label>
+                      <label className="block text-xs text-paper-600 mb-1">Tinggi Leher (m)</label>
                       <input type="number" step="0.01" value={fpLeherTinggi} onChange={e => setFpLeherTinggi(e.target.value)} placeholder="0.6" className="w-full p-1.5 rounded border border-paper-300" />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-paper-600 mb-1">Tulangan Utama (Ø mm)</label>
+                      <label className="block text-xs text-paper-600 mb-1">Tulangan Utama (Ø mm)</label>
                       <input type="number" value={fpLeherDiaUtama} onChange={e => setFpLeherDiaUtama(e.target.value)} className="w-full p-1.5 rounded border border-paper-300" />
                     </div>
                   </div>
@@ -1143,11 +1143,11 @@ export function FoundationCalculator() {
               {/* Pilihan Posisi Footplat: Mandiri vs Berhimpitan Batas Kavling */}
               <div className="p-3.5 rounded-2xl bg-paper-50 border border-paper-300 space-y-2.5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <label className="block text-[11px] font-semibold text-paper-700 uppercase font-mono">
+                  <label className="block text-xs font-semibold text-paper-700 uppercase font-mono">
                     Posisi Footplat (Peruntukan):
                   </label>
                   {clusterTypology === 'shared' && (
-                    <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 self-start sm:self-auto">
+                    <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 self-start sm:self-auto">
                       Mode 1 Dinding Bersama Aktif
                     </span>
                   )}
@@ -1168,7 +1168,7 @@ export function FoundationCalculator() {
                       <div className="text-xs font-bold font-display text-paper-900">
                         Footplat Dalam / Fasad Mandiri
                       </div>
-                      <p className="text-[11px] text-paper-600 mt-0.5 leading-snug">
+                      <p className="text-xs text-paper-600 mt-0.5 leading-snug">
                         Titik kolom ruang dalam atau fasad. Dihitung 100% per unit untuk seluruh {effectiveMultiplier} unit cluster.
                       </p>
                     </div>
@@ -1188,12 +1188,12 @@ export function FoundationCalculator() {
                       <div className="text-xs font-bold font-display text-emerald-950 flex items-center gap-1.5">
                         <span>Footplat Batas Kavling (Berhimpitan)</span>
                         {clusterTypology === 'shared' && (
-                          <span className="text-[10px] font-mono bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded font-bold">
+                          <span className="text-xs font-mono bg-emerald-200 text-emerald-900 px-1.5 py-0.2 rounded font-bold">
                             Hemat {(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-emerald-800 mt-0.5 leading-snug">
+                      <p className="text-xs text-emerald-800 mt-0.5 leading-snug">
                         Titik cakar ayam di garis perbatasan antar-rumah (menopang kolom pembatas bersama).
                       </p>
                     </div>
@@ -1206,7 +1206,7 @@ export function FoundationCalculator() {
                     <div className="font-bold flex items-center gap-1.5">
                       <span>💡 Mengapa jumlah footplat batas berkurang di Dinding Bersama?</span>
                     </div>
-                    <p className="text-[11.5px] leading-relaxed text-emerald-800">
+                    <p className="text-xs leading-relaxed text-emerald-800">
                       Pada cluster <strong>1 Dinding Bersama</strong>, titik cakar ayam di as perbatasan tanah hanya dibuat <strong>1 titik bersama untuk menopang kolom bersama</strong> (tidak dibuat dobel). Volume beton dan besi tulangan untuk titik batas ini dihemat hingga <strong>{(((2 * rowN - (rowN + 1)) / (2 * rowN)) * 100).toFixed(0)}%</strong> se-cluster.
                     </p>
                   </div>
@@ -1226,7 +1226,7 @@ export function FoundationCalculator() {
             <div className="mt-5 border-t border-paper-200 pt-4 overflow-x-auto custom-scrollbar">
               <table className="w-full text-left text-xs border-collapse font-mono">
                 <thead>
-                  <tr className="border-b border-paper-300 text-paper-600 text-[11px] uppercase">
+                  <tr className="border-b border-paper-300 text-paper-600 text-xs uppercase">
                     <th className="py-2 px-3 font-sans">Tipe</th>
                     <th className="py-2 px-3">Dimensi</th>
                     <th className="py-2 px-3">Jml</th>
@@ -1248,7 +1248,7 @@ export function FoundationCalculator() {
                         <td className="py-2 px-3 font-sans font-semibold text-paper-900">
                           {it.nama} ({it.mutu})
                           {it.isSharedBoundary && (
-                            <span className="ml-1.5 px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            <span className="ml-1.5 px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                               🤝 As Bersama
                             </span>
                           )}
@@ -1286,24 +1286,24 @@ export function FoundationCalculator() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="p-4 rounded-xl bg-emerald-900 text-white">
-                  <span className="text-[10px] font-mono uppercase font-bold text-emerald-300">Total Volume Beton</span>
+                  <span className="text-xs font-mono uppercase font-bold text-emerald-300">Total Volume Beton</span>
                   <span className="font-heading text-2xl font-bold block my-1">{formatNumber(fpTotals.totalVol, 3)} m³</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-900 text-white">
-                  <span className="text-[10px] font-mono uppercase font-bold text-slate-300">Total Besi Beton</span>
+                  <span className="text-xs font-mono uppercase font-bold text-slate-300">Total Besi Beton</span>
                   <span className="font-heading text-2xl font-bold block my-1">{formatNumber(fpTotals.totalBesi)} kg</span>
-                  <span className="text-[10px] text-slate-300 font-mono">Pelat 2 lapis + leher</span>
+                  <span className="text-xs text-slate-300 font-mono">Pelat 2 lapis + leher</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-paper-900 text-white">
-                  <span className="text-[10px] font-mono uppercase font-bold text-paper-300">Semen Cor</span>
+                  <span className="text-xs font-mono uppercase font-bold text-paper-300">Semen Cor</span>
                   <span className="font-heading text-2xl font-bold block my-1">{formatNumber(fpTotals.mixTotals.semen)} kg</span>
-                  <span className="text-[10px] text-paper-300 font-mono">≈ {fpTotals.semenZak} sak</span>
+                  <span className="text-xs text-paper-300 font-mono">≈ {fpTotals.semenZak} sak</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950">
-                  <span className="text-[10px] font-mono uppercase font-bold text-amber-700">Pasir Beton</span>
+                  <span className="text-xs font-mono uppercase font-bold text-amber-700">Pasir Beton</span>
                   <span className="font-heading text-2xl font-bold block my-1 text-amber-900">{formatNumber(fpTotals.pasirM3, 3)} m³</span>
                 </div>
               </div>
@@ -1323,14 +1323,14 @@ export function FoundationCalculator() {
                 <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
                 <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                   <span>Harga Satuan Bahan Footplat</span>
-                  <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+                  <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
                     opsional (default 0)
                   </span>
                 </h2>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Beton Ready Mix (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Beton Ready Mix (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1341,7 +1341,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">
                     {fpBesiDispatchUnit === 'batang' ? 'Besi Tulangan (Rp/Batang 12m)' : 'Besi Tulangan (Rp/Kg)'}
                   </label>
                   <input
@@ -1354,7 +1354,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak)</label>
                   <input
                     type="number"
                     min="0"
@@ -1365,7 +1365,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Pasir Beton (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Pasir Beton (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1376,7 +1376,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Kerikil / Split (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Kerikil / Split (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1387,7 +1387,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Galian Tanah (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Galian Tanah (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1398,7 +1398,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Lantai Kerja (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Lantai Kerja (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1409,7 +1409,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Pasir Urug Bawah (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Pasir Urug Bawah (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1479,7 +1479,7 @@ export function FoundationCalculator() {
               <button
                 type="button"
                 onClick={handleSendFootplat}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-semibold text-xs shadow-md"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-display font-semibold text-xs shadow-md"
               >
                 <Send className="w-4 h-4" />
                 Kirim yang Dicentang ke BoQ
@@ -1512,7 +1512,7 @@ export function FoundationCalculator() {
             <form onSubmit={handleAddBorepile} className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Nama Tipe</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Nama Tipe</label>
                   <input
                     type="text"
                     value={bpNama}
@@ -1522,7 +1522,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Diameter (cm)</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Diameter (cm)</label>
                   <input
                     type="number"
                     step="1"
@@ -1533,7 +1533,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Kedalaman (m)</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Kedalaman (m)</label>
                   <input
                     type="number"
                     step="0.1"
@@ -1544,7 +1544,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Jumlah Titik</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Jumlah Titik</label>
                   <input
                     type="number"
                     step="1"
@@ -1555,7 +1555,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-paper-600 mb-1">Mutu Beton</label>
+                  <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Mutu Beton</label>
                   <select
                     value={bpMutu}
                     onChange={e => setBpMutu(e.target.value)}
@@ -1571,28 +1571,28 @@ export function FoundationCalculator() {
 
               {/* Tulangan Borepile */}
               <div className="p-3 bg-paper-50 rounded-xl border border-paper-200">
-                <span className="text-[11px] font-mono font-bold uppercase text-paper-700 block mb-2">
+                <span className="text-xs font-mono font-bold uppercase text-paper-700 block mb-2">
                   Tulangan Utama & Spiral Borepile
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono">
                   <div>
-                    <label className="block text-[10px] text-paper-600 mb-1">Ø Tul. Utama (mm)</label>
+                    <label className="block text-xs text-paper-600 mb-1">Ø Tul. Utama (mm)</label>
                     <input type="number" value={bpDiaUtama} onChange={e => setBpDiaUtama(e.target.value)} className="w-full p-1.5 rounded border border-paper-300" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-600 mb-1">Jml Batang Utama</label>
+                    <label className="block text-xs text-paper-600 mb-1">Jml Batang Utama</label>
                     <input type="number" value={bpJmlUtama} onChange={e => setBpJmlUtama(e.target.value)} className="w-full p-1.5 rounded border border-paper-300" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-600 mb-1">Panjang Batang (m)</label>
+                    <label className="block text-xs text-paper-600 mb-1">Panjang Batang (m)</label>
                     <input type="number" step="0.1" value={bpPanjangUtama} onChange={e => setBpPanjangUtama(e.target.value)} placeholder="samakan kedalaman" className="w-full p-1.5 rounded border border-paper-300" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-600 mb-1">Ø Spiral (mm)</label>
+                    <label className="block text-xs text-paper-600 mb-1">Ø Spiral (mm)</label>
                     <input type="number" value={bpDiaSpiral} onChange={e => setBpDiaSpiral(e.target.value)} className="w-full p-1.5 rounded border border-paper-300" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-paper-600 mb-1">Jarak Lilitan (mm)</label>
+                    <label className="block text-xs text-paper-600 mb-1">Jarak Lilitan (mm)</label>
                     <input type="number" value={bpJarakSpiral} onChange={e => setBpJarakSpiral(e.target.value)} className="w-full p-1.5 rounded border border-paper-300" />
                   </div>
                 </div>
@@ -1611,7 +1611,7 @@ export function FoundationCalculator() {
             <div className="mt-5 border-t border-paper-200 pt-4 overflow-x-auto custom-scrollbar">
               <table className="w-full text-left text-xs border-collapse font-mono">
                 <thead>
-                  <tr className="border-b border-paper-300 text-paper-600 text-[11px] uppercase">
+                  <tr className="border-b border-paper-300 text-paper-600 text-xs uppercase">
                     <th className="py-2 px-3 font-sans">Tipe</th>
                     <th className="py-2 px-3">Dimensi</th>
                     <th className="py-2 px-3">Jml</th>
@@ -1664,26 +1664,26 @@ export function FoundationCalculator() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="p-4 rounded-xl bg-emerald-900 text-white">
-                  <span className="text-[10px] font-mono uppercase font-bold text-emerald-300">Total Volume Cor</span>
+                  <span className="text-xs font-mono uppercase font-bold text-emerald-300">Total Volume Cor</span>
                   <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bpTotals.totalVol, 3)} m³</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-900 text-white">
-                  <span className="text-[10px] font-mono uppercase font-bold text-slate-300">Total Besi Beton</span>
+                  <span className="text-xs font-mono uppercase font-bold text-slate-300">Total Besi Beton</span>
                   <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bpTotals.totalBesi)} kg</span>
-                  <span className="text-[10px] text-slate-300 font-mono">Utama + Spiral</span>
+                  <span className="text-xs text-slate-300 font-mono">Utama + Spiral</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-paper-900 text-white">
-                  <span className="text-[10px] font-mono uppercase font-bold text-paper-300">Semen Cor</span>
+                  <span className="text-xs font-mono uppercase font-bold text-paper-300">Semen Cor</span>
                   <span className="font-heading text-2xl font-bold block my-1">{formatNumber(bpTotals.mixTotals.semen)} kg</span>
-                  <span className="text-[10px] text-paper-300 font-mono">≈ {bpTotals.semenZak} sak</span>
+                  <span className="text-xs text-paper-300 font-mono">≈ {bpTotals.semenZak} sak</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950">
-                  <span className="text-[10px] font-mono uppercase font-bold text-amber-700">Tanah Bor Dibuang (Spoil)</span>
+                  <span className="text-xs font-mono uppercase font-bold text-amber-700">Tanah Bor Dibuang (Spoil)</span>
                   <span className="font-heading text-2xl font-bold block my-1 text-amber-900">{formatNumber(bpTotals.volSpoil, 3)} m³</span>
-                  <span className="text-[10px] text-amber-700 font-mono">Faktor kembang 15%</span>
+                  <span className="text-xs text-amber-700 font-mono">Faktor kembang 15%</span>
                 </div>
               </div>
             </div>
@@ -1696,14 +1696,14 @@ export function FoundationCalculator() {
                 <span className="w-6 h-6 rounded-md bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
                 <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900 flex items-center gap-2">
                   <span>Harga Satuan Bahan Borepile</span>
-                  <span className="text-[10px] font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
+                  <span className="text-xs font-mono font-normal lowercase bg-paper-100 text-paper-600 px-2 py-0.5 rounded border border-paper-300">
                     opsional (default 0)
                   </span>
                 </h2>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono">
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Beton Ready Mix (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Beton Ready Mix (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1714,7 +1714,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Besi Beton (Rp/kg)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Besi Beton (Rp/kg)</label>
                   <input
                     type="number"
                     min="0"
@@ -1725,7 +1725,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Semen (Rp/sak)</label>
                   <input
                     type="number"
                     min="0"
@@ -1736,7 +1736,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Pasir Beton (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Pasir Beton (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1747,7 +1747,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Kerikil / Split (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Kerikil / Split (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1758,7 +1758,7 @@ export function FoundationCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-paper-600 uppercase mb-1">Buang Spoil Tanah (Rp/m³)</label>
+                  <label className="block text-xs font-semibold text-paper-600 uppercase mb-1">Buang Spoil Tanah (Rp/m³)</label>
                   <input
                     type="number"
                     min="0"
@@ -1807,7 +1807,7 @@ export function FoundationCalculator() {
               <button
                 type="button"
                 onClick={handleSendBorepile}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-semibold text-xs shadow-md"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-display font-semibold text-xs shadow-md"
               >
                 <Send className="w-4 h-4" />
                 Kirim yang Dicentang ke BoQ

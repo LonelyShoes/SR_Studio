@@ -202,7 +202,7 @@ export function NotificationBell() {
 
   if (!uid || !sessionRole) return null;
   const Icon = count > 0 ? BellRing : Bell;
-  const small = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold disabled:opacity-50';
+  const small = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold disabled:opacity-50';
 
   return (
     <>
@@ -215,7 +215,7 @@ export function NotificationBell() {
         aria-expanded={open}
       >
         <Icon className="w-4 h-4" />
-        {count > 0 && <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold leading-4 text-center">{count}</span>}
+        {count > 0 && <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-xs font-bold leading-4 text-center">{count}</span>}
       </button>
       {open &&
         createPortal(
@@ -234,7 +234,7 @@ export function NotificationBell() {
                   <div key={request.uid} className="px-4 py-3 space-y-2">
                     <p>
                       <strong>{request.name || request.email}</strong> ingin bergabung ke workspace
-                      <span className="block text-[10.5px] text-paper-500">
+                      <span className="block text-xs text-paper-500">
                         {request.email} · {formatRelativeTime(request.at)}
                       </span>
                     </p>
@@ -242,7 +242,7 @@ export function NotificationBell() {
                       <select
                         value={joinRoles[request.uid] || 'viewer'}
                         onChange={(event) => setJoinRoles((value) => ({ ...value, [request.uid]: event.target.value }))}
-                        className="rounded-lg border border-paper-300 py-1 px-1.5 text-[11px]"
+                        className="rounded-lg border border-paper-300 py-1 px-1.5 text-xs"
                         aria-label={`Peran untuk ${request.name || request.email}`}
                       >
                         <option value="viewer">Peninjau</option>
@@ -261,7 +261,7 @@ export function NotificationBell() {
                   <div key={request.key} className="px-4 py-3 space-y-2">
                     <p>
                       {describeProjectRequest(request)}
-                      <span className="block text-[10.5px] text-paper-500">{formatRelativeTime(request.at)}</span>
+                      <span className="block text-xs text-paper-500">{formatRelativeTime(request.at)}</span>
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button type="button" disabled={busy === `proj:${request.key}`} onClick={() => approveProject(request)} className={`${small} bg-emerald-600 text-white hover:bg-emerald-700`} aria-label={`Setujui ${request.name} di ${request.projectName}`}>
@@ -303,11 +303,11 @@ export function NotificationBell() {
                     <p>
                       Akses {ROLE_REQUEST_LABEL[request.role]} di <strong>{request.projectName || 'proyek'}</strong>
                       <span
-                        className={`ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${request.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : request.status === 'rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}`}
+                        className={`ml-1.5 px-1.5 py-0.5 rounded text-xs font-bold ${request.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : request.status === 'rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}`}
                       >
                         {request.status === 'approved' ? 'disetujui' : request.status === 'rejected' ? 'ditolak' : 'menunggu'}
                       </span>
-                      <span className="block text-[10.5px] text-paper-500">{formatRelativeTime(request.decidedAt || request.at)}</span>
+                      <span className="block text-xs text-paper-500">{formatRelativeTime(request.decidedAt || request.at)}</span>
                     </p>
                     <button
                       type="button"
@@ -324,7 +324,7 @@ export function NotificationBell() {
 
             {isMaster && (
               <div className="px-4 py-3 border-t border-paper-200 flex items-center justify-between gap-2 bg-paper-50">
-                <p className="text-[10.5px] text-paper-600">Pemberitahuan sistem saat aplikasi di latar belakang</p>
+                <p className="text-xs text-paper-600">Pemberitahuan sistem saat aplikasi di latar belakang</p>
                 <button type="button" onClick={toggleSystem} className={`${small} ${systemOn ? 'bg-emerald-600 text-white' : 'border border-paper-300 bg-white'}`} aria-pressed={systemOn}>
                   {systemOn ? 'Aktif' : 'Aktifkan'}
                 </button>

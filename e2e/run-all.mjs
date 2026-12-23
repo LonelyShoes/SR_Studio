@@ -35,6 +35,7 @@ export const SUITES = [
   'wallPlan',
   'roomPlan',
   'linePlan',
+  'columnPlan',
   'structure3d',
   'audit',
   'trace',

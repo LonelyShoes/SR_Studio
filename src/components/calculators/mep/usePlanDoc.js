@@ -6,7 +6,7 @@ import { normalizeLayout } from '../../../utils/calc/mepLayout';
 import { readMode, saveMode } from './planUi';
 
 /** Tool yang hanya ada di 2D. */
-const FLAT_TOOLS = ['wall', 'room', 'bound'];
+const FLAT_TOOLS = ['wall', 'room', 'bound', 'column'];
 
 /** Keadaan editor denah dinding/ruang: draf saat menyeret, urungkan, alat & tampilan, dan impor DXF arsitektur. */
 export function usePlanDoc({ value, onChange }) {
@@ -42,12 +42,13 @@ export function usePlanDoc({ value, onChange }) {
   };
 
   const importPlan = async ([plan]) => {
-    if (stored.wl.length && !(await confirmDialog({ title: 'Ganti dinding di denah ini?', message: 'Dinding, pintu, jendela, dan nama ruang diganti dengan isi gambar. Bisa dikembalikan dengan tombol Urungkan.', confirmLabel: 'Ganti' }))) return;
+    if (stored.wl.length && !(await confirmDialog({ title: 'Ganti dinding di denah ini?', message: 'Dinding, pintu, jendela, kolom, dan nama ruang diganti dengan isi gambar. Bisa dikembalikan dengan tombol Urungkan.', confirmLabel: 'Ganti' }))) return;
     const merged = mergeImport(stored, plan.layout, ['dinding']);
     commit(merged.layout, null);
     setImporting(false);
     requestAnimationFrame(() => controls.current?.fit());
-    const text = `${plan.layout.wl.length} dinding dan ${plan.layout.op.length} bukaan masuk ke denah.`;
+    const { wl, op, co } = plan.layout;
+    const text = `${wl.length} dinding${co.length ? `, ${op.length} bukaan, dan ${co.length} kolom` : ` dan ${op.length} bukaan`} masuk ke denah.`;
     if (merged.aligned) showToast(`${text} Periksa tinggi dinding dan bukaannya.`, 'success');
     else showToast(`${text} Letaknya tidak cocok dengan denah MEP yang sudah ada; periksa posisi titik MEP.`, 'warning');
   };

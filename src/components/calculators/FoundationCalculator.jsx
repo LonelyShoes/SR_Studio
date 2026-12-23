@@ -29,8 +29,10 @@ import { WorkItemsPanel } from './WorkItemsPanel';
 import { borepileWork, clusterNote, footplatWork, stoneFoundationWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 import { LinePlanEditor } from './mep/LinePlanEditor';
-import { SourceSwitch } from './mep/planUi';
+import { ColumnPlanEditor } from './mep/ColumnPlanEditor';
+import { AddedNote, SourceSwitch } from './mep/planUi';
 import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { columnResult } from '../../utils/calc/planColumns';
 import { lineResult } from '../../utils/calc/planLines';
 
 export function FoundationCalculator() {
@@ -292,15 +294,25 @@ export function FoundationCalculator() {
   };
 
   /* ==================== FOOTPLAT LOGIC ==================== */
+  // Jumlah titik: diketik, atau satu footplat di bawah tiap kolom di denah.
+  const kolom = useMemo(() => columnResult(denahAman, 'footplat'), [denahAman]);
+  const [pilihanCaraFp, setCaraFp] = usePersistentState('sr_calc_fd_fp_cara', ''); // 'denah' | 'langsung'
+  const fpDariDenah = (pilihanCaraFp || (kolom.total > 0 && (fpList.length === 0 || fpList.some((item) => item.denah)) ? 'denah' : 'langsung')) === 'denah';
+  const pelat = useMemo(() => ({ p: parseNum(fpP), l: parseNum(fpL), t: parseNum(fpT), neck: fpTLeher ? parseNum(fpLeherTinggi) : 0 }), [fpP, fpL, fpT, fpTLeher, fpLeherTinggi]);
+  const ukuranKolom = kolom.groups.filter((group) => group.count > 0);
   const handleAddFootplat = (e) => {
     e.preventDefault();
-    const newItem = buildFootplatItem({ fpList, fpNama, fpP, fpL, fpT, fpJumlah, fpMutu, inFpIsBoundary, fpDiaX, fpJarakX, fpDiaY, fpJarakY, fpTLeher, fpLeherLebar, fpLeherTebal, fpLeherTinggi, fpLeherDiaUtama, fpLeherJmlUtama, fpLeherDiaSeng, fpLeherJarakSeng });
+    if (fpDariDenah && kolom.count === 0) {
+      showToast('Belum ada kolom yang dihitung di denah.', 'warning');
+      return;
+    }
+    const newItem = buildFootplatItem({ fpList, fpNama, fpP, fpL, fpT, fpJumlah: fpDariDenah ? String(kolom.count) : fpJumlah, fpMutu, inFpIsBoundary, fpDiaX, fpJarakX, fpDiaY, fpJarakY, fpTLeher, fpLeherLebar, fpLeherTebal, fpLeherTinggi, fpLeherDiaUtama, fpLeherJmlUtama, fpLeherDiaSeng, fpLeherJarakSeng });
     if (newItem.error) {
       showToast(newItem.error, "warning");
       return;
     }
 
-    setFpList(prev => [...prev, newItem]);
+    setFpList(prev => [...prev, fpDariDenah ? { ...newItem, denah: 1 } : newItem]);
     setFpNama('');
     setInFpIsBoundary(false);
   };
@@ -1066,6 +1078,16 @@ export function FoundationCalculator() {
               </h2>
             </div>
 
+            <div className="mb-4 space-y-4">
+              <SourceSwitch label="Cara mengisi jumlah footplat" value={fpDariDenah ? 'denah' : 'langsung'} onChange={setCaraFp} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik jumlah']]} />
+              {fpDariDenah && (
+                <>
+                  <p className="text-xs text-paper-700">Jumlah footplat dari denah: <b className="font-mono text-base text-paper-900">{kolom.count} titik</b>{effectiveMultiplier > 1 && ' per unit'}. Lewati kolom praktis yang tidak memakai footplat. Untuk tipe yang berbeda, hitung titiknya bergantian lalu tambahkan per tipe.</p>
+                  <ColumnPlanEditor value={denah} onChange={setDenah} use="footplat" band={pelat} units={effectiveMultiplier} />
+                  <AddedNote show={fpList.some((item) => item.denah)} what="Footplat" />
+                </>
+              )}
+            </div>
             <form onSubmit={handleAddFootplat} className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
                 <div className="col-span-2 sm:col-span-1">
@@ -1111,7 +1133,7 @@ export function FoundationCalculator() {
                     className="w-full p-2 text-xs font-mono rounded-lg border border-paper-300"
                   />
                 </div>
-                <div>
+                {!fpDariDenah && <div>
                   <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Jumlah Titik</label>
                   <input
                     type="number"
@@ -1121,7 +1143,7 @@ export function FoundationCalculator() {
                     onChange={e => setFpJumlah(e.target.value)}
                     className="w-full p-2 text-xs font-mono rounded-lg border border-paper-300"
                   />
-                </div>
+                </div>}
                 <div>
                   <label className="block text-xs font-mono uppercase text-paper-600 mb-1">Mutu Beton</label>
                   <select
@@ -1174,6 +1196,11 @@ export function FoundationCalculator() {
                   <span>Ada Leher / Kolom Pedestal di Atas Pelat</span>
                 </label>
 
+                {fpTLeher && fpDariDenah && ukuranKolom.length === 1 && (
+                  <button type="button" onClick={() => { setFpLeherLebar(String(ukuranKolom[0].w)); setFpLeherTebal(String(ukuranKolom[0].d)); }} className="mt-3 min-h-[44px] rounded-lg border border-paper-300 bg-white px-3 text-xs font-bold text-paper-800 hover:bg-paper-100 sm:min-h-[36px]">
+                    Pakai ukuran kolom {formatNumber(ukuranKolom[0].w * 100, 0)} × {formatNumber(ukuranKolom[0].d * 100, 0)} cm dari denah
+                  </button>
+                )}
                 {fpTLeher && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 text-xs font-mono animate-fadeIn">
                     <div>

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+/** Lajur kanan untuk tombol tampilan (px), supaya tidak menutupi denah saat dipaskan. */
+const BUTTONS = 56;
+
 /** Tampilan denah 2D: ukuran kanvas, geser & perbesar (roda, cubit), dan konversi meter ↔ piksel. y denah ke atas. */
 export function usePlanView(bounds) {
   const hostRef = useRef(null);
@@ -24,7 +27,8 @@ export function usePlanView(bounds) {
   const fit = useCallback(() => {
     if (!width || !height) return;
     const [x1, y1, x2, y2] = boundsRef.current || [0, 0, 8, 5];
-    setView({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, s: Math.min(140, width / (x2 - x1 + 1.4), height / (y2 - y1 + 1.4)) });
+    const s = Math.min(140, (width - BUTTONS) / (x2 - x1 + 1), height / (y2 - y1 + 1.4));
+    setView({ x: (x1 + x2) / 2 + BUTTONS / 2 / s, y: (y1 + y2) / 2, s });
   }, [width, height]);
   useEffect(() => {
     if (!view && width) fit();

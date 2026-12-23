@@ -17,7 +17,7 @@ import {
 
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { StructurePreview } from '../structure3d/StructurePreview';
-import { buildRebarElement } from '../../utils/calc/rebar';
+import { buildRebarElement, buildRebarFromLengths } from '../../utils/calc/rebar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
@@ -27,6 +27,14 @@ import { useWorkItems } from '../../hooks/useWorkItems';
 import { WorkItemsPanel } from './WorkItemsPanel';
 import { clusterNote, rebarWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
+import { ColumnPlanEditor } from './mep/ColumnPlanEditor';
+import { LinePlanEditor } from './mep/LinePlanEditor';
+import { AddedNote, SourceSwitch } from './mep/planUi';
+import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { columnResult } from '../../utils/calc/planColumns';
+import { lineResult } from '../../utils/calc/planLines';
+
+const SLOOF_SECTION = {};
 
 /**
  * First-Fit Decreasing (FFD) Cutting Stock Algorithm
@@ -186,16 +194,35 @@ export function RebarCalculator() {
   const [selectedGroups, setSelectedGroups] = usePersistentState('sr_calc_rb_selected_groups', {});
   const [expandedPatternGroups, setExpandedPatternGroups] = useState({});
 
+  // Panjang sloof & jumlah kolom: diketik, atau dari denah dengan pilihan yang sama seperti di Cor Beton.
+  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
+  const denahAman = useMemo(() => normalizeLayout(denah), [denah]);
+  const [pilihanCara, setCara] = usePersistentState('sr_calc_rb_cara', ''); // 'denah' | 'langsung'
+  const bisaDenah = tipeStruktur === 'sloof' || tipeStruktur === 'kolom';
+  const adaDiDenah = tipeStruktur === 'sloof' ? denahAman.wl.length > 0 : denahAman.co.length > 0;
+  const dariDenah = bisaDenah && (pilihanCara || (adaDiDenah && (elements.length === 0 || elements.some((el) => el.denah)) ? 'denah' : 'langsung')) === 'denah';
+  const jalur = useMemo(() => lineResult(denahAman, 'sloof'), [denahAman]);
+  const panjangJalur = useMemo(() => jalur.lines.filter((line) => line.counted).map((line) => line.axis), [jalur]);
+  const kolom = useMemo(() => columnResult(denahAman, 'kolom'), [denahAman]);
+  const sloofDenah = dariDenah && tipeStruktur === 'sloof';
+  const kolomDenah = dariDenah && tipeStruktur === 'kolom';
+  const panjangPakai = sloofDenah ? panjangJalur[0] || '' : kolomDenah ? parseNum(panjangElemen) || denahAman.wh : panjangElemen;
+
   // Add Element Handler
   const handleAddElement = (e) => {
     e.preventDefault();
-    const newElement = buildRebarElement({ elements, kode, tipeStruktur, jmlElemen, panjangElemen, inIsBoundary, pokokQty, pokokDia, pokokTipe, pokokKait, hasSengkang, sengkangP, sengkangL, sengkangJarak, sengkangDia, sengkangTipe, hasAnchor, anchorFaktorTanam, anchorFaktorLewatan });
+    if (kolomDenah && kolom.count === 0) {
+      showToast('Belum ada kolom yang dihitung di denah.', 'warning');
+      return;
+    }
+    const form = { elements, kode, tipeStruktur, jmlElemen: kolomDenah ? String(kolom.count) : jmlElemen, panjangElemen: panjangPakai, inIsBoundary, pokokQty, pokokDia, pokokTipe, pokokKait, hasSengkang, sengkangP, sengkangL, sengkangJarak, sengkangDia, sengkangTipe, hasAnchor, anchorFaktorTanam, anchorFaktorLewatan };
+    const newElement = sloofDenah ? buildRebarFromLengths(form, panjangJalur) : buildRebarElement(form);
     if (newElement.error) {
       showToast(newElement.error, "warning");
       return;
     }
 
-    setElements(prev => [...prev, newElement]);
+    setElements(prev => [...prev, dariDenah ? { ...newElement, denah: 1 } : newElement]);
     setKode('');
     setPanjangElemen('');
     setInIsBoundary(false);
@@ -504,18 +531,18 @@ export function RebarCalculator() {
                 <option value="lainnya">Lainnya / Praktis</option>
               </select>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Panjang Struktur (m)</label>
+            {!sloofDenah && <div>
+              <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">{kolomDenah ? 'Tinggi Kolom (m)' : 'Panjang Struktur (m)'}</label>
               <input
                 type="number"
                 step="0.01"
                 value={panjangElemen}
                 onChange={e => setPanjangElemen(e.target.value)}
-                placeholder="mis. 4"
+                placeholder={kolomDenah ? `${denahAman.wh} (tinggi dinding)` : 'mis. 4'}
                 className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 bg-white"
               />
-            </div>
-            <div>
+            </div>}
+            {!dariDenah && <div>
               <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Jumlah Elemen (Qty)</label>
               <input
                 type="number"
@@ -525,8 +552,19 @@ export function RebarCalculator() {
                 onChange={e => setJmlElemen(e.target.value)}
                 className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 bg-white"
               />
-            </div>
+            </div>}
           </div>
+
+          {bisaDenah && (
+            <div className="space-y-4">
+              <SourceSwitch label={`Cara mengisi ${tipeStruktur}`} value={dariDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik ukuran']]} />
+              {sloofDenah && <p className="text-xs text-paper-700">Dari denah: <b className="font-mono text-base text-paper-900">{formatNumber(jalur.axis, 2)} m sloof</b> dalam {jalur.count} jalur{effectiveMultiplier > 1 && ' per unit'}. Tiap jalur dipotong dan diberi kait sesuai panjang asnya. Pilihan jalurnya sama dengan sloof di Cor Beton.</p>}
+              {kolomDenah && <p className="text-xs text-paper-700">Dari denah: <b className="font-mono text-base text-paper-900">{kolom.count} kolom</b>{effectiveMultiplier > 1 && ' per unit'}. Pilihan kolomnya sama dengan Cor Beton. Untuk tulangan yang berbeda, hitung kolomnya bergantian lalu tambahkan per jenis.</p>}
+              {sloofDenah && <LinePlanEditor value={denah} onChange={setDenah} use="sloof" section={SLOOF_SECTION} units={effectiveMultiplier} axisOnly />}
+              {kolomDenah && <ColumnPlanEditor value={denah} onChange={setDenah} use="kolom" units={effectiveMultiplier} />}
+              <AddedNote show={dariDenah && elements.some((el) => el.denah && el.tipeStruktur === tipeStruktur)} what={sloofDenah ? 'Sloof' : 'Kolom'} />
+            </div>
+          )}
 
           {/* Pilihan Posisi Tulangan Struktur: Mandiri vs Berhimpitan Batas Kavling */}
           <div className="p-3.5 rounded-2xl bg-paper-50 border border-paper-300 space-y-2.5">
@@ -782,7 +820,7 @@ export function RebarCalculator() {
           {/* Pratinjau rangka 3D: jumlah sengkang & panjang potong memakai rumus yang sama dengan daftar potong */}
           <StructurePreview
             type="rebar"
-            params={{ tipeStruktur, panjangElemen, pokokQty, pokokDia, pokokTipe, pokokKait, hasSengkang, sengkangP, sengkangL, sengkangJarak, sengkangDia, sengkangTipe, hasAnchor, anchorFaktorTanam, anchorFaktorLewatan }}
+            params={{ tipeStruktur, panjangElemen: panjangPakai, pokokQty, pokokDia, pokokTipe, pokokKait, hasSengkang, sengkangP, sengkangL, sengkangJarak, sengkangDia, sengkangTipe, hasAnchor, anchorFaktorTanam, anchorFaktorLewatan }}
           />
 
           <button
@@ -826,10 +864,10 @@ export function RebarCalculator() {
                       )}
                     </td>
                     <td className="py-2.5 px-3 text-paper-700">
-                      {el.panjangElemen} m × {el.jmlElemen} unit
+                      {el.pokok.lenSingle === null ? `${formatNumber(el.panjangElemen, 2)} m, ${el.jmlElemen} jalur` : `${el.panjangElemen} m × ${el.jmlElemen} unit`}
                     </td>
                     <td className="py-2.5 px-3 text-indigo-900 font-semibold">
-                      {el.pokok.qty}× {el.pokok.type === 'ulir' ? 'D' : 'Ø'}{el.pokok.diameter} ({formatNumber(el.pokok.lenSingle, 2)} m)
+                      {el.pokok.qty}× {el.pokok.type === 'ulir' ? 'D' : 'Ø'}{el.pokok.diameter}{el.pokok.lenSingle !== null && ` (${formatNumber(el.pokok.lenSingle, 2)} m)`}
                     </td>
                     <td className="py-2.5 px-3 text-amber-900">
                       {el.hasSengkang ? 'Ya (Aktif)' : '–'}

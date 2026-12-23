@@ -10,11 +10,17 @@ const PlanView3D = lazy(() => import('./PlanView3D'));
  * Kerangka editor denah: impor, 2D/3D, alat, bidang gambar, dan panel samping (`children`).
  * `doc` dari usePlanDoc; `tools` = [id, nama, ikon, hanya2D]; `view` diteruskan ke kanvas 2D dan 3D.
  */
-export function PlanFrame({ doc, tools, intro, hint, label, empty, view, onSelect, onDelete, children, ...rest }) {
+export function PlanFrame({ doc, tools, intro, hint, label, empty, view, onSelect, onPlace = () => {}, onDelete, children, ...rest }) {
   const { layout, commit, show3d, no3d, setMode, tool, setTool, selection, controls } = doc;
   const drawing = tool === 'wall' || tool === 'bound';
+  const onKey = doc.keyHandler(onDelete);
+  const onKeyDown = (e) => {
+    // Editor ini sering berada di dalam formulir: Enter di isiannya tidak boleh mengirim formulir.
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+    onKey(e);
+  };
   return (
-    <section {...rest} data-mode={show3d ? '3d' : '2d'} onKeyDown={doc.keyHandler(onDelete)} className="overflow-hidden rounded-2xl border border-paper-300 bg-white">
+    <section {...rest} data-mode={show3d ? '3d' : '2d'} onKeyDown={onKeyDown} className="overflow-hidden rounded-2xl border border-paper-300 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
         <p className="min-w-0 flex-1 basis-56 text-xs text-paper-700">{intro}</p>
         <div className="flex flex-wrap gap-2">
@@ -39,7 +45,7 @@ export function PlanFrame({ doc, tools, intro, hint, label, empty, view, onSelec
                 <PlanView3D controls={controls} layout={layout} {...view} group="dinding" tool="select" selected={selection?.id || null} onSelect={(id, kind) => onSelect(id ? { kind: kind || 'opening', id } : null)} onDrag={() => {}} onPlace={() => {}} onFail={() => doc.setNo3d(true)} />
               </Suspense>
             ) : (
-              <WallCanvas controls={controls} layout={layout} {...view} tool={tool} selection={selection} onSelect={onSelect} onDraft={doc.setDraft} onCommit={commit} onPlace={() => {}} />
+              <WallCanvas controls={controls} layout={layout} {...view} tool={tool} selection={selection} onSelect={onSelect} onDraft={doc.setDraft} onCommit={commit} onPlace={onPlace} />
             )}
             <ViewButtons controls={controls} onUndo={doc.undo} canUndo={doc.canUndo} />
             {show3d && <CameraButtons controls={controls} />}

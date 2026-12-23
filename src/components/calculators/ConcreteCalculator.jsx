@@ -23,8 +23,10 @@ import { WorkItemsPanel } from './WorkItemsPanel';
 import { clusterNote, concreteWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 import { LinePlanEditor } from './mep/LinePlanEditor';
-import { SourceSwitch } from './mep/planUi';
+import { ColumnPlanEditor } from './mep/ColumnPlanEditor';
+import { AddedNote, SourceSwitch } from './mep/planUi';
 import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { columnResult } from '../../utils/calc/planColumns';
 import { lineResult } from '../../utils/calc/planLines';
 
 export function ConcreteCalculator() {
@@ -98,11 +100,14 @@ export function ConcreteCalculator() {
   const [hargaWiremesh, setHargaWiremesh] = useCalcPrice('sr_calc_cc_harga_wiremesh', harga.catalog, null, '550000'); // Rp / lembar M8
   const [hargaBekisting, setHargaBekisting] = useCalcPrice('sr_calc_cc_harga_bekisting', harga.catalog, null, '165000'); // Rp / m2
 
-  // Panjang sloof: diketik, atau dari dinding di denah (bersama kalkulator lain).
+  // Panjang sloof & jumlah kolom: diketik, atau dari dinding di denah (bersama kalkulator lain).
   const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
   const denahAman = useMemo(() => normalizeLayout(denah), [denah]);
   const [pilihanCara, setCara] = usePersistentState('sr_calc_cc_cara', ''); // 'denah' | 'langsung'
   const dariDenah = currentType === 'sloof' && (pilihanCara || (denahAman.wl.length > 0 && !inPanjang ? 'denah' : 'langsung')) === 'denah';
+  const kolomDenah = currentType === 'kolom' && (pilihanCara || (denahAman.co.length > 0 && !inKolomLebar ? 'denah' : 'langsung')) === 'denah';
+  const kolom = useMemo(() => columnResult(denahAman, 'kolom'), [denahAman]);
+  const tinggiKolom = kolomDenah ? parseNum(inKolomTinggi) || denahAman.wh : inKolomTinggi;
   const penampang = useMemo(() => {
     const lebar = parseNum(inLebar) / 100;
     return { top: lebar, bottom: lebar, height: parseNum(inTinggi) / 100 };
@@ -114,6 +119,22 @@ export function ConcreteCalculator() {
   const handleAddElement = (e) => {
     e.preventDefault();
     setFormMsg('');
+
+    if (kolomDenah) {
+      const groups = kolom.groups.filter((group) => group.count > 0);
+      if (groups.length === 0) {
+        setFormMsg('Belum ada kolom yang dihitung di denah.');
+        return;
+      }
+      const id = Date.now();
+      const added = groups.map((group, k) => {
+        const { volume, dimText, qty, label, bekisting } = concreteElement({ currentType: 'kolom', inKolomLebar: Math.round(group.w * 1000) / 10, inKolomTebal: Math.round(group.d * 1000) / 10, inKolomTinggi: tinggiKolom, inKolomJumlah: String(group.count) });
+        return { id: id + k, type: label, dimText, jumlah: qty, volume, bondek: 0, wiremesh: 0, bekisting, isSharedBoundary: inIsBoundary, denah: 1 };
+      });
+      setElements(prev => [...prev, ...added]);
+      setInIsBoundary(false);
+      return;
+    }
 
     const element = concreteElement({ currentType, inPanjang: panjangBalok, inLebar, inTinggi, inJumlah: dariDenah ? '1' : inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inDirectVol, inDirectJumlah });
     if (element.error) {
@@ -297,7 +318,7 @@ export function ConcreteCalculator() {
               type={currentType}
               params={
                 currentType === 'kolom'
-                  ? { width: inKolomLebar, depth: inKolomTebal, height: inKolomTinggi }
+                  ? { width: kolomDenah && kolom.groups[0] ? kolom.groups[0].w * 100 : inKolomLebar, depth: kolomDenah && kolom.groups[0] ? kolom.groups[0].d * 100 : inKolomTebal, height: tinggiKolom }
                   : currentType === 'pelat'
                     ? { length: inPelatPanjang, width: inPelatLebar, thick: inPelatTebal, method: inPelatMetode }
                     : currentType === 'tangga'
@@ -310,9 +331,9 @@ export function ConcreteCalculator() {
                   : {
                       type: currentType,
                       params: {
-                        width: currentType === 'kolom' ? inKolomLebar : inLebar,
-                        height: currentType === 'kolom' ? inKolomTebal : currentType === 'pelat' ? inPelatTebal : inTinggi,
-                        length: currentType === 'kolom' ? inKolomTinggi : currentType === 'pelat' ? inPelatPanjang : panjangBalok,
+                        width: currentType === 'kolom' ? (kolomDenah && kolom.groups[0] ? kolom.groups[0].w * 100 : inKolomLebar) : inLebar,
+                        height: currentType === 'kolom' ? (kolomDenah && kolom.groups[0] ? kolom.groups[0].d * 100 : inKolomTebal) : currentType === 'pelat' ? inPelatTebal : inTinggi,
+                        length: currentType === 'kolom' ? tinggiKolom : currentType === 'pelat' ? inPelatPanjang : panjangBalok,
                         cover: currentType === 'kolom' ? 3.0 : 2.5,
                         metode: inPelatMetode,
                       },
@@ -321,6 +342,19 @@ export function ConcreteCalculator() {
             />
           </div>
         )}
+
+        {currentType === 'kolom' && (
+          <div className="space-y-4">
+            <SourceSwitch label="Cara mengisi kolom" value={kolomDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik ukuran']]} />
+            {kolomDenah && (
+              <>
+                <p className="text-xs text-paper-700">Dari denah: <b className="font-mono text-base text-paper-900">{kolom.count} kolom</b>{effectiveMultiplier > 1 && ' per unit'}. Tiap ukuran masuk ke daftar sebagai elemen sendiri.</p>
+                <ColumnPlanEditor value={denah} onChange={setDenah} use="kolom" units={effectiveMultiplier} />
+              </>
+            )}
+          </div>
+        )}
+        <AddedNote show={(kolomDenah && elements.some((el) => el.denah && el.type === 'Kolom')) || (dariDenah && elements.some((el) => el.denah && el.type === 'Sloof'))} what={kolomDenah ? 'Kolom' : 'Sloof'} />
 
         {/* Form Inputs */}
         <form onSubmit={handleAddElement} className={currentType === 'volume' ? "pt-3 border-t border-paper-200" : ""}>
@@ -385,7 +419,7 @@ export function ConcreteCalculator() {
           {/* B. Kolom */}
           {currentType === 'kolom' && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-4 animate-fadeIn">
-              <div>
+              {!kolomDenah && <><div>
                 <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Kolom (cm)</label>
                 <input
                   type="number"
@@ -407,6 +441,7 @@ export function ConcreteCalculator() {
                   className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:ring-2 focus:ring-blueprint-500 bg-paper-50 focus:bg-white"
                 />
               </div>
+              </>}
               <div>
                 <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Tinggi Kolom (m)</label>
                 <input
@@ -414,11 +449,11 @@ export function ConcreteCalculator() {
                   step="0.1"
                   value={inKolomTinggi}
                   onChange={e => setInKolomTinggi(e.target.value)}
-                  placeholder="mis. 3.5"
+                  placeholder={kolomDenah ? `${denahAman.wh} (tinggi dinding)` : 'mis. 3.5'}
                   className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:ring-2 focus:ring-blueprint-500 bg-paper-50 focus:bg-white"
                 />
               </div>
-              <div>
+              {!kolomDenah && <div>
                 <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Jumlah Titik Kolom</label>
                 <input
                   type="number"
@@ -428,7 +463,7 @@ export function ConcreteCalculator() {
                   onChange={e => setInKolomJumlah(e.target.value)}
                   className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:ring-2 focus:ring-blueprint-500 bg-paper-50 focus:bg-white"
                 />
-              </div>
+              </div>}
             </div>
           )}
 

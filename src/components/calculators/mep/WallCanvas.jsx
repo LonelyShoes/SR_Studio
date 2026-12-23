@@ -3,6 +3,7 @@ import { formatNumber } from '../../../utils/formatters';
 import { cm, layoutBounds, movePoint, newId } from '../../../utils/calc/mepLayout';
 import { OPENING_TYPES, addRoom, addWallPath, hostOf, moveOpening, moveWall, moveWallEnd, snapWallPoint, wallLength } from '../../../utils/calc/planWalls';
 import { addLine } from '../../../utils/calc/planLines';
+import { updateColumns } from '../../../utils/calc/planColumns';
 import { addBoundary } from '../../../utils/calc/planRooms';
 import { planGrid, usePlanView } from './usePlanView';
 
@@ -27,10 +28,11 @@ function OpeningMark({ kind, half, thick, color, plain }) {
   );
 }
 
-/** `lines` (dari lineResult) + `band` { bottom }: jalur pondasi/sloof digambar selebar aslinya; yang dilewati putus-putus.
+/** `columns` (dari columnResult) + `band` { p, l }: kolom bisa dipilih & digeser, footplat digambar seukuran pelatnya.
+ * `lines` (dari lineResult) + `band` { bottom }: jalur pondasi/sloof digambar selebar aslinya; yang dilewati putus-putus.
  * `rooms` (dari findRooms) + `use` ('floor' | 'ceiling'): bidang ruang diwarnai dan bisa dipilih, untuk lantai & plafon.
  * Denah dinding 2D: gambar ruang & dinding, geser dinding, tarik ujungnya, taruh dan geser pintu/jendela. */
-export function WallCanvas({ layout, rooms, lines, band, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
+export function WallCanvas({ layout, rooms, lines, columns, band, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
   const plan = usePlanView(layoutBounds(layout));
   const { hostRef, svgRef, width, height, v, setView, fit, zoomAt, pointers, X, Y, world } = plan;
   const [rect, setRect] = useState(null);
@@ -73,13 +75,18 @@ export function WallCanvas({ layout, rooms, lines, band, use, tool, selection, o
     if (e.button !== 0) return;
     if (tool === 'room') action.current = { kind: 'room', at: at.map((value) => roundTo(value)) };
     else if (tool === 'toggle') {
-      const data = e.target.closest?.('[data-wall],[data-bound]')?.dataset || {};
-      if (data.wall || data.bound) action.current.pick = { kind: data.wall ? 'wall' : 'bound', id: data.wall || data.bound };
+      const data = e.target.closest?.('[data-column],[data-wall],[data-bound]')?.dataset || {};
+      if (data.column) action.current.pick = { kind: 'column', id: data.column };
+      else if (data.wall || data.bound) action.current.pick = { kind: data.wall ? 'wall' : 'bound', id: data.wall || data.bound };
     } else if (tool === 'select') {
-      const data = e.target.closest?.('[data-end],[data-opening],[data-wall],[data-bound],[data-room],[data-face]')?.dataset || {};
+      const data = e.target.closest?.('[data-end],[data-column],[data-opening],[data-wall],[data-bound],[data-room],[data-face]')?.dataset || {};
       const base = layout;
       if (data.end) action.current = { kind: 'end', id: selection.id, end: Number(data.end), base };
-      else if (data.opening) {
+      else if (data.column) {
+        const c = layout.co.find((item) => item.i === data.column);
+        action.current = { kind: 'column', id: c.i, offset: [c.x - at[0], c.y - at[1]], base };
+        onSelect({ kind: 'column', id: c.i });
+      } else if (data.opening) {
         const o = layout.op.find((item) => item.i === data.opening);
         action.current = { kind: 'opening', id: o.i, offset: [o.x - at[0], o.y - at[1]], base };
         onSelect({ kind: 'opening', id: o.i });
@@ -95,6 +102,10 @@ export function WallCanvas({ layout, rooms, lines, band, use, tool, selection, o
   const dragged = (at) => {
     const a = action.current;
     if (a.kind === 'opening') return moveOpening(a.base, a.id, at[0] + a.offset[0], at[1] + a.offset[1]);
+    if (a.kind === 'column') {
+      const [x, y] = snapWallPoint(a.base, at[0] + a.offset[0], at[1] + a.offset[1], null, reach);
+      return updateColumns(a.base, [a.id], { x, y });
+    }
     if (a.kind === 'end') return moveWallEnd(a.base, a.id, a.end, at[0], at[1], reach);
     return moveWall(a.base, a.id, roundTo(at[0] - a.at[0]), roundTo(at[1] - a.at[1]), movePoint);
   };
@@ -138,7 +149,7 @@ export function WallCanvas({ layout, rooms, lines, band, use, tool, selection, o
     } else if (a.moved) {
       if (a.result) onCommit(a.result);
     } else if (a.kind === 'pan' && e.button === 0) {
-      if (OPENING_TYPES[tool]) onPlace(...at);
+      if (OPENING_TYPES[tool] || tool === 'column') onPlace(...at);
       else if (drawing) {
         const to = vertex(at);
         const last = path.at(-1);
@@ -181,7 +192,7 @@ export function WallCanvas({ layout, rooms, lines, band, use, tool, selection, o
         {lines?.filter((l) => l.counted).map((l) => (
           <line key={l.id} data-band={l.id} pointerEvents="none" x1={X(l.p[0])} y1={Y(l.p[1])} x2={X(l.p[2])} y2={Y(l.p[3])} stroke={use === 'sloof' ? '#a9c6d8' : '#e2c79c'} strokeWidth={Math.max(band.bottom * v.s, (l.kind === 'wall' ? Math.max(3, l.t * v.s) : 0) + 10)} strokeLinecap="square" />
         ))}
-        {!rooms && !lines && layout.rooms.map((r) => (
+        {!rooms && !lines && !columns && layout.rooms.map((r) => (
           <g key={r.i} data-room={r.i}>
             <rect x={X(r.x)} y={Y(r.y + r.d)} width={r.w * v.s} height={r.d * v.s} fill={selection?.kind === 'room' && selection.id === r.i ? '#e4edf2' : '#f7f9f7'} />
             <text x={X(r.x + r.w / 2)} y={Y(r.y + r.d / 2)} textAnchor="middle" fontSize="11" fill="#5b6663">{r.n}</text>
@@ -235,6 +246,17 @@ export function WallCanvas({ layout, rooms, lines, band, use, tool, selection, o
                 <OpeningMark kind={o.k} half={half} thick={thick} color={host ? type.color : '#dc2626'} plain={Boolean(host?.wall.x && layout.bg.w.length)} />
                 <rect x={-Math.max(half, 11)} y={-Math.max(thick / 2, 11)} width={Math.max(half, 11) * 2} height={Math.max(thick, 22)} fill={selected ? '#2e739b33' : 'transparent'} stroke={selected ? '#2e739b' : 'none'} strokeWidth="1.5" />
               </g>
+            </g>
+          );
+        })}
+        {columns?.map((c) => {
+          const selected = selection?.kind === 'column' && selection.id === c.i;
+          const color = c.counted ? '#9a3412' : '#aab4b0';
+          return (
+            <g key={c.i} data-column={c.i} data-counted={c.counted ? 1 : 0} pointerEvents={interactive ? undefined : 'none'} className="cursor-move" transform={`translate(${X(c.x)} ${Y(c.y)}) rotate(${-(c.a || 0)})`}>
+              {c.counted && band?.p > 0 && band.l > 0 && <rect x={(-band.p * v.s) / 2} y={(-band.l * v.s) / 2} width={band.p * v.s} height={band.l * v.s} fill="#f3d9b5" fillOpacity="0.75" stroke="#b45309" strokeDasharray="5 4" pointerEvents="none" />}
+              <rect x={-Math.max(11, (c.w * v.s) / 2)} y={-Math.max(11, (c.d * v.s) / 2)} width={Math.max(22, c.w * v.s)} height={Math.max(22, c.d * v.s)} fill={selected ? '#2e739b33' : 'transparent'} stroke={selected ? '#2e739b' : 'none'} strokeWidth="1.5" />
+              <rect x={-Math.max(3, (c.w * v.s) / 2)} y={-Math.max(3, (c.d * v.s) / 2)} width={Math.max(6, c.w * v.s)} height={Math.max(6, c.d * v.s)} fill={color} stroke="#fff" strokeWidth="1" />
             </g>
           );
         })}

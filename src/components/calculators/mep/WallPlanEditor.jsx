@@ -72,8 +72,8 @@ export function WallPlanEditor({ value, onChange, units = 1 }) {
   const onKeyDown = doc.keyHandler(opening || wall || room ? remove : null);
 
   const clear = async () => {
-    if (!(await confirmDialog({ title: 'Hapus semua dinding dan bukaan?', message: 'Titik dan jalur MEP tetap ada. Bisa dikembalikan dengan tombol Urungkan.', confirmLabel: 'Hapus', danger: true }))) return;
-    commit({ ...stored, wl: [], op: [], rooms: [], bl: [], rm: [], bg: { w: [], d: [] } }, null);
+    if (!(await confirmDialog({ title: 'Hapus semua dinding dan bukaan?', message: 'Kolom, nama ruang, dan garis batas ikut dihapus. Titik dan jalur MEP tetap ada. Bisa dikembalikan dengan tombol Urungkan.', confirmLabel: 'Hapus', danger: true }))) return;
+    commit({ ...stored, wl: [], op: [], rooms: [], bl: [], rm: [], co: [], bg: { w: [], d: [] } }, null);
   };
 
   const heightInput = (input, onValue, label) => <DecimalInput aria-label={label} min={0.1} value={input} maxDigits={2} onValue={onValue} className={field} />;

@@ -12,9 +12,12 @@ import { canonicalUnit } from './materialTakeoff.js';
 
 /** Tab kalkulator → nama & awalan kunci isiannya (usePersistentState). */
 export const CALCULATORS = Object.freeze({
-  foundation: { name: 'Pondasi', prefixes: ['sr_calc_fd_'], plan: { source: 'sr_calc_fd_bk_cara', typed: 'sr_calc_fd_bk_panjang', when: (s) => isBlank(s.sr_calc_fd_active_sub) || s.sr_calc_fd_active_sub === '"batukali"' } },
-  concrete: { name: 'Cor Beton', prefixes: ['sr_calc_cc_'], plan: { source: 'sr_calc_cc_cara', used: (s) => /"denah":1\b/.test(s.sr_calc_cc_elements || '') } },
-  rebar: { name: 'Tulangan Besi', prefixes: ['sr_calc_rb_'] },
+  foundation: { name: 'Pondasi', prefixes: ['sr_calc_fd_'], plan: [
+    { source: 'sr_calc_fd_bk_cara', typed: 'sr_calc_fd_bk_panjang', when: (s) => isBlank(s.sr_calc_fd_active_sub) || s.sr_calc_fd_active_sub === '"batukali"' },
+    { source: 'sr_calc_fd_fp_cara', used: (s) => s.sr_calc_fd_active_sub === '"footplat"' && fromPlan(s.sr_calc_fd_fp_list) },
+  ] },
+  concrete: { name: 'Cor Beton', prefixes: ['sr_calc_cc_'], plan: { source: 'sr_calc_cc_cara', used: (s) => fromPlan(s.sr_calc_cc_elements) } },
+  rebar: { name: 'Tulangan Besi', prefixes: ['sr_calc_rb_'], plan: { source: 'sr_calc_rb_cara', used: (s) => fromPlan(s.sr_calc_rb_elements) } },
   roof: { name: 'Atap', prefixes: ['sr_calc_rf_', 'sr_calc_rts_'] },
   wall: { name: 'Dinding', prefixes: ['sr_calc_wall_'], plan: { source: 'sr_calc_wall_cara_luas', typed: 'sr_calc_wall_luas' } },
   floor: { name: 'Lantai', prefixes: ['sr_calc_fl_'], plan: { source: 'sr_calc_fl_cara', typed: 'sr_calc_fl_luas' } },
@@ -26,7 +29,9 @@ export const CALCULATORS = Object.freeze({
 });
 
 const PLAN_KEY = 'sr_calc_mep_layout';
-const PLAN_PARTS = ['v', 'wh', 'wt', 'wl', 'op', 'rooms', 'bl', 'rm'];
+const PLAN_PARTS = ['v', 'wh', 'wt', 'wl', 'op', 'rooms', 'bl', 'rm', 'co'];
+/** Daftar elemen yang memuat ukuran dari denah. */
+const fromPlan = (list) => /"denah":1\b/.test(list || '');
 const parsePlan = (raw) => {
   try {
     return JSON.parse(raw) || {};
@@ -38,7 +43,7 @@ const isBlank = (raw) => !raw || raw === '""' || raw === 'null' || raw === '[]';
 /** Sama dengan pilihan bawaan di kalkulatornya: belum memilih cara & belum mengetik ukuran → denah. */
 function usesPlan(snapshot, { source, typed, when, used }) {
   if (!snapshot?.[PLAN_KEY] || (when && !when(snapshot))) return false;
-  // Sloof: panjangnya sudah masuk daftar elemen, jadi dilihat dari elemennya.
+  // Sloof, kolom, footplat, tulangan: ukurannya sudah masuk daftar, jadi dilihat dari daftarnya.
   if (used) return used(snapshot);
   return snapshot[source] === '"denah"' || (isBlank(snapshot[source]) && isBlank(snapshot[typed]));
 }
@@ -57,8 +62,8 @@ export function captureInputs(snapshot, calc, isLocalOnly = () => false) {
     if (prefixes.some((prefix) => key.startsWith(prefix))) inputs[key] = raw;
   }
   // Ukuran dari denah: hanya dinding & ruangnya yang dicatat, tanpa titik & jalur MEP.
-  const plan = CALCULATORS[calc]?.plan;
-  if (plan && usesPlan(snapshot, plan)) {
+  const plan = [CALCULATORS[calc]?.plan || []].flat().find((source) => usesPlan(snapshot, source));
+  if (plan) {
     inputs[plan.source] = '"denah"';
     inputs[PLAN_KEY] = JSON.stringify(pickKeys(parsePlan(snapshot[PLAN_KEY]), PLAN_PARTS));
   }

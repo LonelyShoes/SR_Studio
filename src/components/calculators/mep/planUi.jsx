@@ -68,3 +68,6 @@ export function SourceSwitch({ label, value, onChange, options }) {
     </div>
   );
 }
+
+/** Pengingat supaya ukuran dari denah tidak ditambahkan dua kali ke daftar yang sama. */
+export const AddedNote = ({ show, what }) => show && <p data-plan-added className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">{what} dari denah sudah ada di daftar. Menambahkan lagi akan menjumlahkannya; hitung hanya yang ukurannya berbeda.</p>;

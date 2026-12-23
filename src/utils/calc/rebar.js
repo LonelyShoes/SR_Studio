@@ -94,3 +94,27 @@ export function buildRebarElement({ elements, kode, tipeStruktur, jmlElemen, pan
 
   return newElement;
 }
+
+/**
+ * Satu elemen untuk banyak batang yang panjangnya berbeda (jalur sloof di denah): tiap jalur punya kait dan jumlah sengkang
+ * sendiri, sehingga daftar potongnya mengikuti panjang sebenarnya.
+ */
+export function buildRebarFromLengths(form, lengths) {
+  const groups = new Map();
+  for (const length of lengths) {
+    const key = Math.round(length * 100) / 100;
+    if (key > 0) groups.set(key, (groups.get(key) || 0) + 1);
+  }
+  if (groups.size === 0) return { error: 'Belum ada jalur yang dihitung di denah.' };
+  const parts = [...groups].sort((a, b) => b[0] - a[0]).map(([length, count]) => buildRebarElement({ ...form, panjangElemen: String(length), jmlElemen: String(count) }));
+  const failed = parts.find((part) => part.error);
+  if (failed) return failed;
+  const total = [...groups].reduce((sum, [length, count]) => sum + length * count, 0);
+  return {
+    ...parts[0],
+    jmlElemen: lengths.length,
+    panjangElemen: Math.round(total * 100) / 100,
+    pokok: { ...parts[0].pokok, lenSingle: null },
+    cutPieces: parts.flatMap((part, k) => part.cutPieces.map((piece) => ({ ...piece, id: `${piece.id}-${k}` }))),
+  };
+}

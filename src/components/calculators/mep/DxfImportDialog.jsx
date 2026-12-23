@@ -7,7 +7,7 @@ import { defaultMapping, findArchitecture, findPlans, guessScale, importPlan, in
 import { hostOf, wallResult } from '../../../utils/calc/planWalls';
 import { POINT_TYPES, lineColor, resolveLine, wallSegments } from '../../../utils/calc/mepLayout';
 
-const LAYER_ROLES = [['', 'Abaikan'], ['listrik', 'Jalur kabel'], ['ab', 'Pipa air bersih'], ['ak', 'Pipa air kotor'], ['abk', 'Pipa air bekas'], ['dinding', 'Dinding'], ['pintu', 'Pintu'], ['jendela', 'Jendela, roster'], ['latar', 'Latar (kolom, dll.)']];
+const LAYER_ROLES = [['', 'Abaikan'], ['listrik', 'Jalur kabel'], ['ab', 'Pipa air bersih'], ['ak', 'Pipa air kotor'], ['abk', 'Pipa air bekas'], ['dinding', 'Dinding'], ['pintu', 'Pintu'], ['jendela', 'Jendela, roster'], ['kolom', 'Kolom'], ['latar', 'Latar saja']];
 const UNITS = [[0.001, 'milimeter'], [0.01, 'sentimeter'], [1, 'meter'], [0.0254, 'inci']];
 const GROUP_NAMES = { listrik: 'Listrik', air: 'Plumbing' };
 const REASONS = {
@@ -54,7 +54,7 @@ function WallSummary({ plan: { layout, box, copies } }) {
   return (
     <span>
       <b className="block">{formatNumber(length, 1)} m dinding</b>
-      <span className="block text-paper-700">{openings.pintu} pintu, {openings.jendela} jendela</span>
+      <span className="block text-paper-700">{openings.pintu} pintu, {openings.jendela} jendela{layout.co.length > 0 && `, ${layout.co.length} kolom`}</span>
       <span className="block text-paper-700">{formatNumber(box[2] - box[0], 1)} × {formatNumber(box[3] - box[1], 1)} m{copies > 1 && `, ada ${copies} yang sama`}</span>
     </span>
   );
@@ -122,7 +122,7 @@ export function DxfImportDialog({ open, group, onClose, onImport }) {
 
 
   if (!open) return null;
-  const wanted = (item) => (walls ? ['dinding', 'pintu', 'jendela'].includes(item.guess) : item.guess);
+  const wanted = (item) => (walls ? ['dinding', 'pintu', 'jendela', 'kolom'].includes(item.guess) : item.guess);
   const rows = (items) => (showAll ? items : items.filter(wanted));
 
   return createPortal(
@@ -131,7 +131,7 @@ export function DxfImportDialog({ open, group, onClose, onImport }) {
         <div className="flex items-start justify-between gap-3 border-b border-paper-300 px-4 py-3 sm:px-5">
           <div>
             <h3 id="dxf-title" className="font-heading text-lg font-bold">Impor gambar CAD</h3>
-            <p className="text-xs text-paper-700">{walls ? 'Dinding, pintu, dan jendela' : 'Titik, jalur, dan tinggi pasang'} diambil dari berkas DXF. Berkasnya dibaca di perangkat ini, tidak diunggah.</p>
+            <p className="text-xs text-paper-700">{walls ? 'Dinding, pintu, jendela, dan kolom' : 'Titik, jalur, dan tinggi pasang'} diambil dari berkas DXF. Berkasnya dibaca di perangkat ini, tidak diunggah.</p>
           </div>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Tutup impor" className="rounded-lg p-2 text-paper-700 hover:bg-paper-100"><X className="h-5 w-5" /></button>
         </div>
@@ -155,7 +155,7 @@ export function DxfImportDialog({ open, group, onClose, onImport }) {
               <section>
                 <h4 className="text-sm font-bold">Pilih denah</h4>
                 <p className="mb-2 text-paper-700">{walls ? 'Pilih denah satu lantai. Kuning adalah pintu, biru adalah jendela atau roster.' : 'Satu denah listrik dan satu denah plumbing bisa dimasukkan sekaligus. Keduanya ditumpuk memakai dinding yang sama.'}</p>
-                {plans.length === 0 && <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900">{walls ? 'Belum ada dinding yang dikenali. Tandai layer dinding, pintu, dan jendela gambar ini di bawah, dan pastikan satuannya benar.' : 'Belum ada simbol yang dikenali. Cocokkan nama blok gambar ini dengan jenis titiknya di bawah.'}</p>}
+                {plans.length === 0 && <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900">{walls ? 'Belum ada dinding yang dikenali. Tandai layer dinding, pintu, jendela, dan kolom gambar ini di bawah, dan pastikan satuannya benar.' : 'Belum ada simbol yang dikenali. Cocokkan nama blok gambar ini dengan jenis titiknya di bawah.'}</p>}
                 <ul className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-3">
                   {plans.map((plan) => (
                     <li key={plan.index}>

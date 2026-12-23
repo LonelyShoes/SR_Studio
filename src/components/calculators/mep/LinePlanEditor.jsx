@@ -23,7 +23,7 @@ const TOOLS = [
  * Denah jalur pondasi (`use="foundation"`) atau sloof (`use="sloof"`).
  * `section` = { top, bottom, height } penampang dalam meter: lebar rata-ratanya memotong pertemuan jalur, dan dipakai di gambar.
  */
-export function LinePlanEditor({ value, onChange, use, section, units = 1 }) {
+export function LinePlanEditor({ value, onChange, use, section, units = 1, axisOnly = false }) {
   const doc = usePlanDoc({ value, onChange });
   const { stored, layout, commit, tool, selection, setSelection } = doc;
   const info = USES[use];
@@ -92,7 +92,7 @@ export function LinePlanEditor({ value, onChange, use, section, units = 1 }) {
           {result.axis - result.length > 0.004 && <div className="flex justify-between gap-3"><dt>Potongan pertemuan</dt><dd>− {metres(result.axis - result.length)}</dd></div>}
           <div className="flex items-baseline justify-between gap-3 border-t border-paper-300 pt-1.5 font-bold text-paper-900"><dt>{result.count} jalur</dt><dd data-line-total className="text-base">{metres(result.length)}</dd></div>
         </dl>
-        <p className="text-paper-700">{top + bottom > 0 ? `Jalur sekat dihitung sampai sisi ${info.name} yang ditumpunya, supaya volumenya tidak dobel.` : `Isi lebar ${info.name} supaya pertemuan jalur dipotong selebar itu.`}</p>
+        <p className="text-paper-700">{axisOnly ? 'Tulangan memakai panjang as tiap jalur.' : top + bottom > 0 ? `Jalur sekat dihitung sampai sisi ${info.name} yang ditumpunya, supaya volumenya tidak dobel.` : `Isi lebar ${info.name} supaya pertemuan jalur dipotong selebar itu.`}</p>
         <UnitsNote units={units} />
         {result.lines.length > 0 && (
           <div className="flex flex-wrap gap-2">

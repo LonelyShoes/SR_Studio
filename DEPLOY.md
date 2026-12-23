@@ -97,6 +97,13 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.32.0 (kolom, footplat, dan tulangan dari denah) — urutan
+
+1. Aturan database tidak berubah.
+2. Deploy aplikasi: `npm run build && npm run package`, lalu `vercel --prod` atau unggah `dist/` / `sr-studio-vercel-dist.zip`.
+
+**Rollback 4.32.0:** deploy ulang `4200446` (4.31.0). Dinding dan hasil hitungan tetap ada; kolom hilang dari denah bila denahnya diubah di versi lama.
+
 ## Rilis 4.31.0 (pondasi dan sloof dari denah) — urutan
 
 1. Aturan database tidak berubah.

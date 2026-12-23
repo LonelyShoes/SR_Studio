@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.32.0 — 2026-12-24 · Kolom, footplat, dan tulangan dari denah
+- Impor DXF juga membaca kolom dari layer kolom (mis. `S-COLS`, `KOLOM`). Garis tepi, arsiran, dan salinan yang bertumpuk dihitung satu kolom.
+- Kolom bisa ditaruh, digeser, diubah ukurannya, dan dihapus di denah. **Kolom di sudut dan pertemuan** menaruhnya otomatis di sudut dan pertemuan dinding.
+- Pondasi (footplat), Cor Beton (kolom), dan Tulangan Besi (kolom, sloof) punya pilihan **Denah atau CAD**. Ketik jumlah dan ukuran tetap ada.
+- **Hitung / lewati** untuk footplat terpisah dari kolom, sehingga kolom praktis tetap dicor tanpa footplat.
+- Tulangan sloof dihitung per jalur: kait, sengkang, dan pola potong mengikuti panjang as tiap jalur.
+- Tampilan 3D menggambar kolom dan pelat footplat. Tombol tampilan tidak lagi menutupi denah di HP.
+
+**Urutan rilis 4.32.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `4200446` (4.31.0).
+
 ### 4.31.0 — 2026-12-24 · Pondasi batu kali dan sloof dari denah
 - Kalkulator Pondasi (batu kali) dan Cor Beton (sloof) punya pilihan **Denah atau CAD**, memakai denah yang sama dengan kalkulator lain. Ketik panjang tetap ada.
 - Panjang jalur mengikuti as dinding dan menerus di bawah pintu. Jalur sekat dipotong selebar pondasi/sloof yang ditumpunya.

@@ -60,7 +60,7 @@ function badgeTexture(color, text, selected) {
   return texture;
 }
 
-const hitTarget = ({ wall, room, bound }) => ({ id: wall || room || bound, kind: room ? 'face' : bound ? 'bound' : 'wall' });
+const hitTarget = ({ wall, room, bound, column }) => ({ id: wall || room || bound || column, kind: column ? 'column' : room ? 'face' : bound ? 'bound' : 'wall' });
 
 export class PlanEngine {
   /** callbacks: onSelect(id|null, jenis), onDrag(id, {x,y}|{z}, selesai), onPlace(x, y) */
@@ -134,9 +134,10 @@ export class PlanEngine {
     this.walls = [];
     this.badges = [];
     if (group === 'dinding') {
-      this.drawWalls(layout, selected, state.use === 'floor' || Boolean(state.lines));
+      this.drawWalls(layout, selected, state.use === 'floor' || Boolean(state.lines || state.columns));
       this.drawRooms(state);
       this.drawLines(state);
+      this.drawColumns(state);
       this.requestRender();
       return;
     }
@@ -209,6 +210,29 @@ export class PlanEngine {
         this.root.add(pane);
       }
       this.marker({ id: opening.i, key: opening.k, type, x: opening.x, y: opening.y, z, active: true, selected: selected === opening.i });
+    }
+  }
+
+  /** Kolom setinggi dinding; footplat di bawahnya bila `band` memuat ukuran pelat { p, l, t, neck }. */
+  drawColumns({ columns, band, layout, selected }) {
+    for (const column of columns || []) {
+      const color = selected === column.i ? '#5fa3c7' : column.counted ? '#a8532c' : '#b6bfbb';
+      const solid = this.material(`kolom${color}`, () => new MeshStandardMaterial({ color, roughness: 0.9 }));
+      const add = (w, h, d, y, material) => {
+        const mesh = new Mesh(this.box, material);
+        mesh.scale.set(w, h, d);
+        mesh.position.set(column.x, y, -column.y);
+        mesh.rotation.y = ((column.a || 0) * Math.PI) / 180;
+        mesh.userData.column = column.i;
+        this.root.add(mesh);
+        this.walls.push(mesh);
+      };
+      add(column.w, layout.wh, column.d, layout.wh / 2, solid);
+      if (!column.counted || !(band?.p > 0 && band.l > 0)) continue;
+      const neck = band.neck || 0.5;
+      const thick = band.t || 0.2;
+      add(column.w, neck, column.d, -neck / 2, solid);
+      add(band.p, thick, band.l, -neck - thick / 2, this.material('footplat', () => new MeshStandardMaterial({ color: '#c9a36b', roughness: 0.95 })));
     }
   }
 

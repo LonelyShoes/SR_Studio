@@ -45,6 +45,13 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.24.1 — 2026-12-23 · Penuntasan target sentuh & keterbacaan
+- Kalkulator di HP: seluruh baris kotak centang bisa diketuk (44 px) dan penggeser "Potong penampang" mudah digeser.
+- Label ukuran pratinjau 3D menjadi 12 px; sisa teks pucat di kalkulator dan jendela dialog digelapkan.
+- Uji: `mobile-boq` kini memeriksa ukuran sentuh & teks di RAB dan 4 kalkulator.
+
+**Urutan rilis 4.24.1:** cukup deploy aplikasi. **Rollback:** deploy ulang `ffbe774` (4.24.0).
+
 ### 4.24.0 — 2026-12-23 · Kurva S baru & tampilan lebih mudah dipakai
 - **Kurva S** digambar ulang (layar & dokumen cetak): mulai dari 0%, garis halus tanpa anak tangga, bobot per minggu di
   bawahnya, garis "Hari ini", dan penanda termin yang mengikuti pengaturan termin proyek (dulu tetap 50% & 80%).

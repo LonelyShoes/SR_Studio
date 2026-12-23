@@ -46,6 +46,16 @@
       min-width: 20px;
       min-height: 20px;
     }
+    /* Kotak centang: seluruh baris labelnya bisa diketuk. */
+    label:has(input[type='checkbox'], input[type='radio']) {
+      min-height: 44px;
+    }
+    /* Penggeser: area sentuh melebar, garisnya tetap tipis. */
+    input[type='range'] {
+      box-sizing: content-box;
+      padding-block: 20px;
+      background-clip: content-box;
+    }
   }
 
   /* Hormati preferensi sistem "kurangi gerakan". */

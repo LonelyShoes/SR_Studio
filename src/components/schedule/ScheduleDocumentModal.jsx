@@ -176,11 +176,11 @@ function ScheduleDocumentModalContent() {
             <div>
               <h2 className="text-xs sm:text-sm font-heading font-bold text-white flex items-center gap-2">
                 Pratinjau Time Schedule & Kurva &quot;S&quot; Berkop Resmi
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                <span className="px-2 py-0.5 rounded text-xs font-mono uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
                   A4 Landscape
                 </span>
               </h2>
-              <p className="text-[10px] sm:text-[11px] text-slate-400">
+              <p className="text-xs text-slate-400">
                 Dokumen resmi lampiran kontrak pelaksanaan fisik konstruksi berstandar tender.
               </p>
             </div>

@@ -249,7 +249,7 @@ export function FloorCalculator() {
                 <span className="font-heading text-3xl font-bold">{formatNumber(pcs)} pcs</span>
                 <p className="text-xs font-mono text-amber-100 mt-0.5">± {formatNumber(tileAreaM2, 3)} m² / keping</p>
               </div>
-              <span className="text-xs text-amber-200 font-mono">Dibulatkan ke atas</span>
+              <span className="text-xs text-white font-mono">Dibulatkan ke atas</span>
             </div>
 
             <div className="p-4 rounded-xl bg-amber-900 text-white shadow-sm flex flex-col justify-between">
@@ -311,7 +311,7 @@ export function FloorCalculator() {
                 <span className="font-heading text-2xl font-bold">{formatNumber(semenKg)} kg</span>
                 <p className="text-xs font-mono text-paper-300 mt-0.5">≈ {semenZak} zak (40 kg)</p>
               </div>
-              <span className="text-xs text-paper-400 font-mono">Koefisien ±10 kg/m²</span>
+              <span className="text-xs text-paper-300 font-mono">Koefisien ±10 kg/m²</span>
             </div>
 
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 shadow-sm flex flex-col justify-between">
@@ -338,7 +338,7 @@ export function FloorCalculator() {
                 {formatNumber(mortarKg)} kg
               </span>
               <p className="text-xs font-mono text-slate-700">≈ {mortarZak} sak (40 kg)</p>
-              <p className="text-xs text-slate-500 font-sans mt-2">
+              <p className="text-xs text-slate-600 font-sans mt-2">
                 Metode thin-bed (daya sebar ±{tile.mortar} kg/m²).
               </p>
             </div>
@@ -352,7 +352,7 @@ export function FloorCalculator() {
                 {formatNumber(natKg, 1)} kg
               </span>
               <p className="text-xs font-mono text-stone-700">Lebar nat standar {tile.natWidth} mm</p>
-              <p className="text-xs text-stone-500 font-sans mt-2">
+              <p className="text-xs text-stone-600 font-sans mt-2">
                 Rumus standar geometri nat + BJ 1.600 kg/m³.
               </p>
             </div>

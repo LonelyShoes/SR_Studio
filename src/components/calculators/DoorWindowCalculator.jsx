@@ -224,7 +224,7 @@ export function DoorWindowCalculator() {
                     }}
                     className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                       kusenProfile === item.id 
-                        ? 'bg-sky-600 text-white shadow-sm' 
+                        ? 'bg-sky-700 text-white shadow-sm' 
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -303,7 +303,7 @@ export function DoorWindowCalculator() {
                           isSelected ? 'bg-sky-50/90 font-semibold' : 'hover:bg-slate-50'
                         }`}
                       >
-                        <td className="py-2 px-2 text-center font-mono font-black text-sky-600">
+                        <td className="py-2 px-2 text-center font-mono font-black text-sky-700">
                           {item.id}
                         </td>
                         <td className="py-2 px-3 text-slate-900 font-medium">
@@ -437,8 +437,8 @@ export function DoorWindowCalculator() {
               </div>
 
               <div className="text-right">
-                <span className="text-xs text-slate-400 uppercase block">Total Estimasi Kusen & Bukaan</span>
-                <span className="text-sm sm:text-base font-black font-mono text-sky-600">
+                <span className="text-xs text-slate-600 uppercase block">Total Estimasi Kusen & Bukaan</span>
+                <span className="text-sm sm:text-base font-black font-mono text-sky-700">
                   {formatRp(totalCost)}
                 </span>
               </div>
@@ -474,7 +474,7 @@ export function DoorWindowCalculator() {
                     placeholder={kusenDispatchUnit === 'batang' ? 'mis. 245000' : 'mis. 199880'}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-xs text-slate-400 text-right block">
+                  <span className="text-xs text-slate-600 text-right block">
                     {kusenDispatchUnit === 'batang' ? 'Rp / Batang 6m' : 'Rp / m\''}
                   </span>
                 </div>
@@ -505,7 +505,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaKaca(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-xs text-slate-400 text-right block">Rp / m²</span>
+                  <span className="text-xs text-slate-600 text-right block">Rp / m²</span>
                 </div>
               </div>
 
@@ -532,7 +532,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaKunci(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-xs text-slate-400 text-right block">Rp / Buah</span>
+                  <span className="text-xs text-slate-600 text-right block">Rp / Buah</span>
                 </div>
               </div>
 
@@ -559,7 +559,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaEngselPintu(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-xs text-slate-400 text-right block">Rp / Buah</span>
+                  <span className="text-xs text-slate-600 text-right block">Rp / Buah</span>
                 </div>
               </div>
 
@@ -586,7 +586,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaEngselJendela(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-xs text-slate-400 text-right block">Rp / Set</span>
+                  <span className="text-xs text-slate-600 text-right block">Rp / Set</span>
                 </div>
               </div>
 
@@ -613,7 +613,7 @@ export function DoorWindowCalculator() {
                     onChange={(e) => setHargaDoorCloser(e.target.value)}
                     className="w-full text-right px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold"
                   />
-                  <span className="text-xs text-slate-400 text-right block">Rp / Set</span>
+                  <span className="text-xs text-slate-600 text-right block">Rp / Set</span>
                 </div>
               </div>
 

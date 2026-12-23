@@ -163,7 +163,7 @@ export default function LaborGeneratorModal({ isOpen, onClose }) {
                 <Hammer className="w-3.5 h-3.5 text-amber-400" />
                 Rincian Kebutuhan Tenaga Kerja ({laborList.length} Profesi)
               </span>
-              <span className="text-xs font-mono text-slate-500">
+              <span className="text-xs font-mono text-slate-300">
                 Satuan: OH (Orang Hari)
               </span>
             </div>

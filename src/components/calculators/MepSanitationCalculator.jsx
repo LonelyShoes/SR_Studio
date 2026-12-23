@@ -500,7 +500,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
 
               <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
                 <span className="font-mono font-bold text-sky-900 text-xs block mb-1.5 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded bg-sky-600 text-white flex items-center justify-center text-xs">②</span>
+                  <span className="w-5 h-5 rounded bg-sky-700 text-white flex items-center justify-center text-xs">②</span>
                   Jarak Span (Looping Antar Titik)
                 </span>
                 <p className="text-sky-800 text-xs leading-relaxed">
@@ -1643,12 +1643,14 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                   <span className="text-xs font-bold text-sky-950 flex items-center gap-1.5">
                     🏢 Pipa Riser Vertikal (Shaft)
                   </span>
+                  <label className="flex items-center justify-center cursor-pointer">
                   <input
                     type="checkbox"
                     checked={enableRiser}
                     onChange={e => setEnableRiser(e.target.checked)}
                     className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 accent-sky-600 cursor-pointer"
                   />
+                  </label>
                 </div>
 
                 {enableRiser && (

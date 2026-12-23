@@ -692,8 +692,8 @@ export class StructureEngine {
     el.textContent = text;
     el.className =
       tone === 'dim'
-        ? 'absolute left-0 top-0 whitespace-nowrap rounded-md bg-slate-950/85 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300 ring-1 ring-amber-400/40 shadow'
-        : 'absolute left-0 top-0 whitespace-nowrap rounded-md bg-slate-950/80 px-1.5 py-0.5 text-[11px] font-bold text-sky-200 ring-1 ring-sky-400/40';
+        ? 'absolute left-0 top-0 whitespace-nowrap rounded-md bg-slate-950/85 px-1.5 py-0.5 font-mono text-xs font-bold text-amber-300 ring-1 ring-amber-400/40 shadow'
+        : 'absolute left-0 top-0 whitespace-nowrap rounded-md bg-slate-950/80 px-1.5 py-0.5 text-xs font-bold text-sky-200 ring-1 ring-sky-400/40';
     el.dataset.label = tone;
     this.overlay.appendChild(el);
     this.labels.push({ el, position, tone });

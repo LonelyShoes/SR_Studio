@@ -781,7 +781,7 @@ export function ConcreteCalculator() {
             </div>
             <div
               style={{ width: `${pctPasir || 33}%` }}
-              className="bg-amber-600 flex items-center justify-center transition-all duration-300"
+              className="bg-amber-700 flex items-center justify-center transition-all duration-300"
             >
               PASIR
             </div>
@@ -818,7 +818,7 @@ export function ConcreteCalculator() {
               <span className="font-heading text-2xl font-bold">{formatNumber(semenKg)} kg</span>
               <p className="text-xs font-mono text-paper-300 mt-0.5">≈ {semenZak} zak (40 kg)</p>
             </div>
-            <span className="text-xs text-paper-400 font-mono">Dibulatkan ke atas</span>
+            <span className="text-xs text-paper-300 font-mono">Dibulatkan ke atas</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 shadow-sm flex flex-col justify-between">
@@ -836,7 +836,7 @@ export function ConcreteCalculator() {
               <span className="font-heading text-2xl font-bold text-slate-800">{formatNumber(kerikilKg)} kg</span>
               <p className="text-xs font-mono text-slate-700 font-semibold mt-0.5">≈ {formatNumber(kerikilM3, 2)} m³</p>
             </div>
-            <span className="text-xs text-slate-500 font-mono">BJ ± 1.350 kg/m³</span>
+            <span className="text-xs text-slate-600 font-mono">BJ ± 1.350 kg/m³</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-cyan-50 border border-cyan-200 text-cyan-950 shadow-sm flex flex-col justify-between">
@@ -847,7 +847,7 @@ export function ConcreteCalculator() {
               <span className="font-heading text-2xl font-bold text-cyan-900">{formatNumber(airL)} L</span>
               <p className="text-xs text-cyan-700 mt-0.5">Acuan SNI 03-2834</p>
             </div>
-            <span className="text-xs text-cyan-600 font-mono">Standar slump 10±2cm</span>
+            <span className="text-xs text-cyan-800 font-mono">Standar slump 10±2cm</span>
           </div>
 
         </div>

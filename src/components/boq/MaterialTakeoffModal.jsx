@@ -120,11 +120,11 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                 <h2 className="text-xs sm:text-sm font-heading font-bold text-white">
                   Penerbitan Dokumen Logistik & Material
                 </h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                <span className="px-2 py-0.5 rounded text-xs font-mono uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
                   Standar Cetak A4
                 </span>
               </div>
-              <p className="text-[10px] sm:text-[11px] text-slate-400">
+              <p className="text-xs text-slate-400">
                 Pilih format Rekapitulasi Kebutuhan BOM atau Surat Pesanan Pembelian Bahan (SPO / Purchase Order).
               </p>
             </div>
@@ -178,7 +178,7 @@ export function MaterialTakeoffModal({ isOpen, onClose }) {
                 handleClose();
                 setActiveTab('procurement');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md shadow-teal-900/40 transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-md shadow-teal-900/40 transition-all"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>Kelola Pengadaan</span>

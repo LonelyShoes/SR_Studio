@@ -291,7 +291,7 @@ export function InfrastructureCalculator() {
                 onChange={e => setPanjangSaluran(e.target.value)}
                 className="w-full p-2 rounded-xl border border-slate-200 text-xs font-mono font-bold bg-slate-50 focus:bg-white"
               />
-              <span className="text-xs text-slate-400">Total panjang saluran di sisi kiri & kanan jalan</span>
+              <span className="text-xs text-slate-600">Total panjang saluran di sisi kiri & kanan jalan</span>
             </div>
 
             <div>

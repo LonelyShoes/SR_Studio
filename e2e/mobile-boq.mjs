@@ -128,6 +128,22 @@ try {
   await target.waitFor({ timeout: 10000 });
   check('Lompat dari pencarian ke item ke-44: halaman diperluas & tersorot', (await target.getAttribute('aria-current')) === 'true');
 
+  // Layar sentuh: kontrol minimal 44 px & teks minimal 12 px, di RAB dan kalkulator.
+  for (const slug of ['rab', 'pondasi', 'dinding', 'atap', 'sanitasi']) {
+    await page.evaluate((next) => { window.location.hash = `#/proyek/proj_e2e_a/${next}`; }, slug);
+    await page.waitForTimeout(1200);
+    const bad = await page.evaluate(() => {
+      const visible = (el) => el.getBoundingClientRect().width > 1 && !el.closest('.sr-only, svg');
+      const small = [...document.querySelectorAll('button, select, input')].filter(visible).filter((el) => {
+        const target = /checkbox|radio|file/.test(el.type) ? el.closest('label') || el : el;
+        return target.getBoundingClientRect().height < 43.5;
+      });
+      const tiny = [...document.querySelectorAll('body *')].filter(visible).filter((el) => [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 12);
+      return [...small, ...tiny].slice(0, 4).map((el) => `${el.tagName} ${(el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30)}`);
+    });
+    check(`HP: ukuran sentuh & teks di ${slug}`, bad.length === 0, bad.join(' | '));
+  }
+
   check('HP: tanpa galat halaman', problems.length === 0, problems.join(' | '));
   await context.close();
 } catch (error) {

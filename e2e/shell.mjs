@@ -76,12 +76,23 @@ try {
 
   const missing = [];
   for (const slug of ['pondasi', 'beton', 'besi', 'atap', 'lantai', 'plafon', 'pintu-jendela', 'mep', 'sanitasi', 'infrastruktur']) {
+    // Tunggu judul halaman berganti lalu bilahnya muncul (halaman 3D lambat di runner CI).
+    const before = await phone.locator('main h1').first().innerText();
     await goTab(phone, slug);
+    await phone
+      .waitForFunction((old) => {
+        const title = document.querySelector('main h1')?.innerText;
+        return title && title !== old && document.querySelector('[data-calc-bar]');
+      }, before, { timeout: 15000 })
+      .catch(() => {});
+    const count = await bar.count();
     const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    if ((await bar.count()) !== 1 || overflow > 0) missing.push(`${slug} (bilah ${await bar.count()}, lebih ${overflow}px)`);
+    if (count !== 1 || overflow > 0) missing.push(`${slug} (bilah ${count}, lebih ${overflow}px)`);
   }
   check('Bilah ada di 10 kalkulator lainnya, tanpa geser mendatar', missing.length === 0, missing.join(', '));
   await goTab(phone, 'rab');
+  await phone.getByRole('button', { name: /^Batalkan/ }).first().waitFor({ timeout: 15000 });
+  await bar.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
   check('Bilah tidak muncul di luar kalkulator', (await bar.count()) === 0);
   await phone.context().close();
 
@@ -100,7 +111,8 @@ try {
     const box = await menu.boundingBox();
     check(`Menu ${width}px: 11 kalkulator, tidak keluar layar`, (await menu.getByRole('button').count()) === 11 && box.x >= 0 && box.x + box.width <= width, JSON.stringify(box));
     await menu.getByRole('button', { name: /Rangka Atap/ }).click();
-    await page.waitForTimeout(900);
+    await page.waitForURL(/\/atap/, { timeout: 15000 }).catch(() => {});
+    await menu.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
     check(`Menu ${width}px: memilih membuka kalkulator & menutup menu`, (await menu.count()) === 0 && /atap/.test(page.url()) && /Rangka Atap/.test(await calc.innerText()), page.url());
     if (width === 1024) {
       await page.context().close();
@@ -141,7 +153,7 @@ try {
     await goTab(page, 'rab');
     await askReset();
     await dialog.getByRole('button', { name: 'Mulai baru' }).click();
-    await page.waitForTimeout(1000);
+    await page.waitForURL((url) => !/proj_e2e_a/.test(String(url)), { timeout: 15000 }).catch(() => {});
     check('Setuju: area kerja dikosongkan', !/proj_e2e_a/.test(page.url()), page.url());
     await page.context().close();
   }

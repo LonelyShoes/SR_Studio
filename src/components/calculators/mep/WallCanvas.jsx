@@ -2,6 +2,7 @@ import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { formatNumber } from '../../../utils/formatters';
 import { cm, layoutBounds, movePoint, newId } from '../../../utils/calc/mepLayout';
 import { OPENING_TYPES, addRoom, addWallPath, hostOf, moveOpening, moveWall, moveWallEnd, snapWallPoint, wallLength } from '../../../utils/calc/planWalls';
+import { addLine } from '../../../utils/calc/planLines';
 import { addBoundary } from '../../../utils/calc/planRooms';
 import { planGrid, usePlanView } from './usePlanView';
 
@@ -26,9 +27,10 @@ function OpeningMark({ kind, half, thick, color, plain }) {
   );
 }
 
-/** `rooms` (dari findRooms) + `use` ('floor' | 'ceiling'): bidang ruang diwarnai dan bisa dipilih, untuk lantai & plafon.
+/** `lines` (dari lineResult) + `band` { bottom }: jalur pondasi/sloof digambar selebar aslinya; yang dilewati putus-putus.
+ * `rooms` (dari findRooms) + `use` ('floor' | 'ceiling'): bidang ruang diwarnai dan bisa dipilih, untuk lantai & plafon.
  * Denah dinding 2D: gambar ruang & dinding, geser dinding, tarik ujungnya, taruh dan geser pintu/jendela. */
-export function WallCanvas({ layout, rooms, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
+export function WallCanvas({ layout, rooms, lines, band, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
   const plan = usePlanView(layoutBounds(layout));
   const { hostRef, svgRef, width, height, v, setView, fit, zoomAt, pointers, X, Y, world } = plan;
   const [rect, setRect] = useState(null);
@@ -39,7 +41,7 @@ export function WallCanvas({ layout, rooms, use, tool, selection, onSelect, onDr
 
   const finish = (points = path) => {
     setPath([]);
-    if (points.length > 1) onCommit(tool === 'bound' ? addBoundary(layout, points) : addWallPath(layout, points), null);
+    if (points.length > 1) onCommit(tool === 'bound' ? (lines ? addLine : addBoundary)(layout, points) : addWallPath(layout, points), null);
   };
   useEffect(() => {
     setPath([]);
@@ -70,7 +72,10 @@ export function WallCanvas({ layout, rooms, use, tool, selection, onSelect, onDr
     action.current = { kind: 'pan', at, view: v };
     if (e.button !== 0) return;
     if (tool === 'room') action.current = { kind: 'room', at: at.map((value) => roundTo(value)) };
-    else if (tool === 'select') {
+    else if (tool === 'toggle') {
+      const data = e.target.closest?.('[data-wall],[data-bound]')?.dataset || {};
+      if (data.wall || data.bound) action.current.pick = { kind: data.wall ? 'wall' : 'bound', id: data.wall || data.bound };
+    } else if (tool === 'select') {
       const data = e.target.closest?.('[data-end],[data-opening],[data-wall],[data-bound],[data-room],[data-face]')?.dataset || {};
       const base = layout;
       if (data.end) action.current = { kind: 'end', id: selection.id, end: Number(data.end), base };
@@ -150,7 +155,8 @@ export function WallCanvas({ layout, rooms, use, tool, selection, onSelect, onDr
   };
 
   const grid = planGrid(plan);
-  const interactive = tool === 'select';
+  const interactive = tool === 'select' || tool === 'toggle';
+  const skipped = lines && new Set(lines.filter((l) => !l.counted).map((l) => l.id));
   const selectedWall = selection?.kind === 'wall' && layout.wl.find((w) => w.i === selection.id);
 
   return (
@@ -172,7 +178,10 @@ export function WallCanvas({ layout, rooms, use, tool, selection, onSelect, onDr
         onContextMenu={(e) => e.preventDefault()}
       >
         <path d={grid.path} stroke="#eaedea" fill="none" />
-        {!rooms && layout.rooms.map((r) => (
+        {lines?.filter((l) => l.counted).map((l) => (
+          <line key={l.id} data-band={l.id} pointerEvents="none" x1={X(l.p[0])} y1={Y(l.p[1])} x2={X(l.p[2])} y2={Y(l.p[3])} stroke={use === 'sloof' ? '#a9c6d8' : '#e2c79c'} strokeWidth={Math.max(band.bottom * v.s, (l.kind === 'wall' ? Math.max(3, l.t * v.s) : 0) + 10)} strokeLinecap="square" />
+        ))}
+        {!rooms && !lines && layout.rooms.map((r) => (
           <g key={r.i} data-room={r.i}>
             <rect x={X(r.x)} y={Y(r.y + r.d)} width={r.w * v.s} height={r.d * v.s} fill={selection?.kind === 'room' && selection.id === r.i ? '#e4edf2' : '#f7f9f7'} />
             <text x={X(r.x + r.w / 2)} y={Y(r.y + r.d / 2)} textAnchor="middle" fontSize="11" fill="#5b6663">{r.n}</text>
@@ -193,16 +202,17 @@ export function WallCanvas({ layout, rooms, use, tool, selection, onSelect, onDr
         ))}
         {layout.wl.map((w) => {
           const selected = selection?.kind === 'wall' && selection.id === w.i;
+          const off = skipped ? skipped.has(w.i) : w.n;
           const at = { x1: X(w.p[0]), y1: Y(w.p[1]), x2: X(w.p[2]), y2: Y(w.p[3]) };
           return (
             <g key={w.i} data-wall={w.i} pointerEvents={interactive ? undefined : 'none'} className="cursor-move">
               <line {...at} stroke="transparent" strokeWidth={Math.max(18, w.t * v.s)} />
-              <line {...at} stroke={selected ? '#2e739b' : w.n ? '#cbd5d1' : '#64706c'} strokeWidth={Math.max(3, w.t * v.s)} strokeLinecap={w.n ? 'butt' : 'square'} strokeDasharray={w.n ? '8 8' : undefined} />
+              <line {...at} stroke={selected ? '#2e739b' : off ? '#cbd5d1' : '#64706c'} strokeWidth={Math.max(3, w.t * v.s)} strokeLinecap={off ? 'butt' : 'square'} strokeDasharray={off ? '8 8' : undefined} />
             </g>
           );
         })}
         <path d={segPath(layout.bg.d, X, Y) + segPath(layout.bg.w, X, Y)} stroke="#0b2233" strokeOpacity="0.35" strokeWidth="0.8" fill="none" pointerEvents="none" />
-        {rooms && layout.bl.map((b) => {
+        {(rooms || lines) && layout.bl.map((b) => {
           const at = { x1: X(b.p[0]), y1: Y(b.p[1]), x2: X(b.p[2]), y2: Y(b.p[3]) };
           const selected = selection?.kind === 'bound' && selection.id === b.i;
           return (
@@ -220,7 +230,7 @@ export function WallCanvas({ layout, rooms, use, tool, selection, onSelect, onDr
           const thick = Math.max(5, (host?.wall.t || 0.15) * v.s);
           const type = OPENING_TYPES[o.k];
           return (
-            <g key={o.i} data-opening={o.i} data-kind={o.k} pointerEvents={interactive ? undefined : 'none'} className="cursor-move">
+            <g key={o.i} data-opening={o.i} data-kind={o.k} pointerEvents={tool === 'select' ? undefined : 'none'} className="cursor-move">
               <g transform={`translate(${X(o.x)} ${Y(o.y)}) rotate(${angle})`}>
                 <OpeningMark kind={o.k} half={half} thick={thick} color={host ? type.color : '#dc2626'} plain={Boolean(host?.wall.x && layout.bg.w.length)} />
                 <rect x={-Math.max(half, 11)} y={-Math.max(thick / 2, 11)} width={Math.max(half, 11) * 2} height={Math.max(thick, 22)} fill={selected ? '#2e739b33' : 'transparent'} stroke={selected ? '#2e739b' : 'none'} strokeWidth="1.5" />
@@ -237,7 +247,7 @@ export function WallCanvas({ layout, rooms, use, tool, selection, onSelect, onDr
             </text>
           );
         })}
-        {selectedWall && interactive && (
+        {selectedWall && tool === 'select' && (
           <>
             <text pointerEvents="none" x={X((selectedWall.p[0] + selectedWall.p[2]) / 2)} y={Y((selectedWall.p[1] + selectedWall.p[3]) / 2) - 14} textAnchor="middle" fontSize="12" fontWeight="700" fill="#183d57" stroke="#fff" strokeWidth="4" paintOrder="stroke">{formatNumber(wallLength(selectedWall), 2)} m</text>
             {[0, 1].map((end) => (

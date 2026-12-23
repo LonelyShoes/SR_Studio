@@ -45,6 +45,15 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.31.0 — 2026-12-24 · Pondasi batu kali dan sloof dari denah
+- Kalkulator Pondasi (batu kali) dan Cor Beton (sloof) punya pilihan **Denah atau CAD**, memakai denah yang sama dengan kalkulator lain. Ketik panjang tetap ada.
+- Panjang jalur mengikuti as dinding dan menerus di bawah pintu. Jalur sekat dipotong selebar pondasi/sloof yang ditumpunya.
+- **Hitung / lewati** memilih jalur dengan satu ketukan, terpisah untuk pondasi dan sloof. **Balik pilihan** memudahkan dua ukuran dalam satu denah.
+- **Jalur tanpa dinding** untuk tepi teras. Bila menutup area, areanya ikut terbaca di Lantai dan Plafon.
+- Tampilan 3D menggambar penampang pondasi atau sloof di bawah dinding.
+
+**Urutan rilis 4.31.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `b952594` (4.30.0).
+
 ### 4.30.0 — 2026-12-24 · Lantai dan plafon dari denah
 - Kalkulator Lantai dan Plafon punya pilihan **Denah atau CAD**, memakai denah yang sama dengan Dinding dan MEP. Ketik luas dan ketik ukuran tetap ada.
 - Ruang dicari otomatis dari dinding yang tertutup, termasuk bentuk L. Luas dan keliling diukur di muka dalam dinding.

@@ -28,6 +28,10 @@ import { useWorkItems } from '../../hooks/useWorkItems';
 import { WorkItemsPanel } from './WorkItemsPanel';
 import { borepileWork, clusterNote, footplatWork, stoneFoundationWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
+import { LinePlanEditor } from './mep/LinePlanEditor';
+import { SourceSwitch } from './mep/planUi';
+import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { lineResult } from '../../utils/calc/planLines';
 
 export function FoundationCalculator() {
   const { 
@@ -165,10 +169,18 @@ export function FoundationCalculator() {
   const effectiveMultiplier = calcEffectiveMultiplier(clusterApplyMode, clusterUnits);
   const { rowN, sharedRatio } = calcSharedRatio(clusterRowUnits);
 
-  const bkBasePanjang = parseNum(bkPanjang);
+  // Panjang jalur: diketik, atau dari dinding di denah (bersama Kalkulator Dinding, Lantai, Plafon, dan MEP).
+  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
+  const denahAman = useMemo(() => normalizeLayout(denah), [denah]);
+  const [pilihanCara, setCara] = usePersistentState('sr_calc_fd_bk_cara', ''); // 'denah' | 'langsung'
+  const dariDenah = (pilihanCara || (denahAman.wl.length > 0 && !bkPanjang ? 'denah' : 'langsung')) === 'denah';
+  const penampang = useMemo(() => ({ top: parseNum(bkLebarAtas), bottom: parseNum(bkLebarBawah), height: parseNum(bkTinggi) }), [bkLebarAtas, bkLebarBawah, bkTinggi]);
+  const jalur = useMemo(() => lineResult(denahAman, 'foundation', (penampang.top + penampang.bottom) / 2), [denahAman, penampang]);
+  const panjangPondasi = dariDenah ? jalur.length : bkPanjang;
+  const bkBasePanjang = parseNum(panjangPondasi);
 
   const { effective: bkPanjangEffective, hemat: bkPanjangHemat } = calcBatuKaliEffectiveLength({
-    bkPanjang, bkPanjangBatas, clusterTypology, effectiveMultiplier, sharedRatio,
+    bkPanjang: panjangPondasi, bkPanjangBatas, clusterTypology, effectiveMultiplier, sharedRatio,
   });
 
   const bkCalc = useMemo(() => calcBatuKaliVolumes({
@@ -539,7 +551,7 @@ export function FoundationCalculator() {
           {/* Pratinjau 3D interaktif (batu, aanstamping, urug, galian sesuai centangan) + gambar potongan 2D */}
           <StructurePreview
             type="batukali"
-            params={{ bkLebarAtas, bkLebarBawah, bkTinggi, bkPanjang, bkTAan, bkAanTebal, bkTUrug, bkUrugTebal, bkTGalian, bkGalianDalam, bkGalianLebar }}
+            params={{ bkLebarAtas, bkLebarBawah, bkTinggi, bkPanjang: panjangPondasi, bkTAan, bkAanTebal, bkTUrug, bkUrugTebal, bkTGalian, bkGalianDalam, bkGalianLebar }}
             twoD={{ type: 'batukali', params: { bkLebarAtas, bkLebarBawah, bkTinggi, bkAanTebal, bkUrugTebal } }}
           />
 
@@ -552,8 +564,18 @@ export function FoundationCalculator() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-              <div>
+            <div className="mb-4">
+              <SourceSwitch label="Cara mengisi panjang pondasi" value={dariDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik panjang']]} />
+            </div>
+            {dariDenah && (
+              <div className="mb-4 space-y-4">
+                <p className="text-xs text-paper-700">Panjang dari {jalur.count} jalur di denah: <b className="font-mono text-base text-paper-900">{formatNumber(jalur.length, 2)} m</b>{effectiveMultiplier > 1 && ' per unit'}. Untuk profil pondasi yang berbeda, hitung jalurnya bergantian lalu kirim per profil.</p>
+                <LinePlanEditor value={denah} onChange={setDenah} use="foundation" section={penampang} units={effectiveMultiplier} />
+              </div>
+            )}
+
+            <div className={`grid grid-cols-2 gap-3.5 ${dariDenah ? 'sm:grid-cols-4' : 'sm:grid-cols-5'}`}>
+              {!dariDenah && <div>
                 <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Panjang Total</label>
                 <div className="relative">
                   <input
@@ -566,7 +588,7 @@ export function FoundationCalculator() {
                   />
                   <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-paper-500 font-mono">m</span>
                 </div>
-              </div>
+              </div>}
               <div>
                 <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Atas</label>
                 <div className="relative">

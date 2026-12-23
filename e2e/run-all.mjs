@@ -34,6 +34,7 @@ export const SUITES = [
   'mepPlan',
   'wallPlan',
   'roomPlan',
+  'linePlan',
   'structure3d',
   'audit',
   'trace',

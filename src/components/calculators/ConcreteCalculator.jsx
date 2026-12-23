@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import { CONCRETE_MIX } from '../../data/calculatorConstants';
-import { formatNumber } from '../../utils/formatters';
+import { formatNumber, parseNum } from '../../utils/formatters';
 import { concreteBoqItems, concreteElement, concreteTotals } from '../../utils/calc/concrete';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { StructurePreview } from '../structure3d/StructurePreview';
@@ -22,6 +22,10 @@ import { useWorkItems } from '../../hooks/useWorkItems';
 import { WorkItemsPanel } from './WorkItemsPanel';
 import { clusterNote, concreteWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
+import { LinePlanEditor } from './mep/LinePlanEditor';
+import { SourceSwitch } from './mep/planUi';
+import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { lineResult } from '../../utils/calc/planLines';
 
 export function ConcreteCalculator() {
   const {
@@ -94,14 +98,26 @@ export function ConcreteCalculator() {
   const [hargaWiremesh, setHargaWiremesh] = useCalcPrice('sr_calc_cc_harga_wiremesh', harga.catalog, null, '550000'); // Rp / lembar M8
   const [hargaBekisting, setHargaBekisting] = useCalcPrice('sr_calc_cc_harga_bekisting', harga.catalog, null, '165000'); // Rp / m2
 
+  // Panjang sloof: diketik, atau dari dinding di denah (bersama kalkulator lain).
+  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
+  const denahAman = useMemo(() => normalizeLayout(denah), [denah]);
+  const [pilihanCara, setCara] = usePersistentState('sr_calc_cc_cara', ''); // 'denah' | 'langsung'
+  const dariDenah = currentType === 'sloof' && (pilihanCara || (denahAman.wl.length > 0 && !inPanjang ? 'denah' : 'langsung')) === 'denah';
+  const penampang = useMemo(() => {
+    const lebar = parseNum(inLebar) / 100;
+    return { top: lebar, bottom: lebar, height: parseNum(inTinggi) / 100 };
+  }, [inLebar, inTinggi]);
+  const jalur = useMemo(() => lineResult(denahAman, 'sloof', penampang.top), [denahAman, penampang]);
+  const panjangBalok = dariDenah ? jalur.length : inPanjang;
+
   // Add Element
   const handleAddElement = (e) => {
     e.preventDefault();
     setFormMsg('');
 
-    const element = concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inDirectVol, inDirectJumlah });
+    const element = concreteElement({ currentType, inPanjang: panjangBalok, inLebar, inTinggi, inJumlah: dariDenah ? '1' : inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inDirectVol, inDirectJumlah });
     if (element.error) {
-      setFormMsg(element.error);
+      setFormMsg(dariDenah ? 'Isi lebar dan tinggi sloof, dan pastikan ada jalur yang dihitung di denah.' : element.error);
       return;
     }
     const { volume, dimText, qty, label, bondek, wiremesh, bekisting } = element;
@@ -119,7 +135,8 @@ export function ConcreteCalculator() {
         bondek,
         wiremesh,
         bekisting,
-        isSharedBoundary: isBoundary
+        isSharedBoundary: isBoundary,
+        ...(dariDenah ? { denah: 1 } : {})
       }
     ]);
 
@@ -285,7 +302,7 @@ export function ConcreteCalculator() {
                     ? { length: inPelatPanjang, width: inPelatLebar, thick: inPelatTebal, method: inPelatMetode }
                     : currentType === 'tangga'
                       ? { height: inTanggaTinggi, width: inTanggaLebar, thick: inTanggaTebalPelat, landing: inTanggaBordesArea }
-                      : { length: inPanjang, width: inLebar, height: inTinggi }
+                      : { length: panjangBalok, width: inLebar, height: inTinggi }
               }
               twoD={
                 currentType === 'tangga'
@@ -295,7 +312,7 @@ export function ConcreteCalculator() {
                       params: {
                         width: currentType === 'kolom' ? inKolomLebar : inLebar,
                         height: currentType === 'kolom' ? inKolomTebal : currentType === 'pelat' ? inPelatTebal : inTinggi,
-                        length: currentType === 'kolom' ? inKolomTinggi : currentType === 'pelat' ? inPelatPanjang : inPanjang,
+                        length: currentType === 'kolom' ? inKolomTinggi : currentType === 'pelat' ? inPelatPanjang : panjangBalok,
                         cover: currentType === 'kolom' ? 3.0 : 2.5,
                         metode: inPelatMetode,
                       },
@@ -309,9 +326,16 @@ export function ConcreteCalculator() {
         <form onSubmit={handleAddElement} className={currentType === 'volume' ? "pt-3 border-t border-paper-200" : ""}>
 
           {/* A. Sloof & Balok */}
+          {currentType === 'sloof' && (
+            <div className="mb-4 space-y-4">
+              <SourceSwitch label="Cara mengisi panjang sloof" value={dariDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik panjang']]} />
+              {dariDenah && <p className="text-xs text-paper-700">Panjang dari {jalur.count} jalur di denah: <b className="font-mono text-base text-paper-900">{formatNumber(jalur.length, 2)} m</b>{effectiveMultiplier > 1 && ' per unit'}. Untuk ukuran sloof yang berbeda, hitung jalurnya bergantian lalu tambahkan per ukuran.</p>}
+              {dariDenah && <LinePlanEditor value={denah} onChange={setDenah} use="sloof" section={penampang} units={effectiveMultiplier} />}
+            </div>
+          )}
           {(currentType === 'sloof' || currentType === 'balok') && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-4 animate-fadeIn">
-              <div>
+              {!dariDenah && <div>
                 <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Panjang Total (m)</label>
                 <input
                   type="number"
@@ -321,7 +345,7 @@ export function ConcreteCalculator() {
                   placeholder="mis. 24"
                   className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:ring-2 focus:ring-blueprint-500 bg-paper-50 focus:bg-white"
                 />
-              </div>
+              </div>}
               <div>
                 <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Lebar Penampang (cm)</label>
                 <input
@@ -344,7 +368,7 @@ export function ConcreteCalculator() {
                   className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:ring-2 focus:ring-blueprint-500 bg-paper-50 focus:bg-white"
                 />
               </div>
-              <div>
+              {!dariDenah && <div>
                 <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">Jumlah Segmen</label>
                 <input
                   type="number"
@@ -354,7 +378,7 @@ export function ConcreteCalculator() {
                   onChange={e => setInJumlah(e.target.value)}
                   className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 focus:ring-2 focus:ring-blueprint-500 bg-paper-50 focus:bg-white"
                 />
-              </div>
+              </div>}
             </div>
           )}
 

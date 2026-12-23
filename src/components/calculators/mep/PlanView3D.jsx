@@ -2,7 +2,7 @@ import React, { useEffect, useImperativeHandle, useRef } from 'react';
 import { PlanEngine } from './planEngine';
 
 /** Kanvas 3D denah: instalasi MEP atau dinding (dimuat malas bersama three.js). WebGL gagal → `onFail`. */
-export default function PlanView3D({ layout, result, rooms, use, group, selected, tool, onSelect, onDrag, onPlace, onFail, controls }) {
+export default function PlanView3D({ layout, result, rooms, lines, band, use, group, selected, tool, onSelect, onDrag, onPlace, onFail, controls }) {
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
@@ -29,10 +29,10 @@ export default function PlanView3D({ layout, result, rooms, use, group, selected
   }, []);
 
   useEffect(() => {
-    engineRef.current?.setState({ layout, result, rooms, use, group, selected, tool });
+    engineRef.current?.setState({ layout, result, rooms, lines, band, use, group, selected, tool });
     // Posisi titik di layar untuk uji otomatis.
     if (import.meta.env.VITE_E2E_HARNESS) window.__planEngine = engineRef.current;
-  }, [layout, result, rooms, use, group, selected, tool]);
+  }, [layout, result, rooms, lines, band, use, group, selected, tool]);
 
   useImperativeHandle(controls, () => ({
     fit: () => engineRef.current?.fit(),

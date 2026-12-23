@@ -75,9 +75,14 @@ try {
   const total = async () => (await page.locator('[data-room-total]').innerText()).trim();
   const edge = async () => (await page.locator('[data-room-edge]').innerText()).trim();
   const send = async () => {
+    const traces = await page.evaluate(() => Object.keys(Object.values(globalThis.__SR_E2E__.server.tree.sr_studio_v3)[0].docs.proj_e2e_a.boq.traces || {}).length);
     await page.getByRole('button', { name: 'Kirim yang Dicentang ke BoQ' }).click();
     await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();
-    await page.waitForTimeout(1500);
+    // Tunggu kiriman (item & jejaknya) sampai di server uji; lamanya bergantung pada beban komputer.
+    await page.waitForFunction((n) => {
+      const { boq } = Object.values(globalThis.__SR_E2E__.server.tree.sr_studio_v3)[0].docs.proj_e2e_a;
+      return Object.keys(boq.traces || {}).length > n && Object.keys(boq.queue || {}).length > 0;
+    }, traces, { timeout: 15000 });
     const doc = await page.evaluate(() => Object.values(globalThis.__SR_E2E__.server.tree.sr_studio_v3)[0].docs.proj_e2e_a);
     return { queue: Object.values(doc.boq.queue || {}), traces: JSON.stringify(doc.boq.traces || {}) };
   };

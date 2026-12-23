@@ -1,7 +1,7 @@
 /**
  * Ruang dari denah (murni): bidang tertutup di antara dinding dan garis batas, untuk luas lantai & plafon. Satuan meter.
  *
- *  layout.bl: [{ i, p:[x1,y1,x2,y2] }]  garis batas tanpa dinding (teras, dapur terbuka); tidak dihitung sebagai dinding
+ *  layout.bl: [{ i, p:[x1,y1,x2,y2] }]  garis batas tanpa dinding (teras, dapur terbuka); f/s: lihat planLines.js
  *  layout.rm: [{ i, x, y, n?, b?:1 (area basah), nf?:1 (tanpa lantai), nc?:1 (tanpa plafon) }]
  *
  * Ruang tidak disimpan, tetapi dicari ulang dari dindingnya. Keterangan (`rm`) menempel ke ruang yang memuat titiknya, sehingga
@@ -23,7 +23,7 @@ export function normalizeRooms(raw) {
     bl: list(raw.bl)
       .filter((b) => b?.i && Array.isArray(b.p) && b.p.length === 4 && b.p.every(finite) && Math.hypot(b.p[2] - b.p[0], b.p[3] - b.p[1]) >= 0.05)
       .slice(0, MAX_BOUNDS)
-      .map((b) => ({ i: String(b.i), p: b.p.map(cm) })),
+      .map((b) => ({ i: String(b.i), p: b.p.map(cm), ...(b.f ? { f: 1 } : {}), ...(b.s ? { s: 1 } : {}) })),
     rm: list(raw.rm)
       .filter((r) => r?.i && finite(r.x) && finite(r.y))
       .slice(0, 400)

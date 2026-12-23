@@ -11,6 +11,7 @@ import {
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
+  ExtrudeGeometry,
   GridHelper,
   Group,
   Mesh,
@@ -58,6 +59,8 @@ function badgeTexture(color, text, selected) {
   texture.colorSpace = SRGBColorSpace;
   return texture;
 }
+
+const hitTarget = ({ wall, room, bound }) => ({ id: wall || room || bound, kind: room ? 'face' : bound ? 'bound' : 'wall' });
 
 export class PlanEngine {
   /** callbacks: onSelect(id|null, jenis), onDrag(id, {x,y}|{z}, selesai), onPlace(x, y) */
@@ -131,8 +134,9 @@ export class PlanEngine {
     this.walls = [];
     this.badges = [];
     if (group === 'dinding') {
-      this.drawWalls(layout, selected, state.use === 'floor');
+      this.drawWalls(layout, selected, state.use === 'floor' || Boolean(state.lines));
       this.drawRooms(state);
+      this.drawLines(state);
       this.requestRender();
       return;
     }
@@ -205,6 +209,28 @@ export class PlanEngine {
         this.root.add(pane);
       }
       this.marker({ id: opening.i, key: opening.k, type, x: opening.x, y: opening.y, z, active: true, selected: selected === opening.i });
+    }
+  }
+
+  /** Pondasi (trapesium) atau sloof (persegi) di bawah muka lantai, sepanjang jalurnya. */
+  drawLines({ lines, band, use, selected }) {
+    if (!lines) return;
+    const top = band.top || band.bottom || 0.2;
+    const bottom = band.bottom || top;
+    const height = band.height || 0.3;
+    const color = use === 'sloof' ? '#6f9cb8' : '#a98a5c';
+    for (const line of lines) {
+      if (!line.counted) continue;
+      const { ux, uy, len } = project(line, 0, 0);
+      const shape = new Shape();
+      [[-top / 2, 0], [top / 2, 0], [bottom / 2, -height], [-bottom / 2, -height]].forEach(([x, y], k) => (k ? shape.lineTo(x, y) : shape.moveTo(x, y)));
+      const chosen = selected === line.id;
+      const mesh = new Mesh(new ExtrudeGeometry(shape, { depth: len + top, bevelEnabled: false }), this.material(`jalur${chosen}${color}`, () => new MeshStandardMaterial({ color: chosen ? '#5fa3c7' : color, roughness: 0.95 })));
+      mesh.position.set(line.p[0] - (ux * top) / 2, -0.005, -(line.p[1] - (uy * top) / 2));
+      mesh.rotation.y = Math.atan2(ux, -uy);
+      mesh.userData[line.kind] = line.id;
+      this.root.add(mesh);
+      this.slabs.push(mesh);
     }
   }
 
@@ -360,7 +386,7 @@ export class PlanEngine {
   wallHit(e) {
     this.ray(e);
     const hit = this.raycaster.intersectObjects([...(this.walls || []), ...(this.slabs || [])], false)[0];
-    return hit ? { id: hit.object.userData.wall || hit.object.userData.room, kind: hit.object.userData.room ? 'face' : 'wall', x: hit.point.x, y: -hit.point.z } : null;
+    return hit ? { ...hitTarget(hit.object.userData), x: hit.point.x, y: -hit.point.z } : null;
   }
 
   heightAt(e, object) {

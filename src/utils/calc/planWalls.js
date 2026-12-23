@@ -46,6 +46,8 @@ export function normalizeWalls(raw, rooms) {
       t: finite(w.t) ? clamp(cm(w.t), 0.03, 1) : 0.15,
       ...(finite(w.h) ? { h: clamp(cm(w.h), 0.1, 20) } : {}),
       ...(w.n ? { n: 1 } : {}),
+      ...(w.nb ? { nb: 1 } : {}),
+      ...(w.ns ? { ns: 1 } : {}),
       ...(w.x ? { x: 1 } : {}),
     }));
   const op = list(raw.op)
@@ -67,7 +69,7 @@ export function normalizeWalls(raw, rooms) {
 
 const roomEdges = ({ x, y, w, d }) => [[x, y, x + w, y], [x + w, y, x + w, y + d], [x + w, y + d, x, y + d], [x, y + d, x, y]];
 /** Rentang ruas `seg` (dalam jarak dari ujung awalnya) yang berimpit dengan dinding `wall`; null bila tidak segaris. */
-function overlapOn(seg, wall, tol = 0.05) {
+export function overlapOn(seg, wall, tol = 0.05) {
   const a = project({ p: seg }, wall.p[0], wall.p[1]);
   const b = project({ p: seg }, wall.p[2], wall.p[3]);
   if (Math.abs(a.d) > tol || Math.abs(b.d) > tol) return null;
@@ -311,8 +313,9 @@ export function openingGroups(layout) {
 /**
  * Panjang bersih tiap dinding: garis as, dikurangi bagian yang sudah termasuk badan dinding lain — dinding sekat dihitung
  * sampai muka dinding yang ditumpunya, dan persilangan dihitung sekali. Sudut (dua ujung bertemu) tetap as ke as.
+ * `width`: lebar yang memotong pertemuan bila bukan tebal dindingnya (pondasi, sloof).
  */
-function netLengths(walls) {
+export function netLengths(walls, width = null) {
   const lengths = new Map(walls.map((w) => [w.i, wallLength(w)]));
   const cut = (id, by) => lengths.set(id, Math.max(0, lengths.get(id) - by));
   walls.forEach((a, i) => walls.forEach((b, j) => {
@@ -326,12 +329,12 @@ function netLengths(walls) {
     for (const end of ends) {
       if (Math.abs(end.d) > TOL || !inner(end)) continue;
       teed = true;
-      cut(a.i, Math.min(b.t / 2, wallLength(a)) / sin);
+      cut(a.i, Math.min((width ?? b.t) / 2, wallLength(a)) / sin);
     }
     // Bersilangan: kedua dinding menerus melewati yang lain; dikurangi sekali, dari dinding kedua.
     if (teed || j > i || ends[0].d * ends[1].d >= 0 || Math.min(Math.abs(ends[0].d), Math.abs(ends[1].d)) <= b.t / 2 + 0.02) return;
     const f = ends[0].d / (ends[0].d - ends[1].d);
-    if (inner({ s: ends[0].s + f * (ends[1].s - ends[0].s), len: ends[0].len })) cut(a.i, b.t / sin);
+    if (inner({ s: ends[0].s + f * (ends[1].s - ends[0].s), len: ends[0].len })) cut(a.i, (width ?? b.t) / sin);
   }));
   return lengths;
 }

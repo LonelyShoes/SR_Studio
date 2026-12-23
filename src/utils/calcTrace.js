@@ -12,8 +12,8 @@ import { canonicalUnit } from './materialTakeoff.js';
 
 /** Tab kalkulator → nama & awalan kunci isiannya (usePersistentState). */
 export const CALCULATORS = Object.freeze({
-  foundation: { name: 'Pondasi', prefixes: ['sr_calc_fd_'] },
-  concrete: { name: 'Cor Beton', prefixes: ['sr_calc_cc_'] },
+  foundation: { name: 'Pondasi', prefixes: ['sr_calc_fd_'], plan: { source: 'sr_calc_fd_bk_cara', typed: 'sr_calc_fd_bk_panjang', when: (s) => isBlank(s.sr_calc_fd_active_sub) || s.sr_calc_fd_active_sub === '"batukali"' } },
+  concrete: { name: 'Cor Beton', prefixes: ['sr_calc_cc_'], plan: { source: 'sr_calc_cc_cara', used: (s) => /"denah":1\b/.test(s.sr_calc_cc_elements || '') } },
   rebar: { name: 'Tulangan Besi', prefixes: ['sr_calc_rb_'] },
   roof: { name: 'Atap', prefixes: ['sr_calc_rf_', 'sr_calc_rts_'] },
   wall: { name: 'Dinding', prefixes: ['sr_calc_wall_'], plan: { source: 'sr_calc_wall_cara_luas', typed: 'sr_calc_wall_luas' } },
@@ -36,7 +36,12 @@ const parsePlan = (raw) => {
 };
 const isBlank = (raw) => !raw || raw === '""' || raw === 'null' || raw === '[]';
 /** Sama dengan pilihan bawaan di kalkulatornya: belum memilih cara & belum mengetik ukuran → denah. */
-const usesPlan = (snapshot, { source, typed }) => Boolean(snapshot?.[PLAN_KEY]) && (snapshot[source] === '"denah"' || (isBlank(snapshot[source]) && isBlank(snapshot[typed])));
+function usesPlan(snapshot, { source, typed, when, used }) {
+  if (!snapshot?.[PLAN_KEY] || (when && !when(snapshot))) return false;
+  // Sloof: panjangnya sudah masuk daftar elemen, jadi dilihat dari elemennya.
+  if (used) return used(snapshot);
+  return snapshot[source] === '"denah"' || (isBlank(snapshot[source]) && isBlank(snapshot[typed]));
+}
 const pickKeys = (value, keys) => Object.fromEntries(keys.filter((key) => key in value).map((key) => [key, value[key]]));
 
 let counter = 0;

@@ -88,7 +88,7 @@ export function WallPlanEditor({ value, onChange, units = 1 }) {
   return (
     <section data-wall-plan data-mode={show3d ? '3d' : '2d'} onKeyDown={onKeyDown} className="overflow-hidden rounded-2xl border border-paper-300 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
-        <p className="min-w-0 flex-1 basis-56 text-xs text-paper-700">Luas dihitung dari dinding di denah, dikurangi pintu dan jendelanya. Denah ini dipakai bersama Kalkulator Lantai, Plafon, dan MEP.</p>
+        <p className="min-w-0 flex-1 basis-56 text-xs text-paper-700">Luas dihitung dari dinding di denah, dikurangi pintu dan jendelanya. Denah ini dipakai bersama kalkulator lain.</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setImporting(true)} className={toolButton(false)}><FileUp className="h-4 w-4" aria-hidden="true" /> Impor DXF</button>
           <div role="group" aria-label="Tampilan denah" className="flex gap-1">

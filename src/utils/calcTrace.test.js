@@ -10,6 +10,7 @@ import {
   normalizeItemTrace,
   normalizeTraces,
   pruneTraces,
+  restoredInputs,
   traceLabelKey,
   traceTotal,
 } from './calcTrace.js';
@@ -29,6 +30,20 @@ describe('jejak kalkulator: util', () => {
     const roof = captureInputs(snapshot, 'roof', (key) => key === 'sr_calc_rts_view_tab');
     expect(roof).toEqual({ sr_calc_rf_length: '"12"' });
     expect(captureInputs(snapshot, 'tidak-ada')).toEqual({});
+  });
+
+  it('dinding dari denah: hanya bagian dinding yang dicatat, pemulihan tidak menimpa instalasi MEP', () => {
+    const plan = (extra) => JSON.stringify({ v: 1, wh: 3, wl: [{ i: 'a' }], op: [], rooms: [], pts: [], ...extra });
+    const now = { sr_calc_wall_cara_luas: '"denah"', sr_calc_mep_layout: plan({ pts: [{ i: 'p1' }] }) };
+    const inputs = captureInputs(now, 'wall');
+    expect(JSON.parse(inputs.sr_calc_mep_layout)).toEqual({ v: 1, wh: 3, wl: [{ i: 'a' }], op: [], rooms: [] });
+    const later = { sr_calc_mep_layout: plan({ wl: [], pts: [{ i: 'p1' }, { i: 'p2' }] }) };
+    expect(JSON.parse(restoredInputs(createTrace({ calc: 'wall', inputs }), later).sr_calc_mep_layout)).toMatchObject({ wl: [{ i: 'a' }], pts: [{ i: 'p1' }, { i: 'p2' }] });
+    // Cara mengisi belum dipilih: bawaan halaman (denah) yang dicatat, kecuali luas sudah diketik.
+    expect(captureInputs({ sr_calc_mep_layout: now.sr_calc_mep_layout }, 'wall').sr_calc_wall_cara_luas).toBe('"denah"');
+    expect(captureInputs({ sr_calc_mep_layout: now.sr_calc_mep_layout, sr_calc_wall_luas: '"45"' }, 'wall')).not.toHaveProperty('sr_calc_mep_layout');
+    // Luas diketik: denah tidak ikut dicatat.
+    expect(captureInputs({ ...now, sr_calc_wall_cara_luas: '"langsung"' }, 'wall')).not.toHaveProperty('sr_calc_mep_layout');
   });
 
   it('label dasar tanpa angka dinamis', () => {

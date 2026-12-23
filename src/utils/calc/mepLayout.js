@@ -8,8 +8,11 @@
  *
  * Bentuk data (kunci pendek karena ikut tersinkron):
  *  { v, h, lv:{ab,ak,abk}, dia:{main,ak,abk}, rooms:[{i,n,x,y,w,d}], bg:{w:[cm…],d:[cm…]},
+ *    wl/op/wh/wt: dinding & bukaan (lihat planWalls.js),
  *    circuits:[{i,n,k,mcb}], pts:[{i,t,x,y,z?,c?}], runs:[{i,s,p:[[x,y]…],a?,b?,m?,u?}], man:{} }
  */
+
+import { normalizeWalls } from './planWalls.js';
 
 export const WASTE = 1.1;
 export const MAX_POINTS = 400;
@@ -65,6 +68,10 @@ export const emptyLayout = () => ({
   dia: { main: '3/4', ak: '4', abk: '2' },
   rooms: [],
   bg: { w: [], d: [] },
+  wh: 3,
+  wt: 0.15,
+  wl: [],
+  op: [],
   circuits: [
     { i: 'c1', n: 'Grup 1: Penerangan', k: 'nym_2x1.5', mcb: 6 },
     { i: 'c2', n: 'Grup 2: Stop kontak', k: 'nym_3x2.5', mcb: 10 },
@@ -118,9 +125,9 @@ export function normalizeLayout(raw) {
       ak: raw.dia?.ak === '3' ? '3' : '4',
       abk: raw.dia?.abk === '3' ? '3' : '2',
     },
-    rooms: list(raw.rooms)
+    ...normalizeWalls(raw, list(raw.rooms)
       .filter((r) => r && r.i && [r.x, r.y, r.w, r.d].every(Number.isFinite) && r.w > 0 && r.d > 0)
-      .map((r) => ({ i: String(r.i), n: String(r.n || 'Ruang'), x: cm(r.x), y: cm(r.y), w: cm(r.w), d: cm(r.d) })),
+      .map((r) => ({ i: String(r.i), n: String(r.n || 'Ruang'), x: cm(r.x), y: cm(r.y), w: cm(r.w), d: cm(r.d), ...(r.nw ? { nw: 1 } : {}) }))),
     bg: { w: list(raw.bg?.w).filter(Number.isFinite), d: list(raw.bg?.d).filter(Number.isFinite) },
     circuits,
     pts,
@@ -135,10 +142,11 @@ export function pointHeight(layout, point) {
   return POINT_TYPES[point.t].z ?? layout.h;
 }
 
-/** Garis dinding [[x1,y1,x2,y2]] dari ruang yang digambar dan latar DXF. */
+/** Garis dinding [[x1,y1,x2,y2]] untuk denah instalasi: garis asli DXF, dinding yang digambar sendiri, dan ruang lama. */
 export function wallSegments(layout) {
   const out = [];
-  for (const { x, y, w, d } of layout.rooms) out.push([x, y, x + w, y], [x + w, y, x + w, y + d], [x + w, y + d, x, y + d], [x, y + d, x, y]);
+  for (const wall of layout.wl || []) if (!wall.x || !layout.bg.w.length) out.push(wall.p);
+  for (const { x, y, w, d, nw } of layout.rooms) if (!nw) out.push([x, y, x + w, y], [x + w, y, x + w, y + d], [x + w, y + d, x, y + d], [x, y + d, x, y]);
   const { w } = layout.bg;
   for (let i = 0; i + 3 < w.length; i += 4) out.push([w[i] / 100, w[i + 1] / 100, w[i + 2] / 100, w[i + 3] / 100]);
   return out;

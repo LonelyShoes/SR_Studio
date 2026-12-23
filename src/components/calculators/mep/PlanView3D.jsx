@@ -1,7 +1,7 @@
 import React, { useEffect, useImperativeHandle, useRef } from 'react';
 import { PlanEngine } from './planEngine';
 
-/** Kanvas 3D denah MEP (dimuat malas bersama three.js). WebGL gagal → `onFail`. */
+/** Kanvas 3D denah: instalasi MEP atau dinding (dimuat malas bersama three.js). WebGL gagal → `onFail`. */
 export default function PlanView3D({ layout, result, group, selected, tool, onSelect, onDrag, onPlace, onFail, controls }) {
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
@@ -13,7 +13,7 @@ export default function PlanView3D({ layout, result, group, selected, tool, onSe
     let engine;
     try {
       engine = new PlanEngine(canvasRef.current, hostRef.current, {
-        onSelect: (id) => callbacks.current.onSelect(id),
+        onSelect: (...args) => callbacks.current.onSelect(...args),
         onDrag: (...args) => callbacks.current.onDrag(...args),
         onPlace: (...args) => callbacks.current.onPlace(...args),
       });
@@ -42,7 +42,7 @@ export default function PlanView3D({ layout, result, group, selected, tool, onSe
 
   return (
     <div ref={hostRef} data-plan-3d className="absolute inset-0">
-      <canvas ref={canvasRef} aria-label="Denah instalasi 3D" className={`block h-full w-full ${tool === 'select' ? 'cursor-grab' : 'cursor-crosshair'}`} style={{ touchAction: 'none' }} />
+      <canvas ref={canvasRef} aria-label={group === 'dinding' ? 'Denah dinding 3D' : 'Denah instalasi 3D'} className={`block h-full w-full ${tool === 'select' ? 'cursor-grab' : 'cursor-crosshair'}`} style={{ touchAction: 'none' }} />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Eraser, FileUp, Map as MapIcon, Maximize, MousePointer2, Plus, Spline, Square, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
 import { useBoQ } from '../../../context/BoQContext';
-import { formatNumber } from '../../../utils/formatters';
 import { confirmDialog } from '../../../utils/confirm';
 import { mergeImport } from '../../../utils/calc/dxfMep';
 import {
@@ -27,33 +26,13 @@ import {
   updatePoint,
   updateRun,
 } from '../../../utils/calc/mepLayout';
+import { removeRoom, updateRoom } from '../../../utils/calc/planWalls';
 import { DecimalInput } from '../../common/DecimalInput';
 import { PlanCanvas } from './PlanCanvas';
 import { DxfImportDialog } from './DxfImportDialog';
+import { Field, field, iconButton, metres, readMode, saveMode, toolButton } from './planUi';
 
 const PlanView3D = lazy(() => import('./PlanView3D'));
-const MODE_KEY = 'sr_studio_mep_plan_mode_v1';
-const readMode = () => {
-  try {
-    return localStorage.getItem(MODE_KEY) === '3d' ? '3d' : '2d';
-  } catch {
-    return '2d';
-  }
-};
-
-const field = 'w-full min-w-0 min-h-[44px] sm:min-h-0 rounded-lg border border-paper-300 bg-white px-2 py-1.5 text-xs text-paper-900 focus:outline-none focus:ring-2 focus:ring-blueprint-500';
-const toolButton = (active) => `inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold ${active ? 'border-blueprint-600 bg-blueprint-600 text-white' : 'border-paper-300 bg-white text-paper-800 hover:bg-paper-100'}`;
-const iconButton = 'flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-paper-300 bg-white text-paper-800 hover:bg-paper-100 disabled:opacity-40';
-const metres = (value) => `${formatNumber(value, 2)} m`;
-
-function Field({ label, children }) {
-  return (
-    <label className="block min-w-0">
-      <span className="mb-1 block text-xs text-paper-700">{label}</span>
-      {children}
-    </label>
-  );
-}
 
 /** Denah interaktif 2D/3D untuk kelompok 'listrik' atau 'air'; seluruh panjang diturunkan dari posisi titik dan jalur. */
 export function MepPlanEditor({ value, onChange, group }) {
@@ -99,11 +78,7 @@ export function MepPlanEditor({ value, onChange, group }) {
   const setMode = (next) => {
     setModeState(next);
     if (tool === 'line' || tool === 'room') setTool('select');
-    try {
-      localStorage.setItem(MODE_KEY, next);
-    } catch {
-      // Pilihan tampilan tidak tersimpan; tetap berfungsi.
-    }
+    saveMode(next);
   };
 
   const place = (x, y) => {
@@ -135,7 +110,7 @@ export function MepPlanEditor({ value, onChange, group }) {
     const { kind, id } = selection;
     if (kind === 'point') commit(removePoint(stored, id), null);
     else if (kind === 'run') commit(removeRun(stored, id), null);
-    else if (kind === 'room') commit({ ...stored, rooms: stored.rooms.filter((r) => r.i !== id) }, null);
+    else if (kind === 'room') commit(removeRoom(stored, id), null);
   };
   const onKeyDown = (e) => {
     if (importing || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
@@ -183,7 +158,7 @@ export function MepPlanEditor({ value, onChange, group }) {
 
   const update = (patch) => commit({ ...stored, ...patch });
   const updateCircuit = (id, patch) => update({ circuits: stored.circuits.map((c) => (c.i === id ? { ...c, ...patch } : c)) });
-  const isEmpty = layout.pts.length === 0 && layout.rooms.length === 0 && layout.bg.w.length === 0;
+  const isEmpty = layout.pts.length === 0 && layout.rooms.length === 0 && layout.wl.length === 0 && layout.bg.w.length === 0;
 
   const selectedPoint = selection?.kind === 'point' && layout.pts.find((p) => p.i === selection.id);
   const selectedRun = selection?.kind === 'run' && layout.runs.find((r) => r.i === selection.id);
@@ -320,7 +295,7 @@ export function MepPlanEditor({ value, onChange, group }) {
               <Field label="Nama ruang"><input value={selectedRoom.n} onChange={(e) => update({ rooms: stored.rooms.map((r) => (r.i === selectedRoom.i ? { ...r, n: e.target.value } : r)) })} className={field} /></Field>
               <div className="grid grid-cols-4 gap-2">
                 {[['x', 'X (m)', -1000], ['y', 'Y (m)', -1000], ['w', 'Lebar (m)', 0.1], ['d', 'Panjang (m)', 0.1]].map(([key, label, min]) => (
-                  <Field key={key} label={label}><DecimalInput min={min} value={selectedRoom[key]} maxDigits={2} onValue={(v) => update({ rooms: stored.rooms.map((r) => (r.i === selectedRoom.i ? { ...r, [key]: v } : r)) })} className={field} /></Field>
+                  <Field key={key} label={label}><DecimalInput min={min} value={selectedRoom[key]} maxDigits={2} onValue={(v) => commit(updateRoom(stored, selectedRoom.i, { [key]: v }))} className={field} /></Field>
                 ))}
               </div>
               <button type="button" onClick={remove} className={toolButton(false)}><Trash2 className="h-4 w-4" aria-hidden="true" /> Hapus ruang</button>

@@ -48,7 +48,7 @@ describe('dxfMep: tebakan', () => {
     expect(D.guessBlock('P-SK', 'P-FIXT')).toBe('');
     expect(D.guessBlock('P-KRAN', 'P-FIXT')).toBe('kran');
     expect(D.guessBlock('MESIN CUCI', 'A-FURN')).toBe('');
-    expect(['M-CIRC-LITE', 'P-AB', 'P-AK', 'P-ABK', 'A-WALL', 'A-DOOR', 'P-ANNO-A', 'A-SECT-WALL'].map(D.guessLayer)).toEqual(['listrik', 'ab', 'ak', 'abk', 'dinding', 'latar', '', '']);
+    expect(['M-CIRC-LITE', 'P-AB', 'P-AK', 'P-ABK', 'A-WALL', 'A-DOOR', 'P-ANNO-A', 'A-SECT-WALL'].map(D.guessLayer)).toEqual(['listrik', 'ab', 'ak', 'abk', 'dinding', 'pintu', '', '']);
   });
 
   it('tinggi & diameter dari teks', () => {

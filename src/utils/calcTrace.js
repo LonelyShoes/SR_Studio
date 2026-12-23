@@ -16,7 +16,7 @@ export const CALCULATORS = Object.freeze({
   concrete: { name: 'Cor Beton', prefixes: ['sr_calc_cc_'] },
   rebar: { name: 'Tulangan Besi', prefixes: ['sr_calc_rb_'] },
   roof: { name: 'Atap', prefixes: ['sr_calc_rf_', 'sr_calc_rts_'] },
-  wall: { name: 'Dinding', prefixes: ['sr_calc_wall_'] },
+  wall: { name: 'Dinding', prefixes: ['sr_calc_wall_'], plan: true },
   floor: { name: 'Lantai', prefixes: ['sr_calc_fl_'] },
   plafond: { name: 'Plafond', prefixes: ['sr_calc_cl_'] },
   doors: { name: 'Kusen & Bukaan', prefixes: ['sr_calc_dw_'] },
@@ -24,6 +24,21 @@ export const CALCULATORS = Object.freeze({
   sanitasi: { name: 'Sanitasi', prefixes: ['sr_calc_san_', 'sr_calc_mep_'] },
   infrastructure: { name: 'Infrastruktur', prefixes: ['sr_calc_inf_'] },
 });
+
+const PLAN_KEY = 'sr_calc_mep_layout';
+const WALL_SOURCE_KEY = 'sr_calc_wall_cara_luas';
+const WALL_PARTS = ['v', 'wh', 'wt', 'wl', 'op', 'rooms'];
+const parsePlan = (raw) => {
+  try {
+    return JSON.parse(raw) || {};
+  } catch {
+    return {};
+  }
+};
+const isBlank = (raw) => !raw || raw === '""' || raw === 'null';
+/** Sama dengan pilihan bawaan di Kalkulator Dinding: belum memilih & luas belum diketik → denah. */
+const usesPlan = (snapshot) => Boolean(snapshot?.[PLAN_KEY]) && (snapshot[WALL_SOURCE_KEY] === '"denah"' || (isBlank(snapshot[WALL_SOURCE_KEY]) && isBlank(snapshot.sr_calc_wall_luas)));
+const pickKeys = (value, keys) => Object.fromEntries(keys.filter((key) => key in value).map((key) => [key, value[key]]));
 
 let counter = 0;
 /** Id kiriman unik & aman sebagai kunci path cloud. */
@@ -37,7 +52,19 @@ export function captureInputs(snapshot, calc, isLocalOnly = () => false) {
     if (typeof raw !== 'string' || isLocalOnly(key)) continue;
     if (prefixes.some((prefix) => key.startsWith(prefix))) inputs[key] = raw;
   }
+  // Dinding dari denah: hanya bagian dindingnya yang dicatat, tanpa titik & jalur MEP.
+  if (CALCULATORS[calc]?.plan && usesPlan(snapshot)) {
+    inputs[WALL_SOURCE_KEY] = '"denah"';
+    inputs[PLAN_KEY] = JSON.stringify(pickKeys(parsePlan(snapshot[PLAN_KEY]), WALL_PARTS));
+  }
   return inputs;
+}
+
+/** Nilai untuk dipulihkan ke kalkulator. Denah digabung: dindingnya dari jejak, instalasi MEP saat ini tetap. */
+export function restoredInputs(trace, snapshot = {}) {
+  const inputs = trace?.inputs || {};
+  if (!CALCULATORS[trace?.calc]?.plan || !inputs[PLAN_KEY]) return inputs;
+  return { ...inputs, [PLAN_KEY]: JSON.stringify({ ...parsePlan(snapshot[PLAN_KEY]), ...parsePlan(inputs[PLAN_KEY]) }) };
 }
 
 export function createTrace({ calc, by = '', inputs = {}, at = new Date().toISOString(), id = newTraceId() }) {

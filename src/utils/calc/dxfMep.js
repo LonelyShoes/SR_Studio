@@ -3,6 +3,7 @@
  * lalu menyusun titik, sirkuit, garis terukur, tinggi pasang (dari teks di dekat simbol), dan latar dinding.
  */
 import { UNIT_SCALE, walkDxf } from './dxf.js';
+import { findWallPlans, wallsAround } from './dxfWalls.js';
 import { POINT_TYPES, PIPES, cm, emptyLayout, nearestOnSegment, newId, normalizeLayout } from './mepLayout.js';
 
 const PLUMBING = /^P[-_]|PLUMB|SANIT|AIR|PIPA/i;
@@ -49,7 +50,7 @@ export function guessBlock(name, layer) {
   return '';
 }
 
-/** Peran layer garis: 'listrik' | 'ab' | 'ak' | 'abk' | 'dinding' | 'latar' | ''. */
+/** Peran layer garis: 'listrik' | 'ab' | 'ak' | 'abk' | 'dinding' | 'pintu' | 'jendela' | 'latar' | ''. */
 export function guessLayer(layer) {
   if (/ANNO|TEXT|TEKS|DIM|HATCH|SECT|DETL|DETAIL|GRID|TITLE|FOND|ELEV/i.test(layer)) return '';
   if (word('ABK').test(layer) || /BEKAS|GREY|GRAY|WASTE/i.test(layer)) return 'abk';
@@ -57,7 +58,9 @@ export function guessLayer(layer) {
   if (word('AB|CW|DCW').test(layer) || /BERSIH|COLD.?WATER/i.test(layer)) return 'ab';
   if (/CIRC|SIRKUIT|KABEL|CABLE|WIR(E|ING)|INSTALASI.?LISTRIK|JALUR.?LISTRIK/i.test(layer)) return 'listrik';
   if (/WALL|DINDING|TEMBOK/i.test(layer)) return 'dinding';
-  if (/DOOR|PINTU|WIND|JENDELA|COLS|KOLOM/i.test(layer)) return 'latar';
+  if (/DOOR|PINTU/i.test(layer)) return 'pintu';
+  if (/WIND|JENDELA|GLAZ|ROSTER/i.test(layer)) return 'jendela';
+  if (/COLS|KOLOM/i.test(layer)) return 'latar';
   return '';
 }
 
@@ -118,7 +121,7 @@ function collectPaths(dxf, layerMap, scale) {
     if (!role) return;
     const path = entity.p.map(([x, y]) => [x * scale, y * scale]);
     if (LINE_ROLES.has(role)) lines.push({ role, layer: entity.l, p: path });
-    else backdrop.push({ wall: role === 'dinding', p: path });
+    else backdrop.push({ role, wall: role === 'dinding', p: path });
   });
   return { lines, backdrop };
 }
@@ -176,6 +179,12 @@ function planGroups({ symbols, lines }) {
   symbols.forEach((s) => groups.add(s.type === 'auto' ? 'air' : POINT_TYPES[s.type].group));
   lines.forEach((line) => groups.add(line.role === 'listrik' ? 'listrik' : 'air'));
   return ['listrik', 'air'].filter((g) => groups.has(g));
+}
+
+/** Denah arsitektur (dinding, pintu, jendela) dalam gambar, untuk kalkulator dinding. */
+export function findArchitecture(dxf, layerMap, scale) {
+  const { backdrop } = collectPaths(dxf, layerMap, scale);
+  return { plans: findWallPlans(backdrop), backdrop };
 }
 
 /** Memotong ruas ke kotak (Liang–Barsky); null bila di luar. */
@@ -286,12 +295,16 @@ function splitCircuits(lines, texts) {
 
 /**
  * Satu denah hasil findPlans → denah MEP. `texts` dari inventory (satuan gambar), `heights`: pakai tinggi dari teks.
+ * `wallPlans` (dari findArchitecture) melengkapi denah instalasi dengan dinding & bukaan di tempat yang sama.
  * @returns {{layout, heights: number, groups: string[]}}
  */
-export function importPlan(plan, backdrop, inv, { scale, heights = true } = {}) {
+export function importPlan(plan, backdrop, inv, { scale, heights = true, wallPlans = [] } = {}) {
   const area = [plan.box[0] - 1, plan.box[1] - 1, plan.box[2] + 1, plan.box[3] + 1];
   const texts = inv.texts.map((t) => ({ ...t, x: t.x * scale, y: t.y * scale })).filter((t) => t.x >= area[0] && t.x <= area[2] && t.y >= area[1] && t.y <= area[3]);
   const layout = { ...emptyLayout(), circuits: [], bg: buildBackdrop(backdrop, plan.box) };
+  const structure = plan.walls ? plan : wallsAround(wallPlans, plan.box);
+  layout.wl = structure.walls.map((w) => ({ i: newId('w'), ...w, x: 1 }));
+  layout.op = structure.openings.map((o) => ({ i: newId('o'), ...o }));
 
   /* Titik */
   const pipeLines = plan.lines.filter((line) => PIPES[line.role]);
@@ -399,6 +412,8 @@ export function shiftLayout(layout, dx, dy) {
   return {
     ...layout,
     rooms: layout.rooms.map((r) => ({ ...r, x: r.x + dx, y: r.y + dy })),
+    wl: (layout.wl || []).map((w) => ({ ...w, p: w.p.map((v, i) => v + (i % 2 ? dy : dx)) })),
+    op: (layout.op || []).map((o) => ({ ...o, x: o.x + dx, y: o.y + dy })),
     bg: { w: flat(layout.bg.w), d: flat(layout.bg.d) },
     pts: layout.pts.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })),
     runs: layout.runs.map((run) => ({ ...run, p: run.p.map(([x, y]) => [x + dx, y + dy]) })),
@@ -433,12 +448,20 @@ export function alignOffset(base, next) {
 /**
  * Memasukkan hasil impor ke denah yang ada: hanya instalasi yang ada di impor (listrik/air) yang diganti, sisanya tetap
  * dan ditumpuk memakai dinding yang sama. `aligned` false bila dindingnya tidak cocok sehingga posisinya perlu diperiksa.
+ * Grup 'dinding' mengganti dinding & bukaan; impor instalasi hanya mengisinya bila denah belum punya dinding hasil kerja.
  */
 export function mergeImport(current, imported, groups) {
   const keepGroup = (type) => !groups.includes(POINT_TYPES[type].group);
   const kept = current.pts.filter((p) => keepGroup(p.t));
-  if (kept.length === 0) {
-    const next = { ...imported, h: current.h, lv: current.lv };
+  if (groups.includes('dinding')) {
+    const offset = kept.length ? alignOffset(current.bg.w, imported.bg.w) : null;
+    const moved = offset ? shiftLayout(imported, offset[0], offset[1]) : imported;
+    return { aligned: Boolean(offset) || kept.length === 0, layout: normalizeLayout({ ...current, rooms: [], bg: moved.bg, wl: moved.wl, op: moved.op }) };
+  }
+  // Dinding dari CAD, atau yang sudah punya bukaan / digambar sendiri, dipertahankan beserta ukurannya.
+  const keepWalls = current.wl.length > 0 && (current.op.length > 0 || current.wl.some((w) => w.x || !current.rooms.some((r) => w.i.startsWith(`${r.i}-`))));
+  if (kept.length === 0 && !keepWalls) {
+    const next = { ...imported, h: current.h, lv: current.lv, wh: current.wh, wt: current.wt };
     return { layout: normalizeLayout(groups.includes('listrik') ? next : { ...next, circuits: current.circuits }), aligned: true };
   }
   const offset = alignOffset(current.bg.w, imported.bg.w);
@@ -452,6 +475,7 @@ export function mergeImport(current, imported, groups) {
     layout: normalizeLayout({
       ...current,
       bg: moved.bg.w.length ? moved.bg : current.bg,
+      ...(keepWalls || !moved.wl.length ? {} : { wl: moved.wl, op: moved.op, rooms: [] }),
       dia: water ? moved.dia : current.dia,
       circuits: electric ? moved.circuits : current.circuits,
       pts: [...kept, ...moved.pts],

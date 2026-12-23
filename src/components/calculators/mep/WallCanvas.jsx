@@ -1,0 +1,233 @@
+import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { formatNumber } from '../../../utils/formatters';
+import { cm, layoutBounds, movePoint, newId } from '../../../utils/calc/mepLayout';
+import { OPENING_TYPES, addRoom, addWallPath, hostOf, moveOpening, moveWall, moveWallEnd, snapWallPoint, wallLength } from '../../../utils/calc/planWalls';
+import { planGrid, usePlanView } from './usePlanView';
+
+const TAP = 5;
+const roundTo = (value, step = 0.05) => cm(Math.round(value / step) * step);
+const segPath = (values, X, Y) => {
+  let d = '';
+  for (let i = 0; i + 3 < values.length; i += 4) d += `M${X(values[i] / 100)} ${Y(values[i + 1] / 100)}L${X(values[i + 2] / 100)} ${Y(values[i + 3] / 100)}`;
+  return d;
+};
+
+/** Simbol bukaan di badan dinding, sepanjang sumbu x lokal (px). `plain`: ayunan daunnya sudah tampak di garis CAD. */
+function OpeningMark({ kind, half, thick, color, plain }) {
+  return (
+    <>
+      <rect x={-half} y={-thick / 2 - 1} width={half * 2} height={thick + 2} fill="#fff" />
+      {kind === 'jendela' && <path d={`M${-half} ${-thick / 2}H${half}M${-half} 0H${half}M${-half} ${thick / 2}H${half}`} stroke={color} strokeWidth="1.5" fill="none" />}
+      {kind === 'pintu' && !plain && <path d={`M${-half} 0V${-half * 2}A${half * 2} ${half * 2} 0 0 1 ${half} 0`} stroke={color} strokeWidth="1.5" fill="none" />}
+      {(kind === 'lubang' || (kind === 'pintu' && plain)) && <path d={`M${-half} 0H${half}`} stroke={color} strokeWidth="1.5" strokeDasharray="5 4" fill="none" />}
+      <path d={`M${-half} ${-thick / 2 - 1}V${thick / 2 + 1}M${half} ${-thick / 2 - 1}V${thick / 2 + 1}`} stroke={color} strokeWidth="2" />
+    </>
+  );
+}
+
+/** Denah dinding 2D: gambar ruang & dinding, geser dinding, tarik ujungnya, taruh dan geser pintu/jendela. */
+export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
+  const plan = usePlanView(layoutBounds(layout));
+  const { hostRef, svgRef, width, height, v, setView, fit, zoomAt, pointers, X, Y, world } = plan;
+  const [rect, setRect] = useState(null);
+  const [path, setPath] = useState([]);
+  const [cursor, setCursor] = useState(null);
+  const action = useRef(null);
+  const reach = Math.max(0.12, 14 / v.s);
+
+  const finish = (points = path) => {
+    setPath([]);
+    if (points.length > 1) onCommit(addWallPath(layout, points), null);
+  };
+  useEffect(() => {
+    setPath([]);
+    setRect(null);
+    setCursor(null);
+  }, [tool]);
+  useImperativeHandle(controls, () => ({
+    fit,
+    zoom: (factor) => zoomAt(1 / factor, width / 2, height / 2),
+    finish: () => finish(),
+    cancel: () => setPath([]),
+  }));
+
+  const vertex = ([x, y]) => snapWallPoint(layout, x, y, path.at(-1), reach);
+
+  const onPointerDown = (e) => {
+    svgRef.current.setPointerCapture?.(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+    if (pointers.current.size === 2) {
+      action.current = null;
+      setRect(null);
+      onDraft(null);
+      plan.startPinch();
+      return;
+    }
+    const at = world(e);
+    action.current = { kind: 'pan', at, view: v };
+    if (e.button !== 0) return;
+    if (tool === 'room') action.current = { kind: 'room', at: at.map((value) => roundTo(value)) };
+    else if (tool === 'select') {
+      const data = e.target.closest?.('[data-end],[data-opening],[data-wall],[data-room]')?.dataset || {};
+      const base = layout;
+      if (data.end) action.current = { kind: 'end', id: selection.id, end: Number(data.end), base };
+      else if (data.opening) {
+        const o = layout.op.find((item) => item.i === data.opening);
+        action.current = { kind: 'opening', id: o.i, offset: [o.x - at[0], o.y - at[1]], base };
+        onSelect({ kind: 'opening', id: o.i });
+      } else if (data.wall) {
+        action.current = { kind: 'wall', id: data.wall, at, base };
+        onSelect({ kind: 'wall', id: data.wall });
+      } else action.current.room = data.room;
+    }
+  };
+
+  const dragged = (at) => {
+    const a = action.current;
+    if (a.kind === 'opening') return moveOpening(a.base, a.id, at[0] + a.offset[0], at[1] + a.offset[1]);
+    if (a.kind === 'end') return moveWallEnd(a.base, a.id, a.end, at[0], at[1], reach);
+    return moveWall(a.base, a.id, roundTo(at[0] - a.at[0]), roundTo(at[1] - a.at[1]), movePoint);
+  };
+
+  const onPointerMove = (e) => {
+    const at = world(e);
+    if (tool === 'wall') setCursor(vertex(at));
+    const pointer = pointers.current.get(e.pointerId);
+    if (!pointer) return;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    if (pointers.current.size >= 2) {
+      plan.movePinch();
+      return;
+    }
+    const a = action.current;
+    if (!a || (!a.moved && Math.hypot(e.clientX - pointer.x0, e.clientY - pointer.y0) < TAP)) return;
+    a.moved = true;
+    if (a.kind === 'pan') setView({ ...a.view, x: a.view.x - (e.clientX - pointer.x0) / a.view.s, y: a.view.y + (e.clientY - pointer.y0) / a.view.s });
+    else if (a.kind === 'room') setRect([...a.at, roundTo(at[0]), roundTo(at[1])]);
+    else {
+      a.result = dragged(at);
+      onDraft(a.result);
+    }
+  };
+
+  const onPointerUp = (e) => {
+    pointers.current.delete(e.pointerId);
+    const a = action.current;
+    action.current = null;
+    if (!a || pointers.current.size > 0) return;
+    const at = world(e);
+    if (a.kind === 'room') {
+      setRect(null);
+      const to = at.map((value) => roundTo(value));
+      const [w, d] = [Math.abs(to[0] - a.at[0]), Math.abs(to[1] - a.at[1])];
+      if (w >= 0.5 && d >= 0.5) {
+        const room = { i: newId('k'), n: `Ruang ${layout.rooms.length + 1}`, x: Math.min(a.at[0], to[0]), y: Math.min(a.at[1], to[1]), w: cm(w), d: cm(d) };
+        onCommit(addRoom(layout, room), { kind: 'room', id: room.i });
+      }
+    } else if (a.moved) {
+      if (a.result) onCommit(a.result);
+    } else if (a.kind === 'pan' && e.button === 0) {
+      if (OPENING_TYPES[tool]) onPlace(...at);
+      else if (tool === 'wall') {
+        const to = vertex(at);
+        const last = path.at(-1);
+        if (last && Math.hypot(last[0] - to[0], last[1] - to[1]) < 0.05) finish();
+        else setPath([...path, to]);
+      } else onSelect(a.room ? { kind: 'room', id: a.room } : null);
+    }
+  };
+  const cancel = (e) => {
+    pointers.current.delete(e.pointerId);
+    action.current = null;
+    setRect(null);
+    onDraft(null);
+  };
+
+  const grid = planGrid(plan);
+  const interactive = tool === 'select';
+  const selectedWall = selection?.kind === 'wall' && layout.wl.find((w) => w.i === selection.id);
+
+  return (
+    <div ref={hostRef} className="absolute inset-0">
+      <svg
+        ref={svgRef}
+        width={width}
+        height={height}
+        role="img"
+        aria-label="Denah dinding 2D"
+        data-plan-2d
+        data-view={JSON.stringify({ ...v, w: width, h: height })}
+        className={`block select-none bg-white ${interactive ? 'cursor-default' : 'cursor-crosshair'}`}
+        style={{ touchAction: 'none' }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={cancel}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <path d={grid.path} stroke="#eaedea" fill="none" />
+        {layout.rooms.map((r) => (
+          <g key={r.i} data-room={r.i}>
+            <rect x={X(r.x)} y={Y(r.y + r.d)} width={r.w * v.s} height={r.d * v.s} fill={selection?.kind === 'room' && selection.id === r.i ? '#e4edf2' : '#f7f9f7'} />
+            <text x={X(r.x + r.w / 2)} y={Y(r.y + r.d / 2)} textAnchor="middle" fontSize="11" fill="#5b6663">{r.n}</text>
+            <text x={X(r.x + r.w / 2)} y={Y(r.y + r.d / 2) + 14} textAnchor="middle" fontSize="11" fill="#5b6663">{formatNumber(r.w, 2)} × {formatNumber(r.d, 2)} m</text>
+          </g>
+        ))}
+        {layout.wl.map((w) => {
+          const selected = selection?.kind === 'wall' && selection.id === w.i;
+          const at = { x1: X(w.p[0]), y1: Y(w.p[1]), x2: X(w.p[2]), y2: Y(w.p[3]) };
+          return (
+            <g key={w.i} data-wall={w.i} pointerEvents={interactive ? undefined : 'none'} className="cursor-move">
+              <line {...at} stroke="transparent" strokeWidth={Math.max(18, w.t * v.s)} />
+              <line {...at} stroke={selected ? '#2e739b' : w.n ? '#cbd5d1' : '#64706c'} strokeWidth={Math.max(3, w.t * v.s)} strokeLinecap={w.n ? 'butt' : 'square'} strokeDasharray={w.n ? '8 8' : undefined} />
+            </g>
+          );
+        })}
+        <path d={segPath(layout.bg.d, X, Y) + segPath(layout.bg.w, X, Y)} stroke="#0b2233" strokeOpacity="0.35" strokeWidth="0.8" fill="none" pointerEvents="none" />
+        {layout.op.map((o) => {
+          const host = hostOf(layout, o);
+          const selected = selection?.kind === 'opening' && selection.id === o.i;
+          const angle = host ? (-Math.atan2(host.uy, host.ux) * 180) / Math.PI : 0;
+          const half = (o.l * v.s) / 2;
+          const thick = Math.max(5, (host?.wall.t || 0.15) * v.s);
+          const type = OPENING_TYPES[o.k];
+          return (
+            <g key={o.i} data-opening={o.i} data-kind={o.k} pointerEvents={interactive ? undefined : 'none'} className="cursor-move">
+              <g transform={`translate(${X(o.x)} ${Y(o.y)}) rotate(${angle})`}>
+                <OpeningMark kind={o.k} half={half} thick={thick} color={host ? type.color : '#dc2626'} plain={Boolean(host?.wall.x && layout.bg.w.length)} />
+                <rect x={-Math.max(half, 11)} y={-Math.max(thick / 2, 11)} width={Math.max(half, 11) * 2} height={Math.max(thick, 22)} fill={selected ? '#2e739b33' : 'transparent'} stroke={selected ? '#2e739b' : 'none'} strokeWidth="1.5" />
+              </g>
+            </g>
+          );
+        })}
+        {selectedWall && interactive && (
+          <>
+            <text pointerEvents="none" x={X((selectedWall.p[0] + selectedWall.p[2]) / 2)} y={Y((selectedWall.p[1] + selectedWall.p[3]) / 2) - 14} textAnchor="middle" fontSize="12" fontWeight="700" fill="#183d57" stroke="#fff" strokeWidth="4" paintOrder="stroke">{formatNumber(wallLength(selectedWall), 2)} m</text>
+            {[0, 1].map((end) => (
+              <g key={end} data-end={String(end)} className="cursor-crosshair">
+                <circle cx={X(selectedWall.p[end * 2])} cy={Y(selectedWall.p[end * 2 + 1])} r="16" fill="transparent" />
+                <circle cx={X(selectedWall.p[end * 2])} cy={Y(selectedWall.p[end * 2 + 1])} r="6" fill="#fff" stroke="#2e739b" strokeWidth="2.5" />
+              </g>
+            ))}
+          </>
+        )}
+        {rect && (
+          <g pointerEvents="none">
+            <rect x={X(Math.min(rect[0], rect[2]))} y={Y(Math.max(rect[1], rect[3]))} width={Math.abs(rect[2] - rect[0]) * v.s} height={Math.abs(rect[3] - rect[1]) * v.s} fill="#2e739b22" stroke="#2e739b" strokeDasharray="6 4" />
+            <text x={X((rect[0] + rect[2]) / 2)} y={Y((rect[1] + rect[3]) / 2)} textAnchor="middle" fontSize="13" fontWeight="700" fill="#183d57">{formatNumber(Math.abs(rect[2] - rect[0]), 2)} × {formatNumber(Math.abs(rect[3] - rect[1]), 2)} m</text>
+          </g>
+        )}
+        {tool === 'wall' && (cursor || path.length > 0) && (
+          <g pointerEvents="none">
+            {path.length > 0 && <polyline points={[...path, ...(cursor ? [cursor] : [])].map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')} fill="none" stroke="#2e739b" strokeOpacity="0.7" strokeWidth={Math.max(3, layout.wt * v.s)} strokeLinecap="square" />}
+            {cursor && <circle cx={X(cursor[0])} cy={Y(cursor[1])} r="5" fill="#2e739b" />}
+            {cursor && path.length > 0 && <text x={X(cursor[0]) + 12} y={Y(cursor[1]) - 12} fontSize="12" fontWeight="700" fill="#183d57" stroke="#fff" strokeWidth="4" paintOrder="stroke">{formatNumber(Math.hypot(cursor[0] - path.at(-1)[0], cursor[1] - path.at(-1)[1]), 2)} m</text>}
+          </g>
+        )}
+      </svg>
+      <span className="pointer-events-none absolute bottom-2 left-3 text-xs text-paper-700">1 kotak = {grid.step} m</span>
+    </div>
+  );
+}
+

@@ -22,6 +22,9 @@ import { useWorkItems } from '../../hooks/useWorkItems';
 import { WorkItemsPanel } from './WorkItemsPanel';
 import { CalcHeader } from './CalcHeader';
 import { WallRuasInput } from './WallRuasInput';
+import { WallPlanEditor } from './mep/WallPlanEditor';
+import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { wallResult } from '../../utils/calc/planWalls';
 
 export function WallCalculator() {
   const {
@@ -77,14 +80,17 @@ export function WallCalculator() {
   const [hargaPasirM3, setHargaPasirM3] = useCalcPrice('sr_calc_wall_harga_pasir_m3', harga.catalog, ['M.47', 'm3']);
   const [hargaCatLiter, setHargaCatLiter] = useCalcPrice('sr_calc_wall_harga_cat', harga.catalog, catResource);
 
-  // Luas per unit: diketik langsung, atau dari ukuran ruas dinding dikurangi bukaan.
-  const [caraLuas, setCaraLuas] = usePersistentState('sr_calc_wall_cara_luas', 'langsung'); // 'langsung' | 'ukuran'
+  // Luas per unit: diketik langsung, dari ukuran ruas dikurangi bukaan, atau dari denah (bersama Kalkulator MEP).
+  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
+  const luasDenah = useMemo(() => wallResult(normalizeLayout(denah)), [denah]);
+  const [pilihanCara, setCaraLuas] = usePersistentState('sr_calc_wall_cara_luas', ''); // 'langsung' | 'ukuran' | 'denah'
+  const caraLuas = pilihanCara || (luasDenah.length > 0 && !luas ? 'denah' : 'langsung');
   const [ruas, setRuas] = usePersistentState('sr_calc_wall_ruas', []);
   const [potongKusen, setPotongKusen] = usePersistentState('sr_calc_wall_potong_kusen', false);
   const [bukaanLain, setBukaanLain] = usePersistentState('sr_calc_wall_bukaan_lain', '');
   const [openings] = usePersistentState('sr_calc_dw_openings', null);
   const ukuran = wallRuasArea({ ruas, openings: potongKusen ? openings : null, bukaanLain, clusterUnits: clusterApplyMode === 'multiplied' ? clusterUnits : 1 });
-  const luasUnit = caraLuas === 'ukuran' ? ukuran.bersih : luas;
+  const luasUnit = caraLuas === 'denah' ? luasDenah.net : caraLuas === 'ukuran' ? ukuran.bersih : luas;
 
   // Luas efektif cluster & dinding bersama (utils/calc/wall.js, teruji)
   const { effectiveMultiplier, baseLuas, rowN, sharedWallRatio, luasVal, luasHematBata } = wallEffectiveArea({
@@ -122,7 +128,7 @@ export function WallCalculator() {
 
   const handleSendToBoQ = () => {
     if (luasVal <= 0) {
-      showToast("Masukkan luas atau dimensi dinding (> 0 m²) terlebih dahulu sebelum mengirim ke BoQ.", "warning");
+      showToast("Isi luas, ukuran, atau denah dinding (> 0 m²) terlebih dahulu sebelum mengirim ke BoQ.", "warning");
       return;
     }
 
@@ -170,13 +176,15 @@ export function WallCalculator() {
           {/* Luas Dinding */}
           <div>
             <div className="mb-3 inline-flex p-1 rounded-xl bg-paper-100 border border-paper-300" role="group" aria-label="Cara mengisi luas dinding">
-              {[['langsung', 'Ketik luas'], ['ukuran', 'Panjang × tinggi']].map(([id, label]) => (
+              {[['denah', 'Denah atau CAD'], ['langsung', 'Ketik luas'], ['ukuran', 'Panjang × tinggi']].map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={caraLuas === id} onClick={() => setCaraLuas(id)} className={`px-3 py-2 rounded-lg text-xs font-bold ${caraLuas === id ? 'bg-slate-900 text-white' : 'text-paper-700 hover:text-paper-950'}`}>
                   {label}
                 </button>
               ))}
             </div>
-            {caraLuas === 'ukuran' ? (
+            {caraLuas === 'denah' ? (
+              <p className="text-xs text-paper-700">Luas bersih dari denah di bawah: <b className="font-mono text-base text-paper-900">{formatNumber(luasDenah.net, 2)} m²</b>{effectiveMultiplier > 1 && ' per unit'}</p>
+            ) : caraLuas === 'ukuran' ? (
               <WallRuasInput
                 ruas={ruas}
                 onChange={setRuas}
@@ -240,6 +248,12 @@ export function WallCalculator() {
             </div>
           </div>
         </div>
+
+        {caraLuas === 'denah' && (
+          <div className="mt-5">
+            <WallPlanEditor value={denah} onChange={setDenah} units={effectiveMultiplier} />
+          </div>
+        )}
 
         {/* Sub-panel Dinding Bersama / Shared Wall */}
         {clusterTypology === 'shared' && effectiveMultiplier > 1 && (

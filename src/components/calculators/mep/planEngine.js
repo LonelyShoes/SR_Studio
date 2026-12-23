@@ -27,6 +27,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { POINT_TYPES, layoutBounds, lineColor, pointHeight, wallSegments } from '../../../utils/calc/mepLayout.js';
+import { OPENING_TYPES, project, wallPanels } from '../../../utils/calc/planWalls.js';
 
 const UP = new Vector3(0, 1, 0);
 const HANDLE_GAP = 0.45;
@@ -56,7 +57,7 @@ function badgeTexture(color, text, selected) {
 }
 
 export class PlanEngine {
-  /** callbacks: onSelect(id|null), onDrag(id, {x,y}|{z}, selesai), onPlace(x, y) */
+  /** callbacks: onSelect(id|null, jenis), onDrag(id, {x,y}|{z}, selesai), onPlace(x, y) */
   constructor(canvas, host, callbacks) {
     this.canvas = canvas;
     this.host = host;
@@ -96,7 +97,7 @@ export class PlanEngine {
     return this.material(`s${color}`, () => new MeshStandardMaterial({ color, roughness: 0.6 }));
   }
 
-  /** state: { layout, result, group, selected, tool } */
+  /** state: { layout, result, group, selected, tool }; group 'dinding' menampilkan dinding padat & bukaannya. */
   setState(state) {
     this.state = state;
     const { layout, result, group, selected } = state;
@@ -121,6 +122,14 @@ export class PlanEngine {
       this.scene.add(this.grid);
     }
     this.grid.position.set(Math.round((bounds[0] + bounds[2]) / 2), -0.01, -Math.round((bounds[1] + bounds[3]) / 2));
+
+    this.walls = [];
+    this.badges = [];
+    if (group === 'dinding') {
+      this.drawWalls(layout, selected);
+      this.requestRender();
+      return;
+    }
 
     const wall = this.material('wall', () => new MeshStandardMaterial({ color: '#94a3b8', transparent: true, opacity: 0.12, depthWrite: false, side: DoubleSide }));
     const cap = this.material('cap', () => new MeshStandardMaterial({ color: '#64748b' }));
@@ -148,29 +157,65 @@ export class PlanEngine {
       for (const drop of line.drops) this.segment([drop.x, drop.y, drop.z0], [drop.x, drop.y, drop.z1], radius, material);
     }
 
-    this.badges = [];
     for (const point of layout.pts) {
       const type = POINT_TYPES[point.t];
-      const active = type.group === group;
-      const z = pointHeight(layout, point);
-      const isSelected = active && selected === point.i;
-      const badge = new Sprite(this.material(`b${point.t}${isSelected}${active}`, () => new SpriteMaterial({ map: badgeTexture(active ? type.color : '#94a3b8', type.short, isSelected), depthTest: false, sizeAttenuation: false, transparent: true, opacity: active ? 1 : 0.5 })));
-      badge.scale.setScalar(isSelected ? BADGE * 1.25 : BADGE);
-      badge.position.set(point.x, z, -point.y);
-      badge.renderOrder = isSelected ? 12 : active ? 11 : 10;
-      this.root.add(badge);
-      if (active) this.badges.push({ id: point.i, object: badge });
-      if (isSelected) {
-        const handle = new Sprite(this.material('handle', () => new SpriteMaterial({ map: badgeTexture('#0b2233', '↕', false), depthTest: false, sizeAttenuation: false, transparent: true })));
-        handle.scale.setScalar(BADGE);
-        handle.position.set(point.x, z + HANDLE_GAP, -point.y);
-        handle.renderOrder = 13;
-        this.root.add(handle);
-        this.badges.unshift({ id: point.i, object: handle, vertical: true });
-        this.segment([point.x, point.y, 0], [point.x, point.y, z + HANDLE_GAP], 0.006, this.solid('#0b2233'));
-      }
+      this.marker({ id: point.i, key: point.t, type, x: point.x, y: point.y, z: pointHeight(layout, point), active: type.group === group, selected: selected === point.i });
     }
     this.requestRender();
+  }
+
+  /** Dinding setebal aslinya dengan lubang bukaan; penanda bukaan bisa digeser seperti titik. */
+  drawWalls(layout, selected) {
+    const solid = this.material('bata', () => new MeshStandardMaterial({ color: '#d9d2c7', roughness: 0.9 }));
+    const chosen = this.material('bataPilih', () => new MeshStandardMaterial({ color: '#7fb0cc', roughness: 0.9 }));
+    const skipped = this.material('bataLewat', () => new MeshStandardMaterial({ color: '#94a3b8', transparent: true, opacity: 0.25, depthWrite: false }));
+    const glass = this.material('kaca', () => new MeshStandardMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.35, depthWrite: false }));
+    for (const wall of layout.wl) {
+      const { ux, uy } = project(wall, 0, 0);
+      const angle = Math.atan2(uy, ux);
+      for (const [from, to, z0, z1] of wallPanels(layout, wall)) {
+        const mesh = new Mesh(this.box, wall.n ? skipped : selected === wall.i ? chosen : solid);
+        const s = (from + to) / 2;
+        mesh.scale.set(to - from, z1 - z0, wall.t);
+        mesh.position.set(wall.p[0] + ux * s, (z0 + z1) / 2, -(wall.p[1] + uy * s));
+        mesh.rotation.y = angle;
+        mesh.userData.wall = wall.i;
+        this.root.add(mesh);
+        this.walls.push(mesh);
+      }
+    }
+    for (const opening of layout.op) {
+      const type = OPENING_TYPES[opening.k];
+      const z = opening.z + opening.h / 2;
+      if (opening.k === 'jendela') {
+        const host = layout.wl.map((wall) => ({ ...project(wall, opening.x, opening.y) })).filter((h) => h.s >= 0 && h.s <= h.len).sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0];
+        const pane = new Mesh(this.box, glass);
+        pane.scale.set(opening.l, opening.h, 0.02);
+        pane.position.set(opening.x, z, -opening.y);
+        pane.rotation.y = host ? Math.atan2(host.uy, host.ux) : 0;
+        this.root.add(pane);
+      }
+      this.marker({ id: opening.i, key: opening.k, type, x: opening.x, y: opening.y, z, active: true, selected: selected === opening.i });
+    }
+  }
+
+  marker({ id, key, type, x, y, z, active, selected }) {
+    const isSelected = active && selected;
+    const badge = new Sprite(this.material(`b${key}${isSelected}${active}`, () => new SpriteMaterial({ map: badgeTexture(active ? type.color : '#94a3b8', type.short, isSelected), depthTest: false, sizeAttenuation: false, transparent: true, opacity: active ? 1 : 0.5 })));
+    badge.scale.setScalar(isSelected ? BADGE * 1.25 : BADGE);
+    badge.position.set(x, z, -y);
+    badge.renderOrder = isSelected ? 12 : active ? 11 : 10;
+    this.root.add(badge);
+    if (active) this.badges.push({ id, object: badge });
+    if (isSelected) {
+      const handle = new Sprite(this.material('handle', () => new SpriteMaterial({ map: badgeTexture('#0b2233', '↕', false), depthTest: false, sizeAttenuation: false, transparent: true })));
+      handle.scale.setScalar(BADGE);
+      handle.position.set(x, z + HANDLE_GAP, -y);
+      handle.renderOrder = 13;
+      this.root.add(handle);
+      this.badges.unshift({ id, object: handle, vertical: true });
+      this.segment([x, y, 0], [x, y, z + HANDLE_GAP], 0.006, this.solid('#0b2233'));
+    }
   }
 
   segment(a, b, radius, material) {
@@ -189,7 +234,7 @@ export class PlanEngine {
 
   fit() {
     const [x1, y1, x2, y2] = this.bounds;
-    const h = this.state?.layout.h || 3;
+    const h = (this.state?.group === 'dinding' ? this.state.layout.wh : this.state?.layout.h) || 3;
     this.target.set((x1 + x2) / 2, h / 2.4, -(y1 + y2) / 2);
     const radius = Math.hypot(x2 - x1, y2 - y1, h) / 2;
     const half = Math.min((this.camera.fov / 2) * (Math.PI / 180), Math.atan(Math.tan((this.camera.fov / 2) * (Math.PI / 180)) * this.camera.aspect));
@@ -281,6 +326,13 @@ export class PlanEngine {
     return point ? { x: point.x, y: -point.z } : null;
   }
 
+  /** Dinding di bawah penunjuk → { id, x, y }. */
+  wallHit(e) {
+    this.ray(e);
+    const hit = this.raycaster.intersectObjects(this.walls || [], false)[0];
+    return hit ? { id: hit.object.userData.wall, x: hit.point.x, y: -hit.point.z } : null;
+  }
+
   heightAt(e, object) {
     const normal = new Vector3().subVectors(this.camera.position, object.position).setY(0);
     if (normal.lengthSq() < 1e-6) return null;
@@ -305,7 +357,7 @@ export class PlanEngine {
           return;
         }
         this.placeCamera();
-        const placing = Boolean(POINT_TYPES[this.state?.tool]);
+        const placing = Boolean(POINT_TYPES[this.state?.tool] || OPENING_TYPES[this.state?.tool]);
         const found = placing || e.button !== 0 ? null : this.hit(e);
         this.drag = found ? { ...found, position: found.object.position.clone() } : null;
         this.panning = e.button !== 0 || e.shiftKey;
@@ -346,9 +398,11 @@ export class PlanEngine {
           this.drag = null;
         } else if (!pointer.moved && this.pointers.size === 0 && !this.panning) {
           const type = POINT_TYPES[this.state?.tool];
-          const at = type && this.onPlane(e, type.z ?? this.state.layout.h);
+          const opening = OPENING_TYPES[this.state?.tool];
+          const wall = this.state?.group === 'dinding' ? this.wallHit(e) : null;
+          const at = opening ? wall || this.onPlane(e, 0) : type && this.onPlane(e, type.z ?? this.state.layout.h);
           if (at) this.callbacks.onPlace(at.x, at.y);
-          else if (!type) this.callbacks.onSelect(null);
+          else if (!type) this.callbacks.onSelect(wall?.id ?? null, wall ? 'wall' : undefined);
         }
       },
       pointercancel: (e) => {

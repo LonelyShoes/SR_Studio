@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { formatNumber } from '../../../utils/formatters';
 import {
   PIPES,
@@ -15,71 +15,23 @@ import {
   snapPosition,
   wallSegments,
 } from '../../../utils/calc/mepLayout';
+import { addRoom } from '../../../utils/calc/planWalls';
+import { planGrid, usePlanView } from './usePlanView';
 
 const TAP = 5;
 const roundTo = (value, step = 0.05) => cm(Math.round(value / step) * step);
-
-function gridLines(from, to, step) {
-  const out = [];
-  for (let v = Math.ceil(from / step) * step; v <= to; v += step) out.push(cm(v));
-  return out;
-}
 
 /**
  * Denah 2D: tambah & geser titik, gambar ruang, gambar atau geser jalur. Koordinat denah dalam meter, y ke atas.
  * Selama digeser perubahan dikirim lewat `onDraft`; saat dilepas lewat `onCommit`.
  */
 export function PlanCanvas({ layout, result, group, tool, line, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
-  const hostRef = useRef(null);
-  const svgRef = useRef(null);
-  const [size, setSize] = useState([0, 0]);
-  const [view, setView] = useState(null);
+  const plan = usePlanView(layoutBounds(layout));
+  const { hostRef, svgRef, width, height, v, setView, fit, zoomAt, pointers, X, Y, world } = plan;
   const [rect, setRect] = useState(null);
   const [path, setPath] = useState([]);
   const [cursor, setCursor] = useState(null);
-  const pointers = useRef(new Map());
   const action = useRef(null);
-  const pinch = useRef(null);
-
-  useLayoutEffect(() => {
-    const host = hostRef.current;
-    const measure = () => setSize([host.clientWidth, host.clientHeight]);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(host);
-    return () => observer.disconnect();
-  }, []);
-
-  const [width, height] = size;
-  const fit = useCallback(() => {
-    if (!width || !height) return;
-    const [x1, y1, x2, y2] = layoutBounds(layout) || [0, 0, 8, 5];
-    setView({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, s: Math.min(140, width / (x2 - x1 + 1.4), height / (y2 - y1 + 1.4)) });
-  }, [layout, width, height]);
-  useEffect(() => {
-    if (!view && width) fit();
-  }, [view, width, fit]);
-
-  const zoomAt = useCallback((factor, px, py) => {
-    setView((v) => {
-      if (!v) return v;
-      const s = Math.min(600, Math.max(4, v.s * factor));
-      const wx = v.x + (px - width / 2) / v.s;
-      const wy = v.y - (py - height / 2) / v.s;
-      return { s, x: wx - (px - width / 2) / s, y: wy + (py - height / 2) / s };
-    });
-  }, [width, height]);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    const onWheel = (e) => {
-      e.preventDefault();
-      const box = svg.getBoundingClientRect();
-      zoomAt(Math.exp(-Math.max(-0.4, Math.min(0.4, e.deltaY * 0.0015))), e.clientX - box.left, e.clientY - box.top);
-    };
-    svg.addEventListener('wheel', onWheel, { passive: false });
-    return () => svg.removeEventListener('wheel', onWheel);
-  }, [zoomAt]);
 
   const finishPath = useCallback((points) => {
     setPath([]);
@@ -96,14 +48,6 @@ export function PlanCanvas({ layout, result, group, tool, line, selection, onSel
     finish: () => finishPath(path),
     cancel: () => setPath([]),
   }), [fit, zoomAt, width, height, finishPath, path]);
-
-  const v = view || { x: 0, y: 0, s: 50 };
-  const X = (x) => width / 2 + (x - v.x) * v.s;
-  const Y = (y) => height / 2 - (y - v.y) * v.s;
-  const world = (e) => {
-    const box = svgRef.current.getBoundingClientRect();
-    return [v.x + (e.clientX - box.left - width / 2) / v.s, v.y - (e.clientY - box.top - height / 2) / v.s];
-  };
 
   /** Posisi verteks jalur: menempel titik terdekat, atau siku terhadap verteks sebelumnya. */
   const vertexAt = ([x, y]) => {
@@ -131,11 +75,6 @@ export function PlanCanvas({ layout, result, group, tool, line, selection, onSel
     else setPath(next);
   };
 
-  const startPinch = () => {
-    const [a, b] = [...pointers.current.values()];
-    return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  };
-
   const onPointerDown = (e) => {
     svgRef.current.setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
@@ -143,7 +82,7 @@ export function PlanCanvas({ layout, result, group, tool, line, selection, onSel
       action.current = null;
       setRect(null);
       onDraft(null);
-      pinch.current = startPinch();
+      plan.startPinch();
       return;
     }
     const at = world(e);
@@ -189,12 +128,7 @@ export function PlanCanvas({ layout, result, group, tool, line, selection, onSel
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     if (pointers.current.size >= 2) {
-      const next = startPinch();
-      const box = svgRef.current.getBoundingClientRect();
-      const from = pinch.current;
-      zoomAt(next.d / from.d, next.x - box.left, next.y - box.top);
-      setView((w) => ({ ...w, x: w.x - (next.x - from.x) / w.s, y: w.y + (next.y - from.y) / w.s }));
-      pinch.current = next;
+      plan.movePinch();
       return;
     }
     const a = action.current;
@@ -220,7 +154,7 @@ export function PlanCanvas({ layout, result, group, tool, line, selection, onSel
       const [w, d] = [Math.abs(roundTo(at[0]) - a.at[0]), Math.abs(roundTo(at[1]) - a.at[1])];
       if (w >= 0.5 && d >= 0.5) {
         const room = { i: newId('k'), n: `Ruang ${layout.rooms.length + 1}`, x: Math.min(a.at[0], roundTo(at[0])), y: Math.min(a.at[1], roundTo(at[1])), w: cm(w), d: cm(d) };
-        onCommit({ ...layout, rooms: [...layout.rooms, room] }, { kind: 'room', id: room.i });
+        onCommit(addRoom(layout, room), { kind: 'room', id: room.i });
       }
       return;
     }
@@ -243,9 +177,7 @@ export function PlanCanvas({ layout, result, group, tool, line, selection, onSel
     onDraft(null);
   };
 
-  const step = v.s > 28 ? 1 : v.s > 9 ? 5 : 10;
-  const xs = gridLines(v.x - width / 2 / v.s, v.x + width / 2 / v.s, step);
-  const ys = gridLines(v.y - height / 2 / v.s, v.y + height / 2 / v.s, step);
+  const grid = planGrid(plan);
   const poly = (points) => points.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ');
   const backdrop = [];
   for (let i = 0; i + 3 < layout.bg.d.length; i += 4) backdrop.push(layout.bg.d.slice(i, i + 4).map((c) => c / 100));
@@ -271,7 +203,7 @@ export function PlanCanvas({ layout, result, group, tool, line, selection, onSel
         onPointerCancel={cancel}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <path d={xs.map((x) => `M${X(x)} 0V${height}`).join('') + ys.map((y) => `M0 ${Y(y)}H${width}`).join('')} stroke="#eaedea" fill="none" />
+        <path d={grid.path} stroke="#eaedea" fill="none" />
         {layout.rooms.map((r) => {
           const selected = selection?.kind === 'room' && selection.id === r.i;
           return (
@@ -326,7 +258,7 @@ export function PlanCanvas({ layout, result, group, tool, line, selection, onSel
           </g>
         )}
       </svg>
-      <span className="pointer-events-none absolute bottom-2 left-3 text-xs text-paper-700">1 kotak = {step} m</span>
+      <span className="pointer-events-none absolute bottom-2 left-3 text-xs text-paper-700">1 kotak = {grid.step} m</span>
     </div>
   );
 }

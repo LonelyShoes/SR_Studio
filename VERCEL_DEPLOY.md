@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.29.0 — 2026-12-24 · Luas dinding dari denah
+- Kalkulator Dinding punya pilihan **Denah atau CAD**: luas bersih = panjang dinding × tinggi, dikurangi pintu dan jendela di denah. Ketik luas dan Panjang × tinggi tetap ada.
+- **Impor DXF:** dinding bergaris ganda disatukan melewati kolom, pintu dikenali dari busur ayunannya, jendela dari kotak di badan dinding. Roster yang digambar sebagai blok kecil terpisah masih dihitung sebagai dinding. Denah dipilih lewat gambar kecil; layer bisa dicocokkan sendiri.
+- **Gambar dan geser di 2D/3D:** ruang, dinding, pintu, jendela, bukaan tanpa daun. Bukaan ikut saat dindingnya digeser. Dinding bisa dikecualikan dari hitungan.
+- Tinggi bukaan tidak ada di denah, jadi diisi sekali per tipe (bawaan pintu 2,1 m; jendela 1,2 m dengan ambang 0,9 m).
+- Denahnya sama dengan denah Elektrikal dan Plumbing. Impor dinding mempertahankan titik MEP; impor MEP tidak menimpa dinding yang sudah diolah.
+- Asumsi hitung: sudut dari as ke as, sekat sampai muka dinding yang ditumpunya, kolom di garis dinding ikut terhitung sebagai dinding.
+
+**Urutan rilis 4.29.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `4fe15cb` (4.28.0).
+
 ### 4.28.0 — 2026-12-24 · Kabel dan pipa diukur dari denah
 - Kalkulator Elektrikal dan Plumbing memakai satu denah bersama. Panjang = jalur mendatar + bagian tegak ke tinggi pasang tiap titik.
 - **Impor DXF:** blok (lampu, saklar, stop kontak, panel, kran, floor drain, kloset, meter) dan layer jalur dikenali otomatis dan bisa dicocokkan sendiri. Tinggi pasang dibaca dari teks di dekat simbol. Beberapa denah dalam satu berkas dipilih lewat gambar kecil; denah listrik dan plumbing ditumpuk memakai dinding yang sama. Berkas dibaca di perangkat, tidak diunggah. DWG perlu disimpan dulu sebagai DXF.

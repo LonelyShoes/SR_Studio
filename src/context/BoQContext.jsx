@@ -36,7 +36,7 @@ import { buildRoute, pageTitle, shareUrl } from '../utils/routes';
 import { describeRecords, revertPatch } from '../services/cloud/changes';
 import { applyPriceListPlan, planPriceListApply, refreshAnalysesFromList } from '../utils/priceList';
 import { mergeRabImport } from '../utils/importRab';
-import { CALCULATORS, captureInputs, createTrace } from '../utils/calcTrace';
+import { CALCULATORS, captureInputs, createTrace, restoredInputs } from '../utils/calcTrace';
 import { calculatorStore, isLocalOnlyCalculatorKey } from '../hooks/usePersistentCalculatorState';
 import { confirmDialog, copyDialog } from '../utils/confirm';
 
@@ -692,7 +692,7 @@ export function BoQProvider({ children }) {
           if (isLocalOnlyCalculatorKey(key) || !calc.prefixes.some((prefix) => key.startsWith(prefix))) continue;
           if (!(key in trace.inputs)) calculatorStore.set(key, undefined);
         }
-        for (const [key, raw] of Object.entries(trace.inputs)) calculatorStore.set(key, raw);
+        for (const [key, raw] of Object.entries(restoredInputs(trace, calculatorStore.snapshot()))) calculatorStore.set(key, raw);
         setActiveTab(trace.calc);
         showToast(`Isian kalkulator ${trace.name} dipulihkan seperti saat dikirim.`, 'success');
       },

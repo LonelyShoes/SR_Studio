@@ -97,6 +97,13 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.29.0 (luas dinding dari denah) — urutan
+
+1. Aturan database tidak berubah.
+2. Deploy aplikasi: `npm run build && npm run package`, lalu `vercel --prod` atau unggah `dist/` / `sr-studio-vercel-dist.zip`.
+
+**Rollback 4.29.0:** deploy ulang `4fe15cb` (4.28.0). Titik dan jalur MEP tetap ada; dinding dan bukaan terukur hilang bila denahnya diubah di versi lama.
+
 ## Rilis 4.28.0 (denah MEP dari CAD, 2D, dan 3D) — urutan
 
 Tidak ada perubahan Security Rules. Denah disimpan di isian kalkulator (`sr_calc_mep_layout`), jadi ikut tersinkron per proyek.

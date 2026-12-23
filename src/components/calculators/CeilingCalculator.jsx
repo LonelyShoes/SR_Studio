@@ -20,6 +20,10 @@ import { useWorkItems } from '../../hooks/useWorkItems';
 import { WorkItemsPanel } from './WorkItemsPanel';
 import { ceilingWork, clusterNote } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
+import { RoomPlanEditor } from './mep/RoomPlanEditor';
+import { SourceSwitch } from './mep/planUi';
+import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { findRooms } from '../../utils/calc/planRooms';
 
 export function CeilingCalculator() {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -27,7 +31,7 @@ export function CeilingCalculator() {
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_cl_cluster_mode', 'multiplied'); // 'multiplied' | 'single'
 
   // Rooms list
-  const [daftarRuangan, setDaftarRuangan] = usePersistentState('sr_calc_cl_rooms', []);
+  const [ruanganKetik, setRuanganKetik] = usePersistentState('sr_calc_cl_rooms', []);
 
   // Active Multi-segment Builder state
   const [segPanjang, setSegPanjang] = usePersistentState('sr_calc_cl_seg_p', '');
@@ -124,28 +128,18 @@ export function CeilingCalculator() {
   const totalLuasSegmenAktif = segmentTotals.luas;
   const totalKelilingSegmenAktif = segmentTotals.keliling;
 
-  // Add Room Entry Handler
-  const handleAddRoom = (e) => {
-    e.preventDefault();
-    if (segmenAktif.length === 0) {
-      showToast("Tambahkan minimal satu segmen dimensi ruangan.", "warning");
-      return;
-    }
-
-    const luas = totalLuasSegmenAktif;
-    const keliling = totalKelilingSegmenAktif;
-    // Besaran ruangan (utils/calc/ceiling.js, teruji)
-    const { useCompound, jumlahLembar, panjangUtama, panjangPembagi, batangUtama, batangPembagi, totalBatangRangka, titikSilang, skrupRangkaTotal, skrupPenutupTotal, titikGantung, panjangKawat, batangHollowPenggantung, panjangHollowPenggantung, fischerTotal, compoundKg, tapeM, panjangLisEfektif, batangLis } = ceilingRoomQuantities({ dropTinggi, jenisPenutup, luasLembar, wasteLembar, skrupPerLembar, jarakUtama, jarakPembagi, panjangBatangHollow, skrupPerTitikRangka, tipePenggantung, jarakGantung, allowanceKawat, hitungCompound, koefCompound, koefTape, hitungLis, panjangBatangLis, lisCustomMode, lisCustomMeter, luas, keliling });
-
-    const newRoom = {
-      id: Date.now(),
-      nama: namaRuangan.trim() || `Ruangan ${daftarRuangan.length + 1}`,
+  /** Satu ruangan beserta besarannya dengan pengaturan saat ini (utils/calc/ceiling.js, teruji). */
+  const susunRuangan = ({ id, nama, luas, keliling, segmen, lisMode = lisCustomMode }) => {
+    const { useCompound, jumlahLembar, panjangUtama, panjangPembagi, batangUtama, batangPembagi, totalBatangRangka, titikSilang, skrupRangkaTotal, skrupPenutupTotal, titikGantung, panjangKawat, batangHollowPenggantung, panjangHollowPenggantung, fischerTotal, compoundKg, tapeM, panjangLisEfektif, batangLis } = ceilingRoomQuantities({ dropTinggi, jenisPenutup, luasLembar, wasteLembar, skrupPerLembar, jarakUtama, jarakPembagi, panjangBatangHollow, skrupPerTitikRangka, tipePenggantung, jarakGantung, allowanceKawat, hitungCompound, koefCompound, koefTape, hitungLis, panjangBatangLis, lisCustomMode: lisMode, lisCustomMeter, luas, keliling });
+    return {
+      id,
+      nama,
       luas,
       keliling,
       panjangLis: panjangLisEfektif,
-      isLisCustom: lisCustomMode === 'custom' && parseNum(lisCustomMeter) > 0,
-      jumlahSegmen: segmenAktif.length,
-      segmen: [...segmenAktif],
+      isLisCustom: lisMode === 'custom' && parseNum(lisCustomMeter) > 0,
+      jumlahSegmen: segmen.length,
+      segmen,
       jenisPenutup,
       tipePenggantung,
       jumlahLembar,
@@ -167,8 +161,34 @@ export function CeilingCalculator() {
       tapeM,
       batangLis
     };
+  };
 
-    setDaftarRuangan(prev => [...prev, newRoom]);
+  // Ruangan: ditambah satu per satu, atau langsung dari denah (bersama Kalkulator Dinding, Lantai, dan MEP).
+  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
+  const ruangDenah = useMemo(() => findRooms(normalizeLayout(denah)).filter((room) => room.ceiling), [denah]);
+  const [pilihanCara, setCara] = usePersistentState('sr_calc_cl_cara', ''); // 'denah' | 'langsung'
+  const dariDenah = (pilihanCara || (ruangDenah.length > 0 && ruanganKetik.length === 0 ? 'denah' : 'langsung')) === 'denah';
+  const daftarRuangan = dariDenah
+    ? ruangDenah.map((room) => susunRuangan({ id: room.id, nama: room.n, luas: room.area, keliling: room.perimeter, segmen: [], lisMode: 'auto' }))
+    : ruanganKetik;
+
+  // Add Room Entry Handler
+  const handleAddRoom = (e) => {
+    e.preventDefault();
+    if (segmenAktif.length === 0) {
+      showToast("Tambahkan minimal satu segmen dimensi ruangan.", "warning");
+      return;
+    }
+
+    const newRoom = susunRuangan({
+      id: Date.now(),
+      nama: namaRuangan.trim() || `Ruangan ${ruanganKetik.length + 1}`,
+      luas: totalLuasSegmenAktif,
+      keliling: totalKelilingSegmenAktif,
+      segmen: [...segmenAktif],
+    });
+
+    setRuanganKetik(prev => [...prev, newRoom]);
     setNamaRuangan('');
     setSegmenAktif([]);
     setLisCustomMeter('');
@@ -176,23 +196,16 @@ export function CeilingCalculator() {
   };
 
   const handleDeleteRoom = (id) => {
-    setDaftarRuangan(prev => prev.filter(r => r.id !== id));
+    setRuanganKetik(prev => prev.filter(r => r.id !== id));
   };
 
   // Grand Total Accumulation
-  const summary = useMemo(() => {
-    return ceilingSummary({ daftarRuangan, dusSkrupPcs, boxFischerPcs, beratKawatPerM, sakCompoundKg, rollTapeM, hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang });
-  }, [
-    daftarRuangan, 
-    dusSkrupPcs, boxFischerPcs, beratKawatPerM, sakCompoundKg, rollTapeM,
-    hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, 
-    hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang
-  ]);
+  const ringkasan = (rooms) => ceilingSummary({ daftarRuangan: rooms, dusSkrupPcs, boxFischerPcs, beratKawatPerM, sakCompoundKg, rollTapeM, hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang });
+  const summary = ringkasan(daftarRuangan);
 
   // Send to BoQ Queue Handler
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
   const buildBahan = (pilih = {}) => (daftarRuangan.length === 0 ? [] : ceilingBoqItems({ clusterApplyMode, jenisPenutup, hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang, sendPenutup, sendRangka, sendPenggantung, sendSkrup, sendFischer, sendCompound, sendTape, sendLis, summary, clusterUnits, ...pilih }));
-  const ringkasan = (rooms) => ceilingSummary({ daftarRuangan: rooms, dusSkrupPcs, boxFischerPcs, beratKawatPerM, sakCompoundKg, rollTapeM, hargaPenutup, hargaRangka, hargaPenggantungKawat, hargaPenggantungHollow, hargaSkrupDus, hargaFischerBox, hargaCompoundSak, hargaTapeRoll, hargaLisBatang });
   const mult = clusterApplyMode === 'multiplied' ? Math.max(1, clusterUnits || 1) : 1;
   const kerja = useWorkItems({
     specs: ceilingWork({ rooms: daftarRuangan, multiplier: mult, note: clusterNote(mult) }),
@@ -210,7 +223,7 @@ export function CeilingCalculator() {
 
   const handleSendToBoQ = () => {
     if (daftarRuangan.length === 0) {
-      showToast("Tambahkan minimal satu ruangan plafond terlebih dahulu sebelum mengirim ke BoQ.", "warning");
+      showToast("Isi minimal satu ruangan plafond atau denah terlebih dahulu sebelum mengirim ke BoQ.", "warning");
       return;
     }
 
@@ -222,7 +235,7 @@ export function CeilingCalculator() {
     }
 
     queueCalculatedItems(itemsToSend, () => {
-      setDaftarRuangan([]);
+      setRuanganKetik([]);
     });
   };
 
@@ -249,10 +262,18 @@ export function CeilingCalculator() {
         <div className="flex items-center gap-2.5 mb-2">
           <span className="w-6 h-6 shrink-0 rounded-md bg-teal-800 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
           <h2 className="font-heading text-base font-bold uppercase tracking-wide text-paper-900">
-            Tambah Ruangan / Area Plafond (Multi-Segmen L/U)
+            Ruangan / Area Plafond
           </h2>
         </div>
-        <p className="text-xs text-paper-600 mb-4 ml-8.5">
+        <div className="mb-4">
+          <SourceSwitch label="Cara mengisi ruangan plafon" value={dariDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik ukuran']]} />
+        </div>
+        {dariDenah && (
+          <div className="mb-4">
+            <RoomPlanEditor value={denah} onChange={setDenah} use="ceiling" units={mult} />
+          </div>
+        )}
+        {!dariDenah && <><p className="text-xs text-paper-600 mb-4 ml-8.5">
           Pecah ruangan persegi/L-shape/U-shape menjadi beberapa segmen persegi. Luas poligon akan dijumlahkan otomatis tanpa tumpang tindih.
         </p>
 
@@ -351,12 +372,14 @@ export function CeilingCalculator() {
           </div>
         </div>
 
+        </>}
+
         {/* Room Form & Parameters */}
         <form onSubmit={handleAddRoom} className="space-y-4">
           
           {/* Main Info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-xl bg-paper-50 border border-paper-200">
-            <div>
+            {!dariDenah && <div>
               <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">
                 Nama / Kode Ruangan
               </label>
@@ -367,7 +390,7 @@ export function CeilingCalculator() {
                 placeholder="mis. R. Tamu (L-Shape)"
                 className="w-full p-2.5 text-xs font-mono rounded-xl border border-paper-300 bg-white"
               />
-            </div>
+            </div>}
 
             <div>
               <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1">
@@ -605,7 +628,8 @@ export function CeilingCalculator() {
                 />
                 <span>Hitung Lis Profil Tepi Dinding</span>
               </label>
-              {hitungLis && (
+              {hitungLis && dariDenah && <p className="border-t border-paper-200 pt-2 text-xs text-paper-700">Panjang lis mengikuti keliling dinding tiap ruang di denah.</p>}
+              {hitungLis && !dariDenah && (
                 <div className="space-y-2 pt-1 border-t border-paper-200 text-xs font-mono">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs text-paper-600 uppercase font-semibold">Mode Panjang Lis:</span>
@@ -666,13 +690,13 @@ export function CeilingCalculator() {
             </div>
           </div>
 
-          <button
+          {!dariDenah && <button
             type="submit"
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white font-display font-semibold text-xs shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" />
             Tambah Ruangan ke Daftar
-          </button>
+          </button>}
         </form>
 
         {/* Rooms Table */}
@@ -693,7 +717,7 @@ export function CeilingCalculator() {
               {daftarRuangan.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="text-center py-5 text-paper-500 font-sans">
-                    Belum ada ruangan ditambahkan ke daftar.
+                    {dariDenah ? 'Belum ada ruang yang dihitung di denah.' : 'Belum ada ruangan ditambahkan ke daftar.'}
                   </td>
                 </tr>
               ) : (
@@ -711,7 +735,7 @@ export function CeilingCalculator() {
                       )}
                     </td>
                     <td className="py-2.5 px-3 text-paper-600">
-                      {r.jumlahSegmen === 1 ? 'Persegi (1 segmen)' : `${r.jumlahSegmen} Segmen (L/U)`}
+                      {dariDenah ? 'Dari denah' : r.jumlahSegmen === 1 ? 'Persegi (1 segmen)' : `${r.jumlahSegmen} Segmen (L/U)`}
                     </td>
                     <td className="py-2.5 px-3 font-bold text-teal-800">
                       {formatNumber(r.luas, 2)} m²
@@ -728,13 +752,14 @@ export function CeilingCalculator() {
                         : `${r.batangHollowPenggantung} btg hollow`}
                     </td>
                     <td className="py-2.5 px-2 text-center">
-                      <button
+                      {!dariDenah && <button
                         type="button"
                         onClick={() => handleDeleteRoom(r.id)}
+                        aria-label={`Hapus ${r.nama}`}
                         className="p-1 text-paper-400 hover:text-red-600"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </button>}
                     </td>
                   </tr>
                 ))

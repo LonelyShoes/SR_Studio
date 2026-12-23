@@ -1,4 +1,5 @@
 import React from 'react';
+import { Maximize, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
 import { formatNumber } from '../../../utils/formatters';
 
 export const field = 'w-full min-w-0 min-h-[44px] sm:min-h-0 rounded-lg border border-paper-300 bg-white px-2 py-1.5 text-xs text-paper-900 focus:outline-none focus:ring-2 focus:ring-blueprint-500';
@@ -31,3 +32,39 @@ export const saveMode = (mode) => {
     // Pilihan tampilan tidak tersimpan; tetap berfungsi.
   }
 };
+
+/** Tombol perbesar, perkecil, paskan, dan urungkan di pojok bidang denah. */
+export function ViewButtons({ controls, onUndo, canUndo }) {
+  return (
+    <div className="absolute right-2 top-2 flex flex-col gap-1.5">
+      <button type="button" onClick={() => controls.current?.zoom(0.8)} aria-label="Perbesar" className={iconButton}><ZoomIn className="h-4 w-4" /></button>
+      <button type="button" onClick={() => controls.current?.zoom(1.25)} aria-label="Perkecil" className={iconButton}><ZoomOut className="h-4 w-4" /></button>
+      <button type="button" onClick={() => controls.current?.fit()} aria-label="Tampilkan seluruh denah" className={iconButton}><Maximize className="h-4 w-4" /></button>
+      <button type="button" onClick={onUndo} disabled={!canUndo} aria-label="Urungkan perubahan denah" className={iconButton}><Undo2 className="h-4 w-4" /></button>
+    </div>
+  );
+}
+
+/** Arah pandang 3D. */
+export function CameraButtons({ controls }) {
+  return (
+    <div className="absolute left-2 top-2 flex gap-1.5">
+      {[['iso', 'Isometri'], ['top', 'Atas'], ['front', 'Depan'], ['side', 'Samping']].map(([id, name]) => (
+        <button key={id} type="button" onClick={() => controls.current?.view(id)} className="min-h-[44px] rounded-lg border border-paper-300 bg-white px-2 text-xs font-bold text-paper-800 hover:bg-paper-100 sm:min-h-[32px]">{name}</button>
+      ))}
+    </div>
+  );
+}
+
+/** Pilihan cara mengisi ukuran di kalkulator: dari denah atau diketik. */
+export function SourceSwitch({ label, value, onChange, options }) {
+  return (
+    <div className="inline-flex rounded-xl border border-paper-300 bg-paper-100 p-1" role="group" aria-label={label}>
+      {options.map(([id, name]) => (
+        <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={`rounded-lg px-3 py-2 text-xs font-bold ${value === id ? 'bg-slate-900 text-white' : 'text-paper-700 hover:text-paper-950'}`}>
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}

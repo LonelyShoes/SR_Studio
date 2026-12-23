@@ -16,9 +16,9 @@ export const CALCULATORS = Object.freeze({
   concrete: { name: 'Cor Beton', prefixes: ['sr_calc_cc_'] },
   rebar: { name: 'Tulangan Besi', prefixes: ['sr_calc_rb_'] },
   roof: { name: 'Atap', prefixes: ['sr_calc_rf_', 'sr_calc_rts_'] },
-  wall: { name: 'Dinding', prefixes: ['sr_calc_wall_'], plan: true },
-  floor: { name: 'Lantai', prefixes: ['sr_calc_fl_'] },
-  plafond: { name: 'Plafond', prefixes: ['sr_calc_cl_'] },
+  wall: { name: 'Dinding', prefixes: ['sr_calc_wall_'], plan: { source: 'sr_calc_wall_cara_luas', typed: 'sr_calc_wall_luas' } },
+  floor: { name: 'Lantai', prefixes: ['sr_calc_fl_'], plan: { source: 'sr_calc_fl_cara', typed: 'sr_calc_fl_luas' } },
+  plafond: { name: 'Plafond', prefixes: ['sr_calc_cl_'], plan: { source: 'sr_calc_cl_cara', typed: 'sr_calc_cl_rooms' } },
   doors: { name: 'Kusen & Bukaan', prefixes: ['sr_calc_dw_'] },
   mep: { name: 'MEP', prefixes: ['sr_calc_mep_'] },
   sanitasi: { name: 'Sanitasi', prefixes: ['sr_calc_san_', 'sr_calc_mep_'] },
@@ -26,8 +26,7 @@ export const CALCULATORS = Object.freeze({
 });
 
 const PLAN_KEY = 'sr_calc_mep_layout';
-const WALL_SOURCE_KEY = 'sr_calc_wall_cara_luas';
-const WALL_PARTS = ['v', 'wh', 'wt', 'wl', 'op', 'rooms'];
+const PLAN_PARTS = ['v', 'wh', 'wt', 'wl', 'op', 'rooms', 'bl', 'rm'];
 const parsePlan = (raw) => {
   try {
     return JSON.parse(raw) || {};
@@ -35,9 +34,9 @@ const parsePlan = (raw) => {
     return {};
   }
 };
-const isBlank = (raw) => !raw || raw === '""' || raw === 'null';
-/** Sama dengan pilihan bawaan di Kalkulator Dinding: belum memilih & luas belum diketik → denah. */
-const usesPlan = (snapshot) => Boolean(snapshot?.[PLAN_KEY]) && (snapshot[WALL_SOURCE_KEY] === '"denah"' || (isBlank(snapshot[WALL_SOURCE_KEY]) && isBlank(snapshot.sr_calc_wall_luas)));
+const isBlank = (raw) => !raw || raw === '""' || raw === 'null' || raw === '[]';
+/** Sama dengan pilihan bawaan di kalkulatornya: belum memilih cara & belum mengetik ukuran → denah. */
+const usesPlan = (snapshot, { source, typed }) => Boolean(snapshot?.[PLAN_KEY]) && (snapshot[source] === '"denah"' || (isBlank(snapshot[source]) && isBlank(snapshot[typed])));
 const pickKeys = (value, keys) => Object.fromEntries(keys.filter((key) => key in value).map((key) => [key, value[key]]));
 
 let counter = 0;
@@ -52,10 +51,11 @@ export function captureInputs(snapshot, calc, isLocalOnly = () => false) {
     if (typeof raw !== 'string' || isLocalOnly(key)) continue;
     if (prefixes.some((prefix) => key.startsWith(prefix))) inputs[key] = raw;
   }
-  // Dinding dari denah: hanya bagian dindingnya yang dicatat, tanpa titik & jalur MEP.
-  if (CALCULATORS[calc]?.plan && usesPlan(snapshot)) {
-    inputs[WALL_SOURCE_KEY] = '"denah"';
-    inputs[PLAN_KEY] = JSON.stringify(pickKeys(parsePlan(snapshot[PLAN_KEY]), WALL_PARTS));
+  // Ukuran dari denah: hanya dinding & ruangnya yang dicatat, tanpa titik & jalur MEP.
+  const plan = CALCULATORS[calc]?.plan;
+  if (plan && usesPlan(snapshot, plan)) {
+    inputs[plan.source] = '"denah"';
+    inputs[PLAN_KEY] = JSON.stringify(pickKeys(parsePlan(snapshot[PLAN_KEY]), PLAN_PARTS));
   }
   return inputs;
 }

@@ -23,6 +23,7 @@ import { WorkItemsPanel } from './WorkItemsPanel';
 import { CalcHeader } from './CalcHeader';
 import { WallRuasInput } from './WallRuasInput';
 import { WallPlanEditor } from './mep/WallPlanEditor';
+import { SourceSwitch } from './mep/planUi';
 import { normalizeLayout } from '../../utils/calc/mepLayout';
 import { wallResult } from '../../utils/calc/planWalls';
 
@@ -175,12 +176,8 @@ export function WallCalculator() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
           {/* Luas Dinding */}
           <div>
-            <div className="mb-3 inline-flex p-1 rounded-xl bg-paper-100 border border-paper-300" role="group" aria-label="Cara mengisi luas dinding">
-              {[['denah', 'Denah atau CAD'], ['langsung', 'Ketik luas'], ['ukuran', 'Panjang × tinggi']].map(([id, label]) => (
-                <button key={id} type="button" aria-pressed={caraLuas === id} onClick={() => setCaraLuas(id)} className={`px-3 py-2 rounded-lg text-xs font-bold ${caraLuas === id ? 'bg-slate-900 text-white' : 'text-paper-700 hover:text-paper-950'}`}>
-                  {label}
-                </button>
-              ))}
+            <div className="mb-3">
+              <SourceSwitch label="Cara mengisi luas dinding" value={caraLuas} onChange={setCaraLuas} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik luas'], ['ukuran', 'Panjang × tinggi']]} />
             </div>
             {caraLuas === 'denah' ? (
               <p className="text-xs text-paper-700">Luas bersih dari denah di bawah: <b className="font-mono text-base text-paper-900">{formatNumber(luasDenah.net, 2)} m²</b>{effectiveMultiplier > 1 && ' per unit'}</p>

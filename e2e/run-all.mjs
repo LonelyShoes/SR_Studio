@@ -33,6 +33,7 @@ export const SUITES = [
   'calcWork',
   'mepPlan',
   'wallPlan',
+  'roomPlan',
   'structure3d',
   'audit',
   'trace',

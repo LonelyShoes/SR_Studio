@@ -136,6 +136,7 @@ export function updateRoom(layout, id, patch) {
       const [x, y] = move(o.x, o.y);
       return { ...o, x, y };
     }),
+    bl: (layout.bl || []).map((b) => ({ ...b, p: [...move(b.p[0], b.p[1]), ...move(b.p[2], b.p[3])] })),
   };
 }
 
@@ -233,6 +234,7 @@ export function moveWall(layout, id, dx, dy, movePoint) {
       return p.every((v, k) => v === w.p[k]) ? w : { ...w, p };
     }).filter((w) => wallLength(w) >= 0.05),
     op: layout.op.map((o) => (hosted.has(o.i) ? { ...o, x: cm(o.x + mx), y: cm(o.y + my) } : o)),
+    bl: (layout.bl || []).map((b) => ({ ...b, p: [...point(b.p[0], b.p[1]), ...point(b.p[2], b.p[3])] })),
     rooms: layout.rooms.map((r) => {
       const [x1, y1, x2, y2] = [r.x, r.y, r.x + r.w, r.y + r.d];
       const edge = (seg) => overlapOn(seg, wall, TOL);

@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.30.0 — 2026-12-24 · Lantai dan plafon dari denah
+- Kalkulator Lantai dan Plafon punya pilihan **Denah atau CAD**, memakai denah yang sama dengan Dinding dan MEP. Ketik luas dan ketik ukuran tetap ada.
+- Ruang dicari otomatis dari dinding yang tertutup, termasuk bentuk L. Luas dan keliling diukur di muka dalam dinding.
+- **Nama ruang** diambil dari teks di gambar DXF. KM/WC ditandai area basah: tanpa plint, dan luasnya bisa dipakai untuk waterproofing.
+- **Garis batas** menutup teras atau memisahkan ruang tanpa sekat, tanpa menambah dinding, plint, atau lis.
+- Tiap ruang bisa dikecualikan terpisah untuk lantai dan plafon. Plint = keliling dikurangi pintu; lis = keliling penuh.
+- Asumsi hitung: lantai tepat di bawah pintu tidak ikut, dan tebal plester belum dikurangkan.
+
+**Urutan rilis 4.30.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `3315e1a` (4.29.0).
+
 ### 4.29.0 — 2026-12-24 · Luas dinding dari denah
 - Kalkulator Dinding punya pilihan **Denah atau CAD**: luas bersih = panjang dinding × tinggi, dikurangi pintu dan jendela di denah. Ketik luas dan Panjang × tinggi tetap ada.
 - **Impor DXF:** dinding bergaris ganda disatukan melewati kolom, pintu dikenali dari busur ayunannya, jendela dari kotak di badan dinding. Roster yang digambar sebagai blok kecil terpisah masih dihitung sebagai dinding. Denah dipilih lewat gambar kecil; layer bisa dicocokkan sendiri.

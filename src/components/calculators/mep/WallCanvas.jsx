@@ -2,6 +2,7 @@ import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { formatNumber } from '../../../utils/formatters';
 import { cm, layoutBounds, movePoint, newId } from '../../../utils/calc/mepLayout';
 import { OPENING_TYPES, addRoom, addWallPath, hostOf, moveOpening, moveWall, moveWallEnd, snapWallPoint, wallLength } from '../../../utils/calc/planWalls';
+import { addBoundary } from '../../../utils/calc/planRooms';
 import { planGrid, usePlanView } from './usePlanView';
 
 const TAP = 5;
@@ -25,8 +26,9 @@ function OpeningMark({ kind, half, thick, color, plain }) {
   );
 }
 
-/** Denah dinding 2D: gambar ruang & dinding, geser dinding, tarik ujungnya, taruh dan geser pintu/jendela. */
-export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
+/** `rooms` (dari findRooms) + `use` ('floor' | 'ceiling'): bidang ruang diwarnai dan bisa dipilih, untuk lantai & plafon.
+ * Denah dinding 2D: gambar ruang & dinding, geser dinding, tarik ujungnya, taruh dan geser pintu/jendela. */
+export function WallCanvas({ layout, rooms, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
   const plan = usePlanView(layoutBounds(layout));
   const { hostRef, svgRef, width, height, v, setView, fit, zoomAt, pointers, X, Y, world } = plan;
   const [rect, setRect] = useState(null);
@@ -37,7 +39,7 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
 
   const finish = (points = path) => {
     setPath([]);
-    if (points.length > 1) onCommit(addWallPath(layout, points), null);
+    if (points.length > 1) onCommit(tool === 'bound' ? addBoundary(layout, points) : addWallPath(layout, points), null);
   };
   useEffect(() => {
     setPath([]);
@@ -51,6 +53,7 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
     cancel: () => setPath([]),
   }));
 
+  const drawing = tool === 'wall' || tool === 'bound';
   const vertex = ([x, y]) => snapWallPoint(layout, x, y, path.at(-1), reach);
 
   const onPointerDown = (e) => {
@@ -68,7 +71,7 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
     if (e.button !== 0) return;
     if (tool === 'room') action.current = { kind: 'room', at: at.map((value) => roundTo(value)) };
     else if (tool === 'select') {
-      const data = e.target.closest?.('[data-end],[data-opening],[data-wall],[data-room]')?.dataset || {};
+      const data = e.target.closest?.('[data-end],[data-opening],[data-wall],[data-bound],[data-room],[data-face]')?.dataset || {};
       const base = layout;
       if (data.end) action.current = { kind: 'end', id: selection.id, end: Number(data.end), base };
       else if (data.opening) {
@@ -78,7 +81,9 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
       } else if (data.wall) {
         action.current = { kind: 'wall', id: data.wall, at, base };
         onSelect({ kind: 'wall', id: data.wall });
-      } else action.current.room = data.room;
+      } else if (data.bound) action.current.pick = { kind: 'bound', id: data.bound };
+      else if (data.face) action.current.pick = { kind: 'face', id: data.face };
+      else if (data.room) action.current.pick = { kind: 'room', id: data.room };
     }
   };
 
@@ -91,7 +96,7 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
 
   const onPointerMove = (e) => {
     const at = world(e);
-    if (tool === 'wall') setCursor(vertex(at));
+    if (drawing) setCursor(vertex(at));
     const pointer = pointers.current.get(e.pointerId);
     if (!pointer) return;
     pointer.x = e.clientX;
@@ -129,12 +134,12 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
       if (a.result) onCommit(a.result);
     } else if (a.kind === 'pan' && e.button === 0) {
       if (OPENING_TYPES[tool]) onPlace(...at);
-      else if (tool === 'wall') {
+      else if (drawing) {
         const to = vertex(at);
         const last = path.at(-1);
         if (last && Math.hypot(last[0] - to[0], last[1] - to[1]) < 0.05) finish();
         else setPath([...path, to]);
-      } else onSelect(a.room ? { kind: 'room', id: a.room } : null);
+      } else onSelect(a.pick || null);
     }
   };
   const cancel = (e) => {
@@ -167,12 +172,24 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
         onContextMenu={(e) => e.preventDefault()}
       >
         <path d={grid.path} stroke="#eaedea" fill="none" />
-        {layout.rooms.map((r) => (
+        {!rooms && layout.rooms.map((r) => (
           <g key={r.i} data-room={r.i}>
             <rect x={X(r.x)} y={Y(r.y + r.d)} width={r.w * v.s} height={r.d * v.s} fill={selection?.kind === 'room' && selection.id === r.i ? '#e4edf2' : '#f7f9f7'} />
             <text x={X(r.x + r.w / 2)} y={Y(r.y + r.d / 2)} textAnchor="middle" fontSize="11" fill="#5b6663">{r.n}</text>
             <text x={X(r.x + r.w / 2)} y={Y(r.y + r.d / 2) + 14} textAnchor="middle" fontSize="11" fill="#5b6663">{formatNumber(r.w, 2)} × {formatNumber(r.d, 2)} m</text>
           </g>
+        ))}
+        {rooms?.map((r) => (
+          <path
+            key={r.id}
+            data-face={r.id}
+            d={[r.poly, ...r.holes].map((ring) => `M${ring.map(([x, y]) => `${X(x)} ${Y(y)}`).join('L')}Z`).join('')}
+            fillRule="evenodd"
+            fill={selection?.kind === 'face' && selection.id === r.id ? '#b9d6e6' : r[use] ? (r.wet ? '#d3e9f3' : '#e3efe6') : '#f3f4f3'}
+            stroke={selection?.kind === 'face' && selection.id === r.id ? '#2e739b' : 'none'}
+            strokeWidth="2"
+            className="cursor-pointer"
+          />
         ))}
         {layout.wl.map((w) => {
           const selected = selection?.kind === 'wall' && selection.id === w.i;
@@ -185,6 +202,16 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
           );
         })}
         <path d={segPath(layout.bg.d, X, Y) + segPath(layout.bg.w, X, Y)} stroke="#0b2233" strokeOpacity="0.35" strokeWidth="0.8" fill="none" pointerEvents="none" />
+        {rooms && layout.bl.map((b) => {
+          const at = { x1: X(b.p[0]), y1: Y(b.p[1]), x2: X(b.p[2]), y2: Y(b.p[3]) };
+          const selected = selection?.kind === 'bound' && selection.id === b.i;
+          return (
+            <g key={b.i} data-bound={b.i} pointerEvents={interactive ? undefined : 'none'} className="cursor-pointer">
+              <line {...at} stroke="transparent" strokeWidth="20" />
+              <line {...at} stroke={selected ? '#2e739b' : '#b45309'} strokeWidth={selected ? 4 : 2.5} strokeDasharray="8 5" />
+            </g>
+          );
+        })}
         {layout.op.map((o) => {
           const host = hostOf(layout, o);
           const selected = selection?.kind === 'opening' && selection.id === o.i;
@@ -199,6 +226,15 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
                 <rect x={-Math.max(half, 11)} y={-Math.max(thick / 2, 11)} width={Math.max(half, 11) * 2} height={Math.max(thick, 22)} fill={selected ? '#2e739b33' : 'transparent'} stroke={selected ? '#2e739b' : 'none'} strokeWidth="1.5" />
               </g>
             </g>
+          );
+        })}
+        {rooms?.map((r) => {
+          const area = `${formatNumber(r.area, 2)} m²`;
+          return (
+            <text key={r.id} x={X(r.x)} y={Y(r.y)} textAnchor="middle" fontSize="11" fill={r[use] ? '#26332f' : '#66706c'} stroke="#fff" strokeWidth="3" strokeOpacity="0.75" paintOrder="stroke" pointerEvents="none">
+              <tspan x={X(r.x)} fontWeight="700">{r.n}</tspan>
+              <tspan x={X(r.x)} dy="14">{r[use] ? area : 'tidak dihitung'}</tspan>
+            </text>
           );
         })}
         {selectedWall && interactive && (
@@ -218,9 +254,9 @@ export function WallCanvas({ layout, tool, selection, onSelect, onDraft, onCommi
             <text x={X((rect[0] + rect[2]) / 2)} y={Y((rect[1] + rect[3]) / 2)} textAnchor="middle" fontSize="13" fontWeight="700" fill="#183d57">{formatNumber(Math.abs(rect[2] - rect[0]), 2)} × {formatNumber(Math.abs(rect[3] - rect[1]), 2)} m</text>
           </g>
         )}
-        {tool === 'wall' && (cursor || path.length > 0) && (
+        {drawing && (cursor || path.length > 0) && (
           <g pointerEvents="none">
-            {path.length > 0 && <polyline points={[...path, ...(cursor ? [cursor] : [])].map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')} fill="none" stroke="#2e739b" strokeOpacity="0.7" strokeWidth={Math.max(3, layout.wt * v.s)} strokeLinecap="square" />}
+            {path.length > 0 && <polyline points={[...path, ...(cursor ? [cursor] : [])].map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')} fill="none" stroke="#2e739b" strokeOpacity="0.7" strokeDasharray={tool === 'bound' ? '8 5' : undefined} strokeWidth={tool === 'bound' ? 2.5 : Math.max(3, layout.wt * v.s)} strokeLinecap="square" />}
             {cursor && <circle cx={X(cursor[0])} cy={Y(cursor[1])} r="5" fill="#2e739b" />}
             {cursor && path.length > 0 && <text x={X(cursor[0]) + 12} y={Y(cursor[1]) - 12} fontSize="12" fontWeight="700" fill="#183d57" stroke="#fff" strokeWidth="4" paintOrder="stroke">{formatNumber(Math.hypot(cursor[0] - path.at(-1)[0], cursor[1] - path.at(-1)[1]), 2)} m</text>}
           </g>

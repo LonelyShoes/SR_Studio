@@ -4,6 +4,7 @@
  */
 import { UNIT_SCALE, walkDxf } from './dxf.js';
 import { findWallPlans, wallsAround } from './dxfWalls.js';
+import { tagsFromTexts } from './planRooms.js';
 import { POINT_TYPES, PIPES, cm, emptyLayout, nearestOnSegment, newId, normalizeLayout } from './mepLayout.js';
 
 const PLUMBING = /^P[-_]|PLUMB|SANIT|AIR|PIPA/i;
@@ -305,6 +306,7 @@ export function importPlan(plan, backdrop, inv, { scale, heights = true, wallPla
   const structure = plan.walls ? plan : wallsAround(wallPlans, plan.box);
   layout.wl = structure.walls.map((w) => ({ i: newId('w'), ...w, x: 1 }));
   layout.op = structure.openings.map((o) => ({ i: newId('o'), ...o }));
+  layout.rm = tagsFromTexts(layout, texts);
 
   /* Titik */
   const pipeLines = plan.lines.filter((line) => PIPES[line.role]);
@@ -414,6 +416,8 @@ export function shiftLayout(layout, dx, dy) {
     rooms: layout.rooms.map((r) => ({ ...r, x: r.x + dx, y: r.y + dy })),
     wl: (layout.wl || []).map((w) => ({ ...w, p: w.p.map((v, i) => v + (i % 2 ? dy : dx)) })),
     op: (layout.op || []).map((o) => ({ ...o, x: o.x + dx, y: o.y + dy })),
+    bl: (layout.bl || []).map((b) => ({ ...b, p: b.p.map((v, i) => v + (i % 2 ? dy : dx)) })),
+    rm: (layout.rm || []).map((r) => ({ ...r, x: r.x + dx, y: r.y + dy })),
     bg: { w: flat(layout.bg.w), d: flat(layout.bg.d) },
     pts: layout.pts.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })),
     runs: layout.runs.map((run) => ({ ...run, p: run.p.map(([x, y]) => [x + dx, y + dy]) })),
@@ -456,7 +460,7 @@ export function mergeImport(current, imported, groups) {
   if (groups.includes('dinding')) {
     const offset = kept.length ? alignOffset(current.bg.w, imported.bg.w) : null;
     const moved = offset ? shiftLayout(imported, offset[0], offset[1]) : imported;
-    return { aligned: Boolean(offset) || kept.length === 0, layout: normalizeLayout({ ...current, rooms: [], bg: moved.bg, wl: moved.wl, op: moved.op }) };
+    return { aligned: Boolean(offset) || kept.length === 0, layout: normalizeLayout({ ...current, rooms: [], bg: moved.bg, wl: moved.wl, op: moved.op, bl: [], rm: moved.rm }) };
   }
   // Dinding dari CAD, atau yang sudah punya bukaan / digambar sendiri, dipertahankan beserta ukurannya.
   const keepWalls = current.wl.length > 0 && (current.op.length > 0 || current.wl.some((w) => w.x || !current.rooms.some((r) => w.i.startsWith(`${r.i}-`))));
@@ -475,7 +479,7 @@ export function mergeImport(current, imported, groups) {
     layout: normalizeLayout({
       ...current,
       bg: moved.bg.w.length ? moved.bg : current.bg,
-      ...(keepWalls || !moved.wl.length ? {} : { wl: moved.wl, op: moved.op, rooms: [] }),
+      ...(keepWalls || !moved.wl.length ? {} : { wl: moved.wl, op: moved.op, bl: [], rm: moved.rm, rooms: [] }),
       dia: water ? moved.dia : current.dia,
       circuits: electric ? moved.circuits : current.circuits,
       pts: [...kept, ...moved.pts],

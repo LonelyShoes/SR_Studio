@@ -86,6 +86,10 @@ export function sampleWallDxf() {
   box('A-WIND', 1000, 3925, 2200, 4075);
   line('A-WIND', 1000, 4000, 2200, 4000);
   line('A-WALL', 5325, 75, 5325, 2000); // meja dapur
+  const text = (x, y, value) => add(0, 'TEXT', 8, 'A-ANNO-TEXT', 10, x, 20, y, 40, 150, 1, value);
+  text(1200, 2300, 'R. TAMU');
+  text(4200, 2300, 'KM/WC');
+  text(1200, 1500, 'A-01');
   // Potongan di sebelahnya: dinding tanpa pintu.
   for (const x of [20000, 20150, 22000, 22150]) line('A-WALL', x, 0, x, 3000);
   add(0, 'ENDSEC', 0, 'EOF');

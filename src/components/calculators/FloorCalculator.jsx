@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import { TILE_DATA } from '../../data/calculatorConstants';
 import { floorBoqItems, floorQuantities } from '../../utils/calc/floor';
@@ -19,6 +19,10 @@ import { useWorkItems } from '../../hooks/useWorkItems';
 import { WorkItemsPanel } from './WorkItemsPanel';
 import { clusterNote, floorWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
+import { RoomPlanEditor } from './mep/RoomPlanEditor';
+import { SourceSwitch } from './mep/planUi';
+import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { findRooms, roomTotals } from '../../utils/calc/planRooms';
 
 export function FloorCalculator() {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -61,6 +65,12 @@ export function FloorCalculator() {
   const [plintManualMeter, setPlintManualMeter] = usePersistentState('sr_calc_fl_plint_manual', '');
   const [sendPlint, setSendPlint] = usePersistentState('sr_calc_fl_send_plint', true);
 
+  // Luas & plint: diketik, atau dari ruang di denah (bersama Kalkulator Dinding, Plafon, dan MEP).
+  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
+  const ruang = useMemo(() => roomTotals(findRooms(normalizeLayout(denah)), 'floor'), [denah]);
+  const [pilihanCara, setCara] = usePersistentState('sr_calc_fl_cara', ''); // 'denah' | 'langsung'
+  const dariDenah = (pilihanCara || (ruang.count > 0 && !luas ? 'denah' : 'langsung')) === 'denah';
+
   const catData = TILE_DATA[currentCat];
   const sizeKeys = Object.keys(catData.sizes);
 
@@ -69,7 +79,7 @@ export function FloorCalculator() {
   const tile = catData.sizes[activeSize];
 
   // Besaran (utils/calc/floor.js, teruji)
-  const quantities = floorQuantities({ luas, tile, clusterUnits, clusterApplyMode, inWpArea, inNosingSteps, inNosingWidth, hitungPlint, plintMode, plintPanjangRuang, plintLebarRuang, plintBukaanPintu, plintManualMeter, plintSisiDepan, plintSisiBelakang, plintSisiKiri, plintSisiKanan });
+  const quantities = floorQuantities({ luas: dariDenah ? ruang.area : luas, tile, clusterUnits, clusterApplyMode, inWpArea, inNosingSteps, inNosingWidth, hitungPlint, plintMode: dariDenah ? 'manual' : plintMode, plintPanjangRuang, plintLebarRuang, plintBukaanPintu, plintManualMeter: dariDenah ? ruang.plint : plintManualMeter, plintSisiDepan, plintSisiBelakang, plintSisiKiri, plintSisiKanan });
   const { luasVal, tileAreaM2, pcs, dus, semenKg, semenZak, pasirM3, pasirKg, mortarKg, mortarZak, natKg, wpAreaVal, wpKg, wpSets, nosingMeter, approxSide, plintMeterVal, plintPcs } = quantities;
 
   // Visual dus box stack
@@ -98,7 +108,7 @@ export function FloorCalculator() {
 
   const handleSendToBoQ = () => {
     if (luasVal <= 0) {
-      showToast("Masukkan luas area pemasangan keramik (> 0 m²) terlebih dahulu.", "warning");
+      showToast("Isi luas atau denah area pemasangan keramik (> 0 m²) terlebih dahulu.", "warning");
       return;
     }
 
@@ -141,7 +151,16 @@ export function FloorCalculator() {
           </h2>
         </div>
 
-        <div className="max-w-xs">
+        <div className="mb-3">
+          <SourceSwitch label="Cara mengisi luas lantai" value={dariDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik luas']]} />
+        </div>
+        {dariDenah && (
+          <>
+            <p className="mb-4 text-xs text-paper-700">Luas dari {ruang.count} ruang di denah: <b className="font-mono text-base text-paper-900">{formatNumber(ruang.area, 2)} m²</b>{quantities.effectiveMultiplier > 1 && ' per unit'}. Untuk ukuran keramik yang berbeda, hitung ruangnya bergantian lalu kirim per ukuran.</p>
+            <RoomPlanEditor value={denah} onChange={setDenah} use="floor" units={quantities.effectiveMultiplier} />
+          </>
+        )}
+        {!dariDenah && <div className="max-w-xs">
           <label className="block text-xs font-semibold text-paper-600 uppercase font-mono mb-1.5">
             Luas Total Ruangan / Lantai
           </label>
@@ -157,7 +176,7 @@ export function FloorCalculator() {
             />
             <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-mono font-bold text-paper-500">m²</span>
           </div>
-        </div>
+        </div>}
       </div>
 
       {/* 02. PILIH JENIS & UKURAN KERAMIK */}
@@ -381,7 +400,7 @@ export function FloorCalculator() {
                 📏 Plint Lantai Keramik / Skirting (Tinggi 10 cm)
               </span>
             </label>
-            <div className="inline-flex rounded-lg bg-amber-200/70 p-0.5 text-xs font-mono self-start sm:self-auto">
+            {!dariDenah && <div className="inline-flex rounded-lg bg-amber-200/70 p-0.5 text-xs font-mono self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => setPlintMode('auto')}
@@ -403,13 +422,14 @@ export function FloorCalculator() {
               >
                 Manual Meter
               </button>
-            </div>
+            </div>}
           </div>
 
           {hitungPlint && (
             <div className="space-y-3 pt-2 border-t border-amber-200 text-xs font-mono animate-fadeIn">
               {/* Mode 1: Auto */}
-              {plintMode === 'auto' && (
+              {dariDenah && <p className="font-sans text-xs text-amber-950">Mengikuti keliling ruang di denah, dikurangi lebar pintu dan area basah.</p>}
+              {!dariDenah && plintMode === 'auto' && (
                 <div className="p-2.5 rounded-xl bg-white border border-amber-200 text-slate-700 space-y-1">
                   <div className="flex justify-between">
                     <span>Estimasi Keliling (4 Sisi):</span>
@@ -432,7 +452,7 @@ export function FloorCalculator() {
               )}
 
               {/* Mode 2: Sides */}
-              {plintMode === 'sides' && (
+              {!dariDenah && plintMode === 'sides' && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2 text-slate-700">
                     <div>
@@ -484,7 +504,7 @@ export function FloorCalculator() {
               )}
 
               {/* Mode 3: Manual */}
-              {plintMode === 'manual' && (
+              {!dariDenah && plintMode === 'manual' && (
                 <div className="flex items-center gap-2 p-2 rounded-xl bg-white border border-amber-200">
                   <label className="text-xs text-amber-900 font-bold">Panjang Plint Langsung:</label>
                   <input
@@ -543,6 +563,7 @@ export function FloorCalculator() {
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 font-semibold">m²</span>
               </div>
+              {dariDenah && ruang.wet > 0 && <button type="button" onClick={() => setInWpArea(String(Math.round(ruang.wet * 100) / 100))} className="mt-2 min-h-[44px] rounded-lg border border-blue-300 bg-white px-3 text-xs font-bold text-blue-900 hover:bg-blue-50 sm:min-h-[36px]">Pakai {formatNumber(ruang.wet, 2)} m² area basah dari denah</button>}
             </div>
 
             {wpAreaVal > 0 && (

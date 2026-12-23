@@ -1,10 +1,8 @@
-import React, { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react';
-import { Box, Eraser, FileUp, Map as MapIcon, Maximize, Minus, MousePointer2, Square, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
-import { useBoQ } from '../../../context/BoQContext';
+import React, { Suspense, lazy, useMemo } from 'react';
+import { Box, Eraser, FileUp, Map as MapIcon, Minus, MousePointer2, Square, Trash2 } from 'lucide-react';
 import { formatNumber } from '../../../utils/formatters';
 import { confirmDialog } from '../../../utils/confirm';
-import { mergeImport } from '../../../utils/calc/dxfMep';
-import { cm, newId, normalizeLayout } from '../../../utils/calc/mepLayout';
+import { cm, newId } from '../../../utils/calc/mepLayout';
 import {
   OPENING_TYPES,
   addOpening,
@@ -24,7 +22,8 @@ import {
 import { DecimalInput } from '../../common/DecimalInput';
 import { WallCanvas } from './WallCanvas';
 import { DxfImportDialog } from './DxfImportDialog';
-import { Field, field, iconButton, metres, readMode, saveMode, toolButton } from './planUi';
+import { CameraButtons, Field, ViewButtons, field, metres, toolButton } from './planUi';
+import { usePlanDoc } from './usePlanDoc';
 
 const PlanView3D = lazy(() => import('./PlanView3D'));
 const area = (value) => `${formatNumber(value, 2)} m²`;
@@ -35,41 +34,11 @@ const HINTS = {
 
 /** Denah dinding 2D/3D; luas dinding, pintu, dan jendela diturunkan dari gambarnya. Denahnya sama dengan denah MEP. */
 export function WallPlanEditor({ value, onChange, units = 1 }) {
-  const { showToast } = useBoQ();
-  const stored = useMemo(() => normalizeLayout(value), [value]);
-  const [draft, setDraft] = useState(null);
-  const [mode, setModeState] = useState(readMode);
-  const [no3d, setNo3d] = useState(false);
-  const [tool, setTool] = useState('select');
-  const [selection, setSelection] = useState(null);
-  const [importing, setImporting] = useState(false);
-  const [past, setPast] = useState([]);
-  const controls = useRef(null);
-  const layout = draft || stored;
+  const doc = usePlanDoc({ value, onChange });
+  const { stored, layout, setDraft, commit, undo, show3d, no3d, setNo3d, setMode, tool, setTool, selection, setSelection, importing, setImporting, importPlan, controls, showToast } = doc;
   const result = useMemo(() => wallResult(layout), [layout]);
   const groups = useMemo(() => openingGroups(layout), [layout]);
-  const show3d = mode === '3d' && !no3d;
   const isEmpty = layout.wl.length === 0;
-
-  const commit = useCallback((next, select) => {
-    setDraft(null);
-    if (next !== stored) {
-      setPast((items) => [...items.slice(-39), stored]);
-      onChange(next);
-    }
-    if (select !== undefined) setSelection(select);
-  }, [stored, onChange]);
-  const undo = () => {
-    if (!past.length) return;
-    onChange(past.at(-1));
-    setPast(past.slice(0, -1));
-    setSelection(null);
-  };
-  const setMode = (next) => {
-    setModeState(next);
-    if (tool === 'wall' || tool === 'room') setTool('select');
-    saveMode(next);
-  };
 
   const place = (x, y) => {
     const id = newId('o');
@@ -100,32 +69,11 @@ export function WallPlanEditor({ value, onChange, units = 1 }) {
     else if (wall) commit(removeWall(stored, wall.i), null);
     else if (room) commit(removeRoom(stored, room.i), null);
   };
-  const onKeyDown = (e) => {
-    if (importing || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo();
-    else if ((e.key === 'Delete' || e.key === 'Backspace') && (opening || wall || room)) remove();
-    else if (e.key === 'Escape') {
-      controls.current?.cancel?.();
-      setTool('select');
-    } else if (e.key === 'Enter' && tool === 'wall' && e.target.tagName !== 'BUTTON') controls.current?.finish?.();
-    else return;
-    e.preventDefault();
-    e.stopPropagation();
-  };
+  const onKeyDown = doc.keyHandler(opening || wall || room ? remove : null);
 
   const clear = async () => {
     if (!(await confirmDialog({ title: 'Hapus semua dinding dan bukaan?', message: 'Titik dan jalur MEP tetap ada. Bisa dikembalikan dengan tombol Urungkan.', confirmLabel: 'Hapus', danger: true }))) return;
-    commit({ ...stored, wl: [], op: [], rooms: [], bg: { w: [], d: [] } }, null);
-  };
-  const importPlan = async ([plan]) => {
-    if (stored.wl.length && !(await confirmDialog({ title: 'Ganti dinding di denah ini?', message: 'Dinding, pintu, dan jendela diganti dengan isi gambar. Bisa dikembalikan dengan tombol Urungkan.', confirmLabel: 'Ganti' }))) return;
-    const merged = mergeImport(stored, plan.layout, ['dinding']);
-    commit(merged.layout, null);
-    setImporting(false);
-    requestAnimationFrame(() => controls.current?.fit());
-    const text = `${plan.layout.wl.length} dinding dan ${plan.layout.op.length} bukaan masuk ke denah.`;
-    if (merged.aligned) showToast(`${text} Periksa tinggi dinding dan bukaannya.`, 'success');
-    else showToast(`${text} Letaknya tidak cocok dengan denah MEP yang sudah ada; periksa posisi titik MEP.`, 'warning');
+    commit({ ...stored, wl: [], op: [], rooms: [], bl: [], rm: [], bg: { w: [], d: [] } }, null);
   };
 
   const heightInput = (input, onValue, label) => <DecimalInput aria-label={label} min={0.1} value={input} maxDigits={2} onValue={onValue} className={field} />;
@@ -140,7 +88,7 @@ export function WallPlanEditor({ value, onChange, units = 1 }) {
   return (
     <section data-wall-plan data-mode={show3d ? '3d' : '2d'} onKeyDown={onKeyDown} className="overflow-hidden rounded-2xl border border-paper-300 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
-        <p className="min-w-0 flex-1 basis-56 text-xs text-paper-700">Luas dihitung dari dinding di denah, dikurangi pintu dan jendelanya. Denah ini dipakai bersama Kalkulator MEP.</p>
+        <p className="min-w-0 flex-1 basis-56 text-xs text-paper-700">Luas dihitung dari dinding di denah, dikurangi pintu dan jendelanya. Denah ini dipakai bersama Kalkulator Lantai, Plafon, dan MEP.</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setImporting(true)} className={toolButton(false)}><FileUp className="h-4 w-4" aria-hidden="true" /> Impor DXF</button>
           <div role="group" aria-label="Tampilan denah" className="flex gap-1">
@@ -176,19 +124,8 @@ export function WallPlanEditor({ value, onChange, units = 1 }) {
             ) : (
               <WallCanvas controls={controls} layout={layout} tool={tool} selection={selection} onSelect={setSelection} onDraft={setDraft} onCommit={commit} onPlace={place} />
             )}
-            <div className="absolute right-2 top-2 flex flex-col gap-1.5">
-              <button type="button" onClick={() => controls.current?.zoom(0.8)} aria-label="Perbesar" className={iconButton}><ZoomIn className="h-4 w-4" /></button>
-              <button type="button" onClick={() => controls.current?.zoom(1.25)} aria-label="Perkecil" className={iconButton}><ZoomOut className="h-4 w-4" /></button>
-              <button type="button" onClick={() => controls.current?.fit()} aria-label="Tampilkan seluruh denah" className={iconButton}><Maximize className="h-4 w-4" /></button>
-              <button type="button" onClick={undo} disabled={!past.length} aria-label="Urungkan perubahan denah" className={iconButton}><Undo2 className="h-4 w-4" /></button>
-            </div>
-            {show3d && (
-              <div className="absolute left-2 top-2 flex gap-1.5">
-                {[['iso', 'Isometri'], ['top', 'Atas'], ['front', 'Depan'], ['side', 'Samping']].map(([id, name]) => (
-                  <button key={id} type="button" onClick={() => controls.current?.view(id)} className="min-h-[44px] rounded-lg border border-paper-300 bg-white px-2 text-xs font-bold text-paper-800 hover:bg-paper-100 sm:min-h-[32px]">{name}</button>
-                ))}
-              </div>
-            )}
+            <ViewButtons controls={controls} onUndo={undo} canUndo={doc.canUndo} />
+            {show3d && <CameraButtons controls={controls} />}
             {isEmpty && tool === 'select' && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
                 <div className="pointer-events-auto max-w-sm rounded-2xl border border-paper-300 bg-white p-5 text-center">

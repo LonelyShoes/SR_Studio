@@ -25,6 +25,9 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
+  Path,
+  Shape,
+  ShapeGeometry,
 } from 'three';
 import { POINT_TYPES, layoutBounds, lineColor, pointHeight, wallSegments } from '../../../utils/calc/mepLayout.js';
 import { OPENING_TYPES, project, wallPanels } from '../../../utils/calc/planWalls.js';
@@ -102,6 +105,8 @@ export class PlanEngine {
     this.state = state;
     const { layout, result, group, selected } = state;
     this.root.clear();
+    this.slabs?.forEach((mesh) => mesh.geometry.dispose());
+    this.slabs = [];
     const bounds = layoutBounds(layout) || [0, 0, 6, 4];
     const size = Math.max(bounds[2] - bounds[0], bounds[3] - bounds[1], 3);
     if (!this.bounds) {
@@ -126,7 +131,8 @@ export class PlanEngine {
     this.walls = [];
     this.badges = [];
     if (group === 'dinding') {
-      this.drawWalls(layout, selected);
+      this.drawWalls(layout, selected, state.use === 'floor');
+      this.drawRooms(state);
       this.requestRender();
       return;
     }
@@ -165,8 +171,11 @@ export class PlanEngine {
   }
 
   /** Dinding setebal aslinya dengan lubang bukaan; penanda bukaan bisa digeser seperti titik. */
-  drawWalls(layout, selected) {
-    const solid = this.material('bata', () => new MeshStandardMaterial({ color: '#d9d2c7', roughness: 0.9 }));
+  drawWalls(layout, selected, faint = false) {
+    // Di tampilan lantai dinding dibuat tembus supaya lantainya terlihat.
+    const solid = faint
+      ? this.material('bataTembus', () => new MeshStandardMaterial({ color: '#b8ae9f', roughness: 0.9, transparent: true, opacity: 0.3, depthWrite: false }))
+      : this.material('bata', () => new MeshStandardMaterial({ color: '#d9d2c7', roughness: 0.9 }));
     const chosen = this.material('bataPilih', () => new MeshStandardMaterial({ color: '#7fb0cc', roughness: 0.9 }));
     const skipped = this.material('bataLewat', () => new MeshStandardMaterial({ color: '#94a3b8', transparent: true, opacity: 0.25, depthWrite: false }));
     const glass = this.material('kaca', () => new MeshStandardMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.35, depthWrite: false }));
@@ -196,6 +205,27 @@ export class PlanEngine {
         this.root.add(pane);
       }
       this.marker({ id: opening.i, key: opening.k, type, x: opening.x, y: opening.y, z, active: true, selected: selected === opening.i });
+    }
+  }
+
+  /** Bidang ruang: di lantai, atau setinggi plafon (`use` = 'ceiling'). */
+  drawRooms({ rooms, use, layout, selected }) {
+    for (const room of rooms || []) {
+      const ring = (points, target) => points.forEach(([x, y], k) => (k ? target.lineTo(x, y) : target.moveTo(x, y)));
+      const shape = new Shape();
+      ring(room.poly, shape);
+      shape.holes = room.holes.map((hole) => {
+        const path = new Path();
+        ring(hole, path);
+        return path;
+      });
+      const color = selected === room.id ? '#5fa3c7' : !room[use] ? '#c9cfcc' : use === 'ceiling' ? '#8cc5b8' : room.wet ? '#7fbcd6' : '#a9cfae';
+      const mesh = new Mesh(new ShapeGeometry(shape), this.material(`ruang${color}`, () => new MeshStandardMaterial({ color, roughness: 0.95, side: DoubleSide, transparent: true, opacity: use === 'ceiling' ? 0.72 : 0.95 })));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = use === 'ceiling' ? layout.wh - 0.05 : 0.01;
+      mesh.userData.room = room.id;
+      this.root.add(mesh);
+      this.slabs.push(mesh);
     }
   }
 
@@ -329,8 +359,8 @@ export class PlanEngine {
   /** Dinding di bawah penunjuk → { id, x, y }. */
   wallHit(e) {
     this.ray(e);
-    const hit = this.raycaster.intersectObjects(this.walls || [], false)[0];
-    return hit ? { id: hit.object.userData.wall, x: hit.point.x, y: -hit.point.z } : null;
+    const hit = this.raycaster.intersectObjects([...(this.walls || []), ...(this.slabs || [])], false)[0];
+    return hit ? { id: hit.object.userData.wall || hit.object.userData.room, kind: hit.object.userData.room ? 'face' : 'wall', x: hit.point.x, y: -hit.point.z } : null;
   }
 
   heightAt(e, object) {
@@ -402,7 +432,7 @@ export class PlanEngine {
           const wall = this.state?.group === 'dinding' ? this.wallHit(e) : null;
           const at = opening ? wall || this.onPlane(e, 0) : type && this.onPlane(e, type.z ?? this.state.layout.h);
           if (at) this.callbacks.onPlace(at.x, at.y);
-          else if (!type) this.callbacks.onSelect(wall?.id ?? null, wall ? 'wall' : undefined);
+          else if (!type) this.callbacks.onSelect(wall?.id ?? null, wall?.kind);
         }
       },
       pointercancel: (e) => {

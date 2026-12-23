@@ -33,6 +33,7 @@ export const SUITES = [
   'structure3d',
   'audit',
   'trace',
+  'ahspLibrary',
 ];
 
 const args = process.argv.slice(2);

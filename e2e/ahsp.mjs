@@ -69,16 +69,16 @@ try {
   await picker.getByLabel('Cari analisa').fill('galian sedalam 1');
   await picker.getByRole('button', { name: new RegExp(GALIAN) }).click();
   const preview = (await picker.innerText()).replace(/\s+/g, ' ');
-  check('Pratinjau: rincian koefisien & harga satuan Rp 124.300', /0,75 OH/.test(preview) && /Rp 124\.300/.test(preview), preview.slice(0, 120));
+  check('Pratinjau: rincian koefisien & harga satuan Rp 126.731', /0,75 OH/.test(preview) && /Rp 126\.731/.test(preview), preview.slice(0, 120));
   check('Kategori tujuan mengikuti analisa', (await picker.locator('select').last().inputValue()) === 'tanah_pondasi');
   await picker.getByLabel('Volume awal').fill('10');
   await picker.getByRole('button', { name: /Tambahkan ke RAB/ }).click();
   await picker.waitFor({ state: 'detached', timeout: 5000 });
   await row(page, GALIAN).waitFor({ timeout: 5000 });
-  check('Item muncul di RAB dengan harga dari analisa', /124\.300/.test(await priceText(page, GALIAN)), await priceText(page, GALIAN));
+  check('Item muncul di RAB dengan harga dari analisa', /126\.731/.test(await priceText(page, GALIAN)), await priceText(page, GALIAN));
   await page.waitForTimeout(2200);
   const saved = await serverItem(page, GALIAN);
-  check('Tersimpan ke cloud: harga, volume & analisa (source "AHSP:")', saved?.harga === 124300 && saved?.volume === 10 && String(saved?.source).startsWith('AHSP:'), JSON.stringify({ h: saved?.harga, v: saved?.volume }));
+  check('Tersimpan ke cloud: harga, volume & analisa (source "AHSP:")', saved?.harga === 126731 && saved?.volume === 10 && String(saved?.source).startsWith('AHSP:'), JSON.stringify({ h: saved?.harga, v: saved?.volume }));
 
   /* -------------------------------------------------------------- Edit koefisien */
   await row(page, GALIAN).getByRole('button', { name: /Analisa harga/ }).click();
@@ -88,20 +88,20 @@ try {
   await koef.click();
   await koef.fill('0,9');
   const editorText = (await editor.innerText()).replace(/\s+/g, ' ');
-  check('Editor: F berubah langsung (0,9 OH → Rp 148.225)', /Rp 148\.225/.test(editorText), editorText.slice(-160));
+  check('Editor: F berubah langsung (0,9 OH → Rp 150.656)', /Rp 150\.656/.test(editorText), editorText.slice(-160));
   check('Editor: kolom kebutuhan untuk volume 10', /9 OH/.test(editorText));
   await page.screenshot({ path: path.join(TMP, 'ahsp-editor.png') });
   await editor.getByRole('button', { name: /Simpan/ }).click();
   await editor.waitFor({ state: 'detached', timeout: 5000 });
-  check('Simpan: harga item RAB jadi 148.225', /148\.225/.test(await priceText(page, GALIAN)));
+  check('Simpan: harga item RAB jadi 150.656', /150\.656/.test(await priceText(page, GALIAN)));
 
   await page.locator('body').click({ position: { x: 5, y: 300 } });
   await page.keyboard.press('Control+z');
   await page.waitForTimeout(300);
-  check('Undo mengembalikan analisa & harga (124.300)', /124\.300/.test(await priceText(page, GALIAN)));
+  check('Undo mengembalikan analisa & harga (126.731)', /126\.731/.test(await priceText(page, GALIAN)));
   await page.keyboard.press('Control+y');
   await page.waitForTimeout(2500);
-  check('Redo (148.225) & tersinkron', /148\.225/.test(await priceText(page, GALIAN)) && (await serverItem(page, GALIAN))?.harga === 148225);
+  check('Redo (150.656) & tersinkron', /150\.656/.test(await priceText(page, GALIAN)) && (await serverItem(page, GALIAN))?.harga === 150656);
 
   /* -------------------------------------------------------------- Riwayat analisa */
   await row(page, GALIAN).getByRole('button', { name: new RegExp(`Riwayat perubahan ${GALIAN}`) }).click();
@@ -136,7 +136,7 @@ try {
   await editor3.getByText(/berbeda dari hasil analisa ini/).waitFor({ timeout: 5000 });
   await editor3.getByRole('button', { name: /Simpan/ }).click();
   await editor3.waitFor({ state: 'detached', timeout: 5000 });
-  check('Simpan menyelaraskan harga kembali ke hasil analisa', /148\.225/.test(await priceText(page, GALIAN)));
+  check('Simpan menyelaraskan harga kembali ke hasil analisa', /150\.656/.test(await priceText(page, GALIAN)));
 
   /* -------------------------------------------------------------- Analisa kustom */
   const pondasiAdd = page.locator('div').filter({ has: page.getByPlaceholder(/Tambah item kustom/) }).getByRole('button', { name: 'AHSP' }).first();

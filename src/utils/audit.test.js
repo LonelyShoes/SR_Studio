@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as actions from '../context/boqActions.js';
-import { createAnalysis, computeAnalysis, findTemplate, hsdCatalog } from './ahsp.js';
+import { analysisLibraryStatus, createAnalysis, computeAnalysis, findTemplate, hsdCatalog } from './ahsp.js';
+import { AHSP_PREVIOUS } from '../data/ahspPrevious.js';
 import { auditBoq, auditSummary } from './audit.js';
 import { builtinPriceList } from './priceList.js';
 
@@ -123,6 +124,48 @@ describe('Pemeriksa RAB: analisa AHSP', () => {
     const result = auditBoq(state, { catalog });
     expect(find(result, 'ahsp-estimate', 'paving').severity).toBe('info');
     expect(find(result, 'ahsp-estimated-price', 'paving').detail).toMatch(/Paving block/i);
+  });
+
+  it('koefisien pustaka lama → peringatan + perbarui ke tabel resmi; seri K → info padanan resmi', () => {
+    const previous = (id, extra = {}) => createAnalysis({ ...findTemplate(id), ...extra, components: AHSP_PREVIOUS[id] }, { catalog });
+    const galian = previous('tanah.galian-1m');
+    const genteng = previous('atap.genteng-beton', { source: 'estimasi' });
+    const disunting = previous('tanah.galian-1m');
+    disunting.comps[0].koef = 0.8;
+    const k225 = createAnalysis(findTemplate('beton.k225'), { catalog });
+    const priced = (analysis) => computeAnalysis(analysis).unitPrice;
+    const state = {
+      categories: [
+        {
+          id: 'tanah',
+          name: 'Tanah',
+          items: [
+            item('galian', { satuan: 'm3', ahsp: galian, harga: priced(galian), volume: 10 }),
+            item('genteng', { satuan: 'm2', ahsp: genteng, harga: priced(genteng), volume: 20 }),
+            item('disunting', { uraian: 'galian lain', satuan: 'm3', ahsp: disunting, harga: priced(disunting), volume: 1 }),
+            item('k225', { satuan: 'm3', ahsp: k225, harga: priced(k225), volume: 1 }),
+          ],
+        },
+      ],
+    };
+    const result = auditBoq(state, { catalog });
+    const lib = find(result, 'ahsp-library', 'galian');
+    expect(lib).toMatchObject({ severity: 'warning', fix: { type: 'analysis', label: 'Perbarui ke koefisien resmi' } });
+    expect(lib.title).toMatch(/Permen PUPR 8\/2023 · U\.3\.4\.1\.a\.1/);
+    expect(lib.detail).toMatch(/Koef\. Mandor: 0,025 → 0,038/);
+    expect(lib.impact).toBe((126731 - 124300) * 10);
+    expect(analysisLibraryStatus(lib.fix.analysis).status).toBe('official');
+    // Estimasi lama yang kini punya tabel resmi: satu temuan saja, dan analisanya menjadi resmi.
+    expect(find(result, 'ahsp-library', 'genteng').fix.analysis.src).toBe('sni');
+    expect(find(result, 'ahsp-estimate', 'genteng')).toBeUndefined();
+    // Koefisien yang sudah disunting pengguna tidak disentuh.
+    expect(find(result, 'ahsp-library', 'disunting')).toBeUndefined();
+    expect(find(result, 'ahsp-legacy', 'k225')).toMatchObject({ severity: 'info', fix: null });
+    expect(find(result, 'ahsp-legacy', 'k225').detail).toMatch(/f'c 20 MPa.*SE 47\/2026 · 2\.2\.1\.4\.5/);
+    // Perbaikan lewat aksi RAB biasa → temuan hilang, harga mengikuti analisa baru.
+    const fixed = actions.setItemAnalysis(state, 'tanah', 'galian', lib.fix.analysis);
+    expect(fixed.categories[0].items[0].harga).toBe(126731);
+    expect(find(auditBoq(fixed, { catalog }), 'ahsp-library', 'galian')).toBeUndefined();
   });
 
   it('jejak kalkulator: volume diubah setelah dikirim → info', () => {

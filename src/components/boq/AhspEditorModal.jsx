@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Calculator, Lock, Plus, RefreshCw, Search, Trash2, Unlink, X } from 'lucide-react';
+import { BadgeCheck, Calculator, Lock, Plus, RefreshCw, RotateCcw, Search, Trash2, Unlink, X } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { DecimalInput } from '../common/DecimalInput';
 import {
   AHSP_KINDS,
   KIND_LABELS,
   KIND_LETTERS,
+  LIBRARY_STATUS,
   MAX_RECOMMENDED_OVERHEAD,
   SOURCE_LABELS,
+  analysisLibraryStatus,
   componentFromCatalog,
   computeAnalysis,
   createAnalysis,
@@ -18,9 +20,16 @@ import {
   normalizeAnalysis,
   refreshAnalysisPrices,
   searchCatalog,
+  upgradeAnalysis,
 } from '../../utils/ahsp';
 import { formatRp } from '../../utils/formatters';
 import { useProjectCatalog } from '../../hooks/useProjectCatalog';
+
+const LIBRARY_TONES = {
+  ok: 'text-emerald-900 bg-emerald-50 border-emerald-200',
+  warn: 'text-amber-900 bg-amber-50 border-amber-200',
+  info: 'text-paper-700 bg-paper-50 border-paper-200',
+};
 
 const findItem = (state, catId, itemKey) =>
   state.categories.find((cat) => cat.id === catId)?.items.find((item) => item.key === itemKey) || null;
@@ -50,6 +59,7 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
   // Kolom teks diikat ke draf MENTAH (belum dinormalisasi) agar spasi & isian kosong tidak hilang saat mengetik.
   const rawById = useMemo(() => new Map(draft.comps.map((c) => [c.id, c])), [draft]);
   const suggestions = useMemo(() => (search.trim() ? searchCatalog(search, catalog, 8) : []), [search, catalog]);
+  const library = useMemo(() => analysisLibraryStatus(draft), [draft]);
   const live = encodeAnalysis(item?.ahsp);
   const priceDiffers = Boolean(item) && result.unitPrice !== Math.round(Number(item.harga) || 0);
   const dirty = encodeAnalysis(draft) !== baseline.current || priceDiffers;
@@ -84,6 +94,17 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
     }
     setDraft(analysis);
     showToast(`${changed.length} harga dasar diperbarui dari daftar "${priceListName}". Tekan Simpan untuk menerapkan.`, 'success');
+  };
+
+  const canRestore = editable && library && (library.status === 'previous' || library.status === 'edited');
+  const restoreTemplate = () => {
+    const next = upgradeAnalysis(draft, catalog);
+    if (!next) return;
+    setDraft(next);
+    showToast(
+      `Koefisien dikembalikan ke ${library.ref && library.template.source !== 'estimasi' ? `tabel ${library.ref.label}` : 'template'} (harga dasar tetap). Tekan Simpan untuk menerapkan.`,
+      'success'
+    );
   };
 
   const loadLatest = () => {
@@ -130,6 +151,33 @@ export function AhspEditorModal({ catId, itemKey, onClose }) {
             Harga item di RAB ({formatRp(item.harga)}) berbeda dari hasil analisa ini — mungkin diubah langsung dari perangkat
             versi lama. {editable ? 'Simpan untuk menyelaraskan.' : ''}
           </p>
+        )}
+        {library && library.status !== 'custom' && (
+          <div
+            className={`flex flex-wrap items-center justify-between gap-2 text-[11px] rounded-lg border p-2 ${LIBRARY_TONES[LIBRARY_STATUS[library.status].tone]}`}
+            data-library-status={library.status}
+          >
+            <span className="flex items-center gap-1.5 min-w-0">
+              <BadgeCheck className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                <span className="font-semibold">{LIBRARY_STATUS[library.status].label}</span>
+                {library.ref && (
+                  <span title={library.ref.title}>
+                    {' '}
+                    · dasar: {library.ref.label}
+                  </span>
+                )}
+                {library.status === 'previous' && ' — tabel resmi terbaru memakai koefisien berbeda.'}
+                {library.status === 'legacy' && ' — pertimbangkan padanan resmi terbaru lewat "Tambah dari AHSP".'}
+              </span>
+            </span>
+            {canRestore && (
+              <button type="button" onClick={restoreTemplate} className="flex items-center gap-1 font-semibold underline" data-restore-template>
+                <RotateCcw className="w-3.5 h-3.5" />
+                {library.ref && library.template.source !== 'estimasi' ? `Pakai koefisien ${library.ref.badge}` : 'Kembalikan koefisien template'}
+              </button>
+            )}
+          </div>
         )}
         {remoteChanged && (
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">

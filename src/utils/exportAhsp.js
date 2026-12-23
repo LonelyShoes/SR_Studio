@@ -3,7 +3,15 @@
  * dengan rumus hidup (jumlah = koefisien × harga, subtotal, biaya umum & keuntungan, pembulatan).
  */
 
-import { AHSP_KINDS, KIND_LABELS, KIND_LETTERS, SOURCE_LABELS, computeAnalysis, normalizeAnalysis } from './ahsp.js';
+import { AHSP_KINDS, KIND_LABELS, KIND_LETTERS, LIBRARY_STATUS, SOURCE_LABELS, analysisLibraryStatus, computeAnalysis, normalizeAnalysis } from './ahsp.js';
+
+/** "Sumber: …" untuk satu analisa: label asal, rujukan tabel resmi, dan status kesesuaiannya. */
+export function analysisSourceText(analysis) {
+  const library = analysisLibraryStatus(analysis);
+  const base = SOURCE_LABELS[analysis.src] || SOURCE_LABELS.custom;
+  if (!library || library.status === 'custom' || !library.ref) return base;
+  return `${base} · ${library.ref.label} (${LIBRARY_STATUS[library.status].label.toLowerCase()})`;
+}
 
 const money = (value) => ({ t: 'n', v: Number(value) || 0, z: '#,##0.00' });
 
@@ -35,7 +43,7 @@ export function buildAhspSheet(XLSX, state, projectName = '') {
   entries.forEach(({ cat, item, analysis }, index) => {
     const result = computeAnalysis(analysis);
     rows.push([`${index + 1}.`, `${item.uraian}  (per 1 ${item.satuan})`, '', '', '', '', '']);
-    rows.push(['', `Kategori: ${cat.name} · Sumber: ${SOURCE_LABELS[analysis.src] || SOURCE_LABELS.custom}`]);
+    rows.push(['', `Kategori: ${cat.name} · Sumber: ${analysisSourceText(analysis)}`]);
     rows.push(['No', 'Uraian', 'Kode', 'Satuan', 'Koefisien', 'Harga Satuan (Rp)', 'Jumlah (Rp)']);
 
     const groupTotals = [];

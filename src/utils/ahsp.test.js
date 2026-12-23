@@ -11,9 +11,14 @@ import {
   koefText,
   normalizeAnalysis,
   refreshAnalysisPrices,
+  analysisLibraryStatus,
   searchCatalog,
   searchTemplates,
+  templateBadge,
+  templateReference,
+  upgradeAnalysis,
 } from './ahsp.js';
+import { AHSP_PREVIOUS } from '../data/ahspPrevious.js';
 import { AHSP_RESOURCES, AHSP_TEMPLATES } from '../data/ahspDatabase.js';
 import { ITEM_DATABASE } from '../data/itemDatabase.js';
 import * as actions from '../context/boqActions.js';
@@ -46,12 +51,12 @@ describe('pustaka AHSP', () => {
     }
   });
 
-  it('galian tanah 1 m: 0,75 OH pekerja + 0,025 OH mandor + 10% biaya umum & keuntungan', () => {
+  it('galian tanah 1 m (Permen PUPR 8/2023 U.3.4.1.a.1): 0,75 OH pekerja + 0,038 OH mandor + 10% biaya umum & keuntungan', () => {
     const result = computeAnalysis(createAnalysis(findTemplate('tanah.galian-1m')));
-    expect(result.groups.upah.total).toBe(0.75 * 145000 + 0.025 * 170000); // 113.000
+    expect(result.groups.upah.total).toBe(0.75 * 145000 + 0.038 * 170000); // 115.210
     expect(result.groups.bahan.total).toBe(0);
-    expect(result.overheadAmount).toBe(11300);
-    expect(result.unitPrice).toBe(124300);
+    expect(result.overheadAmount).toBe(11521);
+    expect(result.unitPrice).toBe(126731);
   });
 
   it('semen dihitung per kg dari harga per sak (1 sak = 40 kg)', () => {
@@ -135,11 +140,11 @@ describe('item RAB beranalisa', () => {
 
   it('harga satuan item = hasil analisa; mengubah analisa menghitung ulang harga', () => {
     const { state, cat, item } = withAhspItem();
-    expect(item).toMatchObject({ harga: 124300, hargaDefault: 124300, custom: true, volume: 10, code: 'AHSP' });
+    expect(item).toMatchObject({ harga: 126731, hargaDefault: 126731, custom: true, volume: 10, code: 'AHSP' });
     const edited = { ...item.ahsp, comps: item.ahsp.comps.map((c) => (c.code === 'L.01.01' ? { ...c, koef: 1 } : c)) };
     const next = actions.setItemAnalysis(state, cat.id, 'ahsp-1', edited);
     const updated = next.categories.find((c) => c.id === cat.id).items.find((it) => it.key === 'ahsp-1');
-    expect(updated.harga).toBe(Math.round((145000 + 4250) * 1.1));
+    expect(updated.harga).toBe(Math.round((145000 + 0.038 * 170000) * 1.1));
     const detached = actions.setItemAnalysis(next, cat.id, 'ahsp-1', null);
     const plain = detached.categories.find((c) => c.id === cat.id).items.find((it) => it.key === 'ahsp-1');
     expect(plain.ahsp).toBeUndefined();
@@ -185,11 +190,11 @@ describe('item RAB beranalisa', () => {
     void cat;
     const result = calculateMaterialTakeoff(bata);
     const pekerja = result.labor.find((entry) => entry.name === 'Pekerja');
-    expect(pekerja.quantity).toBeCloseTo(10 * 0.75 + 20 * 0.3, 6); // galian 10 m3 + bata 20 m2
-    // Rekap HOK dibulatkan 1 desimal (perilaku tampilan BOM): 0,25 + 0,30 = 0,55 → 0,6.
-    expect(result.labor.find((entry) => entry.name === 'Mandor').quantity).toBe(Math.round((10 * 0.025 + 20 * 0.015) * 10) / 10);
+    expect(pekerja.quantity).toBeCloseTo(10 * 0.75 + 20 * 0.2, 6); // galian 10 m3 + bata 20 m2
+    // Rekap HOK dibulatkan 1 desimal (perilaku tampilan BOM): 0,38 + 0,066 = 0,446 → 0,4.
+    expect(result.labor.find((entry) => entry.name === 'Mandor').quantity).toBe(Math.round((10 * 0.038 + 20 * 0.0033) * 10) / 10);
     const brick = result.materials.find((entry) => entry.name === 'Bata Merah');
-    expect(brick.quantity).toBeCloseTo(1400, 6);
+    expect(brick.quantity).toBeCloseTo(20 * 71.91, 6);
     expect(result.summary.totalSemenKg).toBe(Math.round(20 * 11.5));
   });
 
@@ -205,7 +210,7 @@ describe('item RAB beranalisa', () => {
     expect(cell(`G${pekerjaRow}`).f).toBe(`E${pekerjaRow}*F${pekerjaRow}`);
     const finalRow = rows.findIndex((row) => String(row[1]).startsWith('Harga satuan pekerjaan')) + 1;
     expect(cell(`G${finalRow}`).f).toMatch(/^ROUND\(G\d+\+G\d+,0\)$/);
-    expect(cell(`G${finalRow}`).v).toBe(124300);
+    expect(cell(`G${finalRow}`).v).toBe(126731);
   });
 });
 
@@ -255,3 +260,64 @@ describe('kompatibilitas antarversi dokumen cloud', () => {
   });
 });
 
+
+describe('pustaka AHSP: rujukan resmi & kesesuaian analisa', () => {
+  const previous = (id, extra = {}) => createAnalysis({ ...findTemplate(id), ...extra, components: AHSP_PREVIOUS[id] });
+
+  it('rujukan & lencana: tabel resmi, tabel lama, estimasi', () => {
+    expect(templateReference(findTemplate('plester.1-4'))).toMatchObject({ doc: 'se47', code: '3.7.4', label: 'SE 47/2026 · 3.7.4' });
+    expect(templateReference(findTemplate('tanah.galian-1m')).label).toBe('Permen PUPR 8/2023 · U.3.4.1.a.1');
+    expect(templateBadge(findTemplate('plester.1-4'))).toMatchObject({ tone: 'official', label: 'SE 47/2026' });
+    expect(templateBadge(findTemplate('beton.k250'))).toMatchObject({ tone: 'legacy', label: 'SNI 2008 · lama' });
+    expect(templateBadge(findTemplate('lain.paving-6'))).toMatchObject({ tone: 'estimate', label: 'Estimasi' });
+    expect(templateReference(findTemplate('lain.paving-6'))).toBeNull();
+  });
+
+  it('pencarian juga lewat kode tabel resmi', () => {
+    expect(searchTemplates('3.7.4').map((t) => t.id)).toEqual(['plester.1-4']);
+    expect(searchTemplates('U.3.4.1').map((t) => t.id)).toEqual(['tanah.galian-1m', 'tanah.galian-2m']);
+  });
+
+  it('status kesesuaian: resmi, estimasi, tabel lama, pustaka lama, disunting, kustom', () => {
+    const status = (analysis) => analysisLibraryStatus(analysis).status;
+    expect(status(createAnalysis(findTemplate('plester.1-4')))).toBe('official');
+    expect(status(createAnalysis(findTemplate('lain.paving-6')))).toBe('estimate');
+    expect(status(createAnalysis(findTemplate('beton.k250')))).toBe('legacy');
+    expect(status(previous('tanah.galian-1m'))).toBe('previous');
+    expect(status(createAnalysis(null))).toBe('custom');
+    // Harga & biaya umum tidak memengaruhi status; koefisien yang disunting memengaruhi.
+    const priced = createAnalysis(findTemplate('plester.1-4'), { overhead: 12 });
+    priced.comps[0].harga = 1;
+    expect(status(priced)).toBe('official');
+    const edited = createAnalysis(findTemplate('plester.1-4'));
+    edited.comps[0].koef = 7;
+    expect(status(edited)).toBe('edited');
+    const oldEdited = previous('tanah.galian-1m');
+    oldEdited.comps[0].koef = 0.8;
+    expect(status(oldEdited)).toBe('edited');
+  });
+
+  it('perbarui ke koefisien resmi: harga & id komponen lama dipertahankan, komponen baru dari katalog', () => {
+    const old = previous('plafon.gypsum-hollow', { source: 'estimasi' });
+    old.overhead = 12;
+    const gypsum = old.comps.find((c) => c.code === 'M.539');
+    gypsum.harga = 90000; // harga dari daftar harga proyek
+    const upgraded = upgradeAnalysis(old);
+    expect(analysisLibraryStatus(upgraded).status).toBe('official');
+    expect(upgraded).toMatchObject({ src: 'sni', tpl: 'plafon.gypsum-hollow', overhead: 12 });
+    expect(upgraded.comps.find((c) => c.code === 'M.539')).toMatchObject({ id: gypsum.id, harga: 90000, koef: 0.364 });
+    expect(upgraded.comps.find((c) => c.code === 'M.133')).toMatchObject({ koef: 4, harga: 11100 });
+    expect(upgraded.comps.some((c) => c.code === 'M.132' || /Compound/.test(c.uraian))).toBe(false);
+    expect(new Set(upgraded.comps.map((c) => c.id)).size).toBe(upgraded.comps.length);
+    expect(describeAnalysisChange(old, upgraded)).toContain('Koef. Mandor: 0,01 → 0,0134');
+    expect(upgradeAnalysis(createAnalysis(null))).toBeNull();
+  });
+
+  it('catatan konversi beton resmi ikut ke analisa dan bertahan di dokumen', () => {
+    const analysis = createAnalysis(findTemplate('beton.fc20'));
+    const pasir = analysis.comps.find((c) => c.code === 'M.42');
+    expect(pasir).toMatchObject({ koef: 0.6771, satuan: 'm3', note: '790 kg ÷ 1.400 × 1,2' });
+    expect(normalizeAnalysis(encodeAnalysis(analysis))).toEqual(analysis);
+    expect(analysis.src).toBe('sni');
+  });
+});

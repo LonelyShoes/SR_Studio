@@ -162,8 +162,8 @@ try {
   await picker.getByLabel('Cari analisa').fill('galian sedalam 1');
   await picker.getByRole('button', { name: /Galian tanah biasa sedalam s\.d\. 1 m/ }).click();
   const pickerText = (await picker.innerText()).replace(/\s+/g, ' ');
-  // (0,75 × 165.000 + 0,025 × 200.000) × 1,1 = 141.625
-  check('AHSP memakai harga dasar daftar proyek (Rp 141.625)', /Rp 141\.625/.test(pickerText), pickerText.slice(-200));
+  // (0,75 × 165.000 + 0,038 × 200.000) × 1,1 = 144.485
+  check('AHSP memakai harga dasar daftar proyek (Rp 144.485)', /Rp 144\.485/.test(pickerText), pickerText.slice(-200));
   await picker.getByRole('button', { name: 'Batal' }).click();
 
   check('Master: tanpa galat halaman', problems.length === 0, problems.join(' | '));

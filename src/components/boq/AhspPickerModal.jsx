@@ -9,25 +9,64 @@ import {
   SOURCE_LABELS,
   computeAnalysis,
   createAnalysis,
+  findTemplate,
   formatMoney,
   koefText,
   searchTemplates,
+  templateBadge,
+  templateReference,
 } from '../../utils/ahsp';
 import { formatRp } from '../../utils/formatters';
 import { ITEM_DATABASE } from '../../data/itemDatabase';
 import { useProjectCatalog } from '../../hooks/useProjectCatalog';
 
 const CUSTOM = '__custom__';
-const SOURCE_BADGE = {
-  sni: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  estimasi: 'bg-amber-50 text-amber-800 border-amber-200',
-  custom: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+const BADGE_TONES = {
+  official: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  legacy: 'bg-paper-100 text-paper-600 border-paper-300',
+  estimate: 'bg-amber-50 text-amber-800 border-amber-200',
 };
 
 /**
  * Memilih analisa dari pustaka AHSP (atau membuat analisa kustom) lalu menambahkannya sebagai
  * item pekerjaan ke sebuah kategori RAB.
  */
+/** Asal koefisien template: dokumen resmi, catatan konversi, atau padanan resmi untuk tabel lama. */
+function TemplateProvenance({ template, reference, onSelect }) {
+  const successor = template.successor ? findTemplate(template.successor) : null;
+  if (template.legacy) {
+    return (
+      <div className="rounded-xl border border-paper-300 bg-paper-50 p-2.5 text-[11px] text-paper-700" data-provenance="legacy">
+        <p>
+          <span className="font-semibold">Koefisien {reference?.short || 'tabel lama'} sudah digantikan.</span> Dipertahankan untuk RAB lama yang
+          memakai mutu seri K.
+        </p>
+        {successor && (
+          <button type="button" onClick={() => onSelect(successor)} className="mt-1 font-semibold text-blueprint-700 hover:underline">
+            Lihat padanan resmi: {successor.uraian} ({templateReference(successor)?.label})
+          </button>
+        )}
+      </div>
+    );
+  }
+  if (template.source === 'estimasi') {
+    return (
+      <p className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900" data-provenance="estimate">
+        {template.note || 'Tidak tercakup tabel resmi — koefisien perkiraan.'} Cocokkan dengan analisa resmi daerah/instansi.
+      </p>
+    );
+  }
+  if (!reference) return null;
+  return (
+    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-[11px] text-emerald-900" data-provenance="official">
+      <p>
+        Koefisien sesuai tabel <span className="font-semibold">{reference.code}</span> — {reference.title}.
+      </p>
+      {template.note && <p className="mt-0.5 text-emerald-800">{template.note}</p>}
+    </div>
+  );
+}
+
 export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
   const { state, addAhspItem, showToast } = useBoQ();
   const categories = state.categories;
@@ -55,6 +94,7 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
   const results = useMemo(() => searchTemplates(query, { category: filter === 'all' ? undefined : filter }), [query, filter]);
   const template = results.find((item) => item.id === selectedId) || searchTemplates('').find((item) => item.id === selectedId) || null;
   const isCustom = selectedId === CUSTOM;
+  const reference = template ? templateReference(template) : null;
 
   const analysis = useMemo(
     () => (template ? createAnalysis(template, { overhead, catalog }) : createAnalysis(null, { overhead, catalog })),
@@ -185,6 +225,7 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
               {results.map((item) => {
                 const price = computeAnalysis(createAnalysis(item, { overhead, catalog })).unitPrice;
                 const active = item.id === selectedId;
+                const badge = templateBadge(item);
                 return (
                   <li key={item.id}>
                     <button
@@ -197,8 +238,12 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                     >
                       <span className="font-semibold text-paper-900 block leading-snug">{item.uraian}</span>
                       <span className="flex items-center justify-between gap-2 mt-1">
-                        <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full border ${SOURCE_BADGE[item.source]}`}>
-                          {SOURCE_LABELS[item.source]}
+                        <span
+                          className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-full border ${BADGE_TONES[badge.tone]}`}
+                          title={badge.title}
+                          data-template-badge={badge.tone}
+                        >
+                          {badge.label}
                         </span>
                         <span className="font-mono text-[11px] text-paper-700">
                           {formatRp(price)}/{item.satuan}
@@ -247,9 +292,10 @@ export function AhspPickerModal({ initialCategory, onClose, onAdded }) {
                   <div>
                     <p className="font-semibold text-paper-900 text-sm leading-snug">{template.uraian}</p>
                     <p className="text-[11px] text-paper-500">
-                      Per 1 {template.satuan} · {SOURCE_LABELS[template.source]}
+                      Per 1 {template.satuan} · {reference ? <span title={reference.title}>{reference.label}</span> : SOURCE_LABELS[template.source]}
                     </p>
                   </div>
+                  <TemplateProvenance template={template} reference={reference} onSelect={select} />
                   <div className="overflow-x-auto rounded-xl border border-paper-200">
                     <table className="w-full text-[11px] min-w-[420px]">
                       <thead className="bg-paper-50 text-paper-600">

@@ -97,6 +97,23 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.23.0 (pustaka AHSP resmi) — urutan
+
+Tidak ada perubahan Security Rules maupun skema data. Cukup `npm run check` lalu deploy aplikasi.
+
+- `src/data/ahspDatabase.js`: koefisien template disesuaikan dengan tabel resmi (`AHSP_REFERENCES`: SE DJBK
+  47/SE/Dk/2026 Lamp. VI, Permen PUPR 8/2023; seri K SNI 7394:2008 = `legacy` + `successor`). Tiap template membawa
+  `ref: { doc, code }`. `source` tetap `'sni'` karena klien ≤4.22 menormalkan nilai tak dikenal menjadi `custom`.
+- `src/data/ahspPrevious.js` = ARSIP koefisien pustaka 4.4–4.22 (jangan diubah). `analysisLibraryStatus` mengenali
+  analisa yang koefisiennya persis pustaka lama → Pemeriksa RAB (`ahsp-library`) menawarkan pembaruan; analisa yang
+  sudah disunting tidak disentuh. `upgradeAnalysis` mempertahankan harga dasar komponen yang sama.
+- **Item RAB yang sudah ada TIDAK berubah otomatis** — harganya baru berubah bila pengguna menekan "Perbarui ke koefisien
+  resmi". Contoh: galian tanah biasa 1 m (mandor 0,025 → 0,038) Rp 124.300 → Rp 126.731 pada harga bawaan.
+- Uji: `ahspDatabase.test.js` 43 tes (koefisien = tabel), `ahsp.test.js`/`audit.test.js` diperluas; e2e `ahspLibrary`
+  (13 cek) → 22 suite; angka harapan `ahsp` & `pricelist` disesuaikan.
+
+**Rollback 4.23.0:** deploy ulang `a93c762` (4.22.0). Analisa yang sudah diperbarui tetap valid (hanya koefisien).
+
 ## Rilis 4.22.0 (jejak kalkulator di item RAB) — urutan
 
 Tidak ada perubahan Security Rules (`docs/$id` sudah bisa ditulis Editor). Cukup `npm run check` lalu deploy aplikasi.

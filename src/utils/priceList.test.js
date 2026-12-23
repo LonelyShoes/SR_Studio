@@ -156,7 +156,7 @@ describe('menerapkan daftar ke RAB', () => {
     const { state: next, updated } = refreshAnalysesFromList(state, list);
     expect(updated).toBe(1);
     const item = next.categories.find((cat) => cat.id === 'tanah_pondasi').items.find((it) => it.key === 'g1');
-    expect(item.harga).toBe(Math.round((0.75 * 200000 + 0.025 * 170000) * 1.1));
+    expect(item.harga).toBe(Math.round((0.75 * 200000 + 0.038 * 170000) * 1.1));
   });
 
   it('pilihan daftar harga proyek tersimpan di dokumen & bertahan dimuat ulang', () => {

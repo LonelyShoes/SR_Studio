@@ -5,7 +5,16 @@
  *
  * Hanya item bervolume > 0 yang diperiksa untuk harga/satuan/ganda (item standar bervolume 0 tidak memengaruhi total).
  */
-import { MAX_RECOMMENDED_OVERHEAD, computeAnalysis, findTemplate, refreshAnalysisPrices } from './ahsp.js';
+import {
+  MAX_RECOMMENDED_OVERHEAD,
+  analysisLibraryStatus,
+  computeAnalysis,
+  describeAnalysisChange,
+  findTemplate,
+  refreshAnalysisPrices,
+  templateReference,
+  upgradeAnalysis,
+} from './ahsp.js';
 import { formatNumber, formatRp } from './formatters.js';
 import { canonicalUnit } from './materialTakeoff.js';
 import { planPriceListApply } from './priceList.js';
@@ -234,11 +243,39 @@ function auditAnalysis(findings, cat, item, { volume, harga, catalog }) {
       })
     );
   }
-  const template = analysis.tpl ? findTemplate(analysis.tpl) : null;
+  const library = analysisLibraryStatus(analysis);
+  if (library?.status === 'previous') {
+    const upgraded = upgradeAnalysis(analysis, catalog || undefined);
+    const next = computeAnalysis(upgraded).unitPrice;
+    const changes = describeAnalysisChange(analysis, upgraded);
+    findings.push(
+      finding('ahsp-library', 'warning', {
+        cat,
+        item,
+        title: `Koefisien analisa dari pustaka lama — tabel resmi: ${library.ref?.label || 'terbaru'}`,
+        detail: `${changes.slice(0, 3).join('; ')}${changes.length > 3 ? `; +${changes.length - 3} perubahan lain` : ''}. Harga dasar tetap; harga satuan menjadi ${formatRp(next)}.`,
+        impact: (next - harga) * volume,
+        fix: { type: 'analysis', label: 'Perbarui ke koefisien resmi', analysis: upgraded },
+      })
+    );
+  } else if (library?.status === 'legacy') {
+    const successor = library.template.successor ? findTemplate(library.template.successor) : null;
+    findings.push(
+      finding('ahsp-legacy', 'info', {
+        cat,
+        item,
+        title: `Koefisien ${library.ref?.short || 'tabel lama'} sudah digantikan`,
+        detail: successor
+          ? `Padanan resmi terdekat: ${successor.uraian} (${templateReference(successor)?.label}). Pakai lewat "Tambah dari AHSP" bila spesifikasi mutunya mengikuti f'c.`
+          : 'Tidak ada padanan langsung di tabel resmi terbaru — tinjau dengan analisa resmi daerah/instansi.',
+      })
+    );
+  }
+  const template = library?.template || null;
   if (template && unitKey(template.satuan) !== unitKey(item.satuan)) {
     findings.push(finding('ahsp-unit', 'warning', { cat, item, title: 'Satuan item berbeda dari satuan analisa', detail: `Item "${item.satuan}", analisa per "${template.satuan}" — koefisien bisa tidak berlaku.` }));
   }
-  if (analysis.src === 'estimasi') {
+  if (analysis.src === 'estimasi' && library?.status !== 'previous') {
     findings.push(finding('ahsp-estimate', 'info', { cat, item, title: 'Koefisien analisa masih estimasi', detail: 'Bukan dari tabel AHSP resmi — cocokkan dengan analisa resmi daerah/instansi.' }));
   }
   const estimated = analysis.comps.filter((component) => component.est && component.koef > 0);

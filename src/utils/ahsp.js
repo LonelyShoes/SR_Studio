@@ -15,7 +15,8 @@
  */
 
 import { ITEM_DATABASE } from '../data/itemDatabase.js';
-import { AHSP_RESOURCES, AHSP_TEMPLATES } from '../data/ahspDatabase.js';
+import { AHSP_REFERENCES, AHSP_RESOURCES, AHSP_TEMPLATES } from '../data/ahspDatabase.js';
+import { AHSP_PREVIOUS } from '../data/ahspPrevious.js';
 import { formatNumber } from './formatters.js';
 
 export const AHSP_KINDS = Object.freeze(['upah', 'bahan', 'alat']);
@@ -94,12 +95,31 @@ export function searchCatalog(query, catalog = hsdCatalog(), limit = 30) {
 export const ahspTemplates = () => AHSP_TEMPLATES;
 export const findTemplate = (id) => AHSP_TEMPLATES.find((template) => template.id === id) || null;
 
-/** Pencarian template (uraian, satuan, id; semua kata harus cocok), opsional per kategori BoQ. */
+/**
+ * Rujukan koefisien sebuah template: dokumen + kode tabel.
+ * @returns {{ doc: string, code: string, short: string, title: string, issued: string, legacy?: boolean, label: string } | null}
+ */
+export function templateReference(template) {
+  const doc = template?.ref ? AHSP_REFERENCES[template.ref.doc] : null;
+  if (!doc) return null;
+  const code = text(template.ref.code);
+  return { ...doc, doc: template.ref.doc, code, label: code ? `${doc.short} · ${code}` : doc.short };
+}
+
+/** Lencana singkat asal template: tabel resmi terbaru, tabel lama, atau estimasi. */
+export function templateBadge(template) {
+  const ref = templateReference(template);
+  if (template?.legacy || ref?.legacy) return { tone: 'legacy', label: ref?.badge || 'Tabel lama', title: ref?.title || '' };
+  if (ref && template.source !== 'estimasi') return { tone: 'official', label: ref.badge, title: `${ref.title} — tabel ${ref.code}` };
+  return { tone: 'estimate', label: 'Estimasi', title: template?.note || 'Tidak tercakup tabel resmi — koefisien perkiraan.' };
+}
+
+/** Pencarian template (uraian, satuan, id, rujukan; semua kata harus cocok), opsional per kategori BoQ. */
 export function searchTemplates(query, { category } = {}) {
   const words = text(query).toLowerCase().split(/\s+/).filter(Boolean);
   return AHSP_TEMPLATES.filter((template) => {
     if (category && template.category !== category) return false;
-    const hay = `${template.uraian} ${template.satuan} ${template.id}`.toLowerCase();
+    const hay = `${template.uraian} ${template.satuan} ${template.id} ${templateReference(template)?.label || ''}`.toLowerCase();
     return words.every((word) => hay.includes(word));
   });
 }
@@ -138,8 +158,91 @@ export function createAnalysis(template, { catalog = hsdCatalog(), overhead = DE
     tpl: template?.id || '',
     src: template?.source || 'custom',
     overhead,
-    comps: (template?.components || []).map(([ref, koef], index) => ({ id: `c${index + 1}`, ...resolveComponent(ref, koef, catalog) })),
+    comps: (template?.components || []).map(([ref, koef, note], index) => {
+      const component = { id: `c${index + 1}`, ...resolveComponent(ref, koef, catalog) };
+      if (note) component.note = note;
+      return component;
+    }),
   });
+}
+
+/* ------------------------------------------------------------------ Kesesuaian dengan pustaka */
+
+/** Kunci pencocokan komponen antar-versi: kode HSD (+ faktor konversi), atau uraian untuk sumber daya tanpa kode. */
+const componentKey = (component) =>
+  component.code ? `${component.code}#${component.factor || 1}` : `~${component.uraian.trim().toLowerCase()}`;
+
+function coefficientMap(analysis) {
+  const map = new Map();
+  for (const component of analysis.comps) {
+    if (component.koef <= 0) continue;
+    const key = componentKey(component);
+    map.set(key, round((map.get(key) || 0) + component.koef, 6));
+  }
+  return map;
+}
+
+function sameCoefficients(a, b) {
+  const left = coefficientMap(a);
+  const right = coefficientMap(b);
+  if (left.size !== right.size) return false;
+  for (const [key, koef] of left) if (right.get(key) !== koef) return false;
+  return true;
+}
+
+export const LIBRARY_STATUS = Object.freeze({
+  official: { label: 'Sesuai tabel resmi', tone: 'ok' },
+  previous: { label: 'Koefisien pustaka lama', tone: 'warn' },
+  legacy: { label: 'Tabel lama — sudah digantikan', tone: 'warn' },
+  edited: { label: 'Koefisien disunting', tone: 'info' },
+  estimate: { label: 'Koefisien estimasi', tone: 'info' },
+  custom: { label: 'Analisa kustom', tone: 'info' },
+});
+
+/**
+ * Kesesuaian koefisien analisa dengan pustaka (harga & biaya umum tidak ikut dibandingkan):
+ *   official  sama dengan tabel resmi template-nya
+ *   estimate  sama dengan template estimasi
+ *   legacy    template tabel lama yang sudah digantikan (seri K SNI 2008)
+ *   previous  persis koefisien pustaka SR Studio ≤4.22 yang kini diganti tabel resmi — aman diperbarui
+ *   edited    koefisien sudah disunting pengguna
+ *   custom    analisa tanpa template
+ * @returns {{ status: string, template: object|null, ref: object|null } | null}
+ */
+export function analysisLibraryStatus(analysis) {
+  const clean = normalizeAnalysis(analysis);
+  if (!clean) return null;
+  const template = clean.tpl ? findTemplate(clean.tpl) : null;
+  if (!template) return { status: 'custom', template: null, ref: null };
+  const ref = templateReference(template);
+  if (template.legacy) return { status: 'legacy', template, ref };
+  if (sameCoefficients(clean, createAnalysis(template))) return { status: template.source === 'estimasi' ? 'estimate' : 'official', template, ref };
+  const previous = AHSP_PREVIOUS[template.id];
+  if (previous && sameCoefficients(clean, createAnalysis({ ...template, components: previous }))) return { status: 'previous', template, ref };
+  return { status: 'edited', template, ref };
+}
+
+/**
+ * Analisa dengan koefisien template terkini. Komponen yang sama (kode/uraian) mempertahankan id, uraian & harganya
+ * (harga dari daftar harga proyek tidak berubah); komponen baru diambil dari `catalog`; biaya umum tetap.
+ * @returns {object|null} null bila analisa tidak berasal dari template
+ */
+export function upgradeAnalysis(analysis, catalog = hsdCatalog()) {
+  const clean = normalizeAnalysis(analysis);
+  const template = clean?.tpl ? findTemplate(clean.tpl) : null;
+  if (!template) return null;
+  const fresh = createAnalysis(template, { catalog, overhead: clean.overhead });
+  const oldByKey = new Map();
+  for (const component of clean.comps) if (!oldByKey.has(componentKey(component))) oldByKey.set(componentKey(component), component);
+  const comps = fresh.comps.map((component) => {
+    const old = oldByKey.get(componentKey(component));
+    if (!old) return { ...component, id: newComponentId() };
+    oldByKey.delete(componentKey(component));
+    const next = { ...old, koef: component.koef };
+    if (component.note) next.note = component.note;
+    return next;
+  });
+  return normalizeAnalysis({ ...clean, src: template.source, comps });
 }
 
 /** Komponen dari entri katalog (untuk "tambah komponen"). */

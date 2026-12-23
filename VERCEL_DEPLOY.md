@@ -45,6 +45,15 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.23.0 — 2026-12-23 · Pustaka AHSP mengikuti tabel resmi
+- Koefisien 38 analisa kini sama dengan tabel resmi (SE DJBK 47/SE/Dk/2026 Lamp. VI dan Permen PUPR 8/2023); beton seri K
+  (SNI 7394:2008) ditandai **tabel lama** dengan tautan ke padanan f'c terdekat. Pustaka bertambah menjadi 44 analisa.
+- Pemilih AHSP: lencana asal (SE 47/2026, Permen 8/2023, SNI 2008 · lama, Estimasi), kode tabel, dan pencarian lewat kode.
+- Editor analisa: status **Sesuai tabel resmi / Koefisien disunting / Koefisien pustaka lama** + tombol kembali ke
+  koefisien resmi (harga dasar tetap).
+- Pemeriksa RAB: analisa dari pustaka lama yang belum disunting → **Perbarui ke koefisien resmi** (dampak ke total
+  ditampilkan, bisa massal & dibatalkan). Lembar Excel analisa menyebut tabel rujukan & statusnya.
+
 ### 4.22.0 — 2026-12-23 · Jejak kalkulator di item RAB
 - Item dari kalkulator bertanda **🧮 Cor Beton** (dst.). Klik → **Asal angka**: kalkulator, waktu, pengirim, kontribusi
   volume tiap kiriman, isian yang tersimpan, dan peringatan bila volume diubah manual setelah dikirim.

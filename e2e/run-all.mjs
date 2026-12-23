@@ -31,6 +31,7 @@ export const SUITES = [
   'monitoring',
   'calculators',
   'calcWork',
+  'mepPlan',
   'structure3d',
   'audit',
   'trace',

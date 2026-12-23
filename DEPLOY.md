@@ -97,6 +97,13 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.28.0 (denah MEP dari CAD, 2D, dan 3D) — urutan
+
+Tidak ada perubahan Security Rules. Denah disimpan di isian kalkulator (`sr_calc_mep_layout`), jadi ikut tersinkron per proyek.
+Cukup deploy aplikasi (`vercel --prod` atau unggah `sr-studio-vercel-dist.zip`).
+
+**Rollback 4.28.0:** deploy ulang `5aa5889` (4.27.2). Isian jarak lama tidak diubah; denah tersimpan tetap ada tetapi tidak tampil.
+
 ## Rilis 4.27.2 (header tablet & HP) — urutan
 
 Tidak ada perubahan Security Rules maupun skema data. Cukup deploy aplikasi (`vercel --prod` atau unggah `sr-studio-vercel-dist.zip`).

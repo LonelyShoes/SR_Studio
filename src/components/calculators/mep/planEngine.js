@@ -1,0 +1,389 @@
+/**
+ * Mesin tampilan 3D denah MEP (three.js): dinding tembus pandang, jalur kabel/pipa beserta bagian tegaknya, dan titik
+ * yang bisa dipilih, digeser mendatar, atau dinaik-turunkan lewat pegangan. Hanya merender saat ada perubahan.
+ * Sumbu: x denah → X, y denah → −Z, tinggi → Y.
+ */
+import {
+  AmbientLight,
+  BoxGeometry,
+  CanvasTexture,
+  Color,
+  CylinderGeometry,
+  DirectionalLight,
+  DoubleSide,
+  GridHelper,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Plane,
+  Raycaster,
+  Scene,
+  Sprite,
+  SpriteMaterial,
+  SRGBColorSpace,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { POINT_TYPES, layoutBounds, lineColor, pointHeight, wallSegments } from '../../../utils/calc/mepLayout.js';
+
+const UP = new Vector3(0, 1, 0);
+const HANDLE_GAP = 0.45;
+const BADGE = 0.045;
+const VIEWS = { iso: [0.7, 0.95], top: [0, 0.02], front: [0, 1.45], side: [Math.PI / 2, 1.45] };
+
+function badgeTexture(color, text, selected) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 96;
+  canvas.height = 96;
+  const ctx = canvas.getContext('2d');
+  ctx.beginPath();
+  ctx.arc(48, 48, 38, 0, Math.PI * 2);
+  ctx.fillStyle = selected ? '#0b2233' : '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+  ctx.fillStyle = selected ? '#ffffff' : '#111b1d';
+  ctx.font = `700 ${text.length > 2 ? 28 : 34}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 48, 50);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+export class PlanEngine {
+  /** callbacks: onSelect(id|null), onDrag(id, {x,y}|{z}, selesai), onPlace(x, y) */
+  constructor(canvas, host, callbacks) {
+    this.canvas = canvas;
+    this.host = host;
+    this.callbacks = callbacks;
+    this.renderer = new WebGLRenderer({ canvas, antialias: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.scene = new Scene();
+    this.scene.background = new Color('#f3f5f3');
+    this.scene.add(new AmbientLight('#ffffff', 1.9));
+    const sun = new DirectionalLight('#ffffff', 1.6);
+    sun.position.set(4, 9, 6);
+    this.scene.add(sun);
+    this.camera = new PerspectiveCamera(42, 1, 0.05, 400);
+    this.root = new Group();
+    this.scene.add(this.root);
+    this.raycaster = new Raycaster();
+    this.target = new Vector3();
+    [this.az, this.pol] = VIEWS.iso;
+    this.dist = 10;
+    this.pointers = new Map();
+    this.materials = new Map();
+    this.box = new BoxGeometry(1, 1, 1);
+    this.tube = new CylinderGeometry(1, 1, 1, 10);
+    this.frames = 0;
+    this.bind();
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(host);
+    this.resize();
+  }
+
+  material(key, make) {
+    if (!this.materials.has(key)) this.materials.set(key, make());
+    return this.materials.get(key);
+  }
+
+  solid(color) {
+    return this.material(`s${color}`, () => new MeshStandardMaterial({ color, roughness: 0.6 }));
+  }
+
+  /** state: { layout, result, group, selected, tool } */
+  setState(state) {
+    this.state = state;
+    const { layout, result, group, selected } = state;
+    this.root.clear();
+    const bounds = layoutBounds(layout) || [0, 0, 6, 4];
+    const size = Math.max(bounds[2] - bounds[0], bounds[3] - bounds[1], 3);
+    if (!this.bounds) {
+      this.bounds = bounds;
+      this.fit();
+    }
+    this.bounds = bounds;
+
+    const cells = Math.ceil(size + 4);
+    if (this.grid?.userData.cells !== cells) {
+      if (this.grid) {
+        this.scene.remove(this.grid);
+        this.grid.geometry.dispose();
+        this.grid.material.dispose();
+      }
+      this.grid = new GridHelper(cells, cells, '#b8c2bc', '#d6dcd8');
+      this.grid.userData.cells = cells;
+      this.scene.add(this.grid);
+    }
+    this.grid.position.set(Math.round((bounds[0] + bounds[2]) / 2), -0.01, -Math.round((bounds[1] + bounds[3]) / 2));
+
+    const wall = this.material('wall', () => new MeshStandardMaterial({ color: '#94a3b8', transparent: true, opacity: 0.12, depthWrite: false, side: DoubleSide }));
+    const cap = this.material('cap', () => new MeshStandardMaterial({ color: '#64748b' }));
+    for (const [x1, y1, x2, y2] of wallSegments(layout)) {
+      const length = Math.hypot(x2 - x1, y2 - y1);
+      if (length < 0.02) continue;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const add = (height, y, thick, material) => {
+        const mesh = new Mesh(this.box, material);
+        mesh.scale.set(length, height, thick);
+        mesh.position.set((x1 + x2) / 2, y, -(y1 + y2) / 2);
+        mesh.rotation.y = angle;
+        this.root.add(mesh);
+      };
+      add(layout.h, layout.h / 2, 0.02, wall);
+      add(0.03, 0.015, 0.05, cap);
+    }
+
+    for (const line of Object.values(result.lines)) {
+      const pipe = line.id in layout.lv;
+      const dim = pipe !== (group === 'air');
+      const material = dim ? this.material('dim', () => new MeshStandardMaterial({ color: '#94a3b8', transparent: true, opacity: 0.45 })) : this.solid(lineColor(layout, line.id));
+      const radius = pipe ? { ab: 0.022, ak: 0.05, abk: 0.034 }[line.id] : 0.016;
+      for (const run of line.runs) for (let i = 1; i < run.p.length; i += 1) this.segment([...run.p[i - 1], line.level], [...run.p[i], line.level], run.u ? radius * 1.5 : radius, material);
+      for (const drop of line.drops) this.segment([drop.x, drop.y, drop.z0], [drop.x, drop.y, drop.z1], radius, material);
+    }
+
+    this.badges = [];
+    for (const point of layout.pts) {
+      const type = POINT_TYPES[point.t];
+      const active = type.group === group;
+      const z = pointHeight(layout, point);
+      const isSelected = active && selected === point.i;
+      const badge = new Sprite(this.material(`b${point.t}${isSelected}${active}`, () => new SpriteMaterial({ map: badgeTexture(active ? type.color : '#94a3b8', type.short, isSelected), depthTest: false, sizeAttenuation: false, transparent: true, opacity: active ? 1 : 0.5 })));
+      badge.scale.setScalar(isSelected ? BADGE * 1.25 : BADGE);
+      badge.position.set(point.x, z, -point.y);
+      badge.renderOrder = isSelected ? 12 : active ? 11 : 10;
+      this.root.add(badge);
+      if (active) this.badges.push({ id: point.i, object: badge });
+      if (isSelected) {
+        const handle = new Sprite(this.material('handle', () => new SpriteMaterial({ map: badgeTexture('#0b2233', '↕', false), depthTest: false, sizeAttenuation: false, transparent: true })));
+        handle.scale.setScalar(BADGE);
+        handle.position.set(point.x, z + HANDLE_GAP, -point.y);
+        handle.renderOrder = 13;
+        this.root.add(handle);
+        this.badges.unshift({ id: point.i, object: handle, vertical: true });
+        this.segment([point.x, point.y, 0], [point.x, point.y, z + HANDLE_GAP], 0.006, this.solid('#0b2233'));
+      }
+    }
+    this.requestRender();
+  }
+
+  segment(a, b, radius, material) {
+    const from = new Vector3(a[0], a[2], -a[1]);
+    const to = new Vector3(b[0], b[2], -b[1]);
+    const length = from.distanceTo(to);
+    if (length < 0.005) return;
+    const mesh = new Mesh(this.tube, material);
+    mesh.scale.set(radius, length + radius, radius);
+    mesh.position.copy(from).add(to).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(UP, to.sub(from).normalize());
+    this.root.add(mesh);
+  }
+
+  /* ---------------------------------------------------------------- kamera */
+
+  fit() {
+    const [x1, y1, x2, y2] = this.bounds;
+    const h = this.state?.layout.h || 3;
+    this.target.set((x1 + x2) / 2, h / 2.4, -(y1 + y2) / 2);
+    const radius = Math.hypot(x2 - x1, y2 - y1, h) / 2;
+    const half = Math.min((this.camera.fov / 2) * (Math.PI / 180), Math.atan(Math.tan((this.camera.fov / 2) * (Math.PI / 180)) * this.camera.aspect));
+    this.dist = Math.max(3, (radius / Math.sin(half)) * 1.02);
+    this.requestRender();
+  }
+
+  view(name) {
+    [this.az, this.pol] = VIEWS[name];
+    this.fit();
+  }
+
+  zoom(factor) {
+    this.dist = Math.min(150, Math.max(1.2, this.dist * factor));
+    this.requestRender();
+  }
+
+  orbit(dAz, dPol) {
+    this.az += dAz;
+    this.pol = Math.min(1.56, Math.max(0.02, this.pol + dPol));
+    this.requestRender();
+  }
+
+  pan(dx, dy) {
+    const scale = (2 * this.dist * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.canvas.clientHeight || 1);
+    const right = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+    const up = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1);
+    this.target.addScaledVector(right, -dx * scale).addScaledVector(up, dy * scale);
+    this.requestRender();
+  }
+
+  resize() {
+    const width = this.host.clientWidth || 1;
+    const height = this.host.clientHeight || 1;
+    this.renderer.setSize(width, height, false);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    if (this.bounds) this.fit();
+    this.requestRender();
+  }
+
+  requestRender() {
+    if (this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.placeCamera();
+      this.renderer.render(this.scene, this.camera);
+      this.frames += 1;
+      this.host.dataset.frames = String(this.frames);
+    });
+  }
+
+  placeCamera() {
+    const sin = Math.sin(this.pol);
+    this.camera.position.set(this.target.x + this.dist * sin * Math.sin(this.az), this.target.y + this.dist * Math.cos(this.pol), this.target.z + this.dist * sin * Math.cos(this.az));
+    this.camera.lookAt(this.target);
+    this.camera.updateMatrixWorld();
+  }
+
+  /* ---------------------------------------------------------------- pointer */
+
+  ray(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    this.placeCamera();
+    this.raycaster.setFromCamera(new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, 1 - ((e.clientY - rect.top) / rect.height) * 2), this.camera);
+    return this.raycaster.ray;
+  }
+
+  /** Posisi layar titik (px dari pojok kanvas); dipakai pencocokan sentuhan & uji. */
+  screenOf(object) {
+    const v = object.position.clone().project(this.camera);
+    return [((v.x + 1) / 2) * this.canvas.clientWidth, ((1 - v.y) / 2) * this.canvas.clientHeight];
+  }
+
+  hit(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const reach = e.pointerType === 'touch' ? 26 : 18;
+    let best = null;
+    for (const badge of this.badges || []) {
+      const [x, y] = this.screenOf(badge.object);
+      const d = Math.hypot(x - (e.clientX - rect.left), y - (e.clientY - rect.top)) - (badge.vertical ? 4 : 0);
+      if (d <= reach && (!best || d < best.d)) best = { ...badge, d };
+    }
+    return best;
+  }
+
+  onPlane(e, height) {
+    const point = this.ray(e).intersectPlane(new Plane(UP, -height), new Vector3());
+    return point ? { x: point.x, y: -point.z } : null;
+  }
+
+  heightAt(e, object) {
+    const normal = new Vector3().subVectors(this.camera.position, object.position).setY(0);
+    if (normal.lengthSq() < 1e-6) return null;
+    const point = this.ray(e).intersectPlane(new Plane().setFromNormalAndCoplanarPoint(normal.normalize(), object.position), new Vector3());
+    return point ? point.y : null;
+  }
+
+  bind() {
+    const c = this.canvas;
+    const pinch = () => {
+      const [a, b] = [...this.pointers.values()];
+      return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    };
+    this.listeners = {
+      pointerdown: (e) => {
+        c.setPointerCapture?.(e.pointerId);
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+        if (this.pointers.size === 2) {
+          if (this.drag?.moved) this.callbacks.onDrag(this.drag.id, null, true);
+          this.drag = null;
+          this.pinch = pinch();
+          return;
+        }
+        this.placeCamera();
+        const placing = Boolean(POINT_TYPES[this.state?.tool]);
+        const found = placing || e.button !== 0 ? null : this.hit(e);
+        this.drag = found ? { ...found, position: found.object.position.clone() } : null;
+        this.panning = e.button !== 0 || e.shiftKey;
+        if (found) this.callbacks.onSelect(found.id);
+      },
+      pointermove: (e) => {
+        const pointer = this.pointers.get(e.pointerId);
+        if (!pointer) return;
+        const dx = e.clientX - pointer.x;
+        const dy = e.clientY - pointer.y;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        if (this.pointers.size >= 2) {
+          const next = pinch();
+          this.zoom(this.pinch.d / next.d);
+          this.pan(next.x - this.pinch.x, next.y - this.pinch.y);
+          this.pinch = next;
+          return;
+        }
+        if (Math.hypot(e.clientX - pointer.x0, e.clientY - pointer.y0) > 4) pointer.moved = true;
+        if (!pointer.moved) return;
+        if (this.drag) {
+          const patch = this.dragPatch(e);
+          if (patch) {
+            this.drag.moved = true;
+            this.drag.patch = patch;
+            this.callbacks.onDrag(this.drag.id, patch, false);
+          }
+        } else if (this.panning) this.pan(dx, dy);
+        else this.orbit(-dx * 0.008, -dy * 0.008);
+      },
+      pointerup: (e) => {
+        const pointer = this.pointers.get(e.pointerId);
+        this.pointers.delete(e.pointerId);
+        if (!pointer) return;
+        if (this.drag) {
+          if (this.drag.moved) this.callbacks.onDrag(this.drag.id, this.drag.patch, true);
+          this.drag = null;
+        } else if (!pointer.moved && this.pointers.size === 0 && !this.panning) {
+          const type = POINT_TYPES[this.state?.tool];
+          const at = type && this.onPlane(e, type.z ?? this.state.layout.h);
+          if (at) this.callbacks.onPlace(at.x, at.y);
+          else if (!type) this.callbacks.onSelect(null);
+        }
+      },
+      pointercancel: (e) => {
+        this.pointers.delete(e.pointerId);
+        if (this.drag?.moved) this.callbacks.onDrag(this.drag.id, null, true);
+        this.drag = null;
+      },
+      wheel: (e) => {
+        e.preventDefault();
+        this.zoom(Math.exp(Math.max(-0.4, Math.min(0.4, e.deltaY * 0.0015))));
+      },
+      contextmenu: (e) => e.preventDefault(),
+    };
+    for (const [type, listener] of Object.entries(this.listeners)) c.addEventListener(type, listener, type === 'wheel' ? { passive: false } : undefined);
+  }
+
+  dragPatch(e) {
+    const { position, vertical } = this.drag;
+    if (!vertical) return this.onPlane(e, position.y);
+    const height = this.heightAt(e, { position });
+    return height === null ? null : { z: height - HANDLE_GAP };
+  }
+
+  dispose() {
+    this.observer.disconnect();
+    if (this.frame) cancelAnimationFrame(this.frame);
+    for (const [type, listener] of Object.entries(this.listeners)) this.canvas.removeEventListener(type, listener);
+    for (const material of this.materials.values()) {
+      material.map?.dispose();
+      material.dispose();
+    }
+    this.box.dispose();
+    this.tube.dispose();
+    this.grid?.geometry.dispose();
+    this.grid?.material.dispose();
+    this.renderer.dispose();
+  }
+}

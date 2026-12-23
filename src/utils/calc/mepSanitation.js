@@ -135,8 +135,11 @@ export function mepTotals({ daftarSirkuit, hargaKabel2x15, hargaKabel3x15, harga
   };
 }
 
-/** Rekap titik air, pipa (batang), fitting, saniter, dan perkiraan biaya sanitasi. */
-export function sanitationTotals({ pdamTorenDist, pipaUtamaDia, cabangDistPerTitik, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, qtySinkDapur, qtyMesinCuci, distSepticTank, distGreyWater, qtyBakKontrol, hargaPipaAW12, hargaPipaAW34, hargaPipaAW1, hargaPipaD2, hargaPipaD3, hargaPipaD4, hargaKranAir, hargaShower, hargaWastafelUnit, hargaClosetDudukUnit, hargaClosetJongkokUnit, hargaFloorDrainUnit, hargaBiotankUnit, hargaBakKontrolUnit, diaPipaKotor, diaPipaBekas, qtyFloorDrain, distPipaVent }) {
+/**
+ * Rekap titik air, pipa (batang), fitting, saniter, dan perkiraan biaya sanitasi.
+ * `measured` { utama, cabang, kotor, bekas, fitting }: panjang bersih (m) dari denah, menggantikan isian jarak.
+ */
+export function sanitationTotals({ pdamTorenDist, pipaUtamaDia, cabangDistPerTitik, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, qtySinkDapur, qtyMesinCuci, distSepticTank, distGreyWater, qtyBakKontrol, hargaPipaAW12, hargaPipaAW34, hargaPipaAW1, hargaPipaD2, hargaPipaD3, hargaPipaD4, hargaKranAir, hargaShower, hargaWastafelUnit, hargaClosetDudukUnit, hargaClosetJongkokUnit, hargaFloorDrainUnit, hargaBiotankUnit, hargaBakKontrolUnit, diaPipaKotor, diaPipaBekas, qtyFloorDrain, distPipaVent, measured = null }) {
   const kran = parseInt(qtyKranDinding, 10) || 0;
   const shower = parseInt(qtyShower, 10) || 0;
   const wastafel = parseInt(qtyWastafel, 10) || 0;
@@ -153,17 +156,17 @@ export function sanitationTotals({ pdamTorenDist, pipaUtamaDia, cabangDistPerTit
   const pMainDist = parseNum(pdamTorenDist) || 0;
   const pBranchDistPerTitik = parseNum(cabangDistPerTitik) || (totalTitikAirBersih > 0 ? 2.5 : 0);
 
-  const totalMeterPipaUtama = pMainDist > 0 ? pMainDist * 1.10 : 0;
-  const totalMeterPipaCabang = totalTitikAirBersih > 0 ? (totalTitikAirBersih * pBranchDistPerTitik) * 1.10 : 0;
+  const totalMeterPipaUtama = (measured ? measured.utama : Math.max(0, pMainDist)) * 1.10;
+  const totalMeterPipaCabang = (measured ? measured.cabang : totalTitikAirBersih * pBranchDistPerTitik) * 1.10;
 
   const btgPipaUtama = totalMeterPipaUtama > 0 ? ceilQty(totalMeterPipaUtama / 4.0) : 0;
   const btgPipaCabang12 = totalMeterPipaCabang > 0 ? ceilQty(totalMeterPipaCabang / 4.0) : 0;
 
-  const distBlack = parseNum(distSepticTank) || 0;
+  const distBlack = measured ? measured.kotor : parseNum(distSepticTank) || 0;
   const totalMeterPipaKotor = distBlack > 0 ? distBlack * 1.10 : 0;
   const btgPipaKotor = totalMeterPipaKotor > 0 ? ceilQty(totalMeterPipaKotor / 4.0) : 0;
 
-  const distGrey = parseNum(distGreyWater) || 0;
+  const distGrey = measured ? measured.bekas : parseNum(distGreyWater) || 0;
   const totalMeterPipaBekas = distGrey > 0 ? distGrey * 1.10 : 0;
   const btgPipaBekas = totalMeterPipaBekas > 0 ? ceilQty(totalMeterPipaBekas / 4.0) : 0;
 
@@ -171,7 +174,7 @@ export function sanitationTotals({ pdamTorenDist, pipaUtamaDia, cabangDistPerTit
   const btgPipaVent = distVent > 0 ? ceilQty(distVent / 4.0) : 0;
 
   const totalKddKuningan = totalTitikAirBersih;
-  const totalFittingTeeElbow = totalTitikAirBersih > 0 ? ceilQty(totalTitikAirBersih * 2.5) : 0;
+  const totalFittingTeeElbow = measured ? measured.fitting : totalTitikAirBersih > 0 ? ceilQty(totalTitikAirBersih * 2.5) : 0;
 
   const pPipa12 = parseNum(hargaPipaAW12);
   const pPipa34 = parseNum(hargaPipaAW34);

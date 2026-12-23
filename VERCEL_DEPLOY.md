@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.28.0 — 2026-12-24 · Kabel dan pipa diukur dari denah
+- Kalkulator Elektrikal dan Plumbing memakai satu denah bersama. Panjang = jalur mendatar + bagian tegak ke tinggi pasang tiap titik.
+- **Impor DXF:** blok (lampu, saklar, stop kontak, panel, kran, floor drain, kloset, meter) dan layer jalur dikenali otomatis dan bisa dicocokkan sendiri. Tinggi pasang dibaca dari teks di dekat simbol. Beberapa denah dalam satu berkas dipilih lewat gambar kecil; denah listrik dan plumbing ditumpuk memakai dinding yang sama. Berkas dibaca di perangkat, tidak diunggah. DWG perlu disimpan dulu sebagai DXF.
+- **Gambar sendiri di 2D:** ruang, titik, dan jalur. Rute otomatis dihitung ulang setiap titik digeser, atau garisnya diseret sendiri.
+- **Atur di 3D:** taruh dan seret titik, ubah tinggi lewat pegangan ↕.
+- Analisa AHSP titik lampu dan stop kontak memakai panjang kabel terukur per titik, bukan rata-rata tabel (8,8 m dan 14,3 m).
+- Isian jarak tetap tersedia; proyek yang sudah berisi angka tetap memakai angkanya. Di mode denah pipa riser hanya ikut bila dinyalakan.
+
+**Urutan rilis 4.28.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `5aa5889` (4.27.2).
+
 ### 4.27.2 — 2026-12-23 · Header rapi di tablet dan HP
 - Logo, nama proyek, dan tombol header tidak lagi bertumpuk pada lebar 320–1366 px, termasuk saat total miliaran dan ada antrean kalkulator.
 - Tablet: total tampil ringkas (mis. "Rp 29,05 M"); label TA, status proyek, dan status sinkronisasi muncul di layar lebih lebar.

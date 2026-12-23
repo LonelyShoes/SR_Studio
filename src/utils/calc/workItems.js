@@ -19,13 +19,19 @@ export const workKey = (entry) => `${entry.template || 'bahan'}|${entry.label.re
 
 export const clusterNote = (multiplier) => (multiplier > 1 ? ` [Total ${multiplier} Unit Cluster]` : '');
 
+/** Koefisien terukur (mis. kabel per titik dari denah) menggantikan koefisien tabel, dengan catatan pada komponennya. */
+function withCoefficients(template, coef) {
+  if (!coef) return template;
+  return { ...template, components: template.components.map(([ref, koef, note]) => (coef[ref] > 0 ? [ref, coef[ref], `Terukur dari denah (tabel: ${koef})`] : [ref, koef, note])) };
+}
+
 /** Spec → item antrean (volume × harga satuan analisa). Spec tanpa template/volume dibuang. */
 export function resolveWorkItems(specs, catalog) {
   return specs.flatMap((spec) => {
     const template = findTemplate(spec.template);
     const jumlah = round(spec.jumlah, template?.satuan === 'kg' ? 2 : 3);
     if (!template || jumlah <= 0) return [];
-    const ahsp = createAnalysis(template, { catalog });
+    const ahsp = createAnalysis(withCoefficients(template, spec.coef), { catalog });
     return [{ ...spec, jumlah, satuan: DISPLAY_UNIT[template.satuan] || template.satuan, harga: computeAnalysis(ahsp).unitPrice, ahsp }];
   });
 }
@@ -144,11 +150,12 @@ export function borepileWork({ list, multiplier = 1, note = '' }) {
 }
 
 /** Listrik: titik lampu & stop kontak (kabel, conduit, inbow sudah di dalam analisa). */
-export function electricalWork({ summary, multiplier = 1, note = '' }) {
+export function electricalWork({ summary, multiplier = 1, note = '', perPoint = null }) {
+  const cable = (length) => (length > 0 ? { coef: { 'M.788': length, CONDUIT_M: length } } : {});
   const source = 'Kalkulator MEP';
   return [
-    { template: 'listrik.titik-lampu', category: 'mep', label: `Instalasi Titik Lampu${note}`, jumlah: (summary.totalTitikLampu || 0) * multiplier, source },
-    { template: 'listrik.titik-stop-kontak', category: 'mep', label: `Instalasi Titik Stop Kontak${note}`, jumlah: ((summary.totalStopKontak || 0) + (summary.totalStopKontakAC || 0)) * multiplier, source },
+    { template: 'listrik.titik-lampu', category: 'mep', label: `Instalasi Titik Lampu${note}`, jumlah: (summary.totalTitikLampu || 0) * multiplier, source, ...cable(perPoint?.lampu) },
+    { template: 'listrik.titik-stop-kontak', category: 'mep', label: `Instalasi Titik Stop Kontak${note}`, jumlah: ((summary.totalStopKontak || 0) + (summary.totalStopKontakAC || 0)) * multiplier, source, ...cable(perPoint?.sk) },
   ];
 }
 

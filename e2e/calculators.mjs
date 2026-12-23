@@ -140,6 +140,7 @@ try {
 
   /* ------------------------------------------------------------ MEP: satu sirkuit (kabel bawaan NYM 3×2,5, roll 50 m) */
   await openTab('mep');
+  await page.getByRole('button', { name: 'Isian jarak' }).click();
   await page.getByPlaceholder('mis. 8').fill('8');
   await page.getByPlaceholder('mis. 3.5').fill('3.5');
   await page.getByPlaceholder('mis. 6').fill('6');
@@ -155,6 +156,7 @@ try {
 
   /* ------------------------------------------------------------ Sanitasi: pipa utama 10 m */
   await openTab('sanitasi');
+  await page.getByRole('button', { name: 'Isian jarak' }).click();
   await page.getByPlaceholder('mis. 15').fill('10');
   await page.getByRole('button', { name: /Kirim Material Sanitasi ke BoQ/ }).click();
   await page.getByRole('dialog', { name: 'Kirim ke BoQ' }).getByRole('button', { name: 'Lanjut Hitung' }).click();

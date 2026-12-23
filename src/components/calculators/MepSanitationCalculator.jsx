@@ -22,6 +22,8 @@ import { useWorkItems } from '../../hooks/useWorkItems';
 import { BahanOnlyNote, WorkItemsPanel } from './WorkItemsPanel';
 import { clusterNote, electricalWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
+import { MepPlanEditor } from './mep/MepPlanEditor';
+import { cablePerPoint, layoutResult, normalizeLayout } from '../../utils/calc/mepLayout';
 
 export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -137,7 +139,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   // Multi-Storey Plumbing States
   const [inRiserTinggi, setInRiserTinggi] = usePersistentState('sr_calc_san_riser_h', '3.6');
   const [inRiserShafts, setInRiserShafts] = usePersistentState('sr_calc_san_riser_shafts', '1');
-  const [enableRiser, setEnableRiser] = usePersistentState('sr_calc_san_enable_riser', true);
+  const [riserPilihan, setEnableRiser] = usePersistentState('sr_calc_san_enable_riser', null);
   const [inRoofTank, setInRoofTank] = usePersistentState('sr_calc_san_roof_tank', '1000'); // 'none' | '500' | '1000' | '1500'
   const [inBoosterPump, setInBoosterPump] = usePersistentState('sr_calc_san_booster_pump', true);
   const [inRadar, setInRadar] = usePersistentState('sr_calc_san_radar', true);
@@ -151,6 +153,45 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const [inKwhCluster, setInKwhCluster] = usePersistentState('sr_calc_mep_kwh_cluster', false);
   const [hargaSdp, setHargaSdp] = useCalcPrice('sr_calc_mep_h_sdp', harga.catalog, null, '450000');
   const [hargaKwh, setHargaKwh] = useCalcPrice('sr_calc_mep_h_kwh', harga.catalog, null, '1250000');
+
+  /* =========================================================================
+   * 📐 SUMBER UKURAN: DENAH (CAD / 2D / 3D) ATAU ISIAN JARAK
+   * ========================================================================= */
+  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
+  const [sumberMep, setSumberMep] = usePersistentState('sr_calc_mep_sumber', '');
+  const [sumberSan, setSumberSan] = usePersistentState('sr_calc_san_sumber', '');
+  // Proyek lama yang sudah berisi angka tetap memakai angkanya.
+  const isianSan = [pdamTorenDist, cabangDistPerTitik, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, qtySinkDapur, qtyMesinCuci, distSepticTank, distGreyWater, qtyBakKontrol].some(Boolean);
+  const mepDariDenah = (sumberMep || (daftarSirkuit.length > 0 ? 'angka' : 'denah')) === 'denah';
+  const sanDariDenah = (sumberSan || (isianSan ? 'angka' : 'denah')) === 'denah';
+  // Riser tidak ada di denah satu lantai: di mode denah hanya ikut bila dinyalakan.
+  const enableRiser = riserPilihan ?? !sanDariDenah;
+  const hasilDenah = useMemo(() => layoutResult(normalizeLayout(denah)), [denah]);
+  const sirkuit = mepDariDenah ? hasilDenah.circuits : daftarSirkuit;
+  const san = useMemo(() => {
+    if (!sanDariDenah) return { pdamTorenDist, pipaUtamaDia, cabangDistPerTitik, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, qtySinkDapur, qtyMesinCuci, distSepticTank, distGreyWater, qtyBakKontrol, diaPipaKotor, diaPipaBekas, qtyFloorDrain, distPipaVent };
+    const { qty, dia, measured } = hasilDenah.plumbing;
+    return {
+      measured,
+      pipaUtamaDia: dia.main,
+      diaPipaKotor: dia.ak,
+      diaPipaBekas: dia.abk,
+      // Titik mesin cuci juga memerlukan satu kran.
+      qtyKranDinding: qty.kran + qty.mesinCuci,
+      qtyShower: qty.shower,
+      qtyWastafel: qty.wastafel,
+      qtyClosetDuduk: qty.closetDuduk,
+      qtyClosetJongkok: qty.closetJongkok,
+      qtySinkDapur: qty.sink,
+      qtyMesinCuci: 0,
+      qtyFloorDrain: qty.floorDrain,
+      qtyBakKontrol: qty.bakKontrol,
+      // Septic tank yang digambar tetap terkirim walau belum ada kloset.
+      distSepticTank: qty.septic,
+      distGreyWater: 0,
+      distPipaVent: 0,
+    };
+  }, [sanDariDenah, hasilDenah, pdamTorenDist, pipaUtamaDia, cabangDistPerTitik, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, qtySinkDapur, qtyMesinCuci, distSepticTank, distGreyWater, qtyBakKontrol, diaPipaKotor, diaPipaBekas, qtyFloorDrain, distPipaVent]);
 
   /* =========================================================================
    * ⚡ PERHITUNGAN TOPOLOGI ELEKTRIKAL & MEP
@@ -181,9 +222,9 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
 
   // MEP Aggregated Summary
   const mepSummary = useMemo(() => {
-    return mepTotals({ daftarSirkuit, hargaKabel2x15, hargaKabel3x15, hargaKabel3x25, hargaKabel3x4, hargaPipaKonduit, hargaSaklarTunggal, hargaSaklarGanda, hargaSaklarTriple, hargaStopKontak, hargaStopKontakAC, hargaFittingLampu, hargaLampuLED, hargaMcbBox, hargaMcbUnit, hargaInbowDus, hargaTDus });
+    return mepTotals({ daftarSirkuit: sirkuit, hargaKabel2x15, hargaKabel3x15, hargaKabel3x25, hargaKabel3x4, hargaPipaKonduit, hargaSaklarTunggal, hargaSaklarGanda, hargaSaklarTriple, hargaStopKontak, hargaStopKontakAC, hargaFittingLampu, hargaLampuLED, hargaMcbBox, hargaMcbUnit, hargaInbowDus, hargaTDus });
   }, [
-    daftarSirkuit,
+    sirkuit,
     hargaKabel2x15, hargaKabel3x15, hargaKabel3x25, hargaKabel3x4,
     hargaPipaKonduit, hargaSaklarTunggal, hargaSaklarGanda, hargaSaklarTriple,
     hargaStopKontak, hargaStopKontakAC, hargaFittingLampu, hargaLampuLED,
@@ -194,11 +235,9 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
    * 💧 PERHITUNGAN TOPOLOGI SANITASI & PLUMBING
    * ========================================================================= */
   const sanitasiSummary = useMemo(() => {
-    return sanitationTotals({ pdamTorenDist, pipaUtamaDia, cabangDistPerTitik, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, qtySinkDapur, qtyMesinCuci, distSepticTank, distGreyWater, qtyBakKontrol, hargaPipaAW12, hargaPipaAW34, hargaPipaAW1, hargaPipaD2, hargaPipaD3, hargaPipaD4, hargaKranAir, hargaShower, hargaWastafelUnit, hargaClosetDudukUnit, hargaClosetJongkokUnit, hargaFloorDrainUnit, hargaBiotankUnit, hargaBakKontrolUnit, diaPipaKotor, diaPipaBekas, qtyFloorDrain, distPipaVent });
+    return sanitationTotals({ ...san, hargaPipaAW12, hargaPipaAW34, hargaPipaAW1, hargaPipaD2, hargaPipaD3, hargaPipaD4, hargaKranAir, hargaShower, hargaWastafelUnit, hargaClosetDudukUnit, hargaClosetJongkokUnit, hargaFloorDrainUnit, hargaBiotankUnit, hargaBakKontrolUnit });
   }, [
-    pdamTorenDist, pipaUtamaDia, cabangDistPerTitik,
-    qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, qtySinkDapur, qtyMesinCuci,
-    distSepticTank, diaPipaKotor, distGreyWater, diaPipaBekas, qtyFloorDrain, qtyBakKontrol, distPipaVent,
+    san,
     hargaPipaAW12, hargaPipaAW34, hargaPipaAW1, hargaPipaD2, hargaPipaD3, hargaPipaD4,
     hargaKranAir, hargaShower, hargaWastafelUnit, hargaClosetDudukUnit, hargaClosetJongkokUnit,
     hargaFloorDrainUnit, hargaBiotankUnit, hargaBakKontrolUnit
@@ -208,10 +247,10 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
    * 📤 DISPATCH KE BOQ DENGAN SINKRONISASI REAL-TIME DRAFT
    * ========================================================================= */
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildMepBahan = (pilih = {}) => (daftarSirkuit.length === 0 && !inSdpLt2 && !inKwhCluster ? [] : mepBoqItems({ clusterApplyMode, hargaKabel2x15, hargaKabel3x15, hargaKabel3x25, hargaKabel3x4, hargaPipaKonduit, hargaSaklarTunggal, hargaSaklarGanda, hargaSaklarTriple, hargaStopKontak, hargaStopKontakAC, hargaFittingLampu, hargaLampuLED, hargaMcbBox, hargaMcbUnit, hargaInbowDus, hargaTDus, sendKabel, sendKonduit, sendSaklarSK, sendLampu, sendMcbPanel, sendDusAksesoris, kabelSatuanMode, inSdpLt2, inKwhCluster, hargaSdp, hargaKwh, mepSummary, clusterUnits, ...pilih }));
+  const buildMepBahan = (pilih = {}) => (sirkuit.length === 0 && !inSdpLt2 && !inKwhCluster ? [] : mepBoqItems({ clusterApplyMode, hargaKabel2x15, hargaKabel3x15, hargaKabel3x25, hargaKabel3x4, hargaPipaKonduit, hargaSaklarTunggal, hargaSaklarGanda, hargaSaklarTriple, hargaStopKontak, hargaStopKontakAC, hargaFittingLampu, hargaLampuLED, hargaMcbBox, hargaMcbUnit, hargaInbowDus, hargaTDus, sendKabel, sendKonduit, sendSaklarSK, sendLampu, sendMcbPanel, sendDusAksesoris, kabelSatuanMode, inSdpLt2, inKwhCluster, hargaSdp, hargaKwh, mepSummary, clusterUnits, ...pilih }));
   const mepMult = clusterApplyMode === 'multiplied' ? Math.max(1, clusterUnits || 1) : 1;
   const kerjaMep = useWorkItems({
-    specs: electricalWork({ summary: mepSummary, multiplier: mepMult, note: clusterNote(mepMult) }),
+    specs: electricalWork({ summary: mepSummary, multiplier: mepMult, note: clusterNote(mepMult), perPoint: mepDariDenah ? cablePerPoint(sirkuit) : null }),
     // Kabel, conduit, dan inbow sudah di dalam analisa per titik.
     extras: buildMepBahan({ sendKabel: false, sendKonduit: false, sendDusAksesoris: false }),
     bahan: buildMepBahan(),
@@ -220,8 +259,8 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const buildMepItems = () => kerjaMep.items;
 
   const handleSendMepToBoQ = () => {
-    if (daftarSirkuit.length === 0 && !inSdpLt2 && !inKwhCluster) {
-      showToast("Tambahkan minimal satu sirkuit elektrikal terlebih dahulu sebelum mengirim ke BoQ.", "warning");
+    if (sirkuit.length === 0 && !inSdpLt2 && !inKwhCluster) {
+      showToast(mepDariDenah ? "Taruh titik listrik di denah terlebih dahulu sebelum mengirim ke BoQ." : "Tambahkan minimal satu sirkuit elektrikal terlebih dahulu sebelum mengirim ke BoQ.", "warning");
       return;
     }
 
@@ -241,7 +280,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const totalFixtures = sanitasiSummary.totalTitikAirBersih + sanitasiSummary.totalFloorDrain + sanitasiSummary.totalBakKontrol;
   const sanitasiKosong = totalPipaBtg === 0 && totalFixtures === 0 && !enableRiser && inRoofTank === 'none';
   // Bahan yang dikirim ke BoQ; bilah hasil menampilkan daftar yang sama.
-  const buildSanitasiItems = () => (sanitasiKosong ? [] : sanitationBoqItems({ clusterApplyMode, pipaSatuanMode, pipaUtamaDia, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, distSepticTank, hargaPipaAW12, hargaPipaAW34, hargaPipaAW1, hargaPipaD2, hargaPipaD3, hargaPipaD4, hargaKranAir, hargaShower, hargaWastafelUnit, hargaClosetDudukUnit, hargaClosetJongkokUnit, hargaFloorDrainUnit, hargaBiotankUnit, hargaBakKontrolUnit, sendPipaAirBersih, sendPipaAirKotor, sendPipaAirBekas, sendSaniterKran, sendSaniterKloset, sendSepticTank, inRiserTinggi, inRiserShafts, enableRiser, inRoofTank, inBoosterPump, inRadar, inBiofilType, hargaRoofTank, hargaBoosterPump, hargaRadar, diaPipaKotor, diaPipaBekas, qtyFloorDrain, sanitasiSummary, clusterUnits }));
+  const buildSanitasiItems = () => (sanitasiKosong ? [] : sanitationBoqItems({ ...san, clusterApplyMode, pipaSatuanMode, hargaPipaAW12, hargaPipaAW34, hargaPipaAW1, hargaPipaD2, hargaPipaD3, hargaPipaD4, hargaKranAir, hargaShower, hargaWastafelUnit, hargaClosetDudukUnit, hargaClosetJongkokUnit, hargaFloorDrainUnit, hargaBiotankUnit, hargaBakKontrolUnit, sendPipaAirBersih, sendPipaAirKotor, sendPipaAirBekas, sendSaniterKran, sendSaniterKloset, sendSepticTank, inRiserTinggi, inRiserShafts, enableRiser, inRoofTank, inBoosterPump, inRadar, inBiofilType, hargaRoofTank, hargaBoosterPump, hargaRadar, sanitasiSummary, clusterUnits }));
 
   const handleSendSanitasiToBoQ = () => {
     if (sanitasiKosong) {
@@ -267,7 +306,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
       <CalcHeader
         icon={activeMode === 'mep' ? Zap : Droplets}
         title={activeMode === 'mep' ? 'Kalkulator Elektrikal (MEP)' : 'Kalkulator Plumbing & Sanitasi'}
-        description={activeMode === 'mep' ? 'Kebutuhan kabel & pipa konduit dihitung dari topologi titik ke panel (feeder + span + dropper vertikal) secara akurat.' : 'Dihitung dari panjang jalur jaringan pipa (air bersih, kotor, bekas), titik saniter, dan jarak ke septic tank/biofil.'}
+        description={activeMode === 'mep' ? 'Kabel dan konduit diukur dari denah: impor DXF, gambar di 2D, atau atur di 3D. Isian jarak manual tetap tersedia.' : 'Dihitung dari panjang jalur jaringan pipa (air bersih, kotor, bekas), titik saniter, dan jarak ke septic tank/biofil.'}
       />
 
       {/* Mode Switcher Tabs */}
@@ -308,6 +347,24 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
         unitLabel="Unit Instalasi / Kavling"
       />
 
+      {(() => {
+        const dariDenah = activeMode === 'mep' ? mepDariDenah : sanDariDenah;
+        const setSumber = activeMode === 'mep' ? setSumberMep : setSumberSan;
+        return (
+          <>
+            <div role="group" aria-label="Sumber ukuran" className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-bold text-paper-900">Ukuran dari</span>
+              {[['denah', 'Denah atau gambar CAD'], ['angka', 'Isian jarak']].map(([id, name]) => (
+                <button key={id} type="button" aria-pressed={dariDenah === (id === 'denah')} onClick={() => setSumber(id)} className={`min-h-[44px] sm:min-h-[36px] rounded-lg border px-3 font-bold ${dariDenah === (id === 'denah') ? 'border-blueprint-600 bg-blueprint-600 text-white' : 'border-paper-300 bg-white text-paper-800 hover:bg-paper-100'}`}>
+                  {name}
+                </button>
+              ))}
+            </div>
+            {dariDenah && <MepPlanEditor value={denah} onChange={setDenah} group={activeMode === 'mep' ? 'listrik' : 'air'} />}
+          </>
+        );
+      })()}
+
       {/* =========================================================================
        * ⚡ VIEW MODE A: ELEKTRIKAL & MEP
        * ========================================================================= */}
@@ -319,6 +376,8 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* =========================================================================
            * 📐 GAMBAR PENJELAS PARAMETER TOPOLOGI ELEKTRIKAL (STATIC STATIS NON-RESPONSIF)
            * ========================================================================= */}
+          {!mepDariDenah && (
+            <>
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
               <span className="w-6 h-6 shrink-0 rounded-md bg-amber-700 text-white font-mono text-xs font-bold flex items-center justify-center">
@@ -514,6 +573,9 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             </div>
           </div>
 
+            </>
+          )}
+
           {/* KONFIGURASI BERTINGKAT & CLUSTER ELEKTRIKAL */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2.5">
@@ -573,6 +635,8 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             </div>
           </div>
 
+          {!mepDariDenah && (
+            <>
           {/* 01. INPUT GRUP SIRKUIT LISTRIK */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
@@ -857,6 +921,9 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             </div>
           </div>
 
+            </>
+          )}
+
           {/* 02. REKAPITULASI MATERIAL ELEKTRIKAL */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-4">
@@ -866,9 +933,9 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
               </h2>
             </div>
 
-            {daftarSirkuit.length === 0 ? (
+            {sirkuit.length === 0 ? (
               <p className="text-xs text-paper-500 font-sans italic py-4 text-center">
-                Tambahkan minimal satu grup sirkuit listrik di atas untuk melihat rekapitulasi kebutuhan bahan.
+                {mepDariDenah ? 'Taruh titik listrik di denah untuk melihat kebutuhan bahannya.' : 'Tambahkan minimal satu grup sirkuit listrik di atas untuk melihat rekapitulasi kebutuhan bahan.'}
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -1296,6 +1363,8 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
           {/* =========================================================================
            * 📐 GAMBAR PENJELAS PARAMETER PLUMBING & SANITASI (STATIC SVG TECHNICAL DIAGRAM)
            * ========================================================================= */}
+          {!sanDariDenah && (
+            <>
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm">
             <div className="flex items-center gap-2.5 mb-2">
               <span className="w-6 h-6 shrink-0 rounded-md bg-sky-700 text-white font-mono text-xs font-bold flex items-center justify-center">
@@ -1615,6 +1684,9 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
             </div>
           </div>
 
+            </>
+          )}
+
           {/* 03. PIPA RISER TEGAK, TOREN & BOOSTER PUMP */}
           <div className="rounded-3xl bg-white border border-paper-300 p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2.5">
@@ -1769,7 +1841,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                     {sanitasiSummary.btgPipaCabang12 + sanitasiSummary.btgPipaUtama} btg
                   </span>
                   <p className="text-xs text-sky-800 font-mono mt-1">
-                    {sanitasiSummary.btgPipaCabang12} btg (1/2&quot;) + {sanitasiSummary.btgPipaUtama} btg ({pipaUtamaDia}&quot;)
+                    {sanitasiSummary.btgPipaCabang12} btg (1/2&quot;) + {sanitasiSummary.btgPipaUtama} btg ({san.pipaUtamaDia}&quot;)
                   </p>
                   <span className="inline-block text-xs font-sans px-2 py-0.5 rounded bg-white text-sky-800 border border-sky-200 mt-2">
                     Total {formatNumber(sanitasiSummary.totalMeterPipaCabang + sanitasiSummary.totalMeterPipaUtama, 1)} m
@@ -2088,7 +2160,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                   onChange={e => setSendSaniterKran(e.target.checked)}
                   className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 accent-sky-600 cursor-pointer"
                 />
-                <span>Kran, Shower & Floor Drain — <b className="font-mono text-sky-950">{((parseInt(qtyKranDinding,10)||0) + (parseInt(qtyShower,10)||0) + (parseInt(qtyFloorDrain,10)||0))} unit</b></span>
+                <span>Kran, Shower & Floor Drain — <b className="font-mono text-sky-950">{((parseInt(san.qtyKranDinding,10)||0) + (parseInt(san.qtyShower,10)||0) + (parseInt(san.qtyFloorDrain,10)||0))} unit</b></span>
               </label>
 
               <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">
@@ -2098,7 +2170,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                   onChange={e => setSendSaniterKloset(e.target.checked)}
                   className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 accent-sky-600 cursor-pointer"
                 />
-                <span>Kloset & Wastafel — <b className="font-mono text-sky-950">{sanitasiSummary.totalCloset + (parseInt(qtyWastafel,10)||0)} unit</b></span>
+                <span>Kloset & Wastafel — <b className="font-mono text-sky-950">{sanitasiSummary.totalCloset + (parseInt(san.qtyWastafel,10)||0)} unit</b></span>
               </label>
 
               <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-paper-800">

@@ -36,6 +36,8 @@ import { buildRoute, pageTitle, shareUrl } from '../utils/routes';
 import { describeRecords, revertPatch } from '../services/cloud/changes';
 import { applyPriceListPlan, planPriceListApply, refreshAnalysesFromList } from '../utils/priceList';
 import { mergeRabImport } from '../utils/importRab';
+import { CALCULATORS, captureInputs, createTrace } from '../utils/calcTrace';
+import { calculatorStore, isLocalOnlyCalculatorKey } from '../hooks/usePersistentCalculatorState';
 
 const BoQContext = createContext(null);
 
@@ -662,13 +664,39 @@ export function BoQProvider({ children }) {
       showToast('Tidak ada item bahan yang dipilih untuk dikirim.', 'warning');
       return;
     }
-    const queueItems = actions.formatQueueItems(items);
-    mutate((prev) => actions.enqueueItems(prev, queueItems));
+    // Jejak: isian kalkulator saat ini dicatat sekali per kiriman (dirujuk antrean & item RAB).
+    const trace = CALCULATORS[activeTab]
+      ? createTrace({ calc: activeTab, by: displayName, inputs: captureInputs(calculatorStore.snapshot(), activeTab, isLocalOnlyCalculatorKey) })
+      : null;
+    const queueItems = actions.formatQueueItems(items, { trace });
+    mutate((prev) => actions.enqueueItems(prev, queueItems, trace));
     setModalPendingData({ isOpen: true, items: queueItems, resetFn: resetFormFn });
     showToast(`${queueItems.length} material masuk ke antrian BoQ.`, 'success');
   };
 
   const closePendingModal = () => setModalPendingData(null);
+
+  /**
+   * Memulihkan isian kalkulator dari sebuah kiriman (jejak item RAB), lalu membuka kalkulatornya. Kunci isian kalkulator
+   * itu yang tidak ada di kiriman dikosongkan agar hasilnya persis seperti saat dikirim.
+   */
+  const restoreTraceInputs = (traceId) => {
+    const trace = state.traces?.[traceId];
+    const calc = trace && CALCULATORS[trace.calc];
+    if (!calc) return false;
+    return requireEditAccess(
+      () => {
+        for (const key of Object.keys(calculatorStore.snapshot())) {
+          if (isLocalOnlyCalculatorKey(key) || !calc.prefixes.some((prefix) => key.startsWith(prefix))) continue;
+          if (!(key in trace.inputs)) calculatorStore.set(key, undefined);
+        }
+        for (const [key, raw] of Object.entries(trace.inputs)) calculatorStore.set(key, raw);
+        setActiveTab(trace.calc);
+        showToast(`Isian kalkulator ${trace.name} dipulihkan seperti saat dikirim.`, 'success');
+      },
+      { label: 'memulihkan isian kalkulator' }
+    );
+  };
 
   const applyPendingItem = (queueId, target = '__new__') => {
     mutate((prev) => actions.applyPendingItem(prev, queueId, target));
@@ -1098,6 +1126,7 @@ export function BoQProvider({ children }) {
     updateCustomItem,
     deleteOrResetItem,
     applyAuditFix,
+    restoreTraceInputs,
     addAhspItem,
     updateItemAnalysis,
     applyPriceList,

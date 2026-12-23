@@ -15,6 +15,7 @@ import { isPlainObject, sanitizeTree } from './tree.js';
 import { calcTotals, normalizeProject, normalizeSchedule, normalizeState, PPN_RATE } from '../../utils/normalize.js';
 import { AHSP_SOURCE_LABEL, analysisFromSource, analysisSource } from '../../utils/ahsp.js';
 import { encodeCosts, normalizeCosts } from '../../utils/costs.js';
+import { normalizeItemTrace, normalizeTraces } from '../../utils/calcTrace.js';
 
 export const DOC_VERSION = 1;
 
@@ -41,7 +42,7 @@ function sortedEntries(map) {
  * lama tidak pernah menghapus data skema baru hanya karena belum mengenalnya.
  */
 const KNOWN = Object.freeze({
-  root: new Set(['v', 'project', 'ppn', 'costs', 'cats', 'queue']),
+  root: new Set(['v', 'project', 'ppn', 'costs', 'cats', 'queue', 'traces']),
   project: new Set([
     'name',
     'location',
@@ -68,8 +69,9 @@ const KNOWN = Object.freeze({
     'sharedWallReduced',
     'sharedWallPercent',
     'originalVolume',
+    'trace',
   ]),
-  queue: new Set(['order', 'category', 'label', 'satuan', 'jumlah', 'harga', 'source']),
+  queue: new Set(['order', 'category', 'label', 'satuan', 'jumlah', 'harga', 'source', 'trace']),
 });
 
 /** Field tak dikenal sebuah record cloud (atau undefined bila tidak ada). */
@@ -151,6 +153,9 @@ export function stateToDoc(state) {
         const encoded = analysisSource(it.ahsp);
         if (encoded) record.source = encoded;
       }
+      // Jejak kalkulator: kontribusi volume per kiriman (sejak 4.22).
+      const trace = normalizeItemTrace(it.trace);
+      if (trace) record.trace = Object.fromEntries(Object.entries(trace).map(([id, amount]) => [encodeKey(id), amount]));
       items[encodeKey(it.key)] = withExtra(record, it.extra);
     });
     const record = { order: finite(cat.order, cIdx), name: text(cat.name) };
@@ -172,9 +177,21 @@ export function stateToDoc(state) {
       harga: finite(entry.harga),
     };
     if (entry.source) record.source = text(entry.source);
+    if (entry.trace) record.trace = text(entry.trace);
     queue[encodeKey(entry.id)] = withExtra(record, entry.extra);
   });
   if (Object.keys(queue).length) doc.queue = queue;
+
+  // Isian kalkulator per kiriman (disimpan sekali, dirujuk antrean & item).
+  const traces = normalizeTraces(state?.traces);
+  if (traces) {
+    doc.traces = Object.fromEntries(
+      Object.values(traces).map((trace) => [
+        encodeKey(trace.id),
+        { calc: trace.calc, name: trace.name, at: trace.at, by: trace.by, inputs: Object.fromEntries(Object.entries(trace.inputs).map(([key, raw]) => [encodeKey(key), raw])) },
+      ])
+    );
+  }
 
   return withExtra(doc, state?.docExtra);
 }
@@ -216,6 +233,8 @@ export function docToState(doc, prevState) {
           item.ahsp = analysis;
           item.source = AHSP_SOURCE_LABEL;
         }
+        const trace = normalizeItemTrace(decodeMap(it.trace));
+        if (trace) item.trace = trace;
         const extra = extraOf(it, KNOWN.item);
         if (extra) item.extra = extra;
         return item;
@@ -241,6 +260,7 @@ export function docToState(doc, prevState) {
       source: text(entry.source) || 'Kalkulator',
       order: entry.order,
     };
+    if (typeof entry.trace === 'string' && entry.trace) queued.trace = entry.trace;
     const extra = extraOf(entry, KNOWN.queue);
     if (extra) queued.extra = extra;
     return queued;
@@ -252,9 +272,20 @@ export function docToState(doc, prevState) {
   if (projectExtra) project.extra = projectExtra;
   const state = { project, ppn: !!source.ppn, categories, pendingQueue };
   if (encodeCosts(source.costs)) state.costs = normalizeCosts(source.costs);
+  const traces = normalizeTraces(
+    isPlainObject(source.traces)
+      ? Object.fromEntries(Object.entries(source.traces).map(([id, trace]) => [decodeKey(id), isPlainObject(trace) ? { ...trace, inputs: decodeMap(trace.inputs) } : trace]))
+      : undefined
+  );
+  if (traces) state.traces = traces;
   const docExtra = extraOf(source, KNOWN.root);
   if (docExtra) state.docExtra = docExtra;
   return state;
+}
+
+/** Peta cloud dengan kunci ter-encode → kunci asli. */
+function decodeMap(map) {
+  return isPlainObject(map) ? Object.fromEntries(Object.entries(map).map(([key, value]) => [decodeKey(key), value])) : map;
 }
 
 /** Bentuk kanonik state untuk perbandingan/penyimpanan (tanpa preferensi tampilan). */

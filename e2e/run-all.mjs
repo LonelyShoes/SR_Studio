@@ -32,6 +32,7 @@ export const SUITES = [
   'calculators',
   'structure3d',
   'audit',
+  'trace',
 ];
 
 const args = process.argv.slice(2);

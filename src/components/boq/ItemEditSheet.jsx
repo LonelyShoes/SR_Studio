@@ -11,7 +11,7 @@ const field = 'w-full rounded-xl border border-paper-300 bg-white py-2.5 px-3 te
  * Lembar sunting satu item RAB (HP): hanya input item ini yang dirender. Nilai dibaca langsung dari state,
  * jadi perubahan (termasuk dari orang lain) langsung terlihat.
  */
-export function ItemEditSheet({ cat, item, canEditPrice, hasHistory, onVolume, onPrice, onCustom, onAhsp, onHistory, onReset, onClose }) {
+export function ItemEditSheet({ cat, item, canEditPrice, hasHistory, onVolume, onPrice, onCustom, onAhsp, onHistory, onTrace, traceLabel, onReset, onClose }) {
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === 'Escape') onClose();
@@ -117,6 +117,11 @@ export function ItemEditSheet({ cat, item, canEditPrice, hasHistory, onVolume, o
             {hasHistory && (
               <button type="button" onClick={onHistory} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-paper-300 font-semibold">
                 <History className="w-4 h-4" /> Riwayat
+              </button>
+            )}
+            {onTrace && (
+              <button type="button" onClick={onTrace} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 font-semibold">
+                🧮 Asal angka{traceLabel ? ` (${traceLabel})` : ''}
               </button>
             )}
             <button type="button" onClick={onReset} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 text-rose-700 font-semibold">

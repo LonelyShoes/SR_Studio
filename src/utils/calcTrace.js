@@ -1,0 +1,155 @@
+/**
+ * Jejak kalkulator di RAB (murni).
+ *
+ * Setiap kiriman kalkulator menyimpan isiannya SEKALI di `state.traces[id]` (kalkulator, waktu, pengirim, isian mentah
+ * per kunci penyimpanan), lalu entri antrean & item merujuk id-nya. Item menyimpan kontribusi volume per kiriman
+ * (`item.trace = { [id]: volume }`), sehingga:
+ *  - asal angka bisa ditelusuri (kalkulator mana, kapan, oleh siapa, berapa) dan perubahan manual sesudahnya terlihat;
+ *  - isian saat itu bisa dipulihkan ke kalkulator untuk dihitung ulang;
+ *  - pengiriman ulang dari kalkulator yang sama MEMPERBARUI item lama (volume diganti), bukan menggandakannya.
+ */
+import { canonicalUnit } from './materialTakeoff.js';
+
+/** Tab kalkulator → nama & awalan kunci isiannya (usePersistentState). */
+export const CALCULATORS = Object.freeze({
+  foundation: { name: 'Pondasi', prefixes: ['sr_calc_fd_'] },
+  concrete: { name: 'Cor Beton', prefixes: ['sr_calc_cc_'] },
+  rebar: { name: 'Tulangan Besi', prefixes: ['sr_calc_rb_'] },
+  roof: { name: 'Atap', prefixes: ['sr_calc_rf_', 'sr_calc_rts_'] },
+  wall: { name: 'Dinding', prefixes: ['sr_calc_wall_'] },
+  floor: { name: 'Lantai', prefixes: ['sr_calc_fl_'] },
+  plafond: { name: 'Plafond', prefixes: ['sr_calc_cl_'] },
+  doors: { name: 'Kusen & Bukaan', prefixes: ['sr_calc_dw_'] },
+  mep: { name: 'MEP', prefixes: ['sr_calc_mep_'] },
+  sanitasi: { name: 'Sanitasi', prefixes: ['sr_calc_san_', 'sr_calc_mep_'] },
+  infrastructure: { name: 'Infrastruktur', prefixes: ['sr_calc_inf_'] },
+});
+
+let counter = 0;
+/** Id kiriman unik & aman sebagai kunci path cloud. */
+export const newTraceId = (now = Date.now()) => `t${now.toString(36)}${(counter++ % 1296).toString(36).padStart(2, '0')}${Math.random().toString(36).slice(2, 6)}`;
+
+/** Isian kalkulator untuk dicatat: kunci berawalan kalkulator itu, tanpa kunci tampilan lokal. */
+export function captureInputs(snapshot, calc, isLocalOnly = () => false) {
+  const prefixes = CALCULATORS[calc]?.prefixes || [];
+  const inputs = {};
+  for (const [key, raw] of Object.entries(snapshot || {})) {
+    if (typeof raw !== 'string' || isLocalOnly(key)) continue;
+    if (prefixes.some((prefix) => key.startsWith(prefix))) inputs[key] = raw;
+  }
+  return inputs;
+}
+
+export function createTrace({ calc, by = '', inputs = {}, at = new Date().toISOString(), id = newTraceId() }) {
+  return { id, calc, name: CALCULATORS[calc]?.name || String(calc || 'Kalkulator'), at, by: String(by || ''), inputs };
+}
+
+/** Label tanpa angka dinamis dalam kurung/siku: "Paving … (Luas 250.0 m²)" setara "Paving … (Luas 300.0 m²)". */
+export function traceLabelKey(label) {
+  return String(label || '')
+    .toLowerCase()
+    .replace(/\([^()]*\d[^()]*\)/g, ' ')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+const unitKey = (unit) => canonicalUnit(String(unit || '').trim().toLowerCase()).toLowerCase();
+
+/**
+ * Item lama hasil kalkulator yang sama (satuan & label dasar sama) untuk entri antrean ber-jejak →
+ * target 'replace::catId::itemKey' (volume diganti). null bila tidak ada.
+ */
+export function findTracedTarget(state, queueItem) {
+  const trace = queueItem?.trace ? state?.traces?.[queueItem.trace] : null;
+  if (!trace) return null;
+  const labelKey = traceLabelKey(queueItem.label || queueItem.uraian);
+  const unit = unitKey(queueItem.satuan);
+  for (const cat of state.categories || []) {
+    for (const item of cat.items || []) {
+      if (!item.trace) continue;
+      const sameCalc = Object.keys(item.trace).some((id) => state.traces?.[id]?.calc === trace.calc);
+      if (sameCalc && unitKey(item.satuan) === unit && traceLabelKey(item.uraian) === labelKey) return `replace::${cat.id}::${item.key}`;
+    }
+  }
+  return null;
+}
+
+/** Jumlah volume yang berasal dari kalkulator. */
+export const traceTotal = (item) => Object.values(item?.trace || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+
+/** Kiriman yang tidak lagi dirujuk item maupun antrean dibuang (menjaga ukuran dokumen). */
+export function pruneTraces(state) {
+  const traces = state?.traces;
+  if (!traces || Object.keys(traces).length === 0) return state;
+  const used = new Set();
+  for (const cat of state.categories || []) for (const item of cat.items || []) for (const id of Object.keys(item.trace || {})) used.add(id);
+  for (const entry of state.pendingQueue || []) if (entry.trace) used.add(entry.trace);
+  const ids = Object.keys(traces);
+  if (ids.every((id) => used.has(id))) return state;
+  return { ...state, traces: Object.fromEntries(ids.filter((id) => used.has(id)).map((id) => [id, traces[id]])) };
+}
+
+/* ------------------------------------------------------------------ normalisasi */
+
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/** Kontribusi item `{ id: volume }` (hanya angka > 0); undefined bila kosong. */
+export function normalizeItemTrace(raw) {
+  if (!isRecord(raw)) return undefined;
+  const out = {};
+  for (const [id, value] of Object.entries(raw)) {
+    const amount = Number(value);
+    if (id && Number.isFinite(amount) && amount > 0) out[id] = amount;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Peta kiriman `{ id: { calc, name, at, by, inputs } }`; undefined bila kosong. */
+export function normalizeTraces(raw) {
+  if (!isRecord(raw)) return undefined;
+  const out = {};
+  for (const [id, trace] of Object.entries(raw)) {
+    if (!isRecord(trace) || typeof trace.calc !== 'string') continue;
+    const inputs = {};
+    for (const [key, value] of Object.entries(isRecord(trace.inputs) ? trace.inputs : {})) if (typeof value === 'string') inputs[key] = value;
+    out[id] = {
+      id,
+      calc: trace.calc,
+      name: typeof trace.name === 'string' && trace.name ? trace.name : CALCULATORS[trace.calc]?.name || trace.calc,
+      at: typeof trace.at === 'string' ? trace.at : '',
+      by: typeof trace.by === 'string' ? trace.by : '',
+      inputs,
+    };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/* ------------------------------------------------------------------ tampilan */
+
+/** Teks penanda item: kalkulator kiriman terbaru (+ jumlah kiriman lain). */
+export function traceBadge(item, traces = {}) {
+  const ids = Object.keys(item?.trace || {});
+  if (!ids.length) return '';
+  const latest = ids.map((id) => traces[id]).filter(Boolean).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+  return `${latest?.name || 'Kalkulator'}${ids.length > 1 ? ` +${ids.length - 1}` : ''}`;
+}
+
+/** Isian tersimpan sebagai baris "nama: nilai" yang mudah dibaca (awalan kunci dibuang). */
+export function describeInputs(trace) {
+  const rows = [];
+  for (const [key, raw] of Object.entries(trace?.inputs || {})) {
+    let value;
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      value = raw;
+    }
+    let text;
+    if (Array.isArray(value)) text = value.length ? `${value.length} baris` : '—';
+    else if (value && typeof value === 'object') text = `${Object.keys(value).length} entri`;
+    else if (typeof value === 'boolean') text = value ? 'Ya' : 'Tidak';
+    else text = value === '' || value === null || value === undefined ? '—' : String(value);
+    rows.push({ key, label: key.replace(/^sr_calc_[a-z]+_/, '').replace(/_/g, ' '), value: text });
+  }
+  return rows.sort((a, b) => a.label.localeCompare(b.label, 'id'));
+}

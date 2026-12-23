@@ -8,6 +8,7 @@
 import { parseNum } from '../utils/formatters';
 import { computeAnalysis, normalizeAnalysis } from '../utils/ahsp';
 import { encodeCosts, normalizeCosts } from '../utils/costs';
+import { pruneTraces } from '../utils/calcTrace';
 
 const uid = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -60,10 +61,11 @@ export function addCategory(state, name) {
   };
 }
 
-export const removeCategory = (state, catId) => ({
-  ...state,
-  categories: state.categories.filter((cat) => cat.id !== catId),
-});
+export const removeCategory = (state, catId) =>
+  pruneTraces({
+    ...state,
+    categories: state.categories.filter((cat) => cat.id !== catId),
+  });
 
 /* ------------------------------------------------------------------ Item */
 
@@ -176,15 +178,21 @@ export function mergeItems(state, from, into) {
 
 /** Item kustom dihapus; item standar dikembalikan ke volume 0 & harga bawaan. */
 export function deleteOrResetItem(state, catId, itemKey) {
-  return mapCategory(state, catId, (cat) => {
+  const next = mapCategory(state, catId, (cat) => {
     const item = cat.items.find((it) => it.key === itemKey);
     if (!item) return cat;
     if (item.custom) return { ...cat, items: cat.items.filter((it) => it.key !== itemKey) };
     return {
       ...cat,
-      items: cat.items.map((it) => (it.key === itemKey ? { ...it, volume: 0, harga: it.hargaDefault } : it)),
+      items: cat.items.map((it) => {
+        if (it.key !== itemKey) return it;
+        const { trace, ...rest } = it;
+        void trace;
+        return { ...rest, volume: 0, harga: it.hargaDefault };
+      }),
     };
   });
+  return pruneTraces(next);
 }
 
 /* ------------------------------------------------------------------ Tenaga kerja (HOK) */
@@ -311,7 +319,8 @@ export function resolveCategory(catId, categories) {
   );
 }
 
-export function formatQueueItems(items) {
+/** Item kalkulator → entri antrean; `trace` (createTrace) dirujuk lewat id-nya. */
+export function formatQueueItems(items, { trace = null } = {}) {
   return items.map((item) => {
     const amount = item.jumlah !== undefined ? Number(item.jumlah) : Number(item.volume) || 0;
     const label = item.label || item.uraian || 'Material Kalkulator';
@@ -328,19 +337,40 @@ export function formatQueueItems(items) {
       volume: Number.isFinite(amount) ? amount : 0,
       harga: Number(item.harga) || 0,
       source: item.source || 'Kalkulator',
+      ...(trace ? { trace: trace.id } : {}),
     };
   });
 }
 
-export const enqueueItems = (state, queueItems) => ({
+export const enqueueItems = (state, queueItems, trace = null) => ({
   ...state,
   pendingQueue: [...(state.pendingQueue || []), ...queueItems],
+  ...(trace ? { traces: { ...(state.traces || {}), [trace.id]: trace } } : {}),
 });
 
 /** Menerapkan satu usulan ke daftar kategori (immutabel). `target` = '__new__' atau 'catId::itemKey'. */
 function applyQueueItem(categories, queueItem, target) {
   const quantity = queueItem.jumlah !== undefined ? queueItem.jumlah : queueItem.volume || 0;
   const price = queueItem.harga || 0;
+  const traceId = queueItem.trace || null;
+
+  // Perbarui item lama dari kalkulator yang sama: volume DIGANTI, label ikut hasil terbaru, jejak diganti kiriman ini.
+  if (target && target.startsWith('replace::')) {
+    const [, targetCatId, targetItemKey] = target.split('::');
+    return categories.map((cat) =>
+      cat.id !== targetCatId
+        ? cat
+        : {
+            ...cat,
+            items: cat.items.map((item) => {
+              if (item.key !== targetItemKey) return item;
+              const next = { ...item, volume: quantity, uraian: queueItem.label || item.uraian, harga: item.harga || price, hargaDefault: item.hargaDefault || price };
+              if (traceId) next.trace = { [traceId]: quantity };
+              return next;
+            }),
+          }
+    );
+  }
 
   if (target && target !== '__new__') {
     const [targetCatId, targetItemKey] = target.split('::');
@@ -352,7 +382,12 @@ function applyQueueItem(categories, queueItem, target) {
             items: cat.items.map((item) =>
               item.key !== targetItemKey
                 ? item
-                : { ...item, volume: (item.volume || 0) + quantity, harga: price > 0 && !item.harga ? price : item.harga }
+                : {
+                    ...item,
+                    volume: (item.volume || 0) + quantity,
+                    harga: price > 0 && !item.harga ? price : item.harga,
+                    ...(traceId ? { trace: { ...(item.trace || {}), [traceId]: ((item.trace || {})[traceId] || 0) + quantity } } : {}),
+                  }
             ),
           }
     );
@@ -370,6 +405,7 @@ function applyQueueItem(categories, queueItem, target) {
     volume: quantity,
     custom: true,
     key: uid('calc'),
+    ...(traceId ? { trace: { [traceId]: quantity } } : {}),
   };
   return categories.map((cat) => (cat.id === destination.id ? { ...cat, items: [...cat.items, newItem] } : cat));
 }
@@ -378,11 +414,11 @@ export function applyPendingItem(state, queueId, target = '__new__') {
   const queue = state.pendingQueue || [];
   const queueItem = queue.find((entry) => entry.id === queueId);
   if (!queueItem) return state;
-  return {
+  return pruneTraces({
     ...state,
     categories: applyQueueItem(state.categories, queueItem, target),
     pendingQueue: queue.filter((entry) => entry.id !== queueId),
-  };
+  });
 }
 
 export function applyAllPendingItems(state, targetMap = {}) {
@@ -392,12 +428,13 @@ export function applyAllPendingItems(state, targetMap = {}) {
     (acc, queueItem) => applyQueueItem(acc, queueItem, targetMap[queueItem.id] || '__new__'),
     state.categories
   );
-  return { ...state, categories, pendingQueue: [] };
+  return pruneTraces({ ...state, categories, pendingQueue: [] });
 }
 
-export const dismissPendingItem = (state, queueId) => ({
-  ...state,
-  pendingQueue: (state.pendingQueue || []).filter((entry) => entry.id !== queueId),
-});
+export const dismissPendingItem = (state, queueId) =>
+  pruneTraces({
+    ...state,
+    pendingQueue: (state.pendingQueue || []).filter((entry) => entry.id !== queueId),
+  });
 
-export const clearPendingItems = (state) => ({ ...state, pendingQueue: [] });
+export const clearPendingItems = (state) => pruneTraces({ ...state, pendingQueue: [] });

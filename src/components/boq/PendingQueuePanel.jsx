@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useBoQ } from '../../context/BoQContext';
-import { Inbox, Check, X, CheckCheck, PlusCircle, Link2 } from 'lucide-react';
+import { Inbox, Check, X, CheckCheck, PlusCircle, Link2, RefreshCw } from 'lucide-react';
 import { formatNumber } from '../../utils/formatters';
+import { findTracedTarget } from '../../utils/calcTrace';
 
 function normalizeUnit(unit) {
   if (!unit) return '';
@@ -72,6 +73,10 @@ export function PendingQueuePanel() {
 
   const getTargetFor = (item) => {
     if (selectedTargets[item.id]) return selectedTargets[item.id];
+
+    // 0. Item lama dari kalkulator yang sama (jejak) → perbarui volumenya, jangan menambah/menggandakan.
+    const traced = findTracedTarget(state, item);
+    if (traced) return traced;
     
     // Strict Auto-Match: Only match if BOTH name AND unit are strictly identical
     const preferredCat = resolveTargetCategory(item.category);
@@ -172,6 +177,11 @@ export function PendingQueuePanel() {
         {pendingItems.map((p) => {
           const currentTarget = getTargetFor(p);
           const isNewItem = currentTarget === '__new__';
+          const isReplace = currentTarget.startsWith('replace::');
+          const tracedTarget = findTracedTarget(state, p);
+          const tracedItem = tracedTarget
+            ? categories.find((cat) => cat.id === tracedTarget.split('::')[1])?.items.find((it) => it.key === tracedTarget.split('::')[2])
+            : null;
 
           return (
             <div 
@@ -198,13 +208,15 @@ export function PendingQueuePanel() {
                       · Est: Rp {formatNumber(p.harga * p.jumlah)}
                     </span>
                   )}
-                  <span className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9.5px] font-bold ${
-                    isNewItem 
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' 
-                      : 'bg-indigo-50 text-indigo-700 border border-indigo-300'
+                  <span data-queue-mode={isReplace ? 'replace' : isNewItem ? 'new' : 'add'} className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9.5px] font-bold ${
+                    isReplace
+                      ? 'bg-amber-50 text-amber-800 border border-amber-300'
+                      : isNewItem
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
+                        : 'bg-indigo-50 text-indigo-700 border border-indigo-300'
                   }`}>
-                    {isNewItem ? <PlusCircle className="w-3 h-3" /> : <Link2 className="w-3 h-3" />}
-                    {isNewItem ? 'Item Baru Sesuai Kalkulator' : 'Digabung ke Item BoQ'}
+                    {isReplace ? <RefreshCw className="w-3 h-3" /> : isNewItem ? <PlusCircle className="w-3 h-3" /> : <Link2 className="w-3 h-3" />}
+                    {isReplace ? 'Memperbarui item dari kiriman sebelumnya' : isNewItem ? 'Item Baru Sesuai Kalkulator' : 'Digabung ke Item BoQ'}
                   </span>
                 </div>
               </div>
@@ -223,6 +235,11 @@ export function PendingQueuePanel() {
                   <option value="__new__">
                     ✨ + Buat Item Baru: &quot;{p.label}&quot; [{p.satuan}] @Rp {formatNumber(p.harga)} di {getCategoryName(p.category)}
                   </option>
+                  {tracedTarget && tracedItem && (
+                    <option value={tracedTarget}>
+                      ↻ Perbarui (ganti volume {formatNumber(tracedItem.volume, 3)} → {formatNumber(p.jumlah, 3)}): {tracedItem.uraian} [{tracedItem.satuan}]
+                    </option>
+                  )}
                   {(categories || []).map(cat => (
                     <optgroup key={cat?.id} label={`Kategori: ${cat?.name || 'Kategori'}`}>
                       {(Array.isArray(cat?.items) ? cat.items : []).map(it => (

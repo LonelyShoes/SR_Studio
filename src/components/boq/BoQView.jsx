@@ -19,6 +19,8 @@ import { PriceListManagerModal } from '../pricelist/PriceListManagerModal';
 import { BUILTIN_PRICE_LIST_NAME, BUILTIN_PRICE_LIST_SOURCE } from '../../utils/priceList';
 import { PendingQueuePanel } from './PendingQueuePanel';
 import { AuditModal } from './AuditModal';
+import { TraceModal } from './TraceModal';
+import { traceBadge } from '../../utils/calcTrace';
 import { auditBoq, auditSummary } from '../../utils/audit';
 import { useProjectCatalog } from '../../hooks/useProjectCatalog';
 import {
@@ -315,6 +317,8 @@ export function BoQView() {
   );
   const auditBadge = auditSummary(audit.counts);
   const [auditOpen, setAuditOpen] = useState(false);
+  const [traceTarget, setTraceTarget] = useState(null);
+  const closeTrace = useCallback(() => setTraceTarget(null), []);
   const closeAudit = useCallback(() => setAuditOpen(false), []);
   const ppnText = ppnLabel(state?.costs);
   const adjustment = totals.taxBase - totals.subtotal + totals.roundingAmount;
@@ -1363,6 +1367,18 @@ export function BoQView() {
                                           AHSP
                                         </button>
                                       )}
+                                      {it.trace && (
+                                        <button
+                                          type="button"
+                                          onClick={() => setTraceTarget({ catId: cat.id, itemKey: it.key })}
+                                          data-trace-chip={it.key}
+                                          className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[9.5px] font-bold whitespace-nowrap"
+                                          title="Asal angka: kiriman kalkulator yang membentuk volume ini"
+                                          aria-label={`Asal angka ${it.uraian}`}
+                                        >
+                                          🧮 {traceBadge(it, state.traces)}
+                                        </button>
+                                      )}
                                     </div>
                                   ) : (
                                     <div className="flex items-center flex-wrap gap-1.5">
@@ -1374,6 +1390,18 @@ export function BoQView() {
                                         >
                                           🤝 Bersama -{it.sharedWallPercent}%
                                         </span>
+                                      )}
+                                      {it.trace && (
+                                        <button
+                                          type="button"
+                                          onClick={() => setTraceTarget({ catId: cat.id, itemKey: it.key })}
+                                          data-trace-chip={it.key}
+                                          className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[9.5px] font-bold whitespace-nowrap"
+                                          title="Asal angka: kiriman kalkulator yang membentuk volume ini"
+                                          aria-label={`Asal angka ${it.uraian}`}
+                                        >
+                                          🧮 {traceBadge(it, state.traces)}
+                                        </button>
                                       )}
                                     </div>
                                   )}
@@ -1664,6 +1692,7 @@ export function BoQView() {
       {importOpen && <ImportRabModal onClose={closeImport} />}
       {costsOpen && <CostSettingsModal onClose={closeCosts} />}
       {auditOpen && <AuditModal audit={audit} priceListName={projectPrices.name} onClose={closeAudit} />}
+      {traceTarget && <TraceModal catId={traceTarget.catId} itemKey={traceTarget.itemKey} onClose={closeTrace} />}
       {priceListModal === 'apply' && <ApplyPriceListModal onClose={closePriceListModal} onManage={() => setPriceListModal('manage')} />}
       {priceListModal === 'manage' && <PriceListManagerModal onClose={closePriceListModal} initialListId={state?.project?.priceList} />}
       {ahspPicker && <AhspPickerModal initialCategory={ahspPicker.category} onClose={closeAhspPicker} onAdded={handleAhspAdded} />}
@@ -1678,6 +1707,8 @@ export function BoQView() {
           onCustom={(uraian, satuan) => updateCustomItem(sheetCat.id, sheetItem.key, uraian, satuan)}
           onAhsp={() => setAhspEditor({ catId: sheetCat.id, itemKey: sheetItem.key })}
           onHistory={() => setHistoryTarget({ itemKey: sheetItem.key, itemLabel: sheetItem.uraian })}
+          onTrace={sheetItem.trace ? () => setTraceTarget({ catId: sheetCat.id, itemKey: sheetItem.key }) : null}
+          traceLabel={sheetItem.trace ? traceBadge(sheetItem, state.traces) : ''}
           onReset={() => deleteOrResetItem(sheetCat.id, sheetItem.key)}
           onClose={closeSheet}
         />

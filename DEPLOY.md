@@ -97,6 +97,21 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.22.0 (jejak kalkulator di item RAB) — urutan
+
+Tidak ada perubahan Security Rules (`docs/$id` sudah bisa ditulis Editor). Cukup `npm run check` lalu deploy aplikasi.
+
+- Skema baru di dokumen RAB: `traces/<id>` = { calc, name, at, by, inputs{kunci isian: JSON} } disimpan SEKALI per
+  kiriman; `cats/*/items/*/trace` = { idKiriman: volume } dan `queue/*/trace` = idKiriman. Klien 4.4–4.21 melestarikan
+  field ini lewat `extra`/`docExtra` (codec), klien ≥ 4.7 dimuat ulang otomatis saat rilis — aman.
+- Kiriman yang tidak lagi dirujuk item/antrean dipangkas otomatis (`pruneTraces`) agar dokumen tidak membengkak.
+- `src/utils/calcTrace.js` (9 unit test termasuk round-trip codec): perekaman isian per kalkulator (tanpa kunci tampilan
+  lokal), pencocokan item lama (kalkulator + satuan + label dasar) untuk mode **perbarui** (`replace::cat::item`).
+- Uji browser `trace` (11 cek) → 21 suite.
+
+**Rollback 4.22.0:** deploy ulang `e278699` (4.21.0). Data `traces` yang terlanjur tersimpan tetap aman (dilestarikan
+klien lama sebagai field tak dikenal).
+
 ## Rilis 4.21.0 (Pemeriksa RAB) — urutan
 
 Tidak ada perubahan Security Rules maupun skema data. Cukup `npm run check` lalu deploy aplikasi.

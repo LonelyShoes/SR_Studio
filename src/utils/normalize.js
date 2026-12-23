@@ -2,6 +2,7 @@ import { ITEM_DATABASE } from '../data/itemDatabase';
 import { parseNum } from './formatters';
 import { AHSP_SOURCE_LABEL, analysisFromSource, normalizeAnalysis } from './ahsp';
 import { computeCostTotals, encodeCosts, normalizeCosts } from './costs';
+import { normalizeItemTrace, normalizeTraces } from './calcTrace';
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -220,6 +221,8 @@ function normalizeItem(raw, fallbackKey) {
     item.ahsp = analysis;
     if (item.source.startsWith('AHSP:')) item.source = AHSP_SOURCE_LABEL;
   }
+  const trace = normalizeItemTrace(raw.trace);
+  if (trace) item.trace = trace;
   if (isRecord(raw.extra)) item.extra = raw.extra;
   return item;
 }
@@ -240,6 +243,7 @@ function normalizeQueueItem(raw, index) {
     source: String(raw.source || 'Kalkulator'),
   };
   if (isOrder(raw.order)) entry.order = raw.order;
+  if (typeof raw.trace === 'string' && raw.trace) entry.trace = raw.trace;
   if (isRecord(raw.extra)) entry.extra = raw.extra;
   return entry;
 }
@@ -315,6 +319,8 @@ export function normalizeState(rawState, options = {}) {
   };
   if (isRecord(rawState.docExtra)) state.docExtra = rawState.docExtra;
   if (encodeCosts(rawState.costs)) state.costs = normalizeCosts(rawState.costs);
+  const traces = normalizeTraces(rawState.traces);
+  if (traces) state.traces = traces;
   return ensureOrder(state);
 }
 

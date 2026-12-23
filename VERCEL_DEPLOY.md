@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.22.0 — 2026-12-23 · Jejak kalkulator di item RAB
+- Item dari kalkulator bertanda **🧮 Cor Beton** (dst.). Klik → **Asal angka**: kalkulator, waktu, pengirim, kontribusi
+  volume tiap kiriman, isian yang tersimpan, dan peringatan bila volume diubah manual setelah dikirim.
+- **Pulihkan isian ini**: isian kalkulator kembali seperti saat dikirim (mis. daftar elemen beton) untuk dihitung ulang.
+- Kirim ulang dari kalkulator yang sama **memperbarui** item lama (volume diganti, label ikut hasil terbaru) — tidak lagi
+  menggandakan item lewat "Terapkan & Buka BoQ"; panel antrean menyarankan "↻ Perbarui" dan tetap bisa diganti.
+- Pemeriksa RAB menandai volume yang berbeda dari kiriman kalkulator. HP: lencana 🧮 dan tombol Asal angka di lembar edit.
+- Uji: 380 unit test + 21 suite uji browser (338 cek).
+
+**Urutan rilis 4.22.0:** cukup deploy aplikasi.
+
 ### 4.21.0 — 2026-12-23 · Pemeriksa RAB
 - Tombol **Periksa RAB** di tab RAB dengan lencana terkini (merah = ada galat, kuning = peringatan, hijau = bersih).
 - Memeriksa: harga Rp 0 pada item bervolume, angka tidak valid, satuan kosong, item ganda, harga yang belum mengikuti

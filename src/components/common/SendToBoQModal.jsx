@@ -2,9 +2,10 @@ import React from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import { CheckCircle2, RotateCcw, X, Layers } from 'lucide-react';
 import { formatNumber } from '../../utils/formatters';
+import { findTracedTarget } from '../../utils/calcTrace';
 
 export function SendToBoQModal() {
-  const { modalPendingData, closePendingModal, setActiveTab, applyAllPendingItems } = useBoQ();
+  const { modalPendingData, closePendingModal, setActiveTab, applyAllPendingItems, state } = useBoQ();
 
   if (!modalPendingData || !modalPendingData.isOpen) return null;
 
@@ -17,7 +18,13 @@ export function SendToBoQModal() {
   };
 
   const handleApplyDirectlyAndGo = () => {
-    applyAllPendingItems({});
+    // Item lama dari kalkulator yang sama diperbarui (bukan digandakan); sisanya menjadi item baru.
+    const targets = {};
+    for (const entry of state.pendingQueue || []) {
+      const traced = findTracedTarget(state, entry);
+      if (traced) targets[entry.id] = traced;
+    }
+    applyAllPendingItems(targets);
     closePendingModal();
     if (resetFn) resetFn();
     setActiveTab('boq');

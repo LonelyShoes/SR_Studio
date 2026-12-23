@@ -1,8 +1,8 @@
 /**
  * Ruang dari denah (murni): bidang tertutup di antara dinding dan garis batas, untuk luas lantai & plafon. Satuan meter.
  *
- *  layout.bl: [{ i, p:[x1,y1,x2,y2] }]  garis batas tanpa dinding (teras, dapur terbuka); f/s: lihat planLines.js
- *  layout.rm: [{ i, x, y, n?, b?:1 (area basah), nf?:1 (tanpa lantai), nc?:1 (tanpa plafon) }]
+ *  layout.bl: [{ i, p:[x1,y1,x2,y2] }]  garis batas tanpa dinding (teras, dapur terbuka); f/s/r: lihat planLines.js
+ *  layout.rm: [{ i, x, y, n?, b?:1 (area basah), nf?:1 (tanpa lantai), nc?:1 (tanpa plafon), np?:1 (tanpa pelat, mis. void) }]
  *
  * Ruang tidak disimpan, tetapi dicari ulang dari dindingnya. Keterangan (`rm`) menempel ke ruang yang memuat titiknya, sehingga
  * nama dan pilihan tetap benar setelah dinding digeser. Luas dan keliling diukur di muka dalam dinding.
@@ -23,7 +23,7 @@ export function normalizeRooms(raw) {
     bl: list(raw.bl)
       .filter((b) => b?.i && Array.isArray(b.p) && b.p.length === 4 && b.p.every(finite) && Math.hypot(b.p[2] - b.p[0], b.p[3] - b.p[1]) >= 0.05)
       .slice(0, MAX_BOUNDS)
-      .map((b) => ({ i: String(b.i), p: b.p.map(cm), ...(b.f ? { f: 1 } : {}), ...(b.s ? { s: 1 } : {}) })),
+      .map((b) => ({ i: String(b.i), p: b.p.map(cm), ...(b.f ? { f: 1 } : {}), ...(b.s ? { s: 1 } : {}), ...(b.r ? { r: 1 } : {}) })),
     rm: list(raw.rm)
       .filter((r) => r?.i && finite(r.x) && finite(r.y))
       .slice(0, 400)
@@ -35,6 +35,7 @@ export function normalizeRooms(raw) {
         ...(r.b ? { b: 1 } : {}),
         ...(r.nf ? { nf: 1 } : {}),
         ...(r.nc ? { nc: 1 } : {}),
+        ...(r.np ? { np: 1 } : {}),
       })),
   };
 }
@@ -258,6 +259,7 @@ export function findRooms(layout) {
       wet,
       floor: !tag?.nf,
       ceiling: !tag?.nc,
+      slab: !tag?.np,
       poly: room.poly,
       holes: room.holes,
       tag,
@@ -265,7 +267,7 @@ export function findRooms(layout) {
   });
 }
 
-/** Total untuk satu pemakaian: 'floor' (lantai) atau 'ceiling' (plafon). */
+/** Total untuk satu pemakaian: 'floor' (lantai), 'ceiling' (plafon), atau 'slab' (pelat beton). */
 export function roomTotals(rooms, use) {
   const counted = rooms.filter((room) => room[use]);
   const sum = (key, from = counted) => +from.reduce((total, room) => total + room[key], 0).toFixed(4);

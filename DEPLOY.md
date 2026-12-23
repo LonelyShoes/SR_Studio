@@ -97,6 +97,13 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.33.0 (denah bertingkat, balok, dan pelat) — urutan
+
+1. Aturan database tidak berubah; cukup deploy aplikasi (Vercel, atau Drag & Drop `sr-studio-vercel-dist.zip`).
+2. Denah yang sudah ada otomatis menjadi Lantai 1. Lantai atas disimpan terpisah di `sr_calc_mep_floors`.
+
+**Rollback 4.33.0:** deploy ulang `8ada7fa` (4.32.0). Lantai atas tetap tersimpan tetapi tidak terhitung di versi lama; pilihan balok di Lantai 1 hilang bila denahnya diubah di versi lama.
+
 ## Rilis 4.32.0 (kolom, footplat, dan tulangan dari denah) — urutan
 
 1. Aturan database tidak berubah.

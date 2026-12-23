@@ -8,7 +8,7 @@ import { formatNumber, parseNum } from '../formatters.js';
 import { ceilQty } from './rounding.js';
 
 /** Satu elemen beton dari isian form; `{ error }` bila isian tidak sah. */
-export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inDirectVol, inDirectJumlah }) {
+export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inPelatLuas, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inDirectVol, inDirectJumlah }) {
   let volume = 0;
   let dimText = '';
   let qty = 1;
@@ -48,14 +48,17 @@ export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJ
     const l = parseNum(inPelatLebar);
     const t = parseNum(inPelatTebal) || 12;
     qty = parseInt(inPelatJumlah, 10) || 1;
+    // Luas dari denah menggantikan panjang × lebar.
+    const luas = parseNum(inPelatLuas);
 
-    if (p <= 0 || l <= 0 || t <= 0) {
+    if (luas <= 0 && (p <= 0 || l <= 0 || t <= 0)) {
       return { error: 'Isi panjang, lebar, dan tebal pelat lantai dengan angka > 0.' };
     }
 
-    const area = p * l * qty;
+    if (luas > 0) qty = 1;
+    const area = luas > 0 ? luas : p * l * qty;
     volume = area * (t / 100);
-    dimText = `${p}m × ${l}m × ${t}cm (${inPelatMetode.toUpperCase()})`;
+    dimText = `${luas > 0 ? `${formatNumber(luas, 2)} m²` : `${p}m × ${l}m`} × ${t}cm (${inPelatMetode.toUpperCase()})`;
     label = 'Pelat Lantai Bertingkat';
 
     if (inPelatMetode === 'bondek') {

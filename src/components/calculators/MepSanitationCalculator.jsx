@@ -23,7 +23,28 @@ import { BahanOnlyNote, WorkItemsPanel } from './WorkItemsPanel';
 import { clusterNote, electricalWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 import { MepPlanEditor } from './mep/MepPlanEditor';
-import { cablePerPoint, layoutResult, normalizeLayout } from '../../utils/calc/mepLayout';
+import { PlanFloors } from './mep/PlanFloors';
+import { usePlanFloors } from './mep/usePlanFloors';
+import { WASTE, cablePerPoint, layoutResult } from '../../utils/calc/mepLayout';
+import { buildingResult } from '../../utils/calc/planFloors';
+
+/** Editor instalasi per lantai. `riser`: jalur tegak tiap lantai dari buildingResult. */
+function DenahInstalasi({ plan, group, riser }) {
+  const { floors, activeId } = plan;
+  const active = floors.find((f) => f.id === activeId) || floors[0];
+  const dia = floors[0].layout.dia;
+  const extra = useMemo(() => ({ riser: riser[active.id], dia }), [riser, active.id, dia]);
+  const amount = (f) => {
+    const { lines } = layoutResult(f.layout);
+    const own = Object.values(lines).filter((line) => (line.id in f.layout.lv) === (group === 'air'));
+    return `${formatNumber(own.reduce((sum, line) => sum + line.length + (riser[f.id][line.id]?.length || 0), 0) * WASTE, 1)} m`;
+  };
+  return (
+    <PlanFloors plan={plan} use={group} amount={amount} extra={extra}>
+      {(props) => <MepPlanEditor {...props} group={group} />}
+    </PlanFloors>
+  );
+}
 
 export function MepSanitationCalculator({ initialMode = 'mep' }) {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -157,17 +178,21 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
   /* =========================================================================
    * 📐 SUMBER UKURAN: DENAH (CAD / 2D / 3D) ATAU ISIAN JARAK
    * ========================================================================= */
-  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
+  const planListrik = usePlanFloors('sr_calc_mep');
+  const planAir = usePlanFloors('sr_calc_san');
   const [sumberMep, setSumberMep] = usePersistentState('sr_calc_mep_sumber', '');
   const [sumberSan, setSumberSan] = usePersistentState('sr_calc_san_sumber', '');
   // Proyek lama yang sudah berisi angka tetap memakai angkanya.
   const isianSan = [pdamTorenDist, cabangDistPerTitik, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, qtySinkDapur, qtyMesinCuci, distSepticTank, distGreyWater, qtyBakKontrol].some(Boolean);
   const mepDariDenah = (sumberMep || (daftarSirkuit.length > 0 ? 'angka' : 'denah')) === 'denah';
   const sanDariDenah = (sumberSan || (isianSan ? 'angka' : 'denah')) === 'denah';
-  // Riser tidak ada di denah satu lantai: di mode denah hanya ikut bila dinyalakan.
+  // Di mode denah jalur tegak antar lantai diukur dari titik Naik dari lantai bawah; riser ketikan hanya ikut bila dinyalakan.
   const enableRiser = riserPilihan ?? !sanDariDenah;
-  const hasilDenah = useMemo(() => layoutResult(normalizeLayout(denah)), [denah]);
-  const sirkuit = mepDariDenah ? hasilDenah.circuits : daftarSirkuit;
+  const { floors: lantai, counted: hitungListrik } = planListrik;
+  const { counted: hitungAir } = planAir;
+  const hasilListrik = useMemo(() => buildingResult(lantai, new Set(hitungListrik('listrik').map((f) => f.id))), [lantai, hitungListrik]);
+  const hasilDenah = useMemo(() => buildingResult(lantai, new Set(hitungAir('air').map((f) => f.id))), [lantai, hitungAir]);
+  const sirkuit = mepDariDenah ? hasilListrik.circuits : daftarSirkuit;
   const san = useMemo(() => {
     if (!sanDariDenah) return { pdamTorenDist, pipaUtamaDia, cabangDistPerTitik, qtyKranDinding, qtyShower, qtyWastafel, qtyClosetDuduk, qtyClosetJongkok, qtySinkDapur, qtyMesinCuci, distSepticTank, distGreyWater, qtyBakKontrol, diaPipaKotor, diaPipaBekas, qtyFloorDrain, distPipaVent };
     const { qty, dia, measured } = hasilDenah.plumbing;
@@ -360,7 +385,7 @@ export function MepSanitationCalculator({ initialMode = 'mep' }) {
                 </button>
               ))}
             </div>
-            {dariDenah && <MepPlanEditor value={denah} onChange={setDenah} group={activeMode === 'mep' ? 'listrik' : 'air'} />}
+            {dariDenah && <DenahInstalasi plan={activeMode === 'mep' ? planListrik : planAir} group={activeMode === 'mep' ? 'listrik' : 'air'} riser={hasilDenah.riser} />}
           </>
         );
       })()}

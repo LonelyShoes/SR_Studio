@@ -48,6 +48,7 @@ export function normalizeWalls(raw, rooms) {
       ...(w.n ? { n: 1 } : {}),
       ...(w.nb ? { nb: 1 } : {}),
       ...(w.ns ? { ns: 1 } : {}),
+      ...(w.nr ? { nr: 1 } : {}),
       ...(w.x ? { x: 1 } : {}),
     }));
   const op = list(raw.op)

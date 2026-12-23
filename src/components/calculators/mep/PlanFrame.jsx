@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Box, FileUp, Map as MapIcon } from 'lucide-react';
 import { WallCanvas } from './WallCanvas';
 import { DxfImportDialog } from './DxfImportDialog';
+import { useFloor } from './PlanFloors';
 import { CameraButtons, ViewButtons, toolButton } from './planUi';
 
 const PlanView3D = lazy(() => import('./PlanView3D'));
@@ -13,6 +14,7 @@ const PlanView3D = lazy(() => import('./PlanView3D'));
 export function PlanFrame({ doc, tools, intro, hint, label, empty, view, onSelect, onPlace = () => {}, onDelete, children, ...rest }) {
   const { layout, commit, show3d, no3d, setMode, tool, setTool, selection, controls } = doc;
   const drawing = tool === 'wall' || tool === 'bound';
+  const { below, stack } = useFloor();
   const onKey = doc.keyHandler(onDelete);
   const onKeyDown = (e) => {
     // Editor ini sering berada di dalam formulir: Enter di isiannya tidak boleh mengirim formulir.
@@ -42,10 +44,10 @@ export function PlanFrame({ doc, tools, intro, hint, label, empty, view, onSelec
           <div className="relative h-[56vh] max-h-[640px] min-h-[320px] bg-paper-200" tabIndex={0} aria-label={label}>
             {show3d ? (
               <Suspense fallback={<p className="absolute inset-0 flex items-center justify-center text-xs text-paper-700">Memuat tampilan 3D…</p>}>
-                <PlanView3D controls={controls} layout={layout} {...view} group="dinding" tool="select" selected={selection?.id || null} onSelect={(id, kind) => onSelect(id ? { kind: kind || 'opening', id } : null)} onDrag={() => {}} onPlace={() => {}} onFail={() => doc.setNo3d(true)} />
+                <PlanView3D controls={controls} layout={layout} stack={stack} {...view} group="dinding" tool="select" selected={selection?.id || null} onSelect={(id, kind) => onSelect(id ? { kind: kind || 'opening', id } : null)} onDrag={() => {}} onPlace={() => {}} onFail={() => doc.setNo3d(true)} />
               </Suspense>
             ) : (
-              <WallCanvas controls={controls} layout={layout} {...view} tool={tool} selection={selection} onSelect={onSelect} onDraft={doc.setDraft} onCommit={commit} onPlace={onPlace} />
+              <WallCanvas controls={controls} layout={layout} below={below?.layout} {...view} tool={tool} selection={selection} onSelect={onSelect} onDraft={doc.setDraft} onCommit={commit} onPlace={onPlace} />
             )}
             <ViewButtons controls={controls} onUndo={doc.undo} canUndo={doc.canUndo} />
             {show3d && <CameraButtons controls={controls} />}

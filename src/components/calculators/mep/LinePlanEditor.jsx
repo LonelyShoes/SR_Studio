@@ -10,6 +10,7 @@ import { usePlanDoc } from './usePlanDoc';
 const USES = {
   foundation: { name: 'pondasi', intro: 'Panjang pondasi mengikuti as dinding di denah dan menerus di bawah pintu.' },
   sloof: { name: 'sloof', intro: 'Panjang sloof mengikuti as dinding di denah dan menerus di bawah pintu.' },
+  balok: { name: 'balok', intro: 'Balok di atas dinding lantai ini: memikul lantai di atasnya, atau ring balok di lantai teratas.' },
 };
 const TOOLS = [
   ['select', 'Pilih', MousePointer2],
@@ -20,7 +21,7 @@ const TOOLS = [
 ];
 
 /**
- * Denah jalur pondasi (`use="foundation"`) atau sloof (`use="sloof"`).
+ * Denah jalur pondasi (`use="foundation"`), sloof (`use="sloof"`), atau balok (`use="balok"`).
  * `section` = { top, bottom, height } penampang dalam meter: lebar rata-ratanya memotong pertemuan jalur, dan dipakai di gambar.
  */
 export function LinePlanEditor({ value, onChange, use, section, units = 1, axisOnly = false }) {
@@ -51,7 +52,7 @@ export function LinePlanEditor({ value, onChange, use, section, units = 1, axisO
     toggle: `Ketuk jalur untuk menghitung atau melewatinya. Jalur ${info.name} yang dihitung berwarna.`,
     room: 'Seret dari satu sudut ruang ke sudut seberangnya.',
     wall: 'Ketuk tiap ujung dinding, lalu tekan Selesai.',
-    bound: 'Ketuk tiap ujung jalur, misalnya tepi teras, lalu tekan Selesai. Dihitung untuk pondasi dan sloof; bila menutup area, areanya juga terbaca di Lantai dan Plafon.',
+    bound: use === 'balok' ? 'Ketuk tiap ujung balok yang tidak berada di atas dinding, lalu tekan Selesai.' : 'Ketuk tiap ujung jalur, misalnya tepi teras, lalu tekan Selesai. Dihitung untuk pondasi dan sloof; bila menutup area, areanya juga terbaca di Lantai dan Plafon.',
   };
 
   return (
@@ -69,7 +70,7 @@ export function LinePlanEditor({ value, onChange, use, section, units = 1, axisO
     >
       {line && (
         <div data-line-selection className="space-y-3">
-          <h3 className="text-sm font-bold text-paper-900">{line.kind === 'wall' ? 'Jalur di bawah dinding' : 'Jalur tanpa dinding'}</h3>
+          <h3 className="text-sm font-bold text-paper-900">{line.kind === 'wall' ? use === 'balok' ? 'Balok di atas dinding' : 'Jalur di bawah dinding' : 'Jalur tanpa dinding'}</h3>
           <label className="flex min-h-[44px] items-center gap-2 text-paper-800 sm:min-h-0">
             <input type="checkbox" checked={line.counted} onChange={() => toggle(line)} className="h-4 w-4 accent-blueprint-600" />
             Hitung {info.name} di jalur ini

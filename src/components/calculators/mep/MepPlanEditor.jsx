@@ -30,6 +30,7 @@ import { removeRoom, updateRoom } from '../../../utils/calc/planWalls';
 import { DecimalInput } from '../../common/DecimalInput';
 import { PlanCanvas } from './PlanCanvas';
 import { DxfImportDialog } from './DxfImportDialog';
+import { useFloor } from './PlanFloors';
 import { Field, field, iconButton, metres, readMode, saveMode, toolButton } from './planUi';
 
 const PlanView3D = lazy(() => import('./PlanView3D'));
@@ -37,6 +38,7 @@ const PlanView3D = lazy(() => import('./PlanView3D'));
 /** Denah interaktif 2D/3D untuk kelompok 'listrik' atau 'air'; seluruh panjang diturunkan dari posisi titik dan jalur. */
 export function MepPlanEditor({ value, onChange, group }) {
   const { showToast } = useBoQ();
+  const { no: floorNo, below, stack, riser = {}, dia } = useFloor();
   const stored = useMemo(() => normalizeLayout(value), [value]);
   const [draft, setDraft] = useState(null);
   const [mode, setModeState] = useState(readMode);
@@ -53,9 +55,11 @@ export function MepPlanEditor({ value, onChange, group }) {
   const electric = group === 'listrik';
   const lineIds = electric ? layout.circuits.map((c) => c.i) : PIPE_IDS;
   const activeLine = lineIds.includes(line) ? line : lineIds[0];
-  const types = Object.entries(POINT_TYPES).filter(([, type]) => type.group === group);
+  const types = Object.entries(POINT_TYPES).filter(([, type]) => type.group === group && (!type.upper || floorNo > 1));
   const own = layout.pts.filter((p) => POINT_TYPES[p.t].group === group);
   const warnings = result.warnings.filter((w) => w.group === group);
+  if (floorNo > 1 && lineIds.some((id) => result.lines[id].missingRoot)) warnings.push({ text: 'Di lantai atas, taruh titik Naik dari lantai bawah supaya jalur tegak antar lantai ikut terhitung.' });
+  if (lineIds.some((id) => riser[id]?.open)) warnings.push({ text: electric ? 'Belum ada panel di lantai bawah. Kabel ke bawah baru dihitung setinggi lantainya.' : 'Belum ada pipa sejenis di lantai bawah. Pipa ke bawah baru dihitung setinggi lantainya.' });
 
   useEffect(() => {
     setSelection(null);
@@ -206,10 +210,10 @@ export function MepPlanEditor({ value, onChange, group }) {
           <div className="relative h-[56vh] min-h-[320px] max-h-[640px] bg-paper-200" tabIndex={0} aria-label="Bidang denah. Tombol panah menggeser titik terpilih, Delete menghapus.">
             {show3d ? (
               <Suspense fallback={<p className="absolute inset-0 flex items-center justify-center text-xs text-paper-700">Memuat tampilan 3D…</p>}>
-                <PlanView3D controls={controls} layout={layout} result={result} group={group} tool={tool} selected={selection?.kind === 'point' ? selection.id : null} onSelect={(id) => setSelection(id ? { kind: 'point', id } : null)} onDrag={drag3d} onPlace={place} onFail={() => setNo3d(true)} />
+                <PlanView3D controls={controls} layout={layout} stack={stack} result={result} group={group} tool={tool} selected={selection?.kind === 'point' ? selection.id : null} onSelect={(id) => setSelection(id ? { kind: 'point', id } : null)} onDrag={drag3d} onPlace={place} onFail={() => setNo3d(true)} />
               </Suspense>
             ) : (
-              <PlanCanvas controls={controls} layout={layout} result={result} group={group} tool={tool} line={activeLine} selection={selection} onSelect={setSelection} onDraft={setDraft} onCommit={commit} onPlace={place} />
+              <PlanCanvas controls={controls} layout={layout} below={below?.layout} result={result} group={group} tool={tool} line={activeLine} selection={selection} onSelect={setSelection} onDraft={setDraft} onCommit={commit} onPlace={place} />
             )}
             <div className="absolute right-2 top-2 flex flex-col gap-1.5">
               <button type="button" onClick={() => controls.current?.zoom(0.8)} aria-label="Perbesar" className={iconButton}><ZoomIn className="h-4 w-4" /></button>
@@ -330,6 +334,7 @@ export function MepPlanEditor({ value, onChange, group }) {
                       <b data-line-length className="shrink-0 whitespace-nowrap text-base text-paper-900">{metres(item.length)}</b>
                       <span className="text-right text-paper-700">{metres(item.flat)} mendatar + {metres(item.vertical)} tegak</span>
                     </p>
+                    {riser[id] && <p data-line-riser className="mt-1 text-paper-700">+ {metres(riser[id].length)} ke lantai bawah</p>}
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       {circuit && (
                         <>
@@ -341,7 +346,7 @@ export function MepPlanEditor({ value, onChange, group }) {
                         <>
                           <Field label="Tinggi jalur (m)"><DecimalInput min={-5} value={layout.lv[id]} maxDigits={2} onValue={(z) => update({ lv: { ...stored.lv, [id]: z } })} className={field} /></Field>
                           <Field label={id === 'ab' ? 'Diameter utama' : 'Diameter'}>
-                            <select value={layout.dia[id === 'ab' ? 'main' : id]} onChange={(e) => update({ dia: { ...stored.dia, [id === 'ab' ? 'main' : id]: e.target.value } })} className={field}>
+                            <select disabled={floorNo > 1} title={floorNo > 1 ? 'Mengikuti Lantai 1' : undefined} value={(dia || layout.dia)[id === 'ab' ? 'main' : id]} onChange={(e) => update({ dia: { ...stored.dia, [id === 'ab' ? 'main' : id]: e.target.value } })} className={field}>
                               {{ ab: ['3/4', '1'], ak: ['4', '3'], abk: ['2', '3'] }[id].map((d) => <option key={d} value={d}>{d} inci</option>)}
                             </select>
                           </Field>

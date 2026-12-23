@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.33.0 — 2026-12-24 · Denah bertingkat, balok, dan pelat
+
+- Satu proyek kini memuat denah sampai 10 lantai. **Tambah lantai** menyalin dinding, bukaan, dan kolom lantai teratas; lantai itu lalu diubah sendiri atau diisi dari DXF, dan otomatis ditumpuk ke lantai di bawahnya.
+- Dinding, Lantai, Plafon, Cor Beton, Tulangan, MEP, dan Sanitasi menjumlah lantai yang dicentang, dengan jumlah tiap lantai. Pondasi, footplat, dan sloof tetap dari Lantai 1.
+- Balok dan pelat lantai atas diukur dari denah. Kolom dipisah menurut ukuran dan tinggi lantainya.
+- Titik **Naik dari lantai bawah** menghitung kabel dan pipa tegak antar lantai.
+- 3D menampilkan lantai lain secara samar; 2D menampilkan dinding lantai di bawahnya.
+- Memulihkan isian dari jejak MEP lama tidak lagi menghapus denah.
+
+**Urutan rilis 4.33.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `8ada7fa` (4.32.0).
+
 ### 4.32.0 — 2026-12-24 · Kolom, footplat, dan tulangan dari denah
 - Impor DXF juga membaca kolom dari layer kolom (mis. `S-COLS`, `KOLOM`). Garis tepi, arsiran, dan salinan yang bertumpuk dihitung satu kolom.
 - Kolom bisa ditaruh, digeser, diubah ukurannya, dan dihapus di denah. **Kolom di sudut dan pertemuan** menaruhnya otomatis di sudut dan pertemuan dinding.

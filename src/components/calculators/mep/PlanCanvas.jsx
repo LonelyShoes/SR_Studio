@@ -25,8 +25,8 @@ const roundTo = (value, step = 0.05) => cm(Math.round(value / step) * step);
  * Denah 2D: tambah & geser titik, gambar ruang, gambar atau geser jalur. Koordinat denah dalam meter, y ke atas.
  * Selama digeser perubahan dikirim lewat `onDraft`; saat dilepas lewat `onCommit`.
  */
-export function PlanCanvas({ layout, result, group, tool, line, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
-  const plan = usePlanView(layoutBounds(layout));
+export function PlanCanvas({ layout, below, result, group, tool, line, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
+  const plan = usePlanView(layoutBounds(layout) || (below && layoutBounds(below)));
   const { hostRef, svgRef, width, height, v, setView, fit, zoomAt, pointers, X, Y, world } = plan;
   const [rect, setRect] = useState(null);
   const [path, setPath] = useState([]);
@@ -204,6 +204,7 @@ export function PlanCanvas({ layout, result, group, tool, line, selection, onSel
         onContextMenu={(e) => e.preventDefault()}
       >
         <path d={grid.path} stroke="#eaedea" fill="none" />
+        {below && <path data-floor-below d={below.wl.map(({ p }) => `M${X(p[0])} ${Y(p[1])}L${X(p[2])} ${Y(p[3])}`).join('')} stroke="#dbe2de" strokeWidth={Math.max(3, below.wt * v.s)} fill="none" pointerEvents="none" />}
         {layout.rooms.map((r) => {
           const selected = selection?.kind === 'room' && selection.id === r.i;
           return (

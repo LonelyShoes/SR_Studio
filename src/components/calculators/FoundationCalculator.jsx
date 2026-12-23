@@ -31,7 +31,8 @@ import { CalcHeader } from './CalcHeader';
 import { LinePlanEditor } from './mep/LinePlanEditor';
 import { ColumnPlanEditor } from './mep/ColumnPlanEditor';
 import { AddedNote, SourceSwitch } from './mep/planUi';
-import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { PlanFloors } from './mep/PlanFloors';
+import { usePlanFloors } from './mep/usePlanFloors';
 import { columnResult } from '../../utils/calc/planColumns';
 import { lineResult } from '../../utils/calc/planLines';
 
@@ -172,8 +173,8 @@ export function FoundationCalculator() {
   const { rowN, sharedRatio } = calcSharedRatio(clusterRowUnits);
 
   // Panjang jalur: diketik, atau dari dinding di denah (bersama Kalkulator Dinding, Lantai, Plafon, dan MEP).
-  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
-  const denahAman = useMemo(() => normalizeLayout(denah), [denah]);
+  const plan = usePlanFloors('sr_calc_fd');
+  const denahAman = plan.ground.layout;
   const [pilihanCara, setCara] = usePersistentState('sr_calc_fd_bk_cara', ''); // 'denah' | 'langsung'
   const dariDenah = (pilihanCara || (denahAman.wl.length > 0 && !bkPanjang ? 'denah' : 'langsung')) === 'denah';
   const penampang = useMemo(() => ({ top: parseNum(bkLebarAtas), bottom: parseNum(bkLebarBawah), height: parseNum(bkTinggi) }), [bkLebarAtas, bkLebarBawah, bkTinggi]);
@@ -582,7 +583,7 @@ export function FoundationCalculator() {
             {dariDenah && (
               <div className="mb-4 space-y-4">
                 <p className="text-xs text-paper-700">Panjang dari {jalur.count} jalur di denah: <b className="font-mono text-base text-paper-900">{formatNumber(jalur.length, 2)} m</b>{effectiveMultiplier > 1 && ' per unit'}. Untuk profil pondasi yang berbeda, hitung jalurnya bergantian lalu kirim per profil.</p>
-                <LinePlanEditor value={denah} onChange={setDenah} use="foundation" section={penampang} units={effectiveMultiplier} />
+                <PlanFloors plan={plan} groundOnly>{(props) => <LinePlanEditor {...props} use="foundation" section={penampang} units={effectiveMultiplier} />}</PlanFloors>
               </div>
             )}
 
@@ -1083,7 +1084,7 @@ export function FoundationCalculator() {
               {fpDariDenah && (
                 <>
                   <p className="text-xs text-paper-700">Jumlah footplat dari denah: <b className="font-mono text-base text-paper-900">{kolom.count} titik</b>{effectiveMultiplier > 1 && ' per unit'}. Lewati kolom praktis yang tidak memakai footplat. Untuk tipe yang berbeda, hitung titiknya bergantian lalu tambahkan per tipe.</p>
-                  <ColumnPlanEditor value={denah} onChange={setDenah} use="footplat" band={pelat} units={effectiveMultiplier} />
+                  <PlanFloors plan={plan} groundOnly>{(props) => <ColumnPlanEditor {...props} use="footplat" band={pelat} units={effectiveMultiplier} />}</PlanFloors>
                   <AddedNote show={fpList.some((item) => item.denah)} what="Footplat" />
                 </>
               )}

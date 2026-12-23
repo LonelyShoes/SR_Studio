@@ -24,7 +24,9 @@ import { CalcHeader } from './CalcHeader';
 import { WallRuasInput } from './WallRuasInput';
 import { WallPlanEditor } from './mep/WallPlanEditor';
 import { SourceSwitch } from './mep/planUi';
-import { normalizeLayout } from '../../utils/calc/mepLayout';
+import { PlanFloors } from './mep/PlanFloors';
+import { usePlanFloors } from './mep/usePlanFloors';
+import { wallsOf } from '../../utils/calc/planFloors';
 import { wallResult } from '../../utils/calc/planWalls';
 
 export function WallCalculator() {
@@ -82,8 +84,9 @@ export function WallCalculator() {
   const [hargaCatLiter, setHargaCatLiter] = useCalcPrice('sr_calc_wall_harga_cat', harga.catalog, catResource);
 
   // Luas per unit: diketik langsung, dari ukuran ruas dikurangi bukaan, atau dari denah (bersama Kalkulator MEP).
-  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
-  const luasDenah = useMemo(() => wallResult(normalizeLayout(denah)), [denah]);
+  const plan = usePlanFloors('sr_calc_wall');
+  const { counted: hitungLantai } = plan;
+  const luasDenah = useMemo(() => wallsOf(hitungLantai('wall')), [hitungLantai]);
   const [pilihanCara, setCaraLuas] = usePersistentState('sr_calc_wall_cara_luas', ''); // 'langsung' | 'ukuran' | 'denah'
   const caraLuas = pilihanCara || (luasDenah.length > 0 && !luas ? 'denah' : 'langsung');
   const [ruas, setRuas] = usePersistentState('sr_calc_wall_ruas', []);
@@ -248,7 +251,9 @@ export function WallCalculator() {
 
         {caraLuas === 'denah' && (
           <div className="mt-5">
-            <WallPlanEditor value={denah} onChange={setDenah} units={effectiveMultiplier} />
+            <PlanFloors plan={plan} use="wall" amount={(f) => `${formatNumber(wallResult(f.layout).net, 2)} m²`}>
+              {(props) => <WallPlanEditor {...props} units={effectiveMultiplier} />}
+            </PlanFloors>
           </div>
         )}
 

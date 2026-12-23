@@ -1,8 +1,8 @@
 /**
- * Jalur pondasi batu kali & sloof dari denah (murni). Jalurnya mengikuti as dinding dan menerus di bawah pintu.
+ * Jalur pondasi batu kali, sloof, dan balok dari denah (murni). Jalurnya mengikuti as dinding dan menerus di pintu.
  *
- *  dinding: ikut dihitung kecuali ditandai  nb:1 (tanpa pondasi) / ns:1 (tanpa sloof)
- *  garis batas (tanpa dinding, mis. tepi teras): dihitung hanya bila ditandai  f:1 (pondasi) / s:1 (sloof)
+ *  dinding: ikut dihitung kecuali ditandai  nb:1 (tanpa pondasi) / ns:1 (tanpa sloof) / nr:1 (tanpa balok di atasnya)
+ *  garis batas (tanpa dinding, mis. tepi teras): dihitung hanya bila ditandai  f:1 (pondasi) / s:1 (sloof) / r:1 (balok)
  */
 import { addBoundary } from './planRooms.js';
 import { netLengths, overlapOn, updateWall, wallLength } from './planWalls.js';
@@ -10,6 +10,7 @@ import { netLengths, overlapOn, updateWall, wallLength } from './planWalls.js';
 export const LINE_USES = Object.freeze({
   foundation: { skip: 'nb', keep: 'f' },
   sloof: { skip: 'ns', keep: 's' },
+  balok: { skip: 'nr', keep: 'r' },
 });
 
 /**
@@ -57,9 +58,9 @@ export function setLine(layout, use, { kind, id }, on) {
 /** Menandai banyak jalur sekaligus; `pick(line)` → dihitung atau tidak. */
 export const setLines = (layout, use, pick) => lineResult(layout, use).lines.reduce((next, line) => (pick(line) === line.counted ? next : setLine(next, use, line, pick(line))), layout);
 
-/** Jalur baru tanpa dinding: dihitung untuk pondasi dan sloof. */
-export function addLine(layout, path) {
+/** Jalur baru tanpa dinding: tepi teras untuk pondasi dan sloof sekaligus, atau balok bentang bebas. */
+export function addLine(layout, path, use = 'foundation') {
   const known = new Set(layout.bl.map((b) => b.i));
   const next = addBoundary(layout, path);
-  return { ...next, bl: next.bl.map((b) => (known.has(b.i) ? b : { ...b, f: 1, s: 1 })) };
+  return { ...next, bl: next.bl.map((b) => (known.has(b.i) ? b : { ...b, ...(use === 'balok' ? { r: 1 } : { f: 1, s: 1 }) })) };
 }

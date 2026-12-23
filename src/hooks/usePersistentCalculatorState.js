@@ -23,6 +23,7 @@ const ACTIVE_LIBRARY_ID_KEY = 'sr_studio_active_library_id_v2';
  */
 const LOCAL_ONLY_KEYS = new Set([
   'sr_calc_mep_active_mode',
+  'sr_calc_mep_lantai_aktif',
   'sr_calc_fd_active_sub',
   'sr_calc_rf_active_mode',
   'sr_calc_rts_view_tab',

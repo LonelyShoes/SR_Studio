@@ -21,8 +21,9 @@ import { clusterNote, floorWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 import { RoomPlanEditor } from './mep/RoomPlanEditor';
 import { SourceSwitch } from './mep/planUi';
-import { normalizeLayout } from '../../utils/calc/mepLayout';
-import { findRooms, roomTotals } from '../../utils/calc/planRooms';
+import { PlanFloors } from './mep/PlanFloors';
+import { usePlanFloors } from './mep/usePlanFloors';
+import { roomTotalsOf } from '../../utils/calc/planFloors';
 
 export function FloorCalculator() {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -66,8 +67,9 @@ export function FloorCalculator() {
   const [sendPlint, setSendPlint] = usePersistentState('sr_calc_fl_send_plint', true);
 
   // Luas & plint: diketik, atau dari ruang di denah (bersama Kalkulator Dinding, Plafon, dan MEP).
-  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
-  const ruang = useMemo(() => roomTotals(findRooms(normalizeLayout(denah)), 'floor'), [denah]);
+  const plan = usePlanFloors('sr_calc_fl');
+  const { counted: hitungLantai } = plan;
+  const ruang = useMemo(() => roomTotalsOf(hitungLantai('floor'), 'floor'), [hitungLantai]);
   const [pilihanCara, setCara] = usePersistentState('sr_calc_fl_cara', ''); // 'denah' | 'langsung'
   const dariDenah = (pilihanCara || (ruang.count > 0 && !luas ? 'denah' : 'langsung')) === 'denah';
 
@@ -157,7 +159,9 @@ export function FloorCalculator() {
         {dariDenah && (
           <>
             <p className="mb-4 text-xs text-paper-700">Luas dari {ruang.count} ruang di denah: <b className="font-mono text-base text-paper-900">{formatNumber(ruang.area, 2)} m²</b>{quantities.effectiveMultiplier > 1 && ' per unit'}. Untuk ukuran keramik yang berbeda, hitung ruangnya bergantian lalu kirim per ukuran.</p>
-            <RoomPlanEditor value={denah} onChange={setDenah} use="floor" units={quantities.effectiveMultiplier} />
+            <PlanFloors plan={plan} use="floor" amount={(f) => `${formatNumber(roomTotalsOf([f], 'floor').area, 2)} m²`}>
+              {(props) => <RoomPlanEditor {...props} use="floor" units={quantities.effectiveMultiplier} />}
+            </PlanFloors>
           </>
         )}
         {!dariDenah && <div className="max-w-xs">

@@ -22,8 +22,9 @@ import { ceilingWork, clusterNote } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
 import { RoomPlanEditor } from './mep/RoomPlanEditor';
 import { SourceSwitch } from './mep/planUi';
-import { normalizeLayout } from '../../utils/calc/mepLayout';
-import { findRooms } from '../../utils/calc/planRooms';
+import { PlanFloors } from './mep/PlanFloors';
+import { usePlanFloors } from './mep/usePlanFloors';
+import { roomTotalsOf, roomsOf } from '../../utils/calc/planFloors';
 
 export function CeilingCalculator() {
   const { queueCalculatedItems, showToast, clusterUnits, updateClusterUnits } = useBoQ();
@@ -164,8 +165,9 @@ export function CeilingCalculator() {
   };
 
   // Ruangan: ditambah satu per satu, atau langsung dari denah (bersama Kalkulator Dinding, Lantai, dan MEP).
-  const [denah, setDenah] = usePersistentState('sr_calc_mep_layout', null);
-  const ruangDenah = useMemo(() => findRooms(normalizeLayout(denah)).filter((room) => room.ceiling), [denah]);
+  const plan = usePlanFloors('sr_calc_cl');
+  const { counted: hitungLantai, floors: semuaLantai } = plan;
+  const ruangDenah = useMemo(() => roomsOf(hitungLantai('ceiling'), 'ceiling', semuaLantai.length > 1), [hitungLantai, semuaLantai]);
   const [pilihanCara, setCara] = usePersistentState('sr_calc_cl_cara', ''); // 'denah' | 'langsung'
   const dariDenah = (pilihanCara || (ruangDenah.length > 0 && ruanganKetik.length === 0 ? 'denah' : 'langsung')) === 'denah';
   const daftarRuangan = dariDenah
@@ -270,7 +272,9 @@ export function CeilingCalculator() {
         </div>
         {dariDenah && (
           <div className="mb-4">
-            <RoomPlanEditor value={denah} onChange={setDenah} use="ceiling" units={mult} />
+            <PlanFloors plan={plan} use="ceiling" amount={(f) => `${formatNumber(roomTotalsOf([f], 'ceiling').area, 2)} m²`}>
+              {(props) => <RoomPlanEditor {...props} use="ceiling" units={mult} />}
+            </PlanFloors>
           </div>
         )}
         {!dariDenah && <><p className="text-xs text-paper-600 mb-4 ml-8.5">

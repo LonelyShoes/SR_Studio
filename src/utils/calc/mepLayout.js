@@ -22,6 +22,7 @@ export const MAX_POINTS = 400;
 /** sys: jaringan pasokan titik; drain: jaringan buangannya; root: asal/tujuan jaringan. z: tinggi pasang bawaan (m). */
 export const POINT_TYPES = Object.freeze({
   panel: { name: 'Panel MCB', short: 'P', group: 'listrik', root: ['listrik'], z: 1.5, color: '#b45309' },
+  naik: { name: 'Naik dari lantai bawah', short: 'UP', group: 'listrik', root: ['listrik'], z: 0, upper: true, color: '#334155' },
   lampu: { name: 'Lampu', short: 'L', group: 'listrik', sys: 'listrik', z: null, color: '#ca8a04' },
   saklar1: { name: 'Saklar tunggal', short: 'S1', group: 'listrik', sys: 'listrik', z: 1.4, wall: true, color: '#7c3aed' },
   saklar2: { name: 'Saklar ganda', short: 'S2', group: 'listrik', sys: 'listrik', z: 1.4, wall: true, color: '#7c3aed' },
@@ -29,6 +30,7 @@ export const POINT_TYPES = Object.freeze({
   sk: { name: 'Stop kontak', short: 'SK', group: 'listrik', sys: 'listrik', z: 0.3, wall: true, color: '#dc2626' },
   skAc: { name: 'Stop kontak AC', short: 'AC', group: 'listrik', sys: 'listrik', z: 2.2, wall: true, color: '#be123c' },
   sumber: { name: 'Sumber air (meter/tandon)', short: 'M', group: 'air', root: ['ab'], z: 0.2, color: '#0369a1' },
+  naikAir: { name: 'Naik dari lantai bawah', short: 'UP', group: 'air', root: ['ab', 'ak', 'abk'], z: -0.1, upper: true, color: '#334155' },
   kran: { name: 'Kran', short: 'KR', group: 'air', sys: 'ab', z: 0.9, wall: true, color: '#0284c7' },
   shower: { name: 'Shower', short: 'SH', group: 'air', sys: 'ab', z: 1.2, wall: true, color: '#0284c7' },
   mesinCuci: { name: 'Kran mesin cuci', short: 'MC', group: 'air', sys: 'ab', z: 1, wall: true, color: '#0284c7' },

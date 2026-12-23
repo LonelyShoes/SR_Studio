@@ -103,11 +103,12 @@ export class PlanEngine {
     return this.material(`s${color}`, () => new MeshStandardMaterial({ color, roughness: 0.6 }));
   }
 
-  /** state: { layout, result, group, selected, tool }; group 'dinding' menampilkan dinding padat & bukaannya. */
+  /** state: { layout, stack, result, group, selected, tool }; stack: lantai lain [{ layout, z }], digambar samar; group 'dinding' menampilkan dinding padat & bukaannya. */
   setState(state) {
     this.state = state;
     const { layout, result, group, selected } = state;
     this.root.clear();
+    this.drawStack(state.stack);
     this.slabs?.forEach((mesh) => mesh.geometry.dispose());
     this.slabs = [];
     const bounds = layoutBounds(layout) || [0, 0, 6, 4];
@@ -129,12 +130,12 @@ export class PlanEngine {
       this.grid.userData.cells = cells;
       this.scene.add(this.grid);
     }
-    this.grid.position.set(Math.round((bounds[0] + bounds[2]) / 2), -0.01, -Math.round((bounds[1] + bounds[3]) / 2));
+    this.grid.position.set(Math.round((bounds[0] + bounds[2]) / 2), Math.min(0, ...(state.stack || []).map((f) => f.z)) - 0.01, -Math.round((bounds[1] + bounds[3]) / 2));
 
     this.walls = [];
     this.badges = [];
     if (group === 'dinding') {
-      this.drawWalls(layout, selected, state.use === 'floor' || Boolean(state.lines || state.columns));
+      this.drawWalls(layout, selected, state.use === 'floor' || state.use === 'slab' || Boolean(state.lines || state.columns));
       this.drawRooms(state);
       this.drawLines(state);
       this.drawColumns(state);
@@ -173,6 +174,22 @@ export class PlanEngine {
       this.marker({ id: point.i, key: point.t, type, x: point.x, y: point.y, z: pointHeight(layout, point), active: type.group === group, selected: selected === point.i });
     }
     this.requestRender();
+  }
+
+  /** Dinding dan kolom lantai lain sebagai acuan; tidak bisa dipilih. */
+  drawStack(stack = []) {
+    const wall = this.material('lantaiLain', () => new MeshStandardMaterial({ color: '#94a3b8', transparent: true, opacity: 0.16, depthWrite: false }));
+    for (const { layout, z } of stack) {
+      const add = (x, y, w, h, d, angle) => {
+        const mesh = new Mesh(this.box, wall);
+        mesh.scale.set(w, h, d);
+        mesh.position.set(x, z + h / 2, -y);
+        mesh.rotation.y = angle;
+        this.root.add(mesh);
+      };
+      for (const item of layout.wl) add((item.p[0] + item.p[2]) / 2, (item.p[1] + item.p[3]) / 2, Math.hypot(item.p[2] - item.p[0], item.p[3] - item.p[1]), item.h ?? layout.wh, item.t, Math.atan2(item.p[3] - item.p[1], item.p[2] - item.p[0]));
+      for (const c of layout.co) add(c.x, c.y, c.w, layout.wh, c.d, ((c.a || 0) * Math.PI) / 180);
+    }
   }
 
   /** Dinding setebal aslinya dengan lubang bukaan; penanda bukaan bisa digeser seperti titik. */
@@ -236,13 +253,13 @@ export class PlanEngine {
     }
   }
 
-  /** Pondasi (trapesium) atau sloof (persegi) di bawah muka lantai, sepanjang jalurnya. */
-  drawLines({ lines, band, use, selected }) {
+  /** Pondasi (trapesium) atau sloof (persegi) di bawah muka lantai; balok rata dengan puncak dinding. */
+  drawLines({ lines, band, use, selected, layout }) {
     if (!lines) return;
     const top = band.top || band.bottom || 0.2;
     const bottom = band.bottom || top;
     const height = band.height || 0.3;
-    const color = use === 'sloof' ? '#6f9cb8' : '#a98a5c';
+    const color = use === 'foundation' ? '#a98a5c' : '#6f9cb8';
     for (const line of lines) {
       if (!line.counted) continue;
       const { ux, uy, len } = project(line, 0, 0);
@@ -250,7 +267,7 @@ export class PlanEngine {
       [[-top / 2, 0], [top / 2, 0], [bottom / 2, -height], [-bottom / 2, -height]].forEach(([x, y], k) => (k ? shape.lineTo(x, y) : shape.moveTo(x, y)));
       const chosen = selected === line.id;
       const mesh = new Mesh(new ExtrudeGeometry(shape, { depth: len + top, bevelEnabled: false }), this.material(`jalur${chosen}${color}`, () => new MeshStandardMaterial({ color: chosen ? '#5fa3c7' : color, roughness: 0.95 })));
-      mesh.position.set(line.p[0] - (ux * top) / 2, -0.005, -(line.p[1] - (uy * top) / 2));
+      mesh.position.set(line.p[0] - (ux * top) / 2, use === 'balok' ? layout.wh : -0.005, -(line.p[1] - (uy * top) / 2));
       mesh.rotation.y = Math.atan2(ux, -uy);
       mesh.userData[line.kind] = line.id;
       this.root.add(mesh);
@@ -315,8 +332,11 @@ export class PlanEngine {
   fit() {
     const [x1, y1, x2, y2] = this.bounds;
     const h = (this.state?.group === 'dinding' ? this.state.layout.wh : this.state?.layout.h) || 3;
-    this.target.set((x1 + x2) / 2, h / 2.4, -(y1 + y2) / 2);
-    const radius = Math.hypot(x2 - x1, y2 - y1, h) / 2;
+    const stack = this.state?.stack || [];
+    const low = Math.min(0, ...stack.map((f) => f.z));
+    const high = Math.max(h, ...stack.map((f) => f.z + f.layout.wh));
+    this.target.set((x1 + x2) / 2, stack.length ? (low + high) / 2 : h / 2.4, -(y1 + y2) / 2);
+    const radius = Math.hypot(x2 - x1, y2 - y1, high - low) / 2;
     const half = Math.min((this.camera.fov / 2) * (Math.PI / 180), Math.atan(Math.tan((this.camera.fov / 2) * (Math.PI / 180)) * this.camera.aspect));
     this.dist = Math.max(3, (radius / Math.sin(half)) * 1.02);
     this.requestRender();

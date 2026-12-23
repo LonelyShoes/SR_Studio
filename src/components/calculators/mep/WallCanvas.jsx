@@ -30,10 +30,10 @@ function OpeningMark({ kind, half, thick, color, plain }) {
 
 /** `columns` (dari columnResult) + `band` { p, l }: kolom bisa dipilih & digeser, footplat digambar seukuran pelatnya.
  * `lines` (dari lineResult) + `band` { bottom }: jalur pondasi/sloof digambar selebar aslinya; yang dilewati putus-putus.
- * `rooms` (dari findRooms) + `use` ('floor' | 'ceiling'): bidang ruang diwarnai dan bisa dipilih, untuk lantai & plafon.
+ * `rooms` (dari findRooms) + `use` ('floor' | 'ceiling' | 'slab'): bidang ruang diwarnai dan bisa dipilih, untuk lantai & plafon.
  * Denah dinding 2D: gambar ruang & dinding, geser dinding, tarik ujungnya, taruh dan geser pintu/jendela. */
-export function WallCanvas({ layout, rooms, lines, columns, band, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
-  const plan = usePlanView(layoutBounds(layout));
+export function WallCanvas({ layout, below, rooms, lines, columns, band, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
+  const plan = usePlanView(layoutBounds(layout) || (below && layoutBounds(below)));
   const { hostRef, svgRef, width, height, v, setView, fit, zoomAt, pointers, X, Y, world } = plan;
   const [rect, setRect] = useState(null);
   const [path, setPath] = useState([]);
@@ -43,7 +43,7 @@ export function WallCanvas({ layout, rooms, lines, columns, band, use, tool, sel
 
   const finish = (points = path) => {
     setPath([]);
-    if (points.length > 1) onCommit(tool === 'bound' ? (lines ? addLine : addBoundary)(layout, points) : addWallPath(layout, points), null);
+    if (points.length > 1) onCommit(tool === 'bound' ? lines ? addLine(layout, points, use) : addBoundary(layout, points) : addWallPath(layout, points), null);
   };
   useEffect(() => {
     setPath([]);
@@ -189,8 +189,9 @@ export function WallCanvas({ layout, rooms, lines, columns, band, use, tool, sel
         onContextMenu={(e) => e.preventDefault()}
       >
         <path d={grid.path} stroke="#eaedea" fill="none" />
+        {below && <path data-floor-below d={below.wl.map(({ p }) => `M${X(p[0])} ${Y(p[1])}L${X(p[2])} ${Y(p[3])}`).join('')} stroke="#dbe2de" strokeWidth={Math.max(3, below.wt * v.s)} fill="none" pointerEvents="none" />}
         {lines?.filter((l) => l.counted).map((l) => (
-          <line key={l.id} data-band={l.id} pointerEvents="none" x1={X(l.p[0])} y1={Y(l.p[1])} x2={X(l.p[2])} y2={Y(l.p[3])} stroke={use === 'sloof' ? '#a9c6d8' : '#e2c79c'} strokeWidth={Math.max(band.bottom * v.s, (l.kind === 'wall' ? Math.max(3, l.t * v.s) : 0) + 10)} strokeLinecap="square" />
+          <line key={l.id} data-band={l.id} pointerEvents="none" x1={X(l.p[0])} y1={Y(l.p[1])} x2={X(l.p[2])} y2={Y(l.p[3])} stroke={use === 'foundation' ? '#e2c79c' : '#a9c6d8'} strokeWidth={Math.max(band.bottom * v.s, (l.kind === 'wall' ? Math.max(3, l.t * v.s) : 0) + 10)} strokeLinecap="square" />
         ))}
         {!rooms && !lines && !columns && layout.rooms.map((r) => (
           <g key={r.i} data-room={r.i}>

@@ -193,7 +193,7 @@ try {
   const steel = await send();
   check('Besi tulangan masuk antrean dengan jejak denah', steel.queue.some((i) => /Pembesian Ulir D10/.test(i.label) && Math.abs(i.jumlah - 126.27) < 0.05) && steel.traces.includes('sr_calc_rb_elements'), JSON.stringify(steel.queue.map((i) => [i.label, i.jumlah])));
   await page.locator('form select').first().selectOption('balok');
-  check('Balok tetap diketik', (await plan.count()) === 0 && (await page.getByText('Jumlah Elemen (Qty)').isVisible()));
+  check('Balok memakai jalur denah, bukan kolom', (await plan.count()) === 0 && (await page.locator('[data-line-plan=balok]').count()) === 1);
   await openTab(page, 'dinding');
   check('Luas dinding tidak berubah', (await page.locator('[data-wall-net]').innerText()).trim() === '66,54 m²');
   await page.context().close();

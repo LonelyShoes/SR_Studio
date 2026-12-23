@@ -23,6 +23,7 @@ import { DecimalInput } from '../../common/DecimalInput';
 import { WallCanvas } from './WallCanvas';
 import { DxfImportDialog } from './DxfImportDialog';
 import { CameraButtons, Field, ViewButtons, field, metres, toolButton } from './planUi';
+import { useFloor } from './PlanFloors';
 import { usePlanDoc } from './usePlanDoc';
 
 const PlanView3D = lazy(() => import('./PlanView3D'));
@@ -34,6 +35,7 @@ const HINTS = {
 
 /** Denah dinding 2D/3D; luas dinding, pintu, dan jendela diturunkan dari gambarnya. Denahnya sama dengan denah MEP. */
 export function WallPlanEditor({ value, onChange, units = 1 }) {
+  const { below, stack } = useFloor();
   const doc = usePlanDoc({ value, onChange });
   const { stored, layout, setDraft, commit, undo, show3d, no3d, setNo3d, setMode, tool, setTool, selection, setSelection, importing, setImporting, importPlan, controls, showToast } = doc;
   const result = useMemo(() => wallResult(layout), [layout]);
@@ -119,10 +121,10 @@ export function WallPlanEditor({ value, onChange, units = 1 }) {
           <div className="relative h-[56vh] min-h-[320px] max-h-[640px] bg-paper-200" tabIndex={0} aria-label="Bidang denah. Delete menghapus yang terpilih.">
             {show3d ? (
               <Suspense fallback={<p className="absolute inset-0 flex items-center justify-center text-xs text-paper-700">Memuat tampilan 3D…</p>}>
-                <PlanView3D controls={controls} layout={layout} result={result} group="dinding" tool={tool} selected={selection?.id || null} onSelect={(id, kind) => setSelection(id ? { kind: kind || 'opening', id } : null)} onDrag={drag3d} onPlace={place} onFail={() => setNo3d(true)} />
+                <PlanView3D controls={controls} layout={layout} stack={stack} result={result} group="dinding" tool={tool} selected={selection?.id || null} onSelect={(id, kind) => setSelection(id ? { kind: kind || 'opening', id } : null)} onDrag={drag3d} onPlace={place} onFail={() => setNo3d(true)} />
               </Suspense>
             ) : (
-              <WallCanvas controls={controls} layout={layout} tool={tool} selection={selection} onSelect={setSelection} onDraft={setDraft} onCommit={commit} onPlace={place} />
+              <WallCanvas controls={controls} layout={layout} below={below?.layout} tool={tool} selection={selection} onSelect={setSelection} onDraft={setDraft} onCommit={commit} onPlace={place} />
             )}
             <ViewButtons controls={controls} onUndo={undo} canUndo={doc.canUndo} />
             {show3d && <CameraButtons controls={controls} />}

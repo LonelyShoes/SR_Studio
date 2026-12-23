@@ -19,16 +19,20 @@ export const CALCULATORS = Object.freeze({
   concrete: { name: 'Cor Beton', prefixes: ['sr_calc_cc_'], plan: { source: 'sr_calc_cc_cara', used: (s) => fromPlan(s.sr_calc_cc_elements) } },
   rebar: { name: 'Tulangan Besi', prefixes: ['sr_calc_rb_'], plan: { source: 'sr_calc_rb_cara', used: (s) => fromPlan(s.sr_calc_rb_elements) } },
   roof: { name: 'Atap', prefixes: ['sr_calc_rf_', 'sr_calc_rts_'] },
-  wall: { name: 'Dinding', prefixes: ['sr_calc_wall_'], plan: { source: 'sr_calc_wall_cara_luas', typed: 'sr_calc_wall_luas' } },
-  floor: { name: 'Lantai', prefixes: ['sr_calc_fl_'], plan: { source: 'sr_calc_fl_cara', typed: 'sr_calc_fl_luas' } },
-  plafond: { name: 'Plafond', prefixes: ['sr_calc_cl_'], plan: { source: 'sr_calc_cl_cara', typed: 'sr_calc_cl_rooms' } },
+  wall: { name: 'Dinding', floors: ['sr_calc_wall_lantai', 'wall'], prefixes: ['sr_calc_wall_'], plan: { source: 'sr_calc_wall_cara_luas', typed: 'sr_calc_wall_luas' } },
+  floor: { name: 'Lantai', floors: ['sr_calc_fl_lantai', 'floor'], prefixes: ['sr_calc_fl_'], plan: { source: 'sr_calc_fl_cara', typed: 'sr_calc_fl_luas' } },
+  plafond: { name: 'Plafond', floors: ['sr_calc_cl_lantai', 'ceiling'], prefixes: ['sr_calc_cl_'], plan: { source: 'sr_calc_cl_cara', typed: 'sr_calc_cl_rooms' } },
   doors: { name: 'Kusen & Bukaan', prefixes: ['sr_calc_dw_'] },
-  mep: { name: 'MEP', prefixes: ['sr_calc_mep_'] },
-  sanitasi: { name: 'Sanitasi', prefixes: ['sr_calc_san_', 'sr_calc_mep_'] },
+  mep: { name: 'MEP', floors: ['sr_calc_mep_lantai', 'listrik'], prefixes: ['sr_calc_mep_'] },
+  sanitasi: { name: 'Sanitasi', floors: ['sr_calc_san_lantai', 'air'], prefixes: ['sr_calc_san_', 'sr_calc_mep_'] },
   infrastructure: { name: 'Infrastruktur', prefixes: ['sr_calc_inf_'] },
 });
 
 const PLAN_KEY = 'sr_calc_mep_layout';
+const FLOORS_KEY = 'sr_calc_mep_floors';
+/** Denah bersama semua kalkulator. */
+export const PLAN_KEYS = [PLAN_KEY, FLOORS_KEY];
+const floorList = (raw) => (Array.isArray(parsePlan(raw).f) ? parsePlan(raw).f : []).filter((f) => f?.i);
 const PLAN_PARTS = ['v', 'wh', 'wt', 'wl', 'op', 'rooms', 'bl', 'rm', 'co'];
 /** Daftar elemen yang memuat ukuran dari denah. */
 const fromPlan = (list) => /"denah":1\b/.test(list || '');
@@ -66,15 +70,32 @@ export function captureInputs(snapshot, calc, isLocalOnly = () => false) {
   if (plan) {
     inputs[plan.source] = '"denah"';
     inputs[PLAN_KEY] = JSON.stringify(pickKeys(parsePlan(snapshot[PLAN_KEY]), PLAN_PARTS));
+    // Pondasi hanya memakai Lantai 1.
+    const upper = calc === 'foundation' ? [] : floorList(snapshot[FLOORS_KEY]);
+    if (upper.length) inputs[FLOORS_KEY] = JSON.stringify({ v: 1, f: upper.map((f) => ({ i: f.i, l: pickKeys(f.l || {}, PLAN_PARTS) })) });
   }
   return inputs;
 }
 
-/** Nilai untuk dipulihkan ke kalkulator. Denah digabung: dindingnya dari jejak, instalasi MEP saat ini tetap. */
+/** Nilai untuk dipulihkan ke kalkulator. Denah tiap lantai digabung: dindingnya dari jejak, instalasi MEP saat ini tetap. */
 export function restoredInputs(trace, snapshot = {}) {
   const inputs = trace?.inputs || {};
-  if (!CALCULATORS[trace?.calc]?.plan || !inputs[PLAN_KEY]) return inputs;
-  return { ...inputs, [PLAN_KEY]: JSON.stringify({ ...parsePlan(snapshot[PLAN_KEY]), ...parsePlan(inputs[PLAN_KEY]) }) };
+  if (!inputs[PLAN_KEY]) return inputs;
+  const calc = CALCULATORS[trace.calc] || {};
+  const out = { ...inputs };
+  if (calc.plan) out[PLAN_KEY] = JSON.stringify({ ...parsePlan(snapshot[PLAN_KEY]), ...parsePlan(inputs[PLAN_KEY]) });
+  const now = floorList(snapshot[FLOORS_KEY]);
+  const then = floorList(inputs[FLOORS_KEY]);
+  if (!now.length && !then.length) return out;
+  // Lantai yang dibuat sesudah kiriman itu tidak dibuang, hanya tidak ikut dihitung.
+  const later = now.filter((f) => !then.some((t) => t.i === f.i));
+  out[FLOORS_KEY] = JSON.stringify({ v: 1, f: [...then.map((f) => (calc.plan ? { i: f.i, l: { ...now.find((n) => n.i === f.i)?.l, ...f.l } } : f)), ...later] });
+  if (calc.floors && later.length) {
+    const [key, use] = calc.floors;
+    const skipped = parsePlan(inputs[key]);
+    out[key] = JSON.stringify({ ...skipped, [use]: [...(skipped[use] || []), ...later.map((f) => f.i)] });
+  }
+  return out;
 }
 
 export function createTrace({ calc, by = '', inputs = {}, at = new Date().toISOString(), id = newTraceId() }) {

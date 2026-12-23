@@ -196,7 +196,7 @@ export function DxfImportDialog({ open, group, onClose, onImport }) {
                   </label>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {[['Blok simbol', file.inv.blocks, blockMap, setBlockMap, [['', 'Abaikan'], ['auto', 'Titik buangan (menurut pipanya)'], ...Object.entries(POINT_TYPES).map(([id, type]) => [id, type.name])]], ['Layer garis', file.inv.layers, layerMap, setLayerMap, walls ? LAYER_ROLES.filter(([id]) => !['listrik', 'ab', 'ak', 'abk'].includes(id)) : LAYER_ROLES]].slice(walls ? 1 : 0).map(([title, items, map, setMap, options]) => (
+                  {[['Blok simbol', file.inv.blocks, blockMap, setBlockMap, [['', 'Abaikan'], ['auto', 'Titik buangan (menurut pipanya)'], ...Object.entries(POINT_TYPES).filter(([, type]) => !type.upper).map(([id, type]) => [id, type.name])]], ['Layer garis', file.inv.layers, layerMap, setLayerMap, walls ? LAYER_ROLES.filter(([id]) => !['listrik', 'ab', 'ak', 'abk'].includes(id)) : LAYER_ROLES]].slice(walls ? 1 : 0).map(([title, items, map, setMap, options]) => (
                     <div key={title} className="min-w-0">
                       <p className="mb-1 font-bold text-paper-700">{title}</p>
                       <ul className="max-h-56 divide-y divide-paper-300 overflow-y-auto rounded-xl border border-paper-300">

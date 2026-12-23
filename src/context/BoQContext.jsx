@@ -36,7 +36,7 @@ import { buildRoute, pageTitle, shareUrl } from '../utils/routes';
 import { describeRecords, revertPatch } from '../services/cloud/changes';
 import { applyPriceListPlan, planPriceListApply, refreshAnalysesFromList } from '../utils/priceList';
 import { mergeRabImport } from '../utils/importRab';
-import { CALCULATORS, captureInputs, createTrace, restoredInputs } from '../utils/calcTrace';
+import { CALCULATORS, PLAN_KEYS, captureInputs, createTrace, restoredInputs } from '../utils/calcTrace';
 import { calculatorStore, isLocalOnlyCalculatorKey } from '../hooks/usePersistentCalculatorState';
 import { confirmDialog, copyDialog } from '../utils/confirm';
 
@@ -688,11 +688,13 @@ export function BoQProvider({ children }) {
     if (!calc) return false;
     return requireEditAccess(
       () => {
-        for (const key of Object.keys(calculatorStore.snapshot())) {
-          if (isLocalOnlyCalculatorKey(key) || !calc.prefixes.some((prefix) => key.startsWith(prefix))) continue;
+        const before = calculatorStore.snapshot();
+        for (const key of Object.keys(before)) {
+          // Denah dipakai semua kalkulator: tidak pernah dikosongkan karena jejak lama belum memuatnya.
+          if (isLocalOnlyCalculatorKey(key) || PLAN_KEYS.includes(key) || !calc.prefixes.some((prefix) => key.startsWith(prefix))) continue;
           if (!(key in trace.inputs)) calculatorStore.set(key, undefined);
         }
-        for (const [key, raw] of Object.entries(restoredInputs(trace, calculatorStore.snapshot()))) calculatorStore.set(key, raw);
+        for (const [key, raw] of Object.entries(restoredInputs(trace, before))) calculatorStore.set(key, raw);
         setActiveTab(trace.calc);
         showToast(`Isian kalkulator ${trace.name} dipulihkan seperti saat dikirim.`, 'success');
       },

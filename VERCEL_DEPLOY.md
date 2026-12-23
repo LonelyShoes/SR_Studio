@@ -45,6 +45,13 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.27.1 — 2026-12-23 · Bilah bawah halaman RAB dirapikan
+- Bilah berisi batalkan/ulangi/riwayat dan ringkasan biaya saja. Tombol Simpan, Cetak SPH, dan Rekap Material yang ganda dihapus; ketiganya tetap ada di header dan baris alat. Di HP tombol Simpan tetap di bilah.
+- Menekan **Total RAB** membuka rincian (biaya langsung, penyesuaian, PPN) dan tautan ke komponen biaya.
+- Perbaikan: total terpotong di tablet, footer halaman dan notifikasi tertutup bilah, ruang kosong berlebih di bawah divisi terakhir.
+
+**Urutan rilis 4.27.1:** cukup deploy aplikasi. **Rollback:** deploy ulang `0f46b4d` (4.27.0).
+
 ### 4.27.0 — 2026-12-23 · Kalkulator mengirim item pekerjaan
 - Kalkulator mengirim **item pekerjaan** ber-analisa AHSP (upah, bahan, alat) sebagai bawaan; pilihan **Bahan** tetap ada. Hasil tanpa tabel AHSP tetap dikirim sebagai bahan dan ditandai. Bila RAB sudah berisi kiriman jenis lain dari kalkulator yang sama, muncul peringatan hitungan ganda.
 - BOM & HOK (layar, cetak, Excel): kolom **Keterangan Pos** menyebut semua pos pekerjaan beserta volumenya, bukan hanya pos pertama. Tabel HOK kini juga memilikinya.

@@ -1,4 +1,5 @@
 import React, { useCallback, useDeferredValue, useEffect, useRef, useState, useMemo } from 'react';
+import { RabSummaryBar } from './RabSummaryBar';
 import { engine, useCloud } from '../../context/cloudStore';
 import { getSessionId } from '../../services/cloud/identity';
 import { editingByRow } from '../../utils/collab';
@@ -43,11 +44,9 @@ import {
   Download,
   Info,
   Sparkles,
-  BookmarkPlus,
   PanelTop,
   Zap,
   Droplets,
-  Printer,
   Trees,
   Home,
   DoorOpen,
@@ -58,8 +57,6 @@ import {
   ArrowUpRight,
   Boxes,
   History,
-  Undo2,
-  Redo2,
   Calculator,
   FileUp,
   Percent,
@@ -246,7 +243,6 @@ export function BoQView() {
     grandTotal,
     filledItemsCount,
     setSaveModalOpen,
-    setDocumentModalOpen,
     setMaterialTakeoffModalOpen,
     scheduleConfig,
     revertSharedWallReduction,
@@ -494,7 +490,7 @@ export function BoQView() {
 
   return (
     <div
-      className="pb-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"
+      className="pb-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"
       data-undo-scope
       onFocusCapture={(event) => setFocusRow(event.target.closest?.('[data-row-key]')?.dataset.rowKey || null)}
       onBlurCapture={(event) => {
@@ -1514,132 +1510,21 @@ export function BoQView() {
         })}
       </main>
 
-      {/* ==================== FIXED SUMMARY BAR / HUD ==================== */}
-      <div className="fixed left-0 right-0 bottom-0 z-30 bg-blueprint-950/95 backdrop-blur-md border-t border-blueprint-800 text-white shadow-2xl no-print">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          
-          {/* Undo / redo / riwayat */}
-          <div className="flex items-center gap-0.5 sm:gap-1 mr-2 sm:mr-3 shrink-0">
-            <button
-              type="button"
-              onClick={undo}
-              disabled={!canEdit || !undoState.canUndo}
-              className="p-2 rounded-lg text-blueprint-100 hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
-              title={undoState.canUndo ? `Batalkan: ${undoState.undoLabel} (Ctrl+Z)` : 'Tidak ada yang bisa dibatalkan'}
-              aria-label={undoState.canUndo ? `Batalkan: ${undoState.undoLabel}` : 'Batalkan'}
-            >
-              <Undo2 className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={redo}
-              disabled={!canEdit || !undoState.canRedo}
-              className="p-2 rounded-lg text-blueprint-100 hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
-              title={undoState.canRedo ? `Ulangi: ${undoState.redoLabel} (Ctrl+Y)` : 'Tidak ada yang bisa diulang'}
-              aria-label={undoState.canRedo ? `Ulangi: ${undoState.redoLabel}` : 'Ulangi'}
-            >
-              <Redo2 className="w-4 h-4" />
-            </button>
-            {activeLibraryId && (
-              <button
-                type="button"
-                onClick={() => setHistoryTarget({})}
-                className="p-2 rounded-lg text-blueprint-100 hover:bg-white/10 transition-colors"
-                title="Riwayat perubahan proyek ini (siapa mengubah apa)"
-                aria-label="Riwayat perubahan proyek"
-              >
-                <History className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {/* Quick status */}
-          <div className="hidden lg:flex items-center gap-3 text-xs text-blueprint-300">
-            <span className="font-mono">
-              Total Item: <b>{filledItemsCount}</b> terisi
-            </span>
-          </div>
-
-          {/* Totals & Action */}
-          <div className="flex items-center gap-2 sm:gap-6 ml-auto min-w-0">
-            
-            {/* Rekap Belanja Bahan Quick Button */}
-            <button
-              type="button"
-              onClick={() => setMaterialTakeoffModalOpen(true)}
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold font-display shadow-md shadow-emerald-950/30 border border-emerald-400/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-              title="Rekap Belanja Kebutuhan Logistik & Material Proyek (BOM)"
-            >
-              <Package className="w-4 h-4 text-emerald-200" />
-              <span className="font-bold hidden sm:inline">Rekap Material</span>
-            </button>
-
-            {/* Simpan ke Library Quick Button */}
-            <button
-              type="button"
-              onClick={() => setSaveModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold font-display shadow-md shadow-amber-950/40 border border-amber-300/50 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-              title="Simpan atau Perbarui Proyek ini di Library"
-              aria-label="Simpan ke Library"
-            >
-              <BookmarkPlus className="w-4 h-4 text-slate-950" />
-              <span className="font-bold hidden sm:inline">Simpan ke Library</span>
-            </button>
-
-            {/* Cetak SPH / PDF Quick Button */}
-            <button
-              type="button"
-              onClick={() => setDocumentModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold font-display shadow-md border border-blue-400/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-              title="Cetak Format Surat Penawaran Harga (SPH) & Dokumen Berkop Resmi"
-              aria-label="Cetak SPH"
-            >
-              <Printer className="w-4 h-4 text-amber-300" />
-              <span className="font-bold hidden sm:inline">Cetak SPH</span>
-            </button>
-            
-            <div className="hidden sm:flex flex-col items-end">
-              <span className="text-xs font-mono uppercase tracking-widest text-blueprint-300">Biaya langsung</span>
-              <span className="text-sm font-mono font-semibold text-white">
-                {formatRp(subtotal)}
-              </span>
-            </div>
-
-            {Math.round(adjustment) !== 0 && (
-              <button
-                type="button"
-                onClick={() => setCostsOpen(true)}
-                className="hidden md:flex flex-col items-end animate-fadeIn hover:opacity-80"
-                title="Komponen biaya (biaya umum, kontingensi, diskon, pembulatan)"
-              >
-                <span className="text-xs font-mono uppercase tracking-widest text-blueprint-300">Penyesuaian</span>
-                <span className="text-sm font-mono font-semibold text-amber-200">
-                  {adjustment > 0 ? '+' : '−'}
-                  {formatRp(Math.abs(adjustment))}
-                </span>
-              </button>
-            )}
-
-            {state.ppn && (
-              <div className="hidden sm:flex flex-col items-end animate-fadeIn">
-                <span className="text-xs font-mono uppercase tracking-widest text-blueprint-300">{ppnText}</span>
-                <span className="text-sm font-mono font-semibold text-blueprint-200">
-                  {formatRp(ppnAmount)}
-                </span>
-              </div>
-            )}
-
-            <div className="flex flex-col items-end pl-2 sm:pl-3 border-l border-blueprint-800 min-w-0">
-              <span className="text-xs font-mono uppercase tracking-widest text-amber-300 font-bold">Total RAB</span>
-              <span className="text-base sm:text-xl font-mono font-extrabold text-white tracking-tight">
-                {formatRp(grandTotal)}
-              </span>
-            </div>
-
-          </div>
-
-        </div>
-      </div>
+      <RabSummaryBar
+        canEdit={canEdit}
+        undoState={undoState}
+        onUndo={undo}
+        onRedo={redo}
+        onHistory={activeLibraryId ? () => setHistoryTarget({}) : null}
+        onSave={() => setSaveModalOpen(true)}
+        onCosts={() => setCostsOpen(true)}
+        filledCount={filledItemsCount}
+        subtotal={subtotal}
+        adjustment={adjustment}
+        ppnText={state.ppn ? ppnText : ''}
+        ppnAmount={ppnAmount}
+        grandTotal={grandTotal}
+      />
 
       {importOpen && <ImportRabModal onClose={closeImport} />}
       {costsOpen && <CostSettingsModal onClose={closeCosts} />}

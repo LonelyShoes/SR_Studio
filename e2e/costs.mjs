@@ -117,6 +117,38 @@ try {
   await history.getByRole('button', { name: 'Tutup' }).click();
 
   check('Master: tanpa galat halaman', problems.length === 0, problems.join(' | '));
+  /* ------------------------------------------------------------ bilah bawah dengan total miliaran */
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 5000 });
+  const volume = page.locator('tr', { hasText: 'L.01.01' }).locator('input[type=number]').last();
+  if ((await volume.count()) === 0) await page.getByRole('button', { name: 'Buka Semua' }).click();
+  await volume.fill('200000');
+  await page.waitForTimeout(500);
+  const bar = page.getByRole('region', { name: 'Ringkasan RAB' });
+  const sizes = [];
+  for (const width of [1366, 1280, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.waitForTimeout(250);
+    sizes.push(await bar.evaluate((el, w) => {
+      const items = [...el.querySelectorAll('button, span, div, svg')].filter((node) => node.getClientRects().length);
+      const boxes = items.map((node) => node.getBoundingClientRect());
+      const [left, right] = [...el.firstElementChild.children].map((node) => node.getBoundingClientRect());
+      return { w, h: el.offsetHeight, in: boxes.every((box) => box.left >= 0 && box.right <= w + 0.5 && box.bottom <= window.innerHeight + 0.5), gap: Math.round(right.left - left.right) };
+    }, width));
+    await bar.screenshot({ path: path.join(TMP, `rab-bar-${width}.png`) });
+  }
+  check('Bilah RAB: total miliaran muat satu baris di 320–1366 px', /Rp \d+\.\d{3}\.\d{3}\.\d{3}/.test(await hudTotal(page)) && sizes.every((size) => size.in && size.h <= 66 && size.gap >= 0), JSON.stringify(sizes));
+  await page.getByTitle('Rincian total').click();
+  const detail = page.getByRole('group', { name: 'Rincian total RAB' });
+  const detailText = (await detail.innerText()).replace(/\s+/g, ' ');
+  check('Rincian total di HP: biaya langsung, penyesuaian, PPN, total', /Biaya langsung.*Penyesuaian.*PPN 12%.*Total Rp/.test(detailText), detailText);
+  await page.keyboard.press('Escape');
+  check('Esc menutup rincian', (await detail.count()) === 0);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(300);
+  const clear = await page.evaluate(() => document.querySelector('[data-rab-bar]').getBoundingClientRect().top - document.querySelector('body footer p').getBoundingClientRect().bottom);
+  check('Footer halaman tidak tertutup bilah', clear >= 0, `${Math.round(clear)}px`);
+
   await context.close();
 
   /* ------------------------------------------------------------ Pemberitahuan rilis baru */

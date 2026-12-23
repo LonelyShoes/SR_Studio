@@ -111,14 +111,14 @@
   }
 }
 
-/* Bilah hasil kalkulator: isian yang difokus, footer, dan notifikasi tidak tertutup. */
-html:has([data-calc-bar]) {
+/* Bilah bawah (hasil kalkulator & ringkasan RAB): isian yang difokus, footer, dan notifikasi tidak tertutup. */
+html:has(:is([data-calc-bar], [data-rab-bar])) {
   scroll-padding-bottom: 96px;
 }
-body:has([data-calc-bar]) footer {
+body:has(:is([data-calc-bar], [data-rab-bar])) footer {
   padding-bottom: 96px;
 }
-body:has([data-calc-bar]) [data-toast] {
+body:has(:is([data-calc-bar], [data-rab-bar])) [data-toast] {
   bottom: 88px;
 }
 

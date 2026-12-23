@@ -154,6 +154,26 @@ export function updateCustomItem(state, catId, itemKey, uraianOrObject, maybeSat
   }));
 }
 
+/** Menimpa field item (dipakai perbaikan Pemeriksa RAB, mis. harga + harga bawaan dari daftar harga). */
+export const patchItem = (state, catId, itemKey, patch) => mapItem(state, catId, itemKey, (item) => ({ ...item, ...patch }));
+
+/**
+ * Menggabungkan item ganda: volume (dan jejak kalkulator) `from` ditambahkan ke `into`, lalu `from` dihapus
+ * (kustom) atau dikembalikan ke volume 0 (standar).
+ */
+export function mergeItems(state, from, into) {
+  const source = state.categories.find((cat) => cat.id === from.catId)?.items.find((item) => item.key === from.itemKey);
+  const target = state.categories.find((cat) => cat.id === into.catId)?.items.find((item) => item.key === into.itemKey);
+  if (!source || !target || source === target) return state;
+  const trace = { ...(target.trace || {}) };
+  for (const [id, amount] of Object.entries(source.trace || {})) trace[id] = (Number(trace[id]) || 0) + (Number(amount) || 0);
+  const merged = patchItem(state, into.catId, into.itemKey, {
+    volume: (Number(target.volume) || 0) + (Number(source.volume) || 0),
+    ...(Object.keys(trace).length ? { trace } : {}),
+  });
+  return deleteOrResetItem(merged, from.catId, from.itemKey);
+}
+
 /** Item kustom dihapus; item standar dikembalikan ke volume 0 & harga bawaan. */
 export function deleteOrResetItem(state, catId, itemKey) {
   return mapCategory(state, catId, (cat) => {

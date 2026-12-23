@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useRef, useState, useMemo } from 'react';
 import { engine, useCloud } from '../../context/cloudStore';
 import { getSessionId } from '../../services/cloud/identity';
 import { editingByRow } from '../../utils/collab';
@@ -18,7 +18,11 @@ import { ApplyPriceListModal } from '../pricelist/ApplyPriceListModal';
 import { PriceListManagerModal } from '../pricelist/PriceListManagerModal';
 import { BUILTIN_PRICE_LIST_NAME, BUILTIN_PRICE_LIST_SOURCE } from '../../utils/priceList';
 import { PendingQueuePanel } from './PendingQueuePanel';
+import { AuditModal } from './AuditModal';
+import { auditBoq, auditSummary } from '../../utils/audit';
+import { useProjectCatalog } from '../../hooks/useProjectCatalog';
 import {
+  ShieldCheck,
   Building,
   MapPin,
   Calendar,
@@ -301,6 +305,17 @@ export function BoQView() {
   const [importOpen, setImportOpen] = useState(false);
   const [costsOpen, setCostsOpen] = useState(false);
   const closeCosts = useCallback(() => setCostsOpen(false), []);
+
+  // Pemeriksa RAB: dihitung dari state tertunda (tidak menghambat pengetikan) agar lencana tombol selalu terkini.
+  const projectPrices = useProjectCatalog();
+  const deferredState = useDeferredValue(state);
+  const audit = useMemo(
+    () => auditBoq(deferredState, { list: projectPrices.list, catalog: projectPrices.catalog }),
+    [deferredState, projectPrices.list, projectPrices.catalog]
+  );
+  const auditBadge = auditSummary(audit.counts);
+  const [auditOpen, setAuditOpen] = useState(false);
+  const closeAudit = useCallback(() => setAuditOpen(false), []);
   const ppnText = ppnLabel(state?.costs);
   const adjustment = totals.taxBase - totals.subtotal + totals.roundingAmount;
   const closeImport = useCallback(() => setImportOpen(false), []);
@@ -1027,6 +1042,26 @@ export function BoQView() {
               </form>
             )}
 
+            {/* Pemeriksa RAB: lencana jumlah galat/peringatan terkini */}
+            <button
+              type="button"
+              onClick={() => setAuditOpen(true)}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold font-display transition-all ${
+                auditBadge.tone === 'error'
+                  ? 'bg-red-50 hover:bg-red-100 text-red-800 border-red-300'
+                  : auditBadge.tone === 'warning'
+                    ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
+              }`}
+              title="Periksa harga 0, item ganda, harga yang belum mengikuti daftar harga, analisa AHSP usang, dan lainnya"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Periksa RAB
+              <span data-audit-badge={auditBadge.tone} className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${auditBadge.tone === 'error' ? 'bg-red-600 text-white' : auditBadge.tone === 'warning' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white'}`}>
+                {auditBadge.tone === 'ok' ? '✓' : audit.counts.error + audit.counts.warning}
+              </span>
+            </button>
+
             {/* Tombol pustaka analisa harga satuan (AHSP) */}
             <button
               type="button"
@@ -1628,6 +1663,7 @@ export function BoQView() {
 
       {importOpen && <ImportRabModal onClose={closeImport} />}
       {costsOpen && <CostSettingsModal onClose={closeCosts} />}
+      {auditOpen && <AuditModal audit={audit} priceListName={projectPrices.name} onClose={closeAudit} />}
       {priceListModal === 'apply' && <ApplyPriceListModal onClose={closePriceListModal} onManage={() => setPriceListModal('manage')} />}
       {priceListModal === 'manage' && <PriceListManagerModal onClose={closePriceListModal} initialListId={state?.project?.priceList} />}
       {ahspPicker && <AhspPickerModal initialCategory={ahspPicker.category} onClose={closeAhspPicker} onAdded={handleAhspAdded} />}

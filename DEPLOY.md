@@ -97,6 +97,18 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.21.0 (Pemeriksa RAB) — urutan
+
+Tidak ada perubahan Security Rules maupun skema data. Cukup `npm run check` lalu deploy aplikasi.
+
+- `src/utils/audit.js` (murni, 10 unit test): aturan galat/peringatan/info, dampak perbaikan ke total (`impact`) dan
+  nilai yang mungkin ganda (`exposure`), memakai `planPriceListApply` & `refreshAnalysisPrices` yang sama dengan
+  fitur daftar harga/AHSP. `useProjectCatalog` kini juga mengembalikan daftar harga aktif (`list`).
+- Perbaikan lewat aksi baru `patchItem` & `mergeItems` (boqActions) → tercatat di undo & riwayat item.
+- Uji browser `audit` (10 cek) → 20 suite.
+
+**Rollback 4.21.0:** deploy ulang `a9ac3cc` (4.20.1).
+
 ## Rilis 4.20.1 (perbaikan pembulatan jumlah material) — urutan
 
 Tidak ada perubahan Security Rules maupun data tersimpan. Cukup `npm run check` lalu deploy aplikasi.

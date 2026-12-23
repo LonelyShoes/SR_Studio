@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.21.0 — 2026-12-23 · Pemeriksa RAB
+- Tombol **Periksa RAB** di tab RAB dengan lencana terkini (merah = ada galat, kuning = peringatan, hijau = bersih).
+- Memeriksa: harga Rp 0 pada item bervolume, angka tidak valid, satuan kosong, item ganda, harga yang belum mengikuti
+  daftar harga aktif / menyimpang ≥ 25%, analisa AHSP dengan harga dasar usang, harga satuan yang ditimpa, biaya umum
+  > 15%, satuan item ≠ analisa, koefisien estimasi, volume m² janggal, antrean kalkulator yang belum diterapkan.
+- Tiap temuan: dampak ke total, **Lihat** (lompat & sorot baris), **Perbaiki** (pakai harga daftar, perbarui harga dasar,
+  gabungkan item ganda, turunkan biaya umum, hapus item kosong) dan perbaikan massal; semua bisa dibatalkan.
+- Uji: 371 unit test + 20 suite uji browser (327 cek).
+
+**Urutan rilis 4.21.0:** cukup deploy aplikasi.
+
 ### 4.20.1 — 2026-12-23 · Perbaikan pembulatan jumlah material
 - Perbaikan galat floating point pada pembulatan jumlah: footplat 1,2 m jarak 200 mm kini **7** batang (dulu 6),
   sengkang 1,2 m jarak 20 cm **7** (dulu 6), spiral bore pile 4,2 m @150 mm **28** lilitan (dulu 29), dan pembulatan

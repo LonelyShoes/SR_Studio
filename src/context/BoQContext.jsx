@@ -474,6 +474,23 @@ export function BoQProvider({ children }) {
 
   const deleteOrResetItem = (catId, itemKey) => mutate((prev) => actions.deleteOrResetItem(prev, catId, itemKey));
 
+  /** Menerapkan perbaikan dari Pemeriksa RAB (utils/audit.js) lewat aksi biasa — tercatat di undo & riwayat. */
+  const applyAuditFix = (finding) => {
+    const fix = finding?.fix;
+    if (!fix) return false;
+    const { catId, itemKey } = finding;
+    const producers = {
+      price: (prev) => actions.patchItem(prev, catId, itemKey, { harga: fix.harga, hargaDefault: fix.harga }),
+      analysis: (prev) => actions.setItemAnalysis(prev, catId, itemKey, fix.analysis),
+      merge: (prev) => actions.mergeItems(prev, { catId, itemKey }, { catId: fix.intoCatId, itemKey: fix.intoKey }),
+      delete: (prev) => actions.deleteOrResetItem(prev, catId, itemKey),
+      'delete-category': (prev) => actions.removeCategory(prev, catId),
+    };
+    const producer = producers[fix.type];
+    if (!producer) return false;
+    return requireEditAccess(() => mutate(producer), { label: 'memperbaiki RAB' });
+  };
+
   const applySharedWallReduction = (itemKeyMap, reductionPercent = 25) => {
     const { count } = actions.applySharedWallReduction(state, itemKeyMap, reductionPercent);
     mutate((prev) => actions.applySharedWallReduction(prev, itemKeyMap, reductionPercent).state);
@@ -1080,6 +1097,7 @@ export function BoQProvider({ children }) {
     updateItemPrice,
     updateCustomItem,
     deleteOrResetItem,
+    applyAuditFix,
     addAhspItem,
     updateItemAnalysis,
     applyPriceList,

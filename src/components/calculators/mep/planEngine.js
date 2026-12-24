@@ -277,6 +277,7 @@ export class PlanEngine {
 
   /** Bidang ruang: di lantai, atau setinggi plafon (`use` = 'ceiling'). */
   drawRooms({ rooms, use, layout, selected }) {
+    const above = use === 'ceiling' || use === 'dak';
     for (const room of rooms || []) {
       const ring = (points, target) => points.forEach(([x, y], k) => (k ? target.lineTo(x, y) : target.moveTo(x, y)));
       const shape = new Shape();
@@ -286,10 +287,10 @@ export class PlanEngine {
         ring(hole, path);
         return path;
       });
-      const color = selected === room.id ? '#5fa3c7' : !room[use] ? '#c9cfcc' : use === 'ceiling' ? '#8cc5b8' : room.wet ? '#7fbcd6' : '#a9cfae';
-      const mesh = new Mesh(new ShapeGeometry(shape), this.material(`ruang${color}`, () => new MeshStandardMaterial({ color, roughness: 0.95, side: DoubleSide, transparent: true, opacity: use === 'ceiling' ? 0.72 : 0.95 })));
+      const color = selected === room.id ? '#5fa3c7' : !room[use] ? '#c9cfcc' : above ? '#8cc5b8' : room.wet ? '#7fbcd6' : '#a9cfae';
+      const mesh = new Mesh(new ShapeGeometry(shape), this.material(`ruang${color}`, () => new MeshStandardMaterial({ color, roughness: 0.95, side: DoubleSide, transparent: true, opacity: above ? 0.72 : 0.95 })));
       mesh.rotation.x = -Math.PI / 2;
-      mesh.position.y = use === 'ceiling' ? layout.wh - 0.05 : 0.01;
+      mesh.position.y = above ? layout.wh + (use === 'dak' ? 0.05 : -0.05) : 0.01;
       mesh.userData.room = room.id;
       this.root.add(mesh);
       this.slabs.push(mesh);

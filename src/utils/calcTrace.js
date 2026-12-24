@@ -18,7 +18,7 @@ export const CALCULATORS = Object.freeze({
   ] },
   concrete: { name: 'Cor Beton', prefixes: ['sr_calc_cc_'], plan: { source: 'sr_calc_cc_cara', used: (s) => fromPlan(s.sr_calc_cc_elements) } },
   rebar: { name: 'Tulangan Besi', prefixes: ['sr_calc_rb_'], plan: { source: 'sr_calc_rb_cara', used: (s) => fromPlan(s.sr_calc_rb_elements) } },
-  roof: { name: 'Atap', prefixes: ['sr_calc_rf_', 'sr_calc_rts_'] },
+  roof: { name: 'Atap', prefixes: ['sr_calc_rf_', 'sr_calc_rts_'], plan: { source: 'sr_calc_rf_cara', typed: ['sr_calc_rf_length', 'sr_calc_rf_width'], when: (s) => s.sr_calc_rf_active_mode !== '"studio"' && /"wl":\[\{/.test(`${s[PLAN_KEY]}${s[FLOORS_KEY]}`) } },
   wall: { name: 'Dinding', floors: ['sr_calc_wall_lantai', 'wall'], prefixes: ['sr_calc_wall_'], plan: { source: 'sr_calc_wall_cara_luas', typed: 'sr_calc_wall_luas' } },
   floor: { name: 'Lantai', floors: ['sr_calc_fl_lantai', 'floor'], prefixes: ['sr_calc_fl_'], plan: { source: 'sr_calc_fl_cara', typed: 'sr_calc_fl_luas' } },
   plafond: { name: 'Plafond', floors: ['sr_calc_cl_lantai', 'ceiling'], prefixes: ['sr_calc_cl_'], plan: { source: 'sr_calc_cl_cara', typed: 'sr_calc_cl_rooms' } },
@@ -49,7 +49,7 @@ function usesPlan(snapshot, { source, typed, when, used }) {
   if (!snapshot?.[PLAN_KEY] || (when && !when(snapshot))) return false;
   // Sloof, kolom, footplat, tulangan: ukurannya sudah masuk daftar, jadi dilihat dari daftarnya.
   if (used) return used(snapshot);
-  return snapshot[source] === '"denah"' || (isBlank(snapshot[source]) && isBlank(snapshot[typed]));
+  return snapshot[source] === '"denah"' || (isBlank(snapshot[source]) && [typed].flat().every((key) => isBlank(snapshot[key])));
 }
 const pickKeys = (value, keys) => Object.fromEntries(keys.filter((key) => key in value).map((key) => [key, value[key]]));
 

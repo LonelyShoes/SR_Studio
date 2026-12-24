@@ -10,6 +10,7 @@ import { columnResult } from './planColumns.js';
 import { rebuildList } from './planElements.js';
 import { GROUND, buildFloors, buildingResult, columnsOf, linesOf, roomTotalsOf, roomsOf, wallsOf } from './planFloors.js';
 import { lineResult } from './planLines.js';
+import { roofFloor, roofPlan } from './planRoof.js';
 
 const [PLAN_KEY, FLOORS_KEY] = PLAN_KEYS;
 /** Perubahan yang diabaikan pengguna: { idKiriman: tanda denah saat diabaikan }. */
@@ -52,6 +53,10 @@ const MEASURES = {
   floor: (plan) => roomTotalsOf(plan.counted('floor'), 'floor'),
   plafond: (plan) => roomsOf(plan.counted('ceiling'), 'ceiling').map((room) => [room.area, room.perimeter]),
   doors: (plan) => openingSchedule(plan.counted('openings')).map((row) => [row.key, row.qty]),
+  roof: (plan, inputs) => {
+    const found = roofPlan(roofFloor(plan.floors, parse(inputs.sr_calc_rf_atap_lantai)).layout);
+    return found && [found.length, found.width, found.area];
+  },
   foundation: (plan, inputs) => [
     isPlan(inputs.sr_calc_fd_bk_cara) && lineMeasure((width) => lineResult(plan.ground.layout, 'foundation', width)),
     planElementsOf('foundation', inputs).length > 0 && columnResult(plan.ground.layout, 'footplat').count,
@@ -72,6 +77,7 @@ function listMeasure(plan, kinds) {
     has('sloof') && lineMeasure((width) => linesOf([plan.ground], 'sloof', width)),
     has('balok') && lineMeasure((width) => linesOf(plan.counted('balok'), 'balok', width)),
     has('pelat') && roomTotalsOf(plan.counted('slab', 2), 'slab').area,
+    kinds.includes('dak') && roomTotalsOf(plan.floors.slice(-1), 'dak').area,
   ];
 }
 

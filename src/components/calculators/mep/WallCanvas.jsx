@@ -30,10 +30,13 @@ function OpeningMark({ kind, half, thick, color, plain }) {
 
 /** `columns` (dari columnResult) + `band` { p, l }: kolom bisa dipilih & digeser, footplat digambar seukuran pelatnya.
  * `lines` (dari lineResult) + `band` { bottom }: jalur pondasi/sloof digambar selebar aslinya; yang dilewati putus-putus.
- * `rooms` (dari findRooms) + `use` ('floor' | 'ceiling' | 'slab'): bidang ruang diwarnai dan bisa dipilih, untuk lantai & plafon.
+ * `rooms` (dari findRooms) + `use` ('floor' | 'ceiling' | 'slab' | 'dak'): bidang ruang diwarnai dan bisa dipilih, untuk lantai & plafon.
+ * `roof` { poly, overhang, ridges }: garis luar bangunan, tritisan, dan nok di kalkulator atap.
  * Denah dinding 2D: gambar ruang & dinding, geser dinding, tarik ujungnya, taruh dan geser pintu/jendela. */
-export function WallCanvas({ layout, below, rooms, lines, columns, band, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
-  const plan = usePlanView(layoutBounds(layout) || (below && layoutBounds(below)));
+export function WallCanvas({ layout, below, rooms, lines, columns, roof, band, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
+  const bounds = layoutBounds(layout) || (below && layoutBounds(below));
+  const margin = roof?.overhang || 0;
+  const plan = usePlanView(bounds && margin ? [bounds[0] - margin, bounds[1] - margin, bounds[2] + margin, bounds[3] + margin] : bounds);
   const { hostRef, svgRef, width, height, v, setView, fit, zoomAt, pointers, X, Y, world } = plan;
   const [rect, setRect] = useState(null);
   const [path, setPath] = useState([]);
@@ -193,7 +196,13 @@ export function WallCanvas({ layout, below, rooms, lines, columns, band, use, to
         {lines?.filter((l) => l.counted).map((l) => (
           <line key={l.id} data-band={l.id} pointerEvents="none" x1={X(l.p[0])} y1={Y(l.p[1])} x2={X(l.p[2])} y2={Y(l.p[3])} stroke={use === 'foundation' ? '#e2c79c' : '#a9c6d8'} strokeWidth={Math.max(band.bottom * v.s, (l.kind === 'wall' ? Math.max(3, l.t * v.s) : 0) + 10)} strokeLinecap="square" />
         ))}
-        {!rooms && !lines && !columns && layout.rooms.map((r) => (
+        {roof?.poly.length > 0 && (
+          <g pointerEvents="none">
+            <path data-roof-eaves d={`M${roof.poly.map(([x, y]) => `${X(x)} ${Y(y)}`).join('L')}Z`} fill="#f3d9b5" stroke="#f3d9b5" strokeWidth={roof.overhang * 2 * v.s} strokeLinejoin="miter" />
+            <path d={`M${roof.poly.map(([x, y]) => `${X(x)} ${Y(y)}`).join('L')}Z`} fill="#fbf3e6" />
+          </g>
+        )}
+        {!rooms && !lines && !columns && !roof && layout.rooms.map((r) => (
           <g key={r.i} data-room={r.i}>
             <rect x={X(r.x)} y={Y(r.y + r.d)} width={r.w * v.s} height={r.d * v.s} fill={selection?.kind === 'room' && selection.id === r.i ? '#e4edf2' : '#f7f9f7'} />
             <text x={X(r.x + r.w / 2)} y={Y(r.y + r.d / 2)} textAnchor="middle" fontSize="11" fill="#5b6663">{r.n}</text>
@@ -224,7 +233,7 @@ export function WallCanvas({ layout, below, rooms, lines, columns, band, use, to
           );
         })}
         <path d={segPath(layout.bg.d, X, Y) + segPath(layout.bg.w, X, Y)} stroke="#0b2233" strokeOpacity="0.35" strokeWidth="0.8" fill="none" pointerEvents="none" />
-        {(rooms || lines) && layout.bl.map((b) => {
+        {(rooms || lines || roof) && layout.bl.map((b) => {
           const at = { x1: X(b.p[0]), y1: Y(b.p[1]), x2: X(b.p[2]), y2: Y(b.p[3]) };
           const selected = selection?.kind === 'bound' && selection.id === b.i;
           return (
@@ -270,6 +279,7 @@ export function WallCanvas({ layout, below, rooms, lines, columns, band, use, to
             </text>
           );
         })}
+        {roof?.ridges.map(([a, b], k) => <line key={k} data-ridge pointerEvents="none" x1={X(a[0])} y1={Y(a[1])} x2={X(b[0])} y2={Y(b[1])} stroke="#9a3412" strokeWidth="2.5" strokeDasharray="10 4" />)}
         {selectedWall && tool === 'select' && (
           <>
             <text pointerEvents="none" x={X((selectedWall.p[0] + selectedWall.p[2]) / 2)} y={Y((selectedWall.p[1] + selectedWall.p[3]) / 2) - 14} textAnchor="middle" fontSize="12" fontWeight="700" fill="#183d57" stroke="#fff" strokeWidth="4" paintOrder="stroke">{formatNumber(wallLength(selectedWall), 2)} m</text>

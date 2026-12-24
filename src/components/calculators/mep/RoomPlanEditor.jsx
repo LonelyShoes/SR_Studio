@@ -11,6 +11,7 @@ const area = (value) => `${formatNumber(value, 2)} m²`;
 const USES = {
   floor: { name: 'lantai', skip: 'nf', edge: 'Plint', edgeKey: 'plint', intro: 'Luas lantai diukur di antara muka dinding. Plint mengikuti keliling ruang, dikurangi lebar pintu.' },
   slab: { name: 'pelat', skip: 'np', edge: 'Keliling', edgeKey: 'perimeter', intro: 'Pelat yang dipijak di lantai ini, diukur di antara muka dinding karena tepinya sudah termasuk balok. Hilangkan centang void dan lubang tangga.' },
+  dak: { name: 'dak', skip: 'nd', edge: 'Keliling', edgeKey: 'perimeter', intro: 'Dak beton di atas lantai teratas, diukur di antara muka dinding karena tepinya sudah termasuk ring balok. Hilangkan centang ruang yang diatapi genteng atau metal.' },
   ceiling: { name: 'plafon', skip: 'nc', edge: 'Lis', edgeKey: 'perimeter', intro: 'Luas plafon diukur di antara muka dinding. Lis mengikuti keliling ruang.' },
 };
 const TOOLS = [
@@ -68,7 +69,7 @@ export function RoomPlanEditor({ value, onChange, use, units = 1 }) {
           <Field label="Nama ruang"><input value={room.tag?.n ?? room.n} onChange={(e) => tag(room, { n: e.target.value })} className={field} /></Field>
           <label className="flex min-h-[44px] items-center gap-2 text-paper-800 sm:min-h-0">
             <input type="checkbox" checked={room.wet} onChange={(e) => tag(room, { b: e.target.checked ? 1 : undefined })} className="h-4 w-4 accent-blueprint-600" />
-            {use === 'slab' ? 'Area basah' : 'Area basah (tanpa plint)'}
+            {use === 'slab' || use === 'dak' ? 'Area basah' : 'Area basah (tanpa plint)'}
           </label>
           <p className="text-paper-700">{area(room.area)}, keliling dinding {metres(room.perimeter)}{room.doors > 0 && `, pintu ${metres(room.doors)}`}.</p>
         </div>

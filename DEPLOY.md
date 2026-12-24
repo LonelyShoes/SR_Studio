@@ -97,6 +97,13 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.35.0 (atap dan dak dari denah) — urutan
+
+1. Aturan database tidak berubah; cukup deploy aplikasi (Vercel, atau Drag & Drop `sr-studio-vercel-dist.zip`).
+2. Proyek yang ukuran atapnya sudah diketik tetap memakai ketikan. Pilih **Denah atau CAD** untuk beralih.
+
+**Rollback 4.35.0:** deploy ulang `7a6944e` (4.34.0). Volume di RAB tetap; ukuran atap kembali ke ketikan.
+
 ## Rilis 4.34.0 (penanda denah berubah dan kusen dari denah) — urutan
 
 1. Aturan database tidak berubah; cukup deploy aplikasi (Vercel, atau Drag & Drop `sr-studio-vercel-dist.zip`).

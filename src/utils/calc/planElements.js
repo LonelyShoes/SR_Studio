@@ -2,7 +2,7 @@
  * Elemen daftar (cor beton, tulangan, footplat) yang ukurannya dari denah (murni). Tiap elemen menyimpan `ukur`, yaitu
  * isian form saat ditambahkan, sehingga elemen yang sama bisa disusun ulang dari denah yang sudah berubah.
  *
- * `plan` = { ground: lantai 1, counted(use, from) → lantai yang dihitung }, sama dengan hasil usePlanFloors.
+ * `plan` = { floors, ground: lantai 1, counted(use, from) → lantai yang dihitung }, sama dengan hasil usePlanFloors.
  */
 import { buildFootplatItem } from '../foundationCalc.js';
 import { parseNum } from '../formatters.js';
@@ -15,7 +15,7 @@ const linesFor = (plan, use, width = 0) => (use === 'balok' ? linesOf(plan.count
 const repeatHeights = (groups) => groups.flatMap((g) => Array(g.count).fill(g.h));
 
 /**
- * Sloof, balok, kolom, atau pelat. `ukur`: { u, lebar, tinggi, tebal, metode, batas }. Kolom menghasilkan satu elemen per
+ * Sloof, balok, kolom, pelat, atau dak (atap beton di atas lantai teratas). `ukur`: { u, lebar, tinggi, tebal, metode, batas }. Kolom menghasilkan satu elemen per
  * ukuran; semuanya berbagi `ukur.b` (nomor tambah) dan `ukur.n` (jumlah elemen) supaya bisa diganti bersama.
  * @returns {object[]} kosong bila tidak ada yang dihitung di denah
  */
@@ -27,13 +27,16 @@ export function concreteFromPlan(ukur, plan, id = Date.now()) {
   } else if (u === 'pelat') {
     const { area } = roomTotalsOf(plan.counted('slab', 2), 'slab');
     forms = area > 0 ? [{ inPelatLuas: area, inPelatTebal: tebal, inPelatMetode: metode }] : [];
+  } else if (u === 'dak') {
+    const { area } = roomTotalsOf(plan.floors.slice(-1), 'dak');
+    forms = area > 0 ? [{ inPelatLuas: area, inPelatTebal: tebal, inPelatMetode: metode }] : [];
   } else {
     const { length } = linesFor(plan, u, parseNum(lebar) / 100);
     forms = length > 0 ? [{ inPanjang: length, inLebar: lebar, inTinggi: tinggi, inJumlah: '1' }] : [];
   }
-  const built = forms.map((form) => concreteElement({ currentType: u, ...form })).filter((element) => !element.error);
+  const built = forms.map((form) => concreteElement({ currentType: u === 'dak' ? 'pelat' : u, ...form })).filter((element) => !element.error);
   return built.map(({ volume, dimText, qty, label, bondek, wiremesh, bekisting }, k) => ({
-    id: id + k, type: label, dimText, jumlah: qty, volume, bondek, wiremesh, bekisting, isSharedBoundary: u !== 'pelat' && Boolean(batas), denah: 1, ukur: { ...ukur, b: ukur.b ?? id, n: built.length },
+    id: id + k, type: label, dimText: u === 'dak' ? `Dak atap, ${dimText}` : dimText, jumlah: qty, volume, bondek, wiremesh, bekisting, isSharedBoundary: Boolean(batas), denah: 1, ukur: { ...ukur, b: ukur.b ?? id, n: built.length },
   }));
 }
 

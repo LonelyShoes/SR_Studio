@@ -2,7 +2,7 @@
  * Ruang dari denah (murni): bidang tertutup di antara dinding dan garis batas, untuk luas lantai & plafon. Satuan meter.
  *
  *  layout.bl: [{ i, p:[x1,y1,x2,y2] }]  garis batas tanpa dinding (teras, dapur terbuka); f/s/r: lihat planLines.js
- *  layout.rm: [{ i, x, y, n?, b?:1 (area basah), nf?:1 (tanpa lantai), nc?:1 (tanpa plafon), np?:1 (tanpa pelat, mis. void) }]
+ *  layout.rm: [{ i, x, y, n?, b?:1 (area basah), nf?:1 (tanpa lantai), nc?:1 (tanpa plafon), np?:1 (tanpa pelat, mis. void), nd?:1 (tanpa dak atap) }]
  *
  * Ruang tidak disimpan, tetapi dicari ulang dari dindingnya. Keterangan (`rm`) menempel ke ruang yang memuat titiknya, sehingga
  * nama dan pilihan tetap benar setelah dinding digeser. Luas dan keliling diukur di muka dalam dinding.
@@ -36,6 +36,7 @@ export function normalizeRooms(raw) {
         ...(r.nf ? { nf: 1 } : {}),
         ...(r.nc ? { nc: 1 } : {}),
         ...(r.np ? { np: 1 } : {}),
+        ...(r.nd ? { nd: 1 } : {}),
       })),
   };
 }
@@ -209,6 +210,18 @@ function traceFaces(halves) {
   return faces;
 }
 
+/** Garis luar tiap bangunan di muka luar dindingnya, dari yang terluas. Dinding yang ujungnya bebas (mis. pagar) dilewati. */
+export function findOutlines(layout) {
+  let halves = buildGraph(layout);
+  for (let before = Infinity; halves.length < before;) {
+    before = halves.length;
+    const degree = new Map();
+    halves.forEach((half) => degree.set(half.from, (degree.get(half.from) || 0) + 1));
+    halves = halves.filter((half) => degree.get(half.from) > 1 && degree.get(half.to) > 1);
+  }
+  return traceFaces(halves).filter((face) => face.axis < -MIN_AREA).map(({ poly, area }) => ({ poly, area: -area })).sort((a, b) => b.area - a.area);
+}
+
 /* ------------------------------------------------------------------ ruang */
 
 /**
@@ -260,6 +273,7 @@ export function findRooms(layout) {
       floor: !tag?.nf,
       ceiling: !tag?.nc,
       slab: !tag?.np,
+      dak: !tag?.nd,
       poly: room.poly,
       holes: room.holes,
       tag,
@@ -267,7 +281,7 @@ export function findRooms(layout) {
   });
 }
 
-/** Total untuk satu pemakaian: 'floor' (lantai), 'ceiling' (plafon), atau 'slab' (pelat beton). */
+/** Total untuk satu pemakaian: 'floor' (lantai), 'ceiling' (plafon), 'slab' (pelat beton), atau 'dak' (dak atap). */
 export function roomTotals(rooms, use) {
   const counted = rooms.filter((room) => room[use]);
   const sum = (key, from = counted) => +from.reduce((total, room) => total + room[key], 0).toFixed(4);

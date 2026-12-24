@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
-import { parseNum, formatRp } from '../../utils/formatters';
+import { formatNumber, parseNum, formatRp } from '../../utils/formatters';
 import { roofBoqItems, roofCost, roofQuantities } from '../../utils/calc/roof';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import {
@@ -21,6 +21,11 @@ import { useWorkItems } from '../../hooks/useWorkItems';
 import { WorkItemsPanel } from './WorkItemsPanel';
 import { clusterNote, roofWork } from '../../utils/calc/workItems';
 import { CalcHeader } from './CalcHeader';
+import { PlanFloors } from './mep/PlanFloors';
+import { SourceSwitch } from './mep/planUi';
+import { usePlanFloors } from './mep/usePlanFloors';
+import { RoofPlanEditor } from './mep/RoofPlanEditor';
+import { roofFloor, roofPlan } from '../../utils/calc/planRoof';
 
 /** Harga penutup atap per jenis (Rp per satuan penutup): kode daftar harga + cadangan. */
 const PENUTUP_ATAP = {
@@ -40,8 +45,10 @@ export function RoofCalculator() {
   const [roofType, setRoofType] = usePersistentState('sr_calc_rf_type', 'pelana');
   
   // Dimensi Bangunan
-  const [length, setLength] = usePersistentState('sr_calc_rf_length', '12'); // Panjang (m)
-  const [width, setWidth] = usePersistentState('sr_calc_rf_width', '8');    // Lebar (m)
+  const [typedLength, setLength] = usePersistentState('sr_calc_rf_length', null); // Panjang (m); null = belum diketik
+  const [typedWidth, setWidth] = usePersistentState('sr_calc_rf_width', null);    // Lebar (m)
+  const length = typedLength ?? '12';
+  const width = typedWidth ?? '8';
   const [overhang, setOverhang] = usePersistentState('sr_calc_rf_overhang', '0.8'); // Overstek tritisan (m)
   const [pitch, setPitch] = usePersistentState('sr_calc_rf_pitch', '30');   // Kemiringan atap (derajat)
 
@@ -84,15 +91,32 @@ export function RoofCalculator() {
   const [talangManualMeter, setTalangManualMeter] = usePersistentState('sr_calc_rf_talang_manual', '');
 
   // Parsing angka
-  const lVal = parseNum(length);
-  const wVal = parseNum(width);
   const oVal = parseNum(overhang);
+
+  // Ukuran bangunan: diketik, atau dari sisi luar dinding di denah (bersama kalkulator lain).
+  const plan = usePlanFloors('sr_calc_rf');
+  const [pilihanCara, setCara] = usePersistentState('sr_calc_rf_cara', ''); // 'denah' | 'langsung'
+  const [lantaiAtap, setLantaiAtap] = usePersistentState('sr_calc_rf_atap_lantai', ''); // '' = lantai teratas
+  const [arahNok, setArahNok] = usePersistentState('sr_calc_rf_arah', 'panjang'); // 'panjang' | 'pendek'
+  const adaDinding = plan.floors.some((f) => f.layout.wl.length > 0);
+  const dariDenah = (pilihanCara || (adaDinding && !typedLength && !typedWidth ? 'denah' : 'langsung')) === 'denah';
+  const melintang = arahNok === 'pendek' && roofType !== 'limasan';
+  const diatapi = roofFloor(plan.floors, lantaiAtap);
+  const garisLuar = useMemo(() => roofPlan(diatapi.layout, melintang), [diatapi, melintang]);
+  const lebihLuas = useMemo(() => {
+    if (!dariDenah || !garisLuar) return null;
+    const below = plan.floors.filter((f) => f.no < diatapi.no).map((f) => ({ name: f.name, area: roofPlan(f.layout)?.area || 0 })).sort((a, b) => b.area - a.area)[0];
+    return below && below.area - garisLuar.area > 1 ? { ...below, area: below.area - garisLuar.area } : null;
+  }, [dariDenah, garisLuar, plan.floors, diatapi]);
+  const lVal = dariDenah ? garisLuar?.length || 0 : parseNum(length);
+  const wVal = dariDenah ? garisLuar?.width || 0 : parseNum(width);
+  const notch = dariDenah ? garisLuar?.notch || 0 : 0;
   const pVal = parseNum(pitch);
 
   // Kalkulasi Geometri Atap
   const calc = useMemo(() => {
-    return roofQuantities({ clusterApplyMode, roofType, coveringType, lisplangMode, lisplangSisiDepan, lisplangSisiBelakang, lisplangSisiKiri, lisplangSisiKanan, lisplangManualMeter, nokMode, nokManualMeter, talangManualMeter, lVal, wVal, oVal, pVal, clusterUnits });
-  }, [lVal, wVal, oVal, pVal, roofType, coveringType, clusterApplyMode, clusterUnits, lisplangMode, lisplangSisiDepan, lisplangSisiBelakang, lisplangSisiKiri, lisplangSisiKanan, lisplangManualMeter, nokMode, nokManualMeter, talangManualMeter]);
+    return roofQuantities({ clusterApplyMode, roofType, coveringType, lisplangMode, lisplangSisiDepan, lisplangSisiBelakang, lisplangSisiKiri, lisplangSisiKanan, lisplangManualMeter, nokMode, nokManualMeter, talangManualMeter, lVal, wVal, oVal, pVal, clusterUnits, notch });
+  }, [lVal, wVal, oVal, pVal, notch, roofType, coveringType, clusterApplyMode, clusterUnits, lisplangMode, lisplangSisiDepan, lisplangSisiBelakang, lisplangSisiKiri, lisplangSisiKanan, lisplangManualMeter, nokMode, nokManualMeter, talangManualMeter]);
 
   // Estimasi Biaya
   const totalCost = useMemo(() => {
@@ -112,7 +136,7 @@ export function RoofCalculator() {
 
   const handleSendToBoQ = () => {
     if (calc.slopedArea <= 0) {
-      showToast("Masukkan dimensi bangunan (> 0 meter) terlebih dahulu.", "warning");
+      showToast(dariDenah ? 'Sisi luar bangunan belum terbaca di denah. Impor DXF, gambar dindingnya, atau pilih Ketik ukuran.' : 'Masukkan dimensi bangunan (> 0 meter) terlebih dahulu.', 'warning');
       return;
     }
 
@@ -264,11 +288,22 @@ export function RoofCalculator() {
               <h2 className="text-sm sm:text-base font-heading font-black text-slate-900 flex items-center gap-2">
                 2. Dimensi Denah & Sudut Kemiringan
               </h2>
-              <p className="text-xs text-slate-500">Masukkan ukuran bangunan dalam meter dan sudut kemiringan kuda-kuda.</p>
+              <p className="text-xs text-slate-500">{dariDenah ? 'Ukuran bangunan dari denah. Tritisan dan sudut kemiringan diisi di sini.' : 'Masukkan ukuran bangunan dalam meter dan sudut kemiringan kuda-kuda.'}</p>
             </div>
 
+            <SourceSwitch label="Cara mengisi ukuran bangunan" value={dariDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik ukuran']]} />
+            {dariDenah && (
+              <>
+                <PlanFloors plan={plan} use="atap" pick={{ label: 'Atap di atas', value: diatapi.id, onChange: (id) => setLantaiAtap(id === plan.floors.at(-1).id ? '' : id) }} amount={(f) => `${formatNumber(roofPlan(f.layout)?.area || 0, 2)} m²`}>
+                  {(props) => <RoofPlanEditor {...props} type={roofType} across={melintang} overhang={oVal} units={clusterApplyMode === 'multiplied' ? clusterUnits : 1} />}
+                </PlanFloors>
+                {lebihLuas && <p data-roof-below className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">{lebihLuas.name} lebih luas {formatNumber(lebihLuas.area, 2)} m² daripada {diatapi.name}. Atap atau dak di bagian itu belum dihitung.</p>}
+                {roofType !== 'limasan' && roofType !== 'datar' && <SourceSwitch label="Arah nok" value={arahNok} onChange={setArahNok} options={[['panjang', 'Nok sejajar sisi panjang'], ['pendek', 'Sejajar sisi pendek']]} />}
+              </>
+            )}
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div>
+              {!dariDenah && <><div>
                 <label className="text-xs font-bold text-slate-600 uppercase block mb-1">Panjang Denah (m)</label>
                 <input
                   type="number"
@@ -292,7 +327,7 @@ export function RoofCalculator() {
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50"
                   placeholder="8.0"
                 />
-              </div>
+              </div></>}
 
               <div>
                 <label className="text-xs font-bold text-slate-600 uppercase block mb-1">Tritisan Overstek (m)</label>

@@ -9,9 +9,9 @@ const PlanView3D = lazy(() => import('./PlanView3D'));
 
 /**
  * Kerangka editor denah: impor, 2D/3D, alat, bidang gambar, dan panel samping (`children`).
- * `doc` dari usePlanDoc; `tools` = [id, nama, ikon, hanya2D]; `view` diteruskan ke kanvas 2D dan 3D.
+ * `doc` dari usePlanDoc; `tools` = [id, nama, ikon, hanya2D]; `view` diteruskan ke kanvas 2D dan 3D. `stacked`: panel di bawah denah, untuk kolom sempit.
  */
-export function PlanFrame({ doc, tools, intro, hint, label, empty, view, onSelect, onPlace = () => {}, onDelete, children, ...rest }) {
+export function PlanFrame({ doc, tools, intro, hint, label, empty, view, onSelect, onPlace = () => {}, onDelete, stacked = false, children, ...rest }) {
   const { layout, commit, show3d, no3d, setMode, tool, setTool, selection, controls } = doc;
   const drawing = tool === 'wall' || tool === 'bound';
   const { below, stack } = useFloor();
@@ -39,7 +39,7 @@ export function PlanFrame({ doc, tools, intro, hint, label, empty, view, onSelec
         ))}
       </div>
 
-      <div className="border-t border-paper-300 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className={`border-t border-paper-300 ${stacked ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_20rem]'}`}>
         <div>
           <div className="relative h-[56vh] max-h-[640px] min-h-[320px] bg-paper-200" tabIndex={0} aria-label={label}>
             {show3d ? (
@@ -69,7 +69,7 @@ export function PlanFrame({ doc, tools, intro, hint, label, empty, view, onSelec
             {drawing && !show3d && <button type="button" onClick={() => controls.current?.finish()} className={toolButton(true)}>Selesai</button>}
           </div>
         </div>
-        <div className="space-y-5 border-t border-paper-300 p-4 text-xs lg:max-h-[700px] lg:overflow-y-auto lg:border-l lg:border-t-0">{children}</div>
+        <div className={`space-y-5 border-t border-paper-300 p-4 text-xs ${stacked ? '' : 'lg:max-h-[700px] lg:overflow-y-auto lg:border-l lg:border-t-0'}`}>{children}</div>
       </div>
       <DxfImportDialog open={doc.importing} group="dinding" onClose={() => doc.setImporting(false)} onImport={doc.importPlan} />
     </section>

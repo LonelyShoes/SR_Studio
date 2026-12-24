@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.35.0 — 2026-12-24 · Atap dan dak dari denah
+
+- Kalkulator Atap mengambil ukuran bangunan dari sisi luar dinding lantai teratas, lalu menambah tritisan. Lantai yang diatapi dan arah nok bisa dipilih.
+- Bangunan berbentuk L: luas atap mengikuti bentuknya. Nok dihitung dari persegi terluar, jadi nok cabang diisi manual.
+- Bila lantai bawah lebih luas daripada lantai yang diatapi, selisihnya diberitahukan karena belum dihitung.
+- Cor Beton: pilihan **Dak atap** mengukur dak dari ruang lantai teratas.
+- Item atap dan dak ikut penanda "Denah berubah" di RAB.
+- Perbaikan: mengosongkan ukuran di Kalkulator Atap tidak lagi membuat halaman macet.
+
+**Urutan rilis 4.35.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `7a6944e` (4.34.0).
+
 ### 4.34.0 — 2026-12-24 · Penanda denah berubah dan kusen dari denah
 
 - RAB menandai item yang masih memakai ukuran dari denah lama. **Bandingkan volume** menampilkan volume lama dan baru; hanya item yang dicentang yang berubah, dan bisa dibatalkan.

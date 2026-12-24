@@ -74,7 +74,34 @@ describe('kiriman yang tertinggal dari denah', () => {
   });
 });
 
+describe('atap', () => {
+  it('lantai baru yang kembar tidak mengubah atap; bangunan yang lebih panjang mengubahnya', () => {
+    const inputs = captureInputs(values(box()), 'roof');
+    expect(inputs.sr_calc_rf_cara).toBe('"denah"');
+    const state = stateWith(createTrace({ id: 't1', calc: 'roof', inputs }));
+    expect(staleTraces(state, values(box(), upper(['f2', box()])))).toEqual([]);
+    expect(staleTraces(state, values(box(), upper(['f2', box(5)])))).toHaveLength(1);
+  });
+
+  it('ukuran yang diketik dan studio kuda-kuda tidak memakai denah', () => {
+    expect(captureInputs(values(box(), null, { sr_calc_rf_width: '"9"' }), 'roof')).not.toHaveProperty('sr_calc_mep_layout');
+    expect(captureInputs(values(box(), null, { sr_calc_rf_active_mode: '"studio"' }), 'roof')).not.toHaveProperty('sr_calc_mep_layout');
+  });
+});
+
 describe('elemen daftar dari denah', () => {
+  it('dak atap diukur dari lantai teratas dan disusun ulang', () => {
+    const dak = (plan) => concreteFromPlan({ u: 'dak', tebal: '12', metode: 'bondek' }, plan, 40);
+    const list = dak(planOf(box(), upper(['f2', box(6)])));
+    expect(list).toHaveLength(1);
+    expect(list[0].dimText).toMatch(/^Dak atap/);
+    expect(list[0].volume).toBeCloseTo(dak(planOf(box(6)))[0].volume, 6);
+    expect(rebuildList('concrete', list, planOf(box()))[0].volume).toBeLessThan(list[0].volume);
+    const state = stateWith(createTrace({ id: 't1', calc: 'concrete', inputs: captureInputs(values(box(), null, { sr_calc_cc_elements: JSON.stringify(dak(planOf(box()))) }), 'concrete') }));
+    expect(staleTraces(state, values(box()))).toEqual([]);
+    expect(staleTraces(state, values(box(6)))).toHaveLength(1);
+  });
+
   it('sloof, kolom, dan pelat disusun ulang dari resep yang sama', () => {
     const plan = planOf(box(), upper(['f2', box()]));
     const list = [

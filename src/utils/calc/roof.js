@@ -8,7 +8,7 @@ import { parseNum } from '../formatters.js';
 import { ceilQty } from './rounding.js';
 
 /** Geometri & kebutuhan bahan atap. */
-export function roofQuantities({ clusterApplyMode, roofType, coveringType, lisplangMode, lisplangSisiDepan, lisplangSisiBelakang, lisplangSisiKiri, lisplangSisiKanan, lisplangManualMeter, nokMode, nokManualMeter, talangManualMeter, lVal, wVal, oVal, pVal, clusterUnits }) {
+export function roofQuantities({ clusterApplyMode, roofType, coveringType, lisplangMode, lisplangSisiDepan, lisplangSisiBelakang, lisplangSisiKiri, lisplangSisiKanan, lisplangManualMeter, nokMode, nokManualMeter, talangManualMeter, lVal, wVal, oVal, pVal, clusterUnits, notch = 0 }) {
   if (lVal <= 0 || wVal <= 0) {
     return {
       lEff: 0,
@@ -17,7 +17,14 @@ export function roofQuantities({ clusterApplyMode, roofType, coveringType, lispl
       pitchFactor: 1,
       slopedArea: 0,
       ridgeLength: 0,
+      autoRidgeLength: 0,
       perimeterLisplang: 0,
+      autoPerimeterLisplang: 0,
+      sisiDepanM: 0,
+      sisiBelakangM: 0,
+      sisiKiriM: 0,
+      sisiKananM: 0,
+      talangMeter: 0,
       trussBatang: 0,
       trussMeter: 0,
       rengBatang: 0,
@@ -33,7 +40,7 @@ export function roofQuantities({ clusterApplyMode, roofType, coveringType, lispl
 
   const lEff = lVal + 2 * oVal;
   const wEff = wVal + 2 * oVal;
-  const flatArea = lEff * wEff;
+  const flatArea = lEff * wEff - notch; // notch: bagian persegi terluar yang tidak berbangunan (denah bentuk L)
 
   // Sudut radian & faktor kemiringan
   const rad = (pVal * Math.PI) / 180;

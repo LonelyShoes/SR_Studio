@@ -112,7 +112,10 @@ export function ConcreteCalculator() {
   const [pilihanCara, setCara] = usePersistentState('sr_calc_cc_cara', ''); // 'denah' | 'langsung'
   const dariDenah = (currentType === 'sloof' || currentType === 'balok') && (pilihanCara || (adaDinding && !inPanjang ? 'denah' : 'langsung')) === 'denah';
   const pelatDenah = currentType === 'pelat' && (pilihanCara || (plan.floors.length > 1 && !inPelatPanjang ? 'denah' : 'langsung')) === 'denah';
-  const pelat = useMemo(() => roomTotalsOf(hitungLantai('slab', 2), 'slab'), [hitungLantai]);
+  const [bagianPelat, setBagianPelat] = usePersistentState('sr_calc_cc_plt_bagian', 'lantai'); // 'lantai' | 'dak'
+  const dakDenah = pelatDenah && bagianPelat === 'dak';
+  const lantaiAtas = plan.floors.at(-1);
+  const pelat = useMemo(() => (dakDenah ? roomTotalsOf([lantaiAtas], 'dak') : roomTotalsOf(hitungLantai('slab', 2), 'slab')), [hitungLantai, dakDenah, lantaiAtas]);
   const kolomDenah = currentType === 'kolom' && (pilihanCara || (plan.floors.some((f) => f.layout.co.length > 0) && !inKolomLebar ? 'denah' : 'langsung')) === 'denah';
   const kolom = useMemo(() => columnsOf(hitungLantai('kolom'), parseNum(inKolomTinggi)), [hitungLantai, inKolomTinggi]);
   const tinggiKolom = kolomDenah ? kolom.groups[0]?.h || plan.ground.layout.wh : inKolomTinggi;
@@ -140,9 +143,9 @@ export function ConcreteCalculator() {
     }
 
     if (dariDenah || pelatDenah) {
-      const added = concreteFromPlan(pelatDenah ? { u: 'pelat', tebal: inPelatTebal, metode: inPelatMetode } : { u: currentType, lebar: inLebar, tinggi: inTinggi, batas: inIsBoundary }, plan);
+      const added = concreteFromPlan(pelatDenah ? { u: dakDenah ? 'dak' : 'pelat', tebal: inPelatTebal, metode: inPelatMetode } : { u: currentType, lebar: inLebar, tinggi: inTinggi, batas: inIsBoundary }, plan);
       if (added.length === 0) {
-        setFormMsg(pelatDenah ? 'Belum ada pelat yang dihitung. Tambah lantai 2 di denah, atau pilih Ketik ukuran.' : `Isi lebar dan tinggi ${currentType}, dan pastikan ada jalur yang dihitung di denah.`);
+        setFormMsg(dakDenah ? `Belum ada ruang di ${lantaiAtas.name} yang dihitung sebagai dak.` : pelatDenah ? 'Belum ada pelat yang dihitung. Tambah lantai 2 di denah, atau pilih Ketik ukuran.' : `Isi lebar dan tinggi ${currentType}, dan pastikan ada jalur yang dihitung di denah.`);
         return;
       }
       setElements(prev => [...prev, ...added]);
@@ -371,7 +374,7 @@ export function ConcreteCalculator() {
             )}
           </div>
         )}
-        <AddedNote show={(kolomDenah || dariDenah || pelatDenah) && elements.some((el) => el.denah && el.type === NAMA_ELEMEN[currentType])} what={NAMA_ELEMEN[currentType]} />
+        <AddedNote show={(kolomDenah || dariDenah || pelatDenah) && elements.some((el) => el.denah && el.type === NAMA_ELEMEN[currentType] && (el.ukur?.u === 'dak') === dakDenah)} what={dakDenah ? 'Dak atap' : NAMA_ELEMEN[currentType]} />
 
         {/* Form Inputs */}
         <form onSubmit={handleAddElement} className={currentType === 'volume' ? "pt-3 border-t border-paper-200" : ""}>
@@ -494,9 +497,10 @@ export function ConcreteCalculator() {
               <SourceSwitch label="Cara mengisi luas pelat" value={pelatDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik ukuran']]} />
               {pelatDenah && (
                 <>
-                  <p className="text-xs text-paper-700">{plan.floors.length > 1 ? <>Luas dari {pelat.count} ruang di denah: <b className="font-mono text-base text-paper-900">{formatNumber(pelat.area, 2)} m²</b>{effectiveMultiplier > 1 && ' per unit'}. Pelat diukur dari Lantai 2 ke atas; pelat dak atap diketik.</> : 'Pelat diukur dari denah Lantai 2 ke atas. Tekan Tambah lantai untuk membuatnya dari salinan Lantai 1.'}</p>
-                  <PlanFloors plan={plan} use="slab" from={2} amount={(f) => `${formatNumber(roomTotalsOf([f], 'slab').area, 2)} m²`}>
-                    {(props) => <RoomPlanEditor {...props} use="slab" units={effectiveMultiplier} />}
+                  <SourceSwitch label="Bagian pelat" value={bagianPelat} onChange={setBagianPelat} options={[['lantai', 'Lantai 2 ke atas'], ['dak', 'Dak atap']]} />
+                  <p className="text-xs text-paper-700">{dakDenah ? <>Dak di atas {lantaiAtas.name}, {pelat.count} ruang: <b className="font-mono text-base text-paper-900">{formatNumber(pelat.area, 2)} m²</b>{effectiveMultiplier > 1 && ' per unit'}.</> : plan.floors.length > 1 ? <>Luas dari {pelat.count} ruang di denah: <b className="font-mono text-base text-paper-900">{formatNumber(pelat.area, 2)} m²</b>{effectiveMultiplier > 1 && ' per unit'}. Pelat diukur dari Lantai 2 ke atas.</> : 'Pelat diukur dari denah Lantai 2 ke atas. Tekan Tambah lantai untuk membuatnya dari salinan Lantai 1.'}</p>
+                  <PlanFloors key={bagianPelat} plan={plan} use="slab" from={dakDenah ? lantaiAtas.no : 2} amount={dakDenah ? undefined : (f) => `${formatNumber(roomTotalsOf([f], 'slab').area, 2)} m²`}>
+                    {(props) => <RoomPlanEditor {...props} use={dakDenah ? 'dak' : 'slab'} units={effectiveMultiplier} />}
                   </PlanFloors>
                 </>
               )}

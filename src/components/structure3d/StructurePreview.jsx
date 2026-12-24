@@ -1,6 +1,7 @@
 import React, { Component, Suspense, lazy, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { Box, Ruler, RotateCcw, Scissors, ZoomIn, ZoomOut } from 'lucide-react';
 import { buildStructureModel, LAYERS, MATERIALS } from '../../utils/structure3d/model';
+import { useCalcReplay } from '../../hooks/calcReplay';
 import { StructuralCrossSectionVisualizer } from '../common/StructuralCrossSectionVisualizer';
 
 const Viewer3D = lazy(() => import('./Viewer3D'));
@@ -60,7 +61,11 @@ const iconButton = 'rounded-md bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-
  * Pratinjau struktur interaktif: model 3D (putar, zoom, geser, potong, info bagian) + gambar kerja 2D lama sebagai tab kedua.
  * `type`/`params` → utils/structure3d/model.js; `twoD` = props StructuralCrossSectionVisualizer (opsional).
  */
-export function StructurePreview({ type, params, twoD, className = '' }) {
+export function StructurePreview(props) {
+  return useCalcReplay() ? null : <Preview {...props} />;
+}
+
+function Preview({ type, params, twoD, className = '' }) {
   const paramsKey = JSON.stringify(params ?? {});
   const model = useMemo(() => buildStructureModel(type, JSON.parse(paramsKey)), [type, paramsKey]);
   const shownModel = useDeferredValue(model);

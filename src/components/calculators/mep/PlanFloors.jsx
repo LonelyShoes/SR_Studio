@@ -3,6 +3,7 @@ import { Layers, Plus, Trash2 } from 'lucide-react';
 import { useBoQ } from '../../../context/BoQContext';
 import { confirmDialog } from '../../../utils/confirm';
 import { MAX_UPPER } from '../../../utils/calc/planFloors';
+import { useCalcReplay } from '../../../hooks/calcReplay';
 import { toolButton } from './planUi';
 
 /** Lantai yang sedang disunting: nomor, denah di bawah dan di atasnya, dan lantai lain untuk tampilan 3D. */
@@ -28,6 +29,8 @@ export function PlanFloors({ plan, use, amount, from = 1, groundOnly = false, ex
     stack: floors.length > 1 ? floors.filter((f) => f !== active).map((f) => ({ layout: f.layout, z: f.z - active.z })) : undefined,
     ...extra,
   } : null), [active, floors, extra]);
+
+  if (useCalcReplay()) return null;
 
   const add = () => {
     plan.add();

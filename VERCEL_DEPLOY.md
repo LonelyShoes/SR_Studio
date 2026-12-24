@@ -45,6 +45,16 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.34.0 — 2026-12-24 · Penanda denah berubah dan kusen dari denah
+
+- RAB menandai item yang masih memakai ukuran dari denah lama. **Bandingkan volume** menampilkan volume lama dan baru; hanya item yang dicentang yang berubah, dan bisa dibatalkan.
+- Volume baru dihitung oleh kalkulator asalnya dengan isian saat item dikirim. Bila hitungan lamanya tidak cocok dengan angka yang dulu dikirim, item diminta dikirim ulang, bukan ditebak.
+- Harga satuan tetap. Pengecualian: titik lampu dan stop kontak yang panjang kabelnya diukur dari denah, dan perubahannya ditampilkan.
+- Kusen, pintu, dan jendela terisi dari denah di semua lantai, dikelompokkan per ukuran. Jumlah daun dan luas kaca tetap diisi sendiri.
+- Kolom, sloof, balok, pelat, tulangan, dan footplat dari denah yang dikirim sebelum 4.34 tidak bisa dihitung ulang otomatis dan perlu dikirim ulang sekali.
+
+**Urutan rilis 4.34.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `32f54c1` (4.33.0).
+
 ### 4.33.0 — 2026-12-24 · Denah bertingkat, balok, dan pelat
 
 - Satu proyek kini memuat denah sampai 10 lantai. **Tambah lantai** menyalin dinding, bukaan, dan kolom lantai teratas; lantai itu lalu diubah sendiri atau diisi dari DXF, dan otomatis ditumpuk ke lantai di bawahnya.

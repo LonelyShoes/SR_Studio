@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Send } from 'lucide-react';
 import { formatNumber, formatRp } from '../../utils/formatters';
+import { useCalcReplay } from '../../hooks/calcReplay';
 
 const withoutClusterNote = (label) => String(label || '').replace(/\s*\[[^\]]*\]\s*$/, '');
 
@@ -12,6 +13,9 @@ const withoutClusterNote = (label) => String(label || '').replace(/\s*\[[^\]]*\]
 export function CalcResultBar({ items, onSend }) {
   const anchorRef = useRef(null);
   const [visible, setVisible] = useState(false);
+  const replay = useCalcReplay();
+
+  useEffect(() => replay?.report(items));
 
   useEffect(() => {
     const button = anchorRef.current?.previousElementSibling;
@@ -21,6 +25,8 @@ export function CalcResultBar({ items, onSend }) {
     observer.observe(button);
     return () => observer.disconnect();
   }, []);
+
+  if (replay) return null;
 
   const [first, ...rest] = items;
   const total = items.reduce((sum, item) => sum + (Number(item.jumlah) || 0) * (Number(item.harga) || 0), 0);

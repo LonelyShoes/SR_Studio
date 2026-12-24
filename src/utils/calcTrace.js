@@ -22,7 +22,7 @@ export const CALCULATORS = Object.freeze({
   wall: { name: 'Dinding', floors: ['sr_calc_wall_lantai', 'wall'], prefixes: ['sr_calc_wall_'], plan: { source: 'sr_calc_wall_cara_luas', typed: 'sr_calc_wall_luas' } },
   floor: { name: 'Lantai', floors: ['sr_calc_fl_lantai', 'floor'], prefixes: ['sr_calc_fl_'], plan: { source: 'sr_calc_fl_cara', typed: 'sr_calc_fl_luas' } },
   plafond: { name: 'Plafond', floors: ['sr_calc_cl_lantai', 'ceiling'], prefixes: ['sr_calc_cl_'], plan: { source: 'sr_calc_cl_cara', typed: 'sr_calc_cl_rooms' } },
-  doors: { name: 'Kusen & Bukaan', prefixes: ['sr_calc_dw_'] },
+  doors: { name: 'Kusen & Bukaan', floors: ['sr_calc_dw_lantai', 'openings'], prefixes: ['sr_calc_dw_'], plan: { source: 'sr_calc_dw_cara', typed: 'sr_calc_dw_openings', when: (s) => /"k":"(pintu|jendela)"/.test(`${s[PLAN_KEY]}${s[FLOORS_KEY]}`) } },
   mep: { name: 'MEP', floors: ['sr_calc_mep_lantai', 'listrik'], prefixes: ['sr_calc_mep_'] },
   sanitasi: { name: 'Sanitasi', floors: ['sr_calc_san_lantai', 'air'], prefixes: ['sr_calc_san_', 'sr_calc_mep_'] },
   infrastructure: { name: 'Infrastruktur', prefixes: ['sr_calc_inf_'] },
@@ -111,7 +111,8 @@ export function traceLabelKey(label) {
     .replace(/\s+/g, ' ')
     .trim();
 }
-const unitKey = (unit) => canonicalUnit(String(unit || '').trim().toLowerCase()).toLowerCase();
+/** Satuan yang ditulis berbeda tetapi sama (m2, m²) menjadi satu kunci. */
+export const traceUnitKey = (unit) => canonicalUnit(String(unit || '').trim().toLowerCase()).toLowerCase();
 
 /**
  * Item lama hasil kalkulator yang sama (satuan & label dasar sama) untuk entri antrean ber-jejak →
@@ -121,12 +122,12 @@ export function findTracedTarget(state, queueItem) {
   const trace = queueItem?.trace ? state?.traces?.[queueItem.trace] : null;
   if (!trace) return null;
   const labelKey = traceLabelKey(queueItem.label || queueItem.uraian);
-  const unit = unitKey(queueItem.satuan);
+  const unit = traceUnitKey(queueItem.satuan);
   for (const cat of state.categories || []) {
     for (const item of cat.items || []) {
       if (!item.trace) continue;
       const sameCalc = Object.keys(item.trace).some((id) => state.traces?.[id]?.calc === trace.calc);
-      if (sameCalc && unitKey(item.satuan) === unit && traceLabelKey(item.uraian) === labelKey) return `replace::${cat.id}::${item.key}`;
+      if (sameCalc && traceUnitKey(item.satuan) === unit && traceLabelKey(item.uraian) === labelKey) return `replace::${cat.id}::${item.key}`;
     }
   }
   return null;

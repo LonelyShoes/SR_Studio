@@ -10,7 +10,7 @@ const textOf = (value) => (typeof value === 'string' ? value : value?.uraian || 
  * Daftar item RAB ringan untuk HP: satu tombol per item (tanpa kolom input), dibagi per 30 item.
  * Ketuk item → lembar sunting (ItemEditSheet) untuk item itu saja.
  */
-export function MobileItemList({ cat, items, editing, remoteRows, flashRow, onOpen }) {
+export function MobileItemList({ cat, items, editing, remoteRows, flashRow, isStale, onOpen }) {
   const [limit, setLimit] = useState(PAGE);
 
   // Baris tujuan pencarian di luar halaman yang tampil → perluas halaman sampai baris itu.
@@ -68,7 +68,7 @@ export function MobileItemList({ cat, items, editing, remoteRows, flashRow, onOp
                     </span>
                     <span>× {formatNumber(price)}</span>
                     {item.ahsp && <span className="px-1 rounded bg-indigo-100 text-indigo-800 font-bold">AHSP</span>}
-                    {item.trace && <span className="px-1 rounded bg-amber-100 text-amber-900 font-bold font-sans">🧮 Kalkulator</span>}
+                    {item.trace && <span className="px-1 rounded bg-amber-100 text-amber-900 font-bold font-sans">🧮 {isStale(item) ? 'Denah berubah' : 'Kalkulator'}</span>}
                     {item.code && <span className="truncate max-w-[7rem]">{item.code}</span>}
                     {remote && <span className="font-sans font-semibold text-amber-800">✎ {remote.name.split(' ')[0]}</span>}
                   </span>

@@ -5,6 +5,35 @@
 import { parseNum } from '../formatters.js';
 import { ceilQty } from './rounding.js';
 
+const metre = (value) => value.toFixed(2).replace('.', ',');
+
+/**
+ * Jadwal bukaan dari denah: pintu dan jendela sejenis & seukuran di semua lantai menjadi satu tipe (P1, P2, J1, ...).
+ * Bukaan tanpa daun tidak memakai kusen, jadi tidak ikut. Daun, kaca, dan tanda hook tidak ada di denah; bawaannya bisa
+ * diubah lewat `details` = { [key]: { leaves, glassArea, isHookOnly } }.
+ */
+export function openingSchedule(floors, details = {}) {
+  const groups = new Map();
+  for (const { layout } of floors) for (const o of layout.op) {
+    if (o.k === 'lubang') continue;
+    const key = `${o.k}|${o.l}|${o.h}`;
+    const group = groups.get(key) || { key, k: o.k, l: o.l, h: o.h, qty: 0 };
+    group.qty += 1;
+    groups.set(key, group);
+  }
+  const count = { pintu: 0, jendela: 0 };
+  return [...groups.values()].sort((a, b) => b.k.localeCompare(a.k) || b.l - a.l || b.h - a.h).map(({ key, k, l, h, qty }) => {
+    const door = k === 'pintu';
+    const id = `${door ? 'P' : 'J'}${(count[k] += 1)}`;
+    const own = details?.[key] || {};
+    const leaves = own.leaves || (l >= 1.2 ? 2 : 1);
+    return {
+      key, id, type: door ? 'door' : 'window', name: `${door ? 'Pintu' : 'Jendela'} ${metre(l)} × ${metre(h)} m`, width: l, height: h, qty,
+      glassArea: own.glassArea ?? (door ? 0 : Math.round(l * h * 80) / 100), leaves, hinges: leaves * (door ? 3 : 2), lockType: door ? 'mortise' : 'casement', isHookOnly: Boolean(own.isHookOnly),
+    };
+  });
+}
+
 /** Total kebutuhan semua bukaan (kusen & kaca + 5% susut). */
 export function doorWindowTotals({ clusterApplyMode, openings, clusterUnits }) {
   let totalKusenMeter = 0;

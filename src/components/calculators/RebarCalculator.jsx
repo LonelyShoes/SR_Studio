@@ -17,7 +17,8 @@ import {
 
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { StructurePreview } from '../structure3d/StructurePreview';
-import { buildRebarElement, buildRebarFromLengths } from '../../utils/calc/rebar';
+import { buildRebarElement } from '../../utils/calc/rebar';
+import { rebarFromPlan } from '../../utils/calc/planElements';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import { ceilQty } from '../../utils/calc/rounding';
 import { CalcResultBar } from '../common/CalcResultBar';
@@ -210,20 +211,14 @@ export function RebarCalculator() {
   // Add Element Handler
   const handleAddElement = (e) => {
     e.preventDefault();
-    if (kolomDenah && kolom.count === 0) {
-      showToast('Belum ada kolom yang dihitung di denah.', 'warning');
-      return;
-    }
-    const form = { elements, kode, tipeStruktur, jmlElemen: kolomDenah ? String(kolom.count) : jmlElemen, panjangElemen: panjangPakai, inIsBoundary, pokokQty, pokokDia, pokokTipe, pokokKait, hasSengkang, sengkangP, sengkangL, sengkangJarak, sengkangDia, sengkangTipe, hasAnchor, anchorFaktorTanam, anchorFaktorLewatan };
-    // Kolom dengan tinggi berbeda per lantai dipotong menurut tingginya masing-masing.
-    const tinggi = kolomDenah ? kolom.groups.flatMap((g) => Array(g.count).fill(g.h)) : [];
-    const newElement = jalurDenah ? buildRebarFromLengths(form, jalur.axes) : new Set(tinggi).size > 1 ? buildRebarFromLengths(form, tinggi) : buildRebarElement(form);
+    const form = { kode, tipeStruktur, jmlElemen, panjangElemen, inIsBoundary, pokokQty, pokokDia, pokokTipe, pokokKait, hasSengkang, sengkangP, sengkangL, sengkangJarak, sengkangDia, sengkangTipe, hasAnchor, anchorFaktorTanam, anchorFaktorLewatan };
+    const newElement = dariDenah ? rebarFromPlan({ ...form, kode: kode.trim() || `${tipeStruktur.toUpperCase()}-${elements.length + 1}` }, plan) : buildRebarElement({ ...form, elements });
     if (newElement.error) {
       showToast(newElement.error, "warning");
       return;
     }
 
-    setElements(prev => [...prev, dariDenah ? { ...newElement, denah: 1 } : newElement]);
+    setElements(prev => [...prev, newElement]);
     setKode('');
     setPanjangElemen('');
     setInIsBoundary(false);

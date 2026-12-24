@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCalcReplay } from './calcReplay';
 
 /**
  * State kalkulator persisten, DIPISAH PER DOKUMEN RAB dan tersinkron realtime.
@@ -248,23 +249,24 @@ function parseStored(raw, fallback) {
  * @param {any} initialValue Nilai awal bila belum pernah diisi
  */
 export function usePersistentState(key, initialValue) {
+  const store = useCalcReplay()?.store || calculatorStore;
   // Nilai awal dibekukan per instance agar referensinya stabil di antara render.
   const [fallback] = useState(() => (typeof initialValue === 'function' ? initialValue() : initialValue));
 
-  const subscribe = useCallback((listener) => calculatorStore.subscribe(key, listener), [key]);
-  const getSnapshot = useCallback(() => calculatorStore.get(key), [key]);
+  const subscribe = useCallback((listener) => store.subscribe(key, listener), [store, key]);
+  const getSnapshot = useCallback(() => store.get(key), [store, key]);
   const raw = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   const value = useMemo(() => (raw === undefined ? fallback : parseStored(raw, fallback)), [raw, fallback]);
 
   const setValue = useCallback(
     (next) => {
-      const currentRaw = calculatorStore.get(key);
+      const currentRaw = store.get(key);
       const current = currentRaw === undefined ? fallback : parseStored(currentRaw, fallback);
       const resolved = typeof next === 'function' ? next(current) : next;
-      calculatorStore.set(key, resolved === undefined ? undefined : JSON.stringify(resolved));
+      store.set(key, resolved === undefined ? undefined : JSON.stringify(resolved));
     },
-    [key, fallback]
+    [store, key, fallback]
   );
 
   return [value, setValue];

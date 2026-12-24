@@ -707,6 +707,15 @@ export function BoQProvider({ children }) {
     showToast('Usulan diterapkan ke BoQ.', 'success');
   };
 
+  const applyPlanSync = (payload, updated) =>
+    requireEditAccess(
+      () => {
+        mutate((prev) => actions.applyPlanSync(prev, payload));
+        showToast(updated > 0 ? `${updated} item diperbarui dari denah.` : 'Item sudah dicocokkan dengan denah sekarang.', 'success');
+      },
+      { label: 'memperbarui volume dari denah' }
+    );
+
   const applyAllPendingItems = (targetMap = {}) => {
     mutate((prev) => actions.applyAllPendingItems(prev, targetMap));
     showToast('Semua usulan diterapkan ke BoQ.', 'success');
@@ -1131,6 +1140,7 @@ export function BoQProvider({ children }) {
     deleteOrResetItem,
     applyAuditFix,
     restoreTraceInputs,
+    applyPlanSync,
     addAhspItem,
     updateItemAnalysis,
     applyPriceList,
@@ -1212,6 +1222,9 @@ export function BoQProvider({ children }) {
 
   return <BoQContext.Provider value={contextValue}>{children}</BoQContext.Provider>;
 }
+
+/** Konteks yang sama dengan sebagian nilai diganti (kalkulator yang dihitung ulang di latar). */
+export const BoQOverride = BoQContext.Provider;
 
 /** Keadaan tombol undo/redo (berlangganan riwayat undo dokumen aktif). */
 export function useUndoState() {

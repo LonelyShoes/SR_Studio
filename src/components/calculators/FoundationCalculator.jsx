@@ -32,6 +32,7 @@ import { LinePlanEditor } from './mep/LinePlanEditor';
 import { ColumnPlanEditor } from './mep/ColumnPlanEditor';
 import { AddedNote, SourceSwitch } from './mep/planUi';
 import { PlanFloors } from './mep/PlanFloors';
+import { footplatFromPlan } from '../../utils/calc/planElements';
 import { usePlanFloors } from './mep/usePlanFloors';
 import { columnResult } from '../../utils/calc/planColumns';
 import { lineResult } from '../../utils/calc/planLines';
@@ -303,17 +304,14 @@ export function FoundationCalculator() {
   const ukuranKolom = kolom.groups.filter((group) => group.count > 0);
   const handleAddFootplat = (e) => {
     e.preventDefault();
-    if (fpDariDenah && kolom.count === 0) {
-      showToast('Belum ada kolom yang dihitung di denah.', 'warning');
-      return;
-    }
-    const newItem = buildFootplatItem({ fpList, fpNama, fpP, fpL, fpT, fpJumlah: fpDariDenah ? String(kolom.count) : fpJumlah, fpMutu, inFpIsBoundary, fpDiaX, fpJarakX, fpDiaY, fpJarakY, fpTLeher, fpLeherLebar, fpLeherTebal, fpLeherTinggi, fpLeherDiaUtama, fpLeherJmlUtama, fpLeherDiaSeng, fpLeherJarakSeng });
+    const form = { fpNama, fpP, fpL, fpT, fpJumlah, fpMutu, inFpIsBoundary, fpDiaX, fpJarakX, fpDiaY, fpJarakY, fpTLeher, fpLeherLebar, fpLeherTebal, fpLeherTinggi, fpLeherDiaUtama, fpLeherJmlUtama, fpLeherDiaSeng, fpLeherJarakSeng };
+    const newItem = fpDariDenah ? footplatFromPlan({ ...form, fpNama: fpNama.trim() || `Tipe ${fpList.length + 1}` }, plan) : buildFootplatItem({ ...form, fpList });
     if (newItem.error) {
       showToast(newItem.error, "warning");
       return;
     }
 
-    setFpList(prev => [...prev, fpDariDenah ? { ...newItem, denah: 1 } : newItem]);
+    setFpList(prev => [...prev, newItem]);
     setFpNama('');
     setInFpIsBoundary(false);
   };

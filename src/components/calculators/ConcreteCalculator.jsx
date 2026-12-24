@@ -29,6 +29,7 @@ import { AddedNote, SourceSwitch } from './mep/planUi';
 import { PlanFloors } from './mep/PlanFloors';
 import { usePlanFloors } from './mep/usePlanFloors';
 import { columnsOf, linesOf, roomTotalsOf } from '../../utils/calc/planFloors';
+import { concreteFromPlan } from '../../utils/calc/planElements';
 
 /** Nama elemen di daftar (label dari concreteElement). */
 const NAMA_ELEMEN = { sloof: 'Sloof', balok: 'Balok', kolom: 'Kolom', pelat: 'Pelat Lantai Bertingkat' };
@@ -128,24 +129,30 @@ export function ConcreteCalculator() {
     setFormMsg('');
 
     if (kolomDenah) {
-      const { groups } = kolom;
-      if (groups.length === 0) {
+      const added = concreteFromPlan({ u: 'kolom', tinggi: inKolomTinggi, batas: inIsBoundary }, plan);
+      if (added.length === 0) {
         setFormMsg('Belum ada kolom yang dihitung di denah.');
         return;
       }
-      const id = Date.now();
-      const added = groups.map((group, k) => {
-        const { volume, dimText, qty, label, bekisting } = concreteElement({ currentType: 'kolom', inKolomLebar: Math.round(group.w * 1000) / 10, inKolomTebal: Math.round(group.d * 1000) / 10, inKolomTinggi: group.h, inKolomJumlah: String(group.count) });
-        return { id: id + k, type: label, dimText, jumlah: qty, volume, bondek: 0, wiremesh: 0, bekisting, isSharedBoundary: inIsBoundary, denah: 1 };
-      });
       setElements(prev => [...prev, ...added]);
       setInIsBoundary(false);
       return;
     }
 
-    const element = concreteElement({ currentType, inPanjang: panjangBalok, inLebar, inTinggi, inJumlah: dariDenah ? '1' : inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inPelatLuas: pelatDenah ? pelat.area : 0, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inDirectVol, inDirectJumlah });
-    if (element.error || (pelatDenah && pelat.area <= 0)) {
-      setFormMsg(pelatDenah ? 'Belum ada pelat yang dihitung. Tambah lantai 2 di denah, atau pilih Ketik ukuran.' : dariDenah ? `Isi lebar dan tinggi ${currentType}, dan pastikan ada jalur yang dihitung di denah.` : element.error);
+    if (dariDenah || pelatDenah) {
+      const added = concreteFromPlan(pelatDenah ? { u: 'pelat', tebal: inPelatTebal, metode: inPelatMetode } : { u: currentType, lebar: inLebar, tinggi: inTinggi, batas: inIsBoundary }, plan);
+      if (added.length === 0) {
+        setFormMsg(pelatDenah ? 'Belum ada pelat yang dihitung. Tambah lantai 2 di denah, atau pilih Ketik ukuran.' : `Isi lebar dan tinggi ${currentType}, dan pastikan ada jalur yang dihitung di denah.`);
+        return;
+      }
+      setElements(prev => [...prev, ...added]);
+      clearInputs();
+      return;
+    }
+
+    const element = concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inDirectVol, inDirectJumlah });
+    if (element.error) {
+      setFormMsg(element.error);
       return;
     }
     const { volume, dimText, qty, label, bondek, wiremesh, bekisting } = element;
@@ -163,12 +170,13 @@ export function ConcreteCalculator() {
         bondek,
         wiremesh,
         bekisting,
-        isSharedBoundary: isBoundary,
-        ...(dariDenah || pelatDenah ? { denah: 1 } : {})
+        isSharedBoundary: isBoundary
       }
     ]);
+    clearInputs();
+  };
 
-    // Clear inputs
+  const clearInputs = () => {
     setInPanjang('');
     setInLebar('');
     setInTinggi('');

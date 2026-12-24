@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useBoQ } from '../../context/BoQContext';
 import { formatRp } from '../../utils/formatters';
-import { doorWindowBoqItems, doorWindowCost, doorWindowTotals } from '../../utils/calc/doorWindow';
+import { doorWindowBoqItems, doorWindowCost, doorWindowTotals, openingSchedule } from '../../utils/calc/doorWindow';
 import { ClusterMultiplierBar } from '../common/ClusterMultiplierBar';
 import { usePersistentState } from '../../hooks/usePersistentCalculatorState';
 import {
@@ -18,6 +18,10 @@ import { useCalcPrice } from '../../hooks/useCalcPrice';
 import { useProjectCatalog } from '../../hooks/useProjectCatalog';
 import { BahanOnlyNote } from './WorkItemsPanel';
 import { CalcHeader } from './CalcHeader';
+import { PlanFloors } from './mep/PlanFloors';
+import { SourceSwitch } from './mep/planUi';
+import { usePlanFloors } from './mep/usePlanFloors';
+import { WallPlanEditor } from './mep/WallPlanEditor';
 
 const INITIAL_OPENINGS = [
   { id: 'P1', type: 'door', name: 'P1 — Pintu Utama Double', width: 1.60, height: 2.40, qty: 1, glassArea: 0.8, leaves: 2, hinges: 6, lockType: 'mortise', isHookOnly: false },
@@ -34,7 +38,16 @@ export function DoorWindowCalculator() {
   const harga = useProjectCatalog();
   const [clusterApplyMode, setClusterApplyMode] = usePersistentState('sr_calc_dw_cluster_mode', 'multiplied');
 
-  const [openings, setOpenings] = usePersistentState('sr_calc_dw_openings', INITIAL_OPENINGS);
+  const [typedOpenings, setOpenings] = usePersistentState('sr_calc_dw_openings', INITIAL_OPENINGS);
+  // Jadwal bukaan: diketik, atau dari pintu dan jendela di denah (bersama Kalkulator Dinding).
+  const plan = usePlanFloors('sr_calc_dw');
+  const { counted: hitungLantai } = plan;
+  const [detail, setDetail] = usePersistentState('sr_calc_dw_tipe', {}); // daun, kaca, hook per tipe dari denah
+  const [pilihanCara, setCara] = usePersistentState('sr_calc_dw_cara', ''); // 'denah' | 'langsung'
+  const adaBukaan = plan.floors.some((f) => f.layout.op.some((o) => o.k !== 'lubang'));
+  const dariDenah = (pilihanCara || (adaBukaan && typedOpenings === INITIAL_OPENINGS ? 'denah' : 'langsung')) === 'denah';
+  const jadwalDenah = useMemo(() => openingSchedule(hitungLantai('openings'), detail), [hitungLantai, detail]);
+  const openings = dariDenah ? jadwalDenah : typedOpenings;
   const [selectedId, setSelectedId] = usePersistentState('sr_calc_dw_selected_id', 'P1');
 
   // Profil Kusen & Kaca
@@ -71,6 +84,11 @@ export function DoorWindowCalculator() {
 
   // Update opening row field
   const updateOpeningField = (id, field, val) => {
+    if (dariDenah) {
+      const { key } = jadwalDenah.find((item) => item.id === id);
+      setDetail(prev => ({ ...prev, [key]: { ...prev[key], [field]: val } }));
+      return;
+    }
     setOpenings(prev => prev.map(item => {
       if (item.id !== id) return item;
       return { ...item, [field]: val };
@@ -142,7 +160,7 @@ export function DoorWindowCalculator() {
 
   const handleSendToBoQ = () => {
     if (totals.totalKusenMeter <= 0) {
-      showToast("Kuantitas bukaan masih 0. Masukkan jumlah unit bukaan.", "warning");
+      showToast(dariDenah ? 'Belum ada pintu atau jendela yang dihitung di denah.' : 'Kuantitas bukaan masih 0. Masukkan jumlah unit bukaan.', 'warning');
       return;
     }
 
@@ -252,7 +270,7 @@ export function DoorWindowCalculator() {
                 <h2 className="text-sm sm:text-base font-heading font-black text-slate-900 flex items-center gap-2">
                   2. Jadwal Tipe Bukaan (Door & Window Schedule)
                 </h2>
-                <p className="text-xs text-slate-500">Daftar dimensi dan kuantitas unit kusen pintu/jendela.</p>
+                <p className="text-xs text-slate-500">{dariDenah ? 'Ukuran dan jumlah dari denah. Kaca dan daun tidak ada di denah, jadi periksa isiannya.' : 'Daftar dimensi dan kuantitas unit kusen pintu/jendela.'}</p>
               </div>
 
               <span className="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-mono font-bold text-xs">
@@ -260,8 +278,15 @@ export function DoorWindowCalculator() {
               </span>
             </div>
 
+            <SourceSwitch label="Cara mengisi jadwal bukaan" value={dariDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik jadwal']]} />
+            {dariDenah && (
+              <PlanFloors plan={plan} use="openings" amount={(f) => `${openingSchedule([f]).reduce((sum, item) => sum + item.qty, 0)} bukaan`}>
+                {(props) => <WallPlanEditor {...props} units={totals.multiplier} />}
+              </PlanFloors>
+            )}
+
             {/* Table */}
-            <div className="overflow-x-auto custom-scrollbar">
+            {openings.length === 0 ? <p className="rounded-xl border border-paper-300 bg-paper-50 p-4 text-xs text-paper-700">Belum ada pintu atau jendela yang dihitung. Impor DXF, atau pilih Pintu atau Jendela di alat denah lalu ketuk dindingnya.</p> : <div className="overflow-x-auto custom-scrollbar">
               <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-900 text-white font-heading uppercase text-xs">
@@ -270,8 +295,9 @@ export function DoorWindowCalculator() {
                     <th className="py-2.5 px-2 text-center w-20">Lebar (m)</th>
                     <th className="py-2.5 px-2 text-center w-20">Tinggi (m)</th>
                     <th className="py-2.5 px-2 text-center w-16">Jumlah</th>
+                    {dariDenah && <th className="py-2.5 px-2 text-center w-16">Daun</th>}
                     <th className="py-2.5 px-2 text-center w-20">Kaca (m²)</th>
-                    <th className="py-2.5 px-2 text-center w-10">Aksi</th>
+                    {!dariDenah && <th className="py-2.5 px-2 text-center w-10">Aksi</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -313,6 +339,7 @@ export function DoorWindowCalculator() {
                             type="number"
                             step="0.05"
                             value={item.width}
+                            readOnly={dariDenah}
                             onChange={(e) => updateOpeningField(item.id, 'width', e.target.value)}
                             onClick={(e) => e.stopPropagation()}
                             className="w-16 text-center font-mono py-1 px-1 bg-white border border-slate-200 rounded text-xs focus:ring-1 focus:ring-sky-500"
@@ -323,6 +350,7 @@ export function DoorWindowCalculator() {
                             type="number"
                             step="0.05"
                             value={item.height}
+                            readOnly={dariDenah}
                             onChange={(e) => updateOpeningField(item.id, 'height', e.target.value)}
                             onClick={(e) => e.stopPropagation()}
                             className="w-16 text-center font-mono py-1 px-1 bg-white border border-slate-200 rounded text-xs focus:ring-1 focus:ring-sky-500"
@@ -333,11 +361,25 @@ export function DoorWindowCalculator() {
                             type="number"
                             min="0"
                             value={item.qty}
+                            readOnly={dariDenah}
                             onChange={(e) => updateOpeningField(item.id, 'qty', e.target.value)}
                             onClick={(e) => e.stopPropagation()}
                             className="w-14 text-center font-mono font-bold py-1 px-1 bg-white border border-slate-300 rounded text-xs text-sky-700 focus:ring-1 focus:ring-sky-500"
                           />
                         </td>
+                        {dariDenah && (
+                          <td className="py-1 px-1 text-center">
+                            <select
+                              aria-label={`Jumlah daun ${item.id}`}
+                              value={item.leaves}
+                              onChange={(e) => updateOpeningField(item.id, 'leaves', Number(e.target.value))}
+                              onClick={(e) => e.stopPropagation()}
+                              className="w-14 font-mono py-1 px-1 bg-white border border-slate-200 rounded text-xs focus:ring-1 focus:ring-sky-500"
+                            >
+                              {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
+                            </select>
+                          </td>
+                        )}
                         <td className="py-1 px-1 text-center font-mono text-slate-600">
                           <input
                             type="number"
@@ -348,7 +390,7 @@ export function DoorWindowCalculator() {
                             className="w-16 text-center font-mono py-1 px-1 bg-white border border-slate-200 rounded text-xs focus:ring-1 focus:ring-sky-500"
                           />
                         </td>
-                        <td className="py-2 px-2 text-center" onClick={(e) => e.stopPropagation()}>
+                        {!dariDenah && <td className="py-2 px-2 text-center" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
                             onClick={() => handleRemoveOpening(item.id)}
@@ -357,16 +399,16 @@ export function DoorWindowCalculator() {
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
-                        </td>
+                        </td>}
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-            </div>
+            </div>}
 
             {/* Quick Add Opening Inline Form */}
-            <form onSubmit={handleAddOpening} className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+            {!dariDenah && <form onSubmit={handleAddOpening} className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
               <input
                 type="text"
                 placeholder="Kode (misal: P4)"
@@ -405,7 +447,7 @@ export function DoorWindowCalculator() {
                 <Plus className="w-3.5 h-3.5" />
                 <span>Tambah Tipe</span>
               </button>
-            </form>
+            </form>}
           </div>
 
           {/* Card 3: Items to Send to BoQ */}
@@ -643,7 +685,7 @@ export function DoorWindowCalculator() {
         <div className="lg:col-span-4 space-y-6">
           
           {/* Elevation Blueprint Sketch Card */}
-          <div className="bg-slate-900 rounded-3xl p-5 border border-slate-800 text-white shadow-xl">
+          {selectedItem && <div className="bg-slate-900 rounded-3xl p-5 border border-slate-800 text-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
               <div className="flex items-center gap-2">
                 <Maximize2 className="w-4 h-4 text-sky-400" />
@@ -714,7 +756,7 @@ export function DoorWindowCalculator() {
               <span>Tipe: <strong>{selectedItem.type.toUpperCase()}</strong></span>
               <span>Jumlah: <strong>{selectedItem.qty} Unit</strong></span>
             </div>
-          </div>
+          </div>}
 
           {/* Quick Recap KPI Card */}
           <div className="bg-white rounded-3xl p-5 sm:p-6 border border-paper-300 shadow-xl space-y-3">

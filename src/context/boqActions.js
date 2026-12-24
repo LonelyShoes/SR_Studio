@@ -445,4 +445,22 @@ export const dismissPendingItem = (state, queueId) =>
     pendingQueue: (state.pendingQueue || []).filter((entry) => entry.id !== queueId),
   });
 
+/** Volume item mengikuti denah terbaru; kiriman lama yang tidak dirujuk lagi dipangkas. */
+export function applyPlanSync(state, { items, traces }) {
+  const changes = new Map(items.map((entry) => [`${entry.catId}/${entry.itemKey}`, entry]));
+  return pruneTraces({
+    ...state,
+    traces: { ...(state.traces || {}), ...Object.fromEntries(traces.map((trace) => [trace.id, trace])) },
+    categories: state.categories.map((cat) => ({
+      ...cat,
+      items: cat.items.map((item) => {
+        const change = changes.get(`${cat.id}/${item.key}`);
+        if (!change) return item;
+        const { trace: _old, ...rest } = item;
+        return { ...rest, ...change.patch, ...(Object.keys(change.trace).length ? { trace: change.trace } : {}) };
+      }),
+    })),
+  });
+}
+
 export const clearPendingItems = (state) => pruneTraces({ ...state, pendingQueue: [] });

@@ -1,4 +1,4 @@
-import React, { useCallback, useDeferredValue, useEffect, useRef, useState, useMemo } from 'react';
+import React, { Suspense, lazy, useCallback, useDeferredValue, useEffect, useRef, useState, useMemo } from 'react';
 import { RabSummaryBar } from './RabSummaryBar';
 import { engine, useCloud } from '../../context/cloudStore';
 import { getSessionId } from '../../services/cloud/identity';
@@ -22,6 +22,7 @@ import { PendingQueuePanel } from './PendingQueuePanel';
 import { AuditModal } from './AuditModal';
 import { TraceModal } from './TraceModal';
 import { traceBadge } from '../../utils/calcTrace';
+import { usePlanSync } from '../../hooks/usePlanSync';
 import { auditBoq, auditSummary } from '../../utils/audit';
 import { useProjectCatalog } from '../../hooks/useProjectCatalog';
 import {
@@ -220,6 +221,8 @@ const AUX_CALCULATORS = [
   }
 ];
 
+const PlanSyncModal = lazy(() => import('./PlanSyncModal').then((module) => ({ default: module.PlanSyncModal })));
+
 export function BoQView() {
   const {
     state,
@@ -317,6 +320,9 @@ export function BoQView() {
   const auditBadge = auditSummary(audit.counts);
   const [auditOpen, setAuditOpen] = useState(false);
   const [traceTarget, setTraceTarget] = useState(null);
+  const planSync = usePlanSync(state);
+  const [planSyncOpen, setPlanSyncOpen] = useState(false);
+  const closePlanSync = useCallback(() => setPlanSyncOpen(false), []);
   const closeTrace = useCallback(() => setTraceTarget(null), []);
   const closeAudit = useCallback(() => setAuditOpen(false), []);
   const ppnText = ppnLabel(state?.costs);
@@ -907,6 +913,13 @@ export function BoQView() {
       {/* ==================== PENDING QUEUE PANEL ==================== */}
       <PendingQueuePanel />
 
+      {planSync.count > 0 && (
+        <div data-plan-sync className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+          <p className="min-w-0 flex-1 basis-64 text-sm"><b>Denah berubah.</b> {planSync.count} item RAB masih memakai ukuran dari denah lama.</p>
+          <button type="button" onClick={() => setPlanSyncOpen(true)} className="min-h-[44px] rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-700">Bandingkan volume</button>
+        </div>
+      )}
+
       {/* ==================== CONTROLS & FILTER TOOLBAR ==================== */}
       <div className="mb-6 p-4 rounded-2xl bg-white border border-paper-300 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1230,7 +1243,7 @@ export function BoQView() {
                   </div>
 
                   {isPhone ? (
-                    <MobileItemList cat={cat} items={visibleItems} editing={editing} remoteRows={remoteRows} flashRow={flashRow} onOpen={(item) => openSheet(cat, item)} />
+                    <MobileItemList cat={cat} items={visibleItems} editing={editing} remoteRows={remoteRows} flashRow={flashRow} isStale={planSync.isStale} onOpen={(item) => openSheet(cat, item)} />
                   ) : (
                   /* Table */
                   <div className="overflow-x-auto custom-scrollbar">
@@ -1328,7 +1341,7 @@ export function BoQView() {
                                           title="Asal angka: kiriman kalkulator yang membentuk volume ini"
                                           aria-label={`Asal angka ${it.uraian}`}
                                         >
-                                          🧮 {traceBadge(it, state.traces)}
+                                          🧮 {traceBadge(it, state.traces)}{planSync.isStale(it) && ' · denah berubah'}
                                         </button>
                                       )}
                                     </div>
@@ -1352,7 +1365,7 @@ export function BoQView() {
                                           title="Asal angka: kiriman kalkulator yang membentuk volume ini"
                                           aria-label={`Asal angka ${it.uraian}`}
                                         >
-                                          🧮 {traceBadge(it, state.traces)}
+                                          🧮 {traceBadge(it, state.traces)}{planSync.isStale(it) && ' · denah berubah'}
                                         </button>
                                       )}
                                     </div>
@@ -1529,6 +1542,7 @@ export function BoQView() {
       {importOpen && <ImportRabModal onClose={closeImport} />}
       {costsOpen && <CostSettingsModal onClose={closeCosts} />}
       {auditOpen && <AuditModal audit={audit} priceListName={projectPrices.name} onClose={closeAudit} />}
+      {planSyncOpen && <Suspense fallback={null}><PlanSyncModal stale={planSync.stale} values={planSync.values} onClose={closePlanSync} /></Suspense>}
       {traceTarget && <TraceModal catId={traceTarget.catId} itemKey={traceTarget.itemKey} onClose={closeTrace} />}
       {priceListModal === 'apply' && <ApplyPriceListModal onClose={closePriceListModal} onManage={() => setPriceListModal('manage')} />}
       {priceListModal === 'manage' && <PriceListManagerModal onClose={closePriceListModal} initialListId={state?.project?.priceList} />}

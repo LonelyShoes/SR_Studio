@@ -4,6 +4,7 @@ import { buildAhspSheet } from './exportAhsp.js';
 import { calculatorStore } from '../hooks/usePersistentCalculatorState.js';
 import { readProgress, weeklyActualFromReports } from './scheduleAnalytics.js';
 import { calcTotals, defaultSchedule, normalizeSchedule } from './normalize.js';
+import { diffSheet } from './rabDiff.js';
 
 const pctText = (value) => `${String(value).replace('.', ',')}%`;
 
@@ -73,6 +74,24 @@ export async function exportBoQToExcel(state, options = {}) {
   } catch (error) {
     console.error('[SR Studio] Ekspor Excel gagal:', error);
     options.notify?.(`Gagal mengekspor Excel: ${error?.message || error}`, 'error');
+    return false;
+  }
+}
+
+/** Ekspor perbandingan dua revisi (hasil compareRab) ke satu lembar Excel. */
+export async function exportRevisionDiff(diff, { project, from, to, notify }) {
+  try {
+    const XLSX = await loadXlsx();
+    const sheet = XLSX.utils.aoa_to_sheet(diffSheet(diff, { project, from, to }));
+    sheet['!cols'] = [24, 44, 12, 18, 13, 13, 16, 16, 18, 18, 18].map((wch) => ({ wch }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, sheet, 'Perbandingan Revisi');
+    const safeName = String(project || 'Proyek').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+    XLSX.writeFile(wb, `${safeName}_Perbandingan_Revisi.xlsx`);
+    return true;
+  } catch (error) {
+    console.error('[SR Studio] Ekspor perbandingan gagal:', error);
+    notify?.(`Gagal mengekspor Excel: ${error?.message || error}`, 'error');
     return false;
   }
 }

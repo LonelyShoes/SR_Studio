@@ -26,7 +26,9 @@ import {
   updatePoint,
   updateRun,
 } from '../../../utils/calc/mepLayout';
+import { AC_AMP, MAX_DROP, mepChecks } from '../../../utils/calc/mepChecks';
 import { removeRoom, updateRoom } from '../../../utils/calc/planWalls';
+import { formatNumber } from '../../../utils/formatters';
 import { DecimalInput } from '../../common/DecimalInput';
 import { PlanCanvas } from './PlanCanvas';
 import { DxfImportDialog } from './DxfImportDialog';
@@ -38,7 +40,7 @@ const PlanView3D = lazy(() => import('./PlanView3D'));
 /** Denah interaktif 2D/3D untuk kelompok 'listrik' atau 'air'; seluruh panjang diturunkan dari posisi titik dan jalur. */
 export function MepPlanEditor({ value, onChange, group }) {
   const { showToast } = useBoQ();
-  const { no: floorNo, below, stack, riser = {}, dia } = useFloor();
+  const { no: floorNo, below, stack, riser, dia, spread } = useFloor();
   const stored = useMemo(() => normalizeLayout(value), [value]);
   const [draft, setDraft] = useState(null);
   const [mode, setModeState] = useState(readMode);
@@ -51,15 +53,16 @@ export function MepPlanEditor({ value, onChange, group }) {
   const controls = useRef(null);
   const layout = draft || stored;
   const result = useMemo(() => layoutResult(layout), [layout]);
+  const checks = useMemo(() => mepChecks(layout, result, { riser, dia, spread }), [layout, result, riser, dia, spread]);
   const show3d = mode === '3d' && !no3d;
   const electric = group === 'listrik';
   const lineIds = electric ? layout.circuits.map((c) => c.i) : PIPE_IDS;
   const activeLine = lineIds.includes(line) ? line : lineIds[0];
   const types = Object.entries(POINT_TYPES).filter(([, type]) => type.group === group && (!type.upper || floorNo > 1));
   const own = layout.pts.filter((p) => POINT_TYPES[p.t].group === group);
-  const warnings = result.warnings.filter((w) => w.group === group);
+  const warnings = [...result.warnings, ...checks.warnings].filter((w) => w.group === group);
   if (floorNo > 1 && lineIds.some((id) => result.lines[id].missingRoot)) warnings.push({ text: 'Di lantai atas, taruh titik Naik dari lantai bawah supaya jalur tegak antar lantai ikut terhitung.' });
-  if (lineIds.some((id) => riser[id]?.open)) warnings.push({ text: electric ? 'Belum ada panel di lantai bawah. Kabel ke bawah baru dihitung setinggi lantainya.' : 'Belum ada pipa sejenis di lantai bawah. Pipa ke bawah baru dihitung setinggi lantainya.' });
+  if (lineIds.some((id) => riser?.[id]?.open)) warnings.push({ text: electric ? 'Belum ada panel di lantai bawah. Kabel ke bawah baru dihitung setinggi lantainya.' : 'Belum ada pipa sejenis di lantai bawah. Pipa ke bawah baru dihitung setinggi lantainya.' });
 
   useEffect(() => {
     setSelection(null);
@@ -323,6 +326,7 @@ export function MepPlanEditor({ value, onChange, group }) {
               {lineIds.map((id) => {
                 const item = result.lines[id];
                 const circuit = electric && layout.circuits.find((c) => c.i === id);
+                const reach = checks.lines[id];
                 return (
                   <li key={id} data-plan-line={electric ? 'sirkuit' : id} className="rounded-xl border border-paper-300 p-3">
                     <div className="flex items-center gap-2">
@@ -334,7 +338,14 @@ export function MepPlanEditor({ value, onChange, group }) {
                       <b data-line-length className="shrink-0 whitespace-nowrap text-base text-paper-900">{metres(item.length)}</b>
                       <span className="text-right text-paper-700">{metres(item.flat)} mendatar + {metres(item.vertical)} tegak</span>
                     </p>
-                    {riser[id] && <p data-line-riser className="mt-1 text-paper-700">+ {metres(riser[id].length)} ke lantai bawah</p>}
+                    {riser?.[id] && <p data-line-riser className="mt-1 text-paper-700">+ {metres(riser[id].length)} ke lantai bawah</p>}
+                    {reach && (
+                      <p data-line-check className="mt-1 text-paper-700">
+                        {circuit
+                          ? `Titik terjauh ${metres(reach.length)} dari panel, susut tegangan ${formatNumber(reach.drop, 1)}%`
+                          : `Titik terjauh ${metres(reach.length)}, perlu turun ${metres(reach.fall)} (miring ${reach.slope}%)`}
+                      </p>
+                    )}
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       {circuit && (
                         <>
@@ -364,6 +375,16 @@ export function MepPlanEditor({ value, onChange, group }) {
             </ul>
             {electric && <button type="button" onClick={() => commit(addCircuit(stored))} className={`${toolButton(false)} mt-3`}><Plus className="h-4 w-4" aria-hidden="true" /> Tambah sirkuit</button>}
           </div>
+
+          <details className="border-t border-paper-300 pt-3 text-paper-800">
+            <summary className="cursor-pointer py-3 font-bold sm:py-0">Dasar pemeriksaan teknis</summary>
+            <p className="mt-2">
+              {electric
+                ? `Batas titik per MCB, kabel, dan susut tegangan ${MAX_DROP}% mengikuti PUIL 2011 untuk rumah tinggal. Stop kontak di bawah 16 A tidak ada di tabelnya, jadi batasnya diturunkan sebanding. Satu titik AC dihitung ${AC_AMP} A. Kabel dari meteran ke panel tidak ikut dihitung.`
+                : 'Kemiringan mengikuti SNI 8153:2015: pipa 3 inci ke atas 1%, pipa 2 inci 2%. Pipa dianggap berangkat tepat di bawah lantai.'}
+            </p>
+            <p className="mt-1">Hasilnya hanya peringatan. Volume RAB tidak berubah, dan rancangan akhir tetap perlu diperiksa tenaga ahli.</p>
+          </details>
 
           <div className="space-y-3 border-t border-paper-300 pt-4">
             <Field label="Tinggi plafon, jalur kabel (m)"><DecimalInput min={1.5} value={layout.h} maxDigits={2} onValue={(h) => update({ h: Math.min(12, h) })} className={`${field} max-w-28`} /></Field>

@@ -221,6 +221,7 @@ const AUX_CALCULATORS = [
   }
 ];
 
+const ProjectRevisionModal = lazy(() => import('../library/ProjectRevisionModal').then((module) => ({ default: module.ProjectRevisionModal })));
 const PlanSyncModal = lazy(() => import('./PlanSyncModal').then((module) => ({ default: module.PlanSyncModal })));
 
 export function BoQView() {
@@ -251,6 +252,7 @@ export function BoQView() {
     revertSharedWallReduction,
     cloudConfig,
     activeLibraryId,
+    library,
     canEdit,
     undo,
     redo,
@@ -322,6 +324,8 @@ export function BoQView() {
   const [traceTarget, setTraceTarget] = useState(null);
   const planSync = usePlanSync(state);
   const [planSyncOpen, setPlanSyncOpen] = useState(false);
+  const [revisionsOpen, setRevisionsOpen] = useState(false);
+  const revisionProject = revisionsOpen ? library.find((entry) => entry.id === activeLibraryId) : null;
   const closePlanSync = useCallback(() => setPlanSyncOpen(false), []);
   const closeTrace = useCallback(() => setTraceTarget(null), []);
   const closeAudit = useCallback(() => setAuditOpen(false), []);
@@ -1099,6 +1103,18 @@ export function BoQView() {
               Komponen biaya
             </button>
 
+            {activeLibraryId && (
+              <button
+                type="button"
+                onClick={() => setRevisionsOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold font-display border bg-white border-paper-300 text-paper-800 hover:bg-paper-50 transition-all"
+                title="Versi tersimpan dan item apa saja yang berubah sejak versi itu"
+              >
+                <History className="w-3.5 h-3.5" />
+                Bandingkan revisi
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => exportBoQToExcel(state, { scheduleConfig, notify: showToast })}
@@ -1541,6 +1557,11 @@ export function BoQView() {
 
       {importOpen && <ImportRabModal onClose={closeImport} />}
       {costsOpen && <CostSettingsModal onClose={closeCosts} />}
+      {revisionProject && (
+        <Suspense fallback={null}>
+          <ProjectRevisionModal project={revisionProject} isOpen onClose={() => setRevisionsOpen(false)} />
+        </Suspense>
+      )}
       {auditOpen && <AuditModal audit={audit} priceListName={projectPrices.name} onClose={closeAudit} />}
       {planSyncOpen && <Suspense fallback={null}><PlanSyncModal stale={planSync.stale} values={planSync.values} onClose={closePlanSync} /></Suspense>}
       {traceTarget && <TraceModal catId={traceTarget.catId} itemKey={traceTarget.itemKey} onClose={closeTrace} />}

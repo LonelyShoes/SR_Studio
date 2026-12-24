@@ -15,6 +15,7 @@ export const SUITES = [
   'roles',
   'backup',
   'undo-history',
+  'revisionDiff',
   'ahsp',
   'pricelist',
   'import-rab',

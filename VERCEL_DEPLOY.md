@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.37.0 — 2026-12-24 · Pemeriksaan teknis MEP dan perbandingan revisi RAB
+
+- Denah listrik memberi peringatan bila titik per MCB terlalu banyak, MCB terlalu besar untuk kabelnya, atau susut tegangan lebih dari 4% (PUIL 2011).
+- Denah air memberi peringatan bila tujuan buangan terlalu dangkal untuk kemiringan pipanya, atau pipa lebih dalam daripada tujuannya (SNI 8153:2015).
+- Tiap jalur menampilkan jarak titik terjauhnya. Semua pemeriksaan hanya peringatan; volume tidak berubah.
+- RAB: tombol **Bandingkan revisi**. Item baru, dihapus, dan yang volume, harga, satuan, nama, atau divisinya berubah, beserta selisihnya.
+- Selisih total dirinci menurut penyebabnya. Dua revisi mana pun bisa dibandingkan dan diunduh ke Excel.
+- Selisih di daftar revisi kini dibaca dari versi lama ke versi aktif ("Kini naik" atau "Kini turun").
+
+**Urutan rilis 4.37.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `7f25098` (4.36.0).
+
 ### 4.36.0 — 2026-12-24 · Tangga dari denah dan cetak denah ke PDF
 
 - Cor Beton: tangga digambar di denah, lurus atau U dengan bordes. Tinggi naik mengikuti tinggi dinding ditambah pelat 12 cm.

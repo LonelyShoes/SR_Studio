@@ -108,6 +108,21 @@ try {
   check('Rute otomatis mengembalikan jalur terpendek', (await lengths()) === '3,50 m|9,70 m', await lengths());
   await shot(page, 'gambar-2d');
 
+  /* ------------------------------------------------------------ pemeriksaan teknis */
+  const checks = () => page.locator('[data-line-check]').allInnerTexts();
+  const socket = page.locator('[data-plan-line]').nth(1);
+  const warned = page.locator('[data-plan-warnings]');
+  check('Jarak terjauh dan susut tegangan tampil per sirkuit', (await checks()).length === 2 && /9,70 m dari panel, susut tegangan 0,4%/.test((await checks())[1]), (await checks()).join(' | '));
+  check('Denah wajar tidak diberi peringatan', !(await warned.isVisible()));
+  await socket.getByLabel('Kabel').selectOption('nym_3x1.5');
+  await socket.getByLabel('MCB').selectOption('16');
+  await warned.waitFor();
+  check('MCB terlalu besar untuk kabelnya diperingatkan, panjang tetap', /MCB 16 A terlalu besar untuk kabel NYM 3×1,5, paling besar 10 A/.test(await warned.innerText()) && (await lengths()) === '3,50 m|9,70 m', await warned.innerText());
+  await shot(page, 'periksa');
+  await socket.getByLabel('Kabel').selectOption('nym_3x2.5');
+  await socket.getByLabel('MCB').selectOption('10');
+  check('Peringatan hilang setelah diperbaiki', !(await warned.isVisible()));
+
   /* ------------------------------------------------------------ atur di 3D */
   await plan.getByRole('button', { name: '3D', exact: true }).click();
   await page.waitForFunction(() => Number(document.querySelector('[data-plan-3d]')?.dataset.frames || 0) > 0, null, { timeout: 30000 });

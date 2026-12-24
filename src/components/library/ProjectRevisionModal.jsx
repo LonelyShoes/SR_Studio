@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useBoQ } from '../../context/BoQContext';
 import { ChangeHistoryModal } from '../boq/ChangeHistoryModal';
+import { RevisionDiff } from './RevisionDiff';
 import { LIMITS } from '../../services/cloud/config';
 import { formatRp } from '../../utils/formatters';
 import { confirmDialog } from '../../utils/confirm';
@@ -35,6 +36,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
     createProjectSnapshot,
     deleteProjectRevision,
     loadProjectRevisions,
+    ensureProjectSnapshot,
     setActiveTab,
   } = useBoQ();
 
@@ -53,7 +55,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
     let cancelled = false;
     setIsLoading(true);
     setLoadError('');
-    loadProjectRevisions(projectId)
+    Promise.all([loadProjectRevisions(projectId), ensureProjectSnapshot(projectId)])
       .catch((error) => {
         if (!cancelled) setLoadError(error?.message || String(error));
       })
@@ -63,13 +65,22 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
     return () => {
       cancelled = true;
     };
-  }, [isOpen, projectId, loadProjectRevisions]);
+  }, [isOpen, projectId, loadProjectRevisions, ensureProjectSnapshot]);
 
   if (!isOpen || !project) return null;
 
   // Objek proyek terbaru dari Library (ikut berubah realtime)
   const currentProject = library.find((p) => p.id === project.id) || project;
   const revisions = Array.isArray(currentProject.revisions) ? currentProject.revisions : [];
+  const activeState = currentProject.stateSnapshot;
+  // Dari yang terlama; versi aktif selalu terakhir.
+  const versions = [
+    ...revisions
+      .map((rev, idx) => ({ id: rev.id, name: `Revisi #${revisions.length - idx}${rev.note && !rev.auto ? ` ${rev.note}` : ''} (${formatDateTime(rev.timestamp)})`, state: rev.stateSnapshot }))
+      .filter((version) => version.state)
+      .reverse(),
+    { id: 'aktif', name: 'Versi aktif', state: activeState },
+  ];
   const manualCount = revisions.filter((rev) => !rev.auto).length;
   const autoCount = revisions.length - manualCount;
 
@@ -163,7 +174,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
           <button
             type="button"
             onClick={() => setShowChanges(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold font-display transition-all"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold font-display transition-all"
             title="Siapa mengubah item apa, kapan, dari berapa ke berapa"
           >
             <ListChecks className="w-3.5 h-3.5 text-indigo-600" />
@@ -174,7 +185,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
             <button
               type="button"
               onClick={() => setIsTakingSnapshot(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold font-display shadow-xs transition-all"
+              className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold font-display shadow-xs transition-all"
             >
               <Camera className="w-3.5 h-3.5" />
               <span>Ambil Snapshot Sekarang</span>
@@ -283,7 +294,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
             ) : (
               revisions.map((rev, idx) => {
                 const isComparing = comparedRevId === rev.id;
-                const diff = (rev.grandTotal || 0) - (currentProject.grandTotal || 0);
+                const diff = (currentProject.grandTotal || 0) - (rev.grandTotal || 0);
                 const revDateStr = formatDateTime(rev.timestamp);
 
                 return (
@@ -337,14 +348,14 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                                 <Minus className="w-3 h-3" /> Sama dengan versi aktif
                               </span>
                             ) : diff > 0 ? (
-                              <span className="text-emerald-700 font-semibold flex items-center gap-0.5">
-                                <TrendingUp className="w-3 h-3 text-emerald-600" />
-                                +{formatRp(diff)} vs Aktif
+                              <span className="text-rose-700 font-semibold flex items-center gap-0.5">
+                                <TrendingUp className="w-3 h-3 text-rose-600" />
+                                Kini naik {formatRp(diff)}
                               </span>
                             ) : (
-                              <span className="text-rose-700 font-semibold flex items-center gap-0.5">
-                                <TrendingDown className="w-3 h-3 text-rose-600" />
-                                -{formatRp(Math.abs(diff))} vs Aktif
+                              <span className="text-emerald-700 font-semibold flex items-center gap-0.5">
+                                <TrendingDown className="w-3 h-3 text-emerald-600" />
+                                Kini turun {formatRp(Math.abs(diff))}
                               </span>
                             )}
                           </div>
@@ -358,7 +369,9 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                           <button
                             type="button"
                             onClick={() => setComparedRevId(isComparing ? null : rev.id)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                            disabled={!rev.stateSnapshot}
+                            aria-expanded={isComparing}
+                            className={`min-h-[44px] sm:min-h-0 disabled:opacity-40 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                               isComparing
                                 ? 'bg-indigo-600 text-white'
                                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
@@ -374,7 +387,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                             type="button"
                             onClick={() => handleDownloadSnapshotJSON(rev)}
                             disabled={!rev.stateSnapshot}
-                            className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors disabled:opacity-40"
+                            className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors disabled:opacity-40"
                             title="Unduh file backup JSON snapshot ini"
                             aria-label="Unduh snapshot JSON"
                           >
@@ -385,7 +398,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                           <button
                             type="button"
                             onClick={() => handleDelete(rev.id)}
-                            className="p-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 transition-colors"
+                            className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 transition-colors"
                             title="Hapus snapshot ini dari riwayat"
                             aria-label="Hapus snapshot"
                           >
@@ -398,7 +411,7 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                           type="button"
                           onClick={() => handleRollback(rev)}
                           disabled={!rev.stateSnapshot}
-                          className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold font-display shadow-xs flex items-center gap-1.5 transition-all disabled:opacity-40"
+                          className="min-h-[44px] sm:min-h-0 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold font-display shadow-xs flex items-center gap-1.5 transition-all disabled:opacity-40"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Pulihkan (Rollback) ke BoQ</span>
@@ -406,81 +419,10 @@ export function ProjectRevisionModal({ project, isOpen, onClose }) {
                       </div>
                     </div>
 
-                    {/* ==================== INLINE COMPARISON ACCORDION ==================== */}
                     {isComparing && rev.stateSnapshot && (
-                      <div className="p-4 bg-slate-50 border-t border-indigo-200 animate-fadeIn">
-                        <h5 className="font-heading font-bold text-xs uppercase tracking-wider text-indigo-950 mb-2 flex items-center gap-1.5">
-                          <Scale className="w-3.5 h-3.5 text-indigo-600" />
-                          Komparasi Selisih: Snapshot Revisi #{revisions.length - idx} vs Versi Aktif
-                        </h5>
-
-                        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                          <table className="w-full text-left text-xs font-mono">
-                            <thead className="bg-slate-100 text-xs uppercase font-bold text-slate-700 border-b border-slate-200">
-                              <tr>
-                                <th className="py-2 px-3">Divisi Pekerjaan</th>
-                                <th className="py-2 px-3 text-right">Biaya Snapshot</th>
-                                <th className="py-2 px-3 text-right">Biaya Versi Aktif</th>
-                                <th className="py-2 px-3 text-right">Selisih (+/-)</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200">
-                              {(Array.isArray(currentProject?.stateSnapshot?.categories) ? currentProject.stateSnapshot.categories : []).map(cat => {
-                                const activeCatTotal = (Array.isArray(cat?.items) ? cat.items : []).reduce((s, it) => s + (Number(it?.harga) || 0) * (Number(it?.volume) || 0), 0);
-                                const snapCats = Array.isArray(rev?.stateSnapshot?.categories) ? rev.stateSnapshot.categories : [];
-                                const snapCat = snapCats.find(c => c?.id === cat?.id);
-                                const snapCatTotal = (Array.isArray(snapCat?.items) ? snapCat.items : []).reduce((s, it) => s + (Number(it?.harga) || 0) * (Number(it?.volume) || 0), 0);
-                                const catDiff = snapCatTotal - activeCatTotal;
-
-                                if (activeCatTotal === 0 && snapCatTotal === 0) return null;
-
-                                return (
-                                  <tr key={cat?.id} className="hover:bg-slate-50/70">
-                                    <td className="py-2 px-3 font-sans font-semibold text-slate-800">
-                                      {cat?.name || 'Kategori'}
-                                    </td>
-                                    <td className="py-2 px-3 text-right">
-                                      {formatRp(snapCatTotal)}
-                                    </td>
-                                    <td className="py-2 px-3 text-right text-slate-600">
-                                      {formatRp(activeCatTotal)}
-                                    </td>
-                                    <td className={`py-2 px-3 text-right font-bold ${
-                                      catDiff === 0
-                                        ? 'text-slate-400'
-                                        : catDiff > 0
-                                          ? 'text-emerald-700'
-                                          : 'text-rose-700'
-                                    }`}>
-                                      {catDiff === 0 ? '-' : (catDiff > 0 ? `+${formatRp(catDiff)}` : `-${formatRp(Math.abs(catDiff))}`)}
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                              <tr className="bg-indigo-50/70 font-bold border-t-2 border-slate-300">
-                                <td className="py-2.5 px-3 uppercase text-xs text-indigo-950">
-                                  Total Grand RAB:
-                                </td>
-                                <td className="py-2.5 px-3 text-right text-indigo-950">
-                                  {formatRp(rev.grandTotal || 0)}
-                                </td>
-                                <td className="py-2.5 px-3 text-right text-slate-700">
-                                  {formatRp(currentProject.grandTotal || 0)}
-                                </td>
-                                <td className={`py-2.5 px-3 text-right ${
-                                  diff === 0
-                                    ? 'text-slate-400'
-                                    : diff > 0
-                                      ? 'text-emerald-700'
-                                      : 'text-rose-700'
-                                }`}>
-                                  {diff === 0 ? 'Sama' : (diff > 0 ? `+${formatRp(diff)}` : `-${formatRp(Math.abs(diff))}`)}
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
+                      activeState
+                        ? <RevisionDiff versions={versions} fromId={rev.id} project={currentProject.name} />
+                        : <p role="status" className="border-t border-indigo-200 bg-slate-50 p-4 text-xs text-slate-700">Memuat versi aktif…</p>
                     )}
                   </div>
                 );

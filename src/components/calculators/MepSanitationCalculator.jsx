@@ -27,13 +27,14 @@ import { PlanFloors } from './mep/PlanFloors';
 import { usePlanFloors } from './mep/usePlanFloors';
 import { WASTE, cablePerPoint, layoutResult } from '../../utils/calc/mepLayout';
 import { buildingResult } from '../../utils/calc/planFloors';
+import { socketsSpread } from '../../utils/calc/mepChecks';
 
 /** Editor instalasi per lantai. `riser`: jalur tegak tiap lantai dari buildingResult. */
 function DenahInstalasi({ plan, group, riser }) {
   const { floors, activeId } = plan;
   const active = floors.find((f) => f.id === activeId) || floors[0];
   const dia = floors[0].layout.dia;
-  const extra = useMemo(() => ({ riser: riser[active.id], dia }), [riser, active.id, dia]);
+  const extra = useMemo(() => ({ riser: riser[active.id], dia, spread: socketsSpread(floors.map((f) => f.layout)) }), [riser, active.id, dia, floors]);
   const amount = (f) => {
     const { lines } = layoutResult(f.layout);
     const own = Object.values(lines).filter((line) => (line.id in f.layout.lv) === (group === 'air'));

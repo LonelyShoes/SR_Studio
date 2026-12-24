@@ -97,6 +97,13 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.37.0 (pemeriksaan teknis MEP, perbandingan revisi RAB) — urutan
+
+1. Aturan database dan bentuk data tidak berubah; cukup deploy aplikasi (Vercel, atau Drag & Drop `sr-studio-vercel-dist.zip`).
+2. Peringatan bisa langsung muncul di denah MEP yang sudah ada. Volume dan harga di RAB tetap.
+
+**Rollback 4.37.0:** deploy ulang `7f25098` (4.36.0). Tidak ada data yang hilang.
+
 ## Rilis 4.36.0 (tangga dari denah, cetak denah ke PDF) — urutan
 
 1. Aturan database tidak berubah; cukup deploy aplikasi (Vercel, atau Drag & Drop `sr-studio-vercel-dist.zip`).

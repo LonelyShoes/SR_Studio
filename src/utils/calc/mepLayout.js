@@ -9,11 +9,13 @@
  * Bentuk data (kunci pendek karena ikut tersinkron):
  *  { v, h, lv:{ab,ak,abk}, dia:{main,ak,abk}, rooms:[{i,n,x,y,w,d}], bg:{w:[cm…],d:[cm…]},
  *    wl/op/wh/wt: dinding & bukaan (lihat planWalls.js), bl/rm: garis batas & keterangan ruang (lihat planRooms.js),
+ *    co: kolom (planColumns.js), tg: tangga (planStairs.js),
  *    circuits:[{i,n,k,mcb}], pts:[{i,t,x,y,z?,c?}], runs:[{i,s,p:[[x,y]…],a?,b?,m?,u?}], man:{} }
  */
 
 import { normalizeColumns } from './planColumns.js';
 import { normalizeRooms } from './planRooms.js';
+import { normalizeStairs } from './planStairs.js';
 import { normalizeWalls } from './planWalls.js';
 
 export const WASTE = 1.1;
@@ -79,6 +81,7 @@ export const emptyLayout = () => ({
   bl: [],
   rm: [],
   co: [],
+  tg: [],
   circuits: [
     { i: 'c1', n: 'Grup 1: Penerangan', k: 'nym_2x1.5', mcb: 6 },
     { i: 'c2', n: 'Grup 2: Stop kontak', k: 'nym_3x2.5', mcb: 10 },
@@ -137,6 +140,7 @@ export function normalizeLayout(raw) {
       .map((r) => ({ i: String(r.i), n: String(r.n || 'Ruang'), x: cm(r.x), y: cm(r.y), w: cm(r.w), d: cm(r.d), ...(r.nw ? { nw: 1 } : {}) }))),
     ...normalizeRooms(raw),
     ...normalizeColumns(raw),
+    ...normalizeStairs(raw),
     bg: { w: list(raw.bg?.w).filter(Number.isFinite), d: list(raw.bg?.d).filter(Number.isFinite) },
     circuits,
     pts,

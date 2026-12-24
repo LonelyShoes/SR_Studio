@@ -8,7 +8,7 @@ import { useFloor } from './PlanFloors';
 import { readMode, saveMode } from './planUi';
 
 /** Tool yang hanya ada di 2D. */
-const FLAT_TOOLS = ['wall', 'room', 'bound', 'column'];
+const FLAT_TOOLS = ['wall', 'room', 'bound', 'column', 'stair'];
 
 /** Keadaan editor denah dinding/ruang: draf saat menyeret, urungkan, alat & tampilan, dan impor DXF arsitektur. */
 export function usePlanDoc({ value, onChange }) {

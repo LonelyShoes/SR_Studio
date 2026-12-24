@@ -1,10 +1,12 @@
-import React, { Fragment, createContext, useCallback, useContext, useMemo } from 'react';
-import { Layers, Plus, Trash2 } from 'lucide-react';
+import React, { Fragment, Suspense, createContext, lazy, useCallback, useContext, useMemo, useState } from 'react';
+import { Layers, Plus, Printer, Trash2 } from 'lucide-react';
 import { useBoQ } from '../../../context/BoQContext';
 import { confirmDialog } from '../../../utils/confirm';
 import { MAX_UPPER } from '../../../utils/calc/planFloors';
 import { useCalcReplay } from '../../../hooks/calcReplay';
 import { toolButton } from './planUi';
+
+const PlanPrint = lazy(() => import('./PlanPrint'));
 
 /** Lantai yang sedang disunting: nomor, denah di bawah dan di atasnya, dan lantai lain untuk tampilan 3D. */
 const FloorContext = createContext({ no: 1, below: null, stack: undefined });
@@ -20,6 +22,7 @@ export const useFloor = () => useContext(FloorContext);
 export function PlanFloors({ plan, use, amount, from = 1, groundOnly = false, pick, extra, children }) {
   const { showToast } = useBoQ();
   const { floors, change } = plan;
+  const [printing, setPrinting] = useState(false);
   const own = groundOnly ? floors.slice(0, 1) : floors.filter((f) => f.no >= from);
   const active = own.find((f) => f.id === (pick ? pick.value : plan.activeId)) || own[0];
   const activeId = active?.id;
@@ -54,6 +57,7 @@ export function PlanFloors({ plan, use, amount, from = 1, groundOnly = false, pi
               </div>
             )}
             {floors.length <= MAX_UPPER && <button type="button" onClick={add} className={toolButton(false)}><Plus className="h-4 w-4" aria-hidden="true" /> Tambah lantai</button>}
+            <button type="button" aria-expanded={printing} onClick={() => setPrinting(!printing)} className={toolButton(printing)}><Printer className="h-4 w-4" aria-hidden="true" /> Cetak denah</button>
             {active?.no > 1 && <button type="button" onClick={remove} className={`${toolButton(false)} sm:ml-auto`}><Trash2 className="h-4 w-4" aria-hidden="true" /> Hapus {active.name}</button>}
           </div>
           {floors.length > 1 && own.length > 0 && amount && (
@@ -70,6 +74,7 @@ export function PlanFloors({ plan, use, amount, from = 1, groundOnly = false, pi
               ))}
             </ul>
           )}
+          {printing && <Suspense fallback={<p className="text-paper-700">Memuat pilihan cetak…</p>}><PlanPrint floors={floors} /></Suspense>}
         </div>
       )}
       {active && <FloorContext.Provider value={context}><Fragment key={active.id}>{children({ value: active.raw, onChange })}</Fragment></FloorContext.Provider>}

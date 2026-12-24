@@ -8,7 +8,7 @@ import { formatNumber, parseNum } from '../formatters.js';
 import { ceilQty } from './rounding.js';
 
 /** Satu elemen beton dari isian form; `{ error }` bila isian tidak sah. */
-export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inPelatLuas, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inDirectVol, inDirectJumlah }) {
+export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJumlah, inKolomLebar, inKolomTebal, inKolomTinggi, inKolomJumlah, inPelatPanjang, inPelatLebar, inPelatTebal, inPelatMetode, inPelatJumlah, inPelatLuas, inTanggaTinggi, inTanggaLebar, inTanggaTebalPelat, inTanggaBordesArea, inTanggaJumlah, inTanggaAntrede, inDirectVol, inDirectJumlah }) {
   let volume = 0;
   let dimText = '';
   let qty = 1;
@@ -71,7 +71,9 @@ export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJ
     const h = parseNum(inTanggaTinggi) || 3.6;
     const w = parseNum(inTanggaLebar) || 1.0;
     const t = parseNum(inTanggaTebalPelat) || 12;
-    const bordes = parseNum(inTanggaBordesArea) || 1.0;
+    // Dari denah: antrede terukur, dan tangga lurus memang tanpa bordes.
+    const terukur = parseNum(inTanggaAntrede);
+    const bordes = parseNum(inTanggaBordesArea) || (terukur > 0 ? 0 : 1.0);
     qty = parseInt(inTanggaJumlah, 10) || 1;
 
     if (h <= 0 || w <= 0) {
@@ -80,7 +82,7 @@ export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJ
 
     // Standar arsitektur: optrede ~18cm, antrede ~30cm
     const optrede = 0.18;
-    const antrede = 0.30;
+    const antrede = terukur > 0 ? terukur : 0.30;
     const numSteps = Math.max(1, Math.round(h / optrede));
     const actualOptrede = h / numSteps;
     const slopedLength = Math.sqrt(Math.pow(numSteps * antrede, 2) + Math.pow(h, 2));
@@ -93,7 +95,7 @@ export function concreteElement({ currentType, inPanjang, inLebar, inTinggi, inJ
     const volBordes = bordes * (t / 100);
 
     volume = (volPelat + volSteps + volBordes) * qty;
-    dimText = `T. ${h}m, L. ${w}m (${numSteps} Trap + Bordes)`;
+    dimText = `T. ${h}m, L. ${w}m (${numSteps} Trap${bordes > 0 ? ' + Bordes' : ''})`;
     label = 'Tangga Beton Bertingkat';
     bekisting = (slopedLength * w + bordes + (numSteps * actualOptrede * w)) * qty;
   } else if (currentType === 'volume') {

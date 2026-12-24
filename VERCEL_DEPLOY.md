@@ -45,6 +45,17 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.36.0 — 2026-12-24 · Tangga dari denah dan cetak denah ke PDF
+
+- Cor Beton: tangga digambar di denah, lurus atau U dengan bordes. Tinggi naik mengikuti tinggi dinding ditambah pelat 12 cm.
+- Kotak tangga otomatis mengurangi pelat, dak, dan lantai di atasnya, serta plafon lantai tempat tangga berdiri.
+- Pijakan yang kurang dari 25 cm diberitahukan beserta panjang yang diperlukan.
+- Tangga tampil di 2D dan 3D, dan ikut penanda "Denah berubah" di RAB.
+- **Cetak denah** di bilah lantai: PDF berskala A4 atau A3, satu lembar per lantai untuk dinding dan ruang, listrik, dan air.
+- Perbaikan: tombol pilihan cara mengisi ukuran di HP kini setinggi 44 px.
+
+**Urutan rilis 4.36.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `674ec15` (4.35.0).
+
 ### 4.35.0 — 2026-12-24 · Atap dan dak dari denah
 
 - Kalkulator Atap mengambil ukuran bangunan dari sisi luar dinding lantai teratas, lalu menambah tritisan. Lantai yang diatapi dan arah nok bisa dipilih.

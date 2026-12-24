@@ -9,7 +9,8 @@ import { alignOffset, shiftLayout } from './dxfMep.js';
 import { PIPES, WASTE, emptyLayout, layoutResult, nearestOnSegment, normalizeLayout, pointHeight } from './mepLayout.js';
 import { columnResult } from './planColumns.js';
 import { lineResult } from './planLines.js';
-import { findRooms, roomTotals } from './planRooms.js';
+import { findRooms, netRoom, roomTotals } from './planRooms.js';
+import { groupStairs } from './planStairs.js';
 import { wallResult } from './planWalls.js';
 
 export const GROUND = '1';
@@ -18,22 +19,24 @@ export const SLAB = 0.12;
 
 const upperOf = (raw) => (Array.isArray(raw?.f) ? raw.f : []).filter((f) => f?.i && f.l && typeof f.l === 'object').slice(0, MAX_UPPER);
 
-/** @returns {{ id, no, name, raw, layout, z }[]} dari lantai terbawah. `raw` = data tersimpan (referensinya tetap). */
+/** @returns {{ id, no, name, raw, layout, z, below }[]} dari lantai terbawah; `below` = denah lantai di bawahnya. `raw` = data tersimpan (referensinya tetap). */
 export function buildFloors(ground, upper) {
   let z = 0;
+  let below = null;
   return [{ i: GROUND, l: ground }, ...upperOf(upper)].map(({ i, l }, k) => {
     const layout = normalizeLayout(l);
-    const floor = { id: String(i), no: k + 1, name: `Lantai ${k + 1}`, raw: l, layout, z: Math.round(z * 100) / 100 };
+    const floor = { id: String(i), no: k + 1, name: `Lantai ${k + 1}`, raw: l, layout, z: Math.round(z * 100) / 100, below };
+    below = layout;
     z += layout.wh + SLAB;
     return floor;
   });
 }
 
-/** Lantai baru di atas: salinan dinding, bukaan, ruang, dan kolom lantai teratas, tanpa instalasi MEP. */
+/** Lantai baru di atas: salinan dinding, bukaan, ruang, dan kolom lantai teratas, tanpa instalasi MEP dan tangga. */
 export function addFloor(floors, id) {
   const top = floors.at(-1).layout;
-  const { circuits, pts, runs, man } = emptyLayout();
-  return { v: 1, f: [...floors.slice(1).map((f) => ({ i: f.id, l: f.raw })), { i: id, l: { ...top, circuits, pts, runs, man } }].slice(0, MAX_UPPER) };
+  const { circuits, pts, runs, man, tg } = emptyLayout();
+  return { v: 1, f: [...floors.slice(1).map((f) => ({ i: f.id, l: f.raw })), { i: id, l: { ...top, circuits, pts, runs, man, tg } }].slice(0, MAX_UPPER) };
 }
 export const removeFloor = (upper, id) => ({ v: 1, f: upperOf(upper).filter((f) => f.i !== id) });
 export const updateFloor = (upper, id, layout) => ({ v: 1, f: upperOf(upper).map((f) => (f.i === id ? { ...f, l: layout } : f)) });
@@ -56,7 +59,7 @@ export function wallsOf(floors) {
 
 /** Ruang yang dihitung untuk `use`; nama dan id diberi lantainya bila lebih dari satu lantai di gedung. */
 export function roomsOf(floors, use, many = floors.length > 1) {
-  return floors.flatMap((f) => findRooms(f.layout).filter((room) => room[use]).map((room) => (many ? { ...room, id: `${f.id}:${room.id}`, n: `Lt ${f.no} ${room.n}` } : room)));
+  return floors.flatMap((f) => findRooms(f.layout, f.below).filter((room) => room[use]).map((room) => netRoom(room, use)).map((room) => (many ? { ...room, id: `${f.id}:${room.id}`, n: `Lt ${f.no} ${room.n}` } : room)));
 }
 export const roomTotalsOf = (floors, use) => roomTotals(roomsOf(floors, use), use);
 
@@ -74,6 +77,9 @@ export function columnsOf(floors, height = 0) {
   const rows = [...groups.values()];
   return { groups: rows, count: rows.reduce((sum, g) => sum + g.count, 0), total: floors.reduce((sum, f) => sum + f.layout.co.length, 0) };
 }
+
+/** Tangga per ukuran; tingginya dari muka lantai ke muka lantai di atasnya. */
+export const stairsOf = (floors) => groupStairs(floors, (f) => f.layout.wh + SLAB);
 
 /** Panjang jalur (pondasi, sloof, balok) beberapa lantai. `axes` = panjang as tiap jalur, untuk tulangan. */
 export function linesOf(floors, use, width = 0) {

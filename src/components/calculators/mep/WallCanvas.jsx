@@ -4,7 +4,9 @@ import { cm, layoutBounds, movePoint, newId } from '../../../utils/calc/mepLayou
 import { OPENING_TYPES, addRoom, addWallPath, hostOf, moveOpening, moveWall, moveWallEnd, snapWallPoint, wallLength } from '../../../utils/calc/planWalls';
 import { addLine } from '../../../utils/calc/planLines';
 import { updateColumns } from '../../../utils/calc/planColumns';
-import { addBoundary } from '../../../utils/calc/planRooms';
+import { addBoundary, findRooms } from '../../../utils/calc/planRooms';
+import { SLAB } from '../../../utils/calc/planFloors';
+import { addStair, stairTreads, updateStair } from '../../../utils/calc/planStairs';
 import { planGrid, usePlanView } from './usePlanView';
 
 const TAP = 5;
@@ -32,8 +34,9 @@ function OpeningMark({ kind, half, thick, color, plain }) {
  * `lines` (dari lineResult) + `band` { bottom }: jalur pondasi/sloof digambar selebar aslinya; yang dilewati putus-putus.
  * `rooms` (dari findRooms) + `use` ('floor' | 'ceiling' | 'slab' | 'dak'): bidang ruang diwarnai dan bisa dipilih, untuk lantai & plafon.
  * `roof` { poly, overhang, ridges }: garis luar bangunan, tritisan, dan nok di kalkulator atap.
+ * `stairs`: tangga bisa dipilih dan digeser. `voids`: lubang tangga di bidang ruang.
  * Denah dinding 2D: gambar ruang & dinding, geser dinding, tarik ujungnya, taruh dan geser pintu/jendela. */
-export function WallCanvas({ layout, below, rooms, lines, columns, roof, band, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
+export function WallCanvas({ layout, below, rooms, lines, columns, roof, stairs, voids, band, use, tool, selection, onSelect, onDraft, onCommit, onPlace, controls }) {
   const bounds = layoutBounds(layout) || (below && layoutBounds(below));
   const margin = roof?.overhang || 0;
   const plan = usePlanView(bounds && margin ? [bounds[0] - margin, bounds[1] - margin, bounds[2] + margin, bounds[3] + margin] : bounds);
@@ -76,19 +79,23 @@ export function WallCanvas({ layout, below, rooms, lines, columns, roof, band, u
     const at = world(e);
     action.current = { kind: 'pan', at, view: v };
     if (e.button !== 0) return;
-    if (tool === 'room') action.current = { kind: 'room', at: at.map((value) => roundTo(value)) };
+    if (tool === 'room' || tool === 'stair') action.current = { kind: 'room', at: at.map((value) => roundTo(value)) };
     else if (tool === 'toggle') {
       const data = e.target.closest?.('[data-column],[data-wall],[data-bound]')?.dataset || {};
       if (data.column) action.current.pick = { kind: 'column', id: data.column };
       else if (data.wall || data.bound) action.current.pick = { kind: data.wall ? 'wall' : 'bound', id: data.wall || data.bound };
     } else if (tool === 'select') {
-      const data = e.target.closest?.('[data-end],[data-column],[data-opening],[data-wall],[data-bound],[data-room],[data-face]')?.dataset || {};
+      const data = e.target.closest?.('[data-end],[data-column],[data-stair],[data-opening],[data-wall],[data-bound],[data-room],[data-face]')?.dataset || {};
       const base = layout;
       if (data.end) action.current = { kind: 'end', id: selection.id, end: Number(data.end), base };
       else if (data.column) {
         const c = layout.co.find((item) => item.i === data.column);
         action.current = { kind: 'column', id: c.i, offset: [c.x - at[0], c.y - at[1]], base };
         onSelect({ kind: 'column', id: c.i });
+      } else if (data.stair) {
+        const s = layout.tg.find((item) => item.i === data.stair);
+        action.current = { kind: 'stair', id: s.i, offset: [s.x - at[0], s.y - at[1]], base };
+        onSelect({ kind: 'stair', id: s.i });
       } else if (data.opening) {
         const o = layout.op.find((item) => item.i === data.opening);
         action.current = { kind: 'opening', id: o.i, offset: [o.x - at[0], o.y - at[1]], base };
@@ -105,6 +112,7 @@ export function WallCanvas({ layout, below, rooms, lines, columns, roof, band, u
   const dragged = (at) => {
     const a = action.current;
     if (a.kind === 'opening') return moveOpening(a.base, a.id, at[0] + a.offset[0], at[1] + a.offset[1]);
+    if (a.kind === 'stair') return updateStair(a.base, a.id, { x: roundTo(at[0] + a.offset[0]), y: roundTo(at[1] + a.offset[1]) });
     if (a.kind === 'column') {
       const [x, y] = snapWallPoint(a.base, at[0] + a.offset[0], at[1] + a.offset[1], null, reach);
       return updateColumns(a.base, [a.id], { x, y });
@@ -145,7 +153,11 @@ export function WallCanvas({ layout, below, rooms, lines, columns, roof, band, u
       setRect(null);
       const to = at.map((value) => roundTo(value));
       const [w, d] = [Math.abs(to[0] - a.at[0]), Math.abs(to[1] - a.at[1])];
-      if (w >= 0.5 && d >= 0.5) {
+      if (tool === 'stair') {
+        const id = newId('t');
+        const next = addStair(layout, [Math.min(a.at[0], to[0]), Math.min(a.at[1], to[1]), Math.max(a.at[0], to[0]), Math.max(a.at[1], to[1])], findRooms(layout), id);
+        if (next !== layout) onCommit(next, { kind: 'stair', id });
+      } else if (w >= 0.5 && d >= 0.5) {
         const room = { i: newId('k'), n: `Ruang ${layout.rooms.length + 1}`, x: Math.min(a.at[0], to[0]), y: Math.min(a.at[1], to[1]), w: cm(w), d: cm(d) };
         onCommit(addRoom(layout, room), { kind: 'room', id: room.i });
       }
@@ -221,6 +233,28 @@ export function WallCanvas({ layout, below, rooms, lines, columns, roof, band, u
             className="cursor-pointer"
           />
         ))}
+        {voids?.map((s) => (
+          <g key={s.i} data-void pointerEvents="none" stroke="#66706c" strokeDasharray="6 4">
+            <rect x={X(s.x)} y={Y(s.y + s.d)} width={s.w * v.s} height={s.d * v.s} fill="#fff" />
+            <path d={`M${X(s.x)} ${Y(s.y)}L${X(s.x + s.w)} ${Y(s.y + s.d)}M${X(s.x)} ${Y(s.y + s.d)}L${X(s.x + s.w)} ${Y(s.y)}`} />
+          </g>
+        ))}
+        {layout.tg.map((s) => {
+          if (voids?.includes(s)) return null;
+          const { treads, path: way } = stairTreads(s, layout.wh + SLAB);
+          const selected = selection?.kind === 'stair' && selection.id === s.i;
+          const color = selected ? '#2e739b' : stairs ? '#475569' : '#aab4b0';
+          const [from, to] = way.slice(-2).map(([x, y]) => [X(x), Y(y)]);
+          const turn = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
+          return (
+            <g key={s.i} data-stair={s.i} pointerEvents={stairs && tool === 'select' ? undefined : 'none'} className="cursor-move" stroke={color} fill="none">
+              <rect x={X(s.x)} y={Y(s.y + s.d)} width={s.w * v.s} height={s.d * v.s} fill={selected ? '#e4edf2' : stairs ? '#f3f4f3' : 'transparent'} strokeWidth={selected ? 2.5 : 1.5} />
+              <path d={treads.map(({ p }) => `M${X(p[0])} ${Y(p[1])}H${X(p[2])}V${Y(p[3])}H${X(p[0])}Z`).join('')} strokeWidth="1" />
+              <polyline points={way.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')} strokeWidth="1.5" />
+              <path d="M-9 -5L0 0L-9 5" transform={`translate(${to[0]} ${to[1]}) rotate(${turn})`} strokeWidth="1.5" />
+            </g>
+          );
+        })}
         {layout.wl.map((w) => {
           const selected = selection?.kind === 'wall' && selection.id === w.i;
           const off = skipped ? skipped.has(w.i) : w.n;

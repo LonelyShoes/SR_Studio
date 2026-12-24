@@ -33,7 +33,7 @@ const FLOORS_KEY = 'sr_calc_mep_floors';
 /** Denah bersama semua kalkulator. */
 export const PLAN_KEYS = [PLAN_KEY, FLOORS_KEY];
 const floorList = (raw) => (Array.isArray(parsePlan(raw).f) ? parsePlan(raw).f : []).filter((f) => f?.i);
-const PLAN_PARTS = ['v', 'wh', 'wt', 'wl', 'op', 'rooms', 'bl', 'rm', 'co'];
+const PLAN_PARTS = ['v', 'wh', 'wt', 'wl', 'op', 'rooms', 'bl', 'rm', 'co', 'tg'];
 /** Daftar elemen yang memuat ukuran dari denah. */
 const fromPlan = (list) => /"denah":1\b/.test(list || '');
 const parsePlan = (raw) => {

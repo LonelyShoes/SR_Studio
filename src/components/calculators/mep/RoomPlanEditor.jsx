@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
 import { Minus, MousePointer2, Square, Trash2 } from 'lucide-react';
 import { formatNumber } from '../../../utils/formatters';
-import { findRooms, removeBoundary, roomTotals, updateRoomTag } from '../../../utils/calc/planRooms';
+import { findRooms, netRoom, removeBoundary, roomTotals, updateRoomTag } from '../../../utils/calc/planRooms';
 import { removeOpening, removeWall } from '../../../utils/calc/planWalls';
 import { PlanFrame, UnitsNote } from './PlanFrame';
+import { useFloor } from './PlanFloors';
 import { Field, field, metres, toolButton } from './planUi';
 import { usePlanDoc } from './usePlanDoc';
 
@@ -32,7 +33,9 @@ export function RoomPlanEditor({ value, onChange, use, units = 1 }) {
   const doc = usePlanDoc({ value, onChange });
   const { stored, layout, commit, tool, selection, setSelection } = doc;
   const info = USES[use];
-  const rooms = useMemo(() => findRooms(layout), [layout]);
+  const under = useFloor().below?.layout;
+  const rooms = useMemo(() => findRooms(layout, under).map((room) => netRoom(room, use)), [layout, under, use]);
+  const voids = (use === 'ceiling' || use === 'dak' ? layout.tg : under?.tg) || [];
   const totals = roomTotals(rooms, use);
   const isEmpty = layout.wl.length === 0;
 
@@ -60,7 +63,7 @@ export function RoomPlanEditor({ value, onChange, use, units = 1 }) {
       hint={HINTS[tool] || HINTS.select}
       label="Bidang denah ruang"
       empty={['Belum ada ruang di denah', 'Ambil dinding dan nama ruang dari DXF, atau gambar ruangnya sendiri.']}
-      view={{ rooms, use }}
+      view={{ rooms, use, voids }}
       onSelect={setSelection}
       onDelete={removable ? remove : null}
     >
@@ -102,6 +105,7 @@ export function RoomPlanEditor({ value, onChange, use, units = 1 }) {
           </ul>
         </div>
       )}
+      {voids.length > 0 && <p data-room-voids className="text-paper-700">Luas sudah dikurangi {voids.length} lubang tangga.</p>}
       {!isEmpty && <p className="text-paper-700">{rooms.length === 0 ? 'Belum ada ruang tertutup. ' : ''}Teras dan ruang tanpa sekat baru terbaca setelah sisi terbukanya ditutup dengan Garis batas.</p>}
     </PlanFrame>
   );

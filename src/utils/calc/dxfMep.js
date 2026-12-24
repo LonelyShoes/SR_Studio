@@ -422,6 +422,7 @@ export function shiftLayout(layout, dx, dy) {
     bl: (layout.bl || []).map((b) => ({ ...b, p: b.p.map((v, i) => v + (i % 2 ? dy : dx)) })),
     rm: (layout.rm || []).map((r) => ({ ...r, x: r.x + dx, y: r.y + dy })),
     co: (layout.co || []).map((c) => ({ ...c, x: c.x + dx, y: c.y + dy })),
+    tg: (layout.tg || []).map((s) => ({ ...s, x: s.x + dx, y: s.y + dy })),
     bg: { w: flat(layout.bg.w), d: flat(layout.bg.d) },
     pts: layout.pts.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })),
     runs: layout.runs.map((run) => ({ ...run, p: run.p.map(([x, y]) => [x + dx, y + dy]) })),
@@ -469,7 +470,7 @@ export function mergeImport(current, imported, groups) {
   // Dinding dari CAD, atau yang sudah punya bukaan / digambar sendiri, dipertahankan beserta ukurannya.
   const keepWalls = current.wl.length > 0 && (current.op.length > 0 || current.wl.some((w) => w.x || !current.rooms.some((r) => w.i.startsWith(`${r.i}-`))));
   if (kept.length === 0 && !keepWalls) {
-    const next = { ...imported, h: current.h, lv: current.lv, wh: current.wh, wt: current.wt };
+    const next = { ...imported, h: current.h, lv: current.lv, wh: current.wh, wt: current.wt, tg: current.tg };
     return { layout: normalizeLayout(groups.includes('listrik') ? next : { ...next, circuits: current.circuits }), aligned: true };
   }
   const offset = alignOffset(current.bg.w, imported.bg.w);

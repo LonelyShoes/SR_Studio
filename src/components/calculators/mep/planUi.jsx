@@ -61,7 +61,7 @@ export function SourceSwitch({ label, value, onChange, options }) {
   return (
     <div className="inline-flex rounded-xl border border-paper-300 bg-paper-100 p-1" role="group" aria-label={label}>
       {options.map(([id, name]) => (
-        <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={`rounded-lg px-3 py-2 text-xs font-bold ${value === id ? 'bg-slate-900 text-white' : 'text-paper-700 hover:text-paper-950'}`}>
+        <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={`min-h-[44px] rounded-lg px-3 py-2 text-xs font-bold sm:min-h-0 ${value === id ? 'bg-slate-900 text-white' : 'text-paper-700 hover:text-paper-950'}`}>
           {name}
         </button>
       ))}

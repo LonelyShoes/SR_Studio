@@ -25,14 +25,15 @@ import { CalcHeader } from './CalcHeader';
 import { LinePlanEditor } from './mep/LinePlanEditor';
 import { ColumnPlanEditor } from './mep/ColumnPlanEditor';
 import { RoomPlanEditor } from './mep/RoomPlanEditor';
+import { StairPlanEditor } from './mep/StairPlanEditor';
 import { AddedNote, SourceSwitch } from './mep/planUi';
 import { PlanFloors } from './mep/PlanFloors';
 import { usePlanFloors } from './mep/usePlanFloors';
-import { columnsOf, linesOf, roomTotalsOf } from '../../utils/calc/planFloors';
+import { columnsOf, linesOf, roomTotalsOf, stairsOf } from '../../utils/calc/planFloors';
 import { concreteFromPlan } from '../../utils/calc/planElements';
 
 /** Nama elemen di daftar (label dari concreteElement). */
-const NAMA_ELEMEN = { sloof: 'Sloof', balok: 'Balok', kolom: 'Kolom', pelat: 'Pelat Lantai Bertingkat' };
+const NAMA_ELEMEN = { sloof: 'Sloof', balok: 'Balok', kolom: 'Kolom', pelat: 'Pelat Lantai Bertingkat', tangga: 'Tangga Beton Bertingkat' };
 
 export function ConcreteCalculator() {
   const {
@@ -116,6 +117,9 @@ export function ConcreteCalculator() {
   const dakDenah = pelatDenah && bagianPelat === 'dak';
   const lantaiAtas = plan.floors.at(-1);
   const pelat = useMemo(() => (dakDenah ? roomTotalsOf([lantaiAtas], 'dak') : roomTotalsOf(hitungLantai('slab', 2), 'slab')), [hitungLantai, dakDenah, lantaiAtas]);
+  const tanggaDenah = currentType === 'tangga' && (pilihanCara || (plan.floors.some((f) => f.layout.tg.length > 0) ? 'denah' : 'langsung')) === 'denah';
+  const tangga = useMemo(() => stairsOf(hitungLantai('tangga')), [hitungLantai]);
+  const jumlahTangga = tangga.reduce((sum, g) => sum + g.count, 0);
   const kolomDenah = currentType === 'kolom' && (pilihanCara || (plan.floors.some((f) => f.layout.co.length > 0) && !inKolomLebar ? 'denah' : 'langsung')) === 'denah';
   const kolom = useMemo(() => columnsOf(hitungLantai('kolom'), parseNum(inKolomTinggi)), [hitungLantai, inKolomTinggi]);
   const tinggiKolom = kolomDenah ? kolom.groups[0]?.h || plan.ground.layout.wh : inKolomTinggi;
@@ -142,10 +146,10 @@ export function ConcreteCalculator() {
       return;
     }
 
-    if (dariDenah || pelatDenah) {
-      const added = concreteFromPlan(pelatDenah ? { u: dakDenah ? 'dak' : 'pelat', tebal: inPelatTebal, metode: inPelatMetode } : { u: currentType, lebar: inLebar, tinggi: inTinggi, batas: inIsBoundary }, plan);
+    if (dariDenah || pelatDenah || tanggaDenah) {
+      const added = concreteFromPlan(tanggaDenah ? { u: 'tangga', tebal: inTanggaTebalPelat } : pelatDenah ? { u: dakDenah ? 'dak' : 'pelat', tebal: inPelatTebal, metode: inPelatMetode } : { u: currentType, lebar: inLebar, tinggi: inTinggi, batas: inIsBoundary }, plan);
       if (added.length === 0) {
-        setFormMsg(dakDenah ? `Belum ada ruang di ${lantaiAtas.name} yang dihitung sebagai dak.` : pelatDenah ? 'Belum ada pelat yang dihitung. Tambah lantai 2 di denah, atau pilih Ketik ukuran.' : `Isi lebar dan tinggi ${currentType}, dan pastikan ada jalur yang dihitung di denah.`);
+        setFormMsg(tanggaDenah ? 'Belum ada tangga yang dihitung di denah.' : dakDenah ? `Belum ada ruang di ${lantaiAtas.name} yang dihitung sebagai dak.` : pelatDenah ? 'Belum ada pelat yang dihitung. Tambah lantai 2 di denah, atau pilih Ketik ukuran.' : `Isi lebar dan tinggi ${currentType}, dan pastikan ada jalur yang dihitung di denah.`);
         return;
       }
       setElements(prev => [...prev, ...added]);
@@ -340,7 +344,7 @@ export function ConcreteCalculator() {
                   : currentType === 'pelat'
                     ? { length: pelatDenah && pelat.area > 0 ? Math.sqrt(pelat.area).toFixed(2) : inPelatPanjang, width: pelatDenah && pelat.area > 0 ? Math.sqrt(pelat.area).toFixed(2) : inPelatLebar, thick: inPelatTebal, method: inPelatMetode }
                     : currentType === 'tangga'
-                      ? { height: inTanggaTinggi, width: inTanggaLebar, thick: inTanggaTebalPelat, landing: inTanggaBordesArea }
+                      ? tanggaDenah && tangga[0] ? { height: tangga[0].height, width: tangga[0].width, thick: inTanggaTebalPelat, landing: tangga[0].landing, run: tangga[0].run } : { height: inTanggaTinggi, width: inTanggaLebar, thick: inTanggaTebalPelat, landing: inTanggaBordesArea }
                       : { length: panjangBalok, width: inLebar, height: inTinggi }
               }
               twoD={
@@ -374,7 +378,7 @@ export function ConcreteCalculator() {
             )}
           </div>
         )}
-        <AddedNote show={(kolomDenah || dariDenah || pelatDenah) && elements.some((el) => el.denah && el.type === NAMA_ELEMEN[currentType] && (el.ukur?.u === 'dak') === dakDenah)} what={dakDenah ? 'Dak atap' : NAMA_ELEMEN[currentType]} />
+        <AddedNote show={(kolomDenah || dariDenah || pelatDenah || tanggaDenah) && elements.some((el) => el.denah && el.type === NAMA_ELEMEN[currentType] && (el.ukur?.u === 'dak') === dakDenah)} what={dakDenah ? 'Dak atap' : NAMA_ELEMEN[currentType]} />
 
         {/* Form Inputs */}
         <form onSubmit={handleAddElement} className={currentType === 'volume' ? "pt-3 border-t border-paper-200" : ""}>
@@ -591,6 +595,16 @@ export function ConcreteCalculator() {
 
           {/* D. NEW: Tangga Beton Bertingkat */}
           {currentType === 'tangga' && (
+            <div className="mb-4 space-y-4">
+              <SourceSwitch label="Cara mengisi tangga" value={tanggaDenah ? 'denah' : 'langsung'} onChange={setCara} options={[['denah', 'Denah atau CAD'], ['langsung', 'Ketik ukuran']]} />
+              {tanggaDenah && (
+                <PlanFloors plan={plan} use="tangga" amount={(f) => `${f.layout.tg.length} tangga`}>
+                  {(props) => <StairPlanEditor {...props} units={effectiveMultiplier} />}
+                </PlanFloors>
+              )}
+            </div>
+          )}
+          {currentType === 'tangga' && (
             <div className="space-y-3 mb-4 animate-fadeIn bg-amber-50/50 p-4 rounded-2xl border border-amber-200">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
@@ -598,11 +612,12 @@ export function ConcreteCalculator() {
                   Parameter Tangga Beton Bertingkat (Antar Lantai)
                 </span>
                 <span className="text-xs text-amber-800 font-mono">
-                  Standar Optrede 18cm &bull; Antrede 30cm
+                  {tanggaDenah ? `${jumlahTangga} tangga dari denah` : 'Standar Optrede 18cm • Antrede 30cm'}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                {!tanggaDenah && <>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Tinggi Lantai (m)</label>
                   <input
@@ -625,6 +640,7 @@ export function ConcreteCalculator() {
                     className="w-full p-2.5 text-xs font-mono rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
+                </>}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Tebal Pelat (cm)</label>
                   <input
@@ -636,6 +652,7 @@ export function ConcreteCalculator() {
                     className="w-full p-2.5 text-xs font-mono rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
+                {!tanggaDenah && <>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase font-mono mb-1">Luas Bordes (m²)</label>
                   <input
@@ -658,6 +675,7 @@ export function ConcreteCalculator() {
                     className="w-full p-2.5 text-xs font-mono rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 font-bold text-amber-800"
                   />
                 </div>
+                </>}
               </div>
             </div>
           )}

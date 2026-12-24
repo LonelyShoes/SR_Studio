@@ -31,6 +31,8 @@ import {
   ShapeGeometry,
 } from 'three';
 import { POINT_TYPES, layoutBounds, lineColor, pointHeight, wallSegments } from '../../../utils/calc/mepLayout.js';
+import { SLAB } from '../../../utils/calc/planFloors.js';
+import { stairTreads } from '../../../utils/calc/planStairs.js';
 import { OPENING_TYPES, project, wallPanels } from '../../../utils/calc/planWalls.js';
 
 const UP = new Vector3(0, 1, 0);
@@ -60,7 +62,7 @@ function badgeTexture(color, text, selected) {
   return texture;
 }
 
-const hitTarget = ({ wall, room, bound, column }) => ({ id: wall || room || bound || column, kind: column ? 'column' : room ? 'face' : bound ? 'bound' : 'wall' });
+const hitTarget = ({ wall, room, bound, column, stair }) => ({ id: wall || room || bound || column || stair, kind: stair ? 'stair' : column ? 'column' : room ? 'face' : bound ? 'bound' : 'wall' });
 
 export class PlanEngine {
   /** callbacks: onSelect(id|null, jenis), onDrag(id, {x,y}|{z}, selesai), onPlace(x, y) */
@@ -135,10 +137,11 @@ export class PlanEngine {
     this.walls = [];
     this.badges = [];
     if (group === 'dinding') {
-      this.drawWalls(layout, selected, state.use === 'floor' || state.use === 'slab' || Boolean(state.lines || state.columns));
+      this.drawWalls(layout, selected, state.use === 'floor' || state.use === 'slab' || Boolean(state.lines || state.columns || state.stairs));
       this.drawRooms(state);
       this.drawLines(state);
       this.drawColumns(state);
+      this.drawStairs(state);
       this.requestRender();
       return;
     }
@@ -295,6 +298,29 @@ export class PlanEngine {
       this.root.add(mesh);
       this.slabs.push(mesh);
     }
+  }
+
+  /** Anak tangga lantai ini, dan lubang tangga (`voids`) di bidang ruang. */
+  drawStairs({ layout, stairs, voids, use, selected }) {
+    const add = ([x1, y1, x2, y2], z0, z1, material) => {
+      const mesh = new Mesh(this.box, material);
+      mesh.scale.set(x2 - x1, z1 - z0, y2 - y1);
+      mesh.position.set((x1 + x2) / 2, (z0 + z1) / 2, -(y1 + y2) / 2);
+      this.root.add(mesh);
+      return mesh;
+    };
+    const height = layout.wh + SLAB;
+    for (const stair of layout.tg) {
+      const color = selected === stair.i ? '#5fa3c7' : '#a3aaa6';
+      for (const { p, z } of stairTreads(stair, height).treads) {
+        const mesh = add(p, Math.max(0, z - 0.3), z, this.solid(color));
+        if (!stairs) continue;
+        mesh.userData.stair = stair.i;
+        this.walls.push(mesh);
+      }
+    }
+    const level = use === 'ceiling' || use === 'dak' ? layout.wh : 0;
+    for (const { x, y, w, d } of voids || []) add([x, y, x + w, y + d], level, level + 0.06, this.solid('#475569'));
   }
 
   marker({ id, key, type, x, y, z, active, selected }) {

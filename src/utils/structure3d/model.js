@@ -393,10 +393,11 @@ export function stairsModel(params = {}) {
   const H = num(params.height, 3.6);
   const W = num(params.width, 1);
   const t = num(params.thick, 12) / 100;
-  const landing = num(params.landing, 1);
+  const measured = num(params.run, 0) > 0; // panjang lajur dari denah; tangga lurus tanpa bordes
+  const landing = measured && !(Number(params.landing) > 0) ? 0 : num(params.landing, 1);
   const n = Math.max(1, Math.round(H / 0.18));
   const r = H / n;
-  const g = 0.3;
+  const g = measured ? num(params.run, 0) / n : 0.3;
   const run = n * g;
   const slopedLength = Math.sqrt(run ** 2 + H ** 2);
   const theta = Math.atan2(H, run);
@@ -430,9 +431,9 @@ export function stairsModel(params = {}) {
     parts,
     dims: [
       dim([run + bd, 0, W / 2], [run + bd, H, W / 2], [1, 0, 0], 0.3, fmtLen(H)),
-      dim([0, 0, W / 2], [run, 0, W / 2], [0, 0, 1], 0.35, `${n} × 30 cm = ${fmtLen(run)}`),
+      dim([0, 0, W / 2], [run, 0, W / 2], [0, 0, 1], 0.35, `${n} × ${fmtCm(g)} = ${fmtLen(run)}`),
       dim([0, 0, -W / 2], [0, 0, W / 2], [-1, 0, 0], 0.3, fmtLen(W)),
-      dim([run, H, W / 2], [run + bd, H, W / 2], [0, 1, 0], 0.25, `bordes ${fmtLen(bd)}`),
+      ...(bd > 0 ? [dim([run, H, W / 2], [run + bd, H, W / 2], [0, 1, 0], 0.25, `bordes ${fmtLen(bd)}`)] : []),
     ],
     cut: { axis: 'z', from: 'max' },
     display: { formwork: false },

@@ -7,6 +7,7 @@
  * Ruang tidak disimpan, tetapi dicari ulang dari dindingnya. Keterangan (`rm`) menempel ke ruang yang memuat titiknya, sehingga
  * nama dan pilihan tetap benar setelah dinding digeser. Luas dan keliling diukur di muka dalam dinding.
  */
+import { openingIn } from './planStairs.js';
 import { hostOf } from './planWalls.js';
 
 export const MAX_BOUNDS = 200;
@@ -70,7 +71,7 @@ function edgeDistance(poly, x, y) {
 }
 
 /** Titik di dalam ruang yang jauh dari tepinya, untuk label dan keterangan. */
-function innerPoint(poly, holes) {
+export function innerPoint(poly, holes) {
   const xs = poly.map((p) => p[0]);
   const ys = poly.map((p) => p[1]);
   const [x1, y1, x2, y2] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
@@ -226,9 +227,10 @@ export function findOutlines(layout) {
 
 /**
  * @returns {{ id, n, x, y, area, perimeter, doors, plint, wet, floor, ceiling, poly, holes, tag }[]}
+ *  `below` = denah lantai di bawahnya; tangganya melubangi lantai dan pelat ruang ini. cut = luas lubang tangga per pemakaian.
  *  perimeter = keliling sepanjang dinding (tanpa garis batas); doors = lebar pintu/bukaan sampai lantai; plint = perimeter − doors.
  */
-export function findRooms(layout) {
+export function findRooms(layout, below = null) {
   const faces = traceFaces(buildGraph(layout));
   const rooms = faces.filter((f) => f.axis > 0 && f.area >= MIN_AREA).map((f) => ({ ...f, holes: [] }));
   // Kelompok dinding yang berdiri sendiri di dalam ruang mengurangi luas ruang itu.
@@ -277,13 +279,27 @@ export function findRooms(layout) {
       poly: room.poly,
       holes: room.holes,
       tag,
+      ...stairCuts(room, layout.tg, below?.tg),
     };
   });
 }
 
+/** Tangga lantai ini melubangi plafon dan daknya; tangga dari lantai bawah melubangi lantai dan pelatnya. */
+function stairCuts(room, own = [], from = []) {
+  if (!own.length && !from.length) return {};
+  const [up, down] = [openingIn(room, own), openingIn(room, from)];
+  return up || down ? { cut: { floor: down, slab: down, ceiling: up, dak: up } } : {};
+}
+/** Ruang dengan luas bersih untuk satu pemakaian (dikurangi lubang tangga). */
+export function netRoom(room, use) {
+  if (!room.cut) return room;
+  const { cut, ...rest } = room;
+  return { ...rest, area: +Math.max(0, room.area - cut[use]).toFixed(4) };
+}
+
 /** Total untuk satu pemakaian: 'floor' (lantai), 'ceiling' (plafon), 'slab' (pelat beton), atau 'dak' (dak atap). */
 export function roomTotals(rooms, use) {
-  const counted = rooms.filter((room) => room[use]);
+  const counted = rooms.filter((room) => room[use]).map((room) => netRoom(room, use));
   const sum = (key, from = counted) => +from.reduce((total, room) => total + room[key], 0).toFixed(4);
   return { count: counted.length, area: sum('area'), perimeter: sum('perimeter'), plint: sum('plint'), wet: sum('area', counted.filter((room) => room.wet)) };
 }

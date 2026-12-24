@@ -8,14 +8,14 @@ import { buildFootplatItem } from '../foundationCalc.js';
 import { parseNum } from '../formatters.js';
 import { concreteElement } from './concrete.js';
 import { columnResult } from './planColumns.js';
-import { columnsOf, linesOf, roomTotalsOf } from './planFloors.js';
+import { columnsOf, linesOf, roomTotalsOf, stairsOf } from './planFloors.js';
 import { buildRebarElement, buildRebarFromLengths } from './rebar.js';
 
 const linesFor = (plan, use, width = 0) => (use === 'balok' ? linesOf(plan.counted('balok'), 'balok', width) : linesOf([plan.ground], 'sloof', width));
 const repeatHeights = (groups) => groups.flatMap((g) => Array(g.count).fill(g.h));
 
 /**
- * Sloof, balok, kolom, pelat, atau dak (atap beton di atas lantai teratas). `ukur`: { u, lebar, tinggi, tebal, metode, batas }. Kolom menghasilkan satu elemen per
+ * Sloof, balok, kolom, pelat, tangga, atau dak (atap beton di atas lantai teratas). `ukur`: { u, lebar, tinggi, tebal, metode, batas }. Kolom dan tangga menghasilkan satu elemen per
  * ukuran; semuanya berbagi `ukur.b` (nomor tambah) dan `ukur.n` (jumlah elemen) supaya bisa diganti bersama.
  * @returns {object[]} kosong bila tidak ada yang dihitung di denah
  */
@@ -27,6 +27,8 @@ export function concreteFromPlan(ukur, plan, id = Date.now()) {
   } else if (u === 'pelat') {
     const { area } = roomTotalsOf(plan.counted('slab', 2), 'slab');
     forms = area > 0 ? [{ inPelatLuas: area, inPelatTebal: tebal, inPelatMetode: metode }] : [];
+  } else if (u === 'tangga') {
+    forms = stairsOf(plan.counted('tangga')).map((g) => ({ inTanggaTinggi: g.height, inTanggaLebar: g.width, inTanggaTebalPelat: tebal, inTanggaBordesArea: g.landing, inTanggaAntrede: g.run / g.steps, inTanggaJumlah: String(g.count) }));
   } else if (u === 'dak') {
     const { area } = roomTotalsOf(plan.floors.slice(-1), 'dak');
     forms = area > 0 ? [{ inPelatLuas: area, inPelatTebal: tebal, inPelatMetode: metode }] : [];

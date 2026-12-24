@@ -97,6 +97,14 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.36.0 (tangga dari denah, cetak denah ke PDF) — urutan
+
+1. Aturan database tidak berubah; cukup deploy aplikasi (Vercel, atau Drag & Drop `sr-studio-vercel-dist.zip`).
+2. Minta semua pengguna memuat ulang halaman. Versi lama membuang tangga dari denah bila denah itu diubah di sana.
+3. Tangga yang diketik tetap dihitung seperti sebelumnya.
+
+**Rollback 4.36.0:** deploy ulang `674ec15` (4.35.0). Volume di RAB tetap; tangga di denah hilang saat denahnya diubah di versi lama.
+
 ## Rilis 4.35.0 (atap dan dak dari denah) — urutan
 
 1. Aturan database tidak berubah; cukup deploy aplikasi (Vercel, atau Drag & Drop `sr-studio-vercel-dist.zip`).

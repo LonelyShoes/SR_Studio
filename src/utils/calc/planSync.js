@@ -8,7 +8,7 @@ import { CALCULATORS, PLAN_KEYS, traceLabelKey, traceUnitKey } from '../calcTrac
 import { openingSchedule } from './doorWindow.js';
 import { columnResult } from './planColumns.js';
 import { rebuildList } from './planElements.js';
-import { GROUND, buildFloors, buildingResult, columnsOf, linesOf, roomTotalsOf, roomsOf, wallsOf } from './planFloors.js';
+import { GROUND, buildFloors, buildingResult, columnsOf, linesOf, roomTotalsOf, roomsOf, stairsOf, wallsOf } from './planFloors.js';
 import { lineResult } from './planLines.js';
 import { roofFloor, roofPlan } from './planRoof.js';
 
@@ -32,7 +32,7 @@ const FLOOR_USES = {
   floor: ['sr_calc_fl_lantai', ['floor']],
   plafond: ['sr_calc_cl_lantai', ['ceiling']],
   doors: ['sr_calc_dw_lantai', ['openings']],
-  concrete: ['sr_calc_cc_lantai', ['kolom', 'balok', 'slab']],
+  concrete: ['sr_calc_cc_lantai', ['kolom', 'balok', 'slab', 'tangga']],
   rebar: ['sr_calc_rb_lantai', ['kolom', 'balok']],
   mep: ['sr_calc_mep_lantai', ['listrik']],
   sanitasi: ['sr_calc_san_lantai', ['air']],
@@ -78,6 +78,8 @@ function listMeasure(plan, kinds) {
     has('balok') && lineMeasure((width) => linesOf(plan.counted('balok'), 'balok', width)),
     has('pelat') && roomTotalsOf(plan.counted('slab', 2), 'slab').area,
     kinds.includes('dak') && roomTotalsOf(plan.floors.slice(-1), 'dak').area,
+    // Hanya bila ada, supaya tanda "abaikan" yang sudah tersimpan tetap cocok.
+    ...(kinds.includes('tangga') ? [stairsOf(plan.counted('tangga')).map((g) => [g.key, g.count]).sort()] : []),
   ];
 }
 

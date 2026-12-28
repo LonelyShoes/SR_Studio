@@ -97,6 +97,12 @@ Tidak ada perubahan Security Rules: cabang `backups`/`backupData` sudah tertutup
 **Rollback 4.2.0:** deploy ulang commit `566580a`. Data backup yang sudah dibuat tidak mengganggu versi lama
 (bisa dihapus dari Console: `sr_studio_v3/<workspace>/backups` dan `backupData`).
 
+## Rilis 4.38.0 (ekspor Excel lebih rapi) — urutan
+
+1. Aturan database dan bentuk data tidak berubah; cukup deploy aplikasi (Vercel, atau Drag & Drop `sr-studio-vercel-dist.zip`).
+
+**Rollback 4.38.0:** deploy ulang `4be9a97` (4.37.0). Tidak ada data yang hilang.
+
 ## Rilis 4.37.0 (pemeriksaan teknis MEP, perbandingan revisi RAB) — urutan
 
 1. Aturan database dan bentuk data tidak berubah; cukup deploy aplikasi (Vercel, atau Drag & Drop `sr-studio-vercel-dist.zip`).

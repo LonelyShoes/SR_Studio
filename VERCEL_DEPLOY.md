@@ -45,6 +45,18 @@ header keamanan & fallback SPA yang sama.
 
 ## Changelog
 
+### 4.38.0 — 2026-12-28 · Ekspor Excel lebih rapi
+
+- Semua lembar ekspor RAB kini bergaris tabel, berjudul di tengah, dengan kepala tabel, divisi, dan baris jumlah abu-abu tebal.
+- Siap cetak A4: lebar pas satu halaman, kepala tabel RAB berulang di tiap halaman, dan nomor halaman di kaki.
+- Volume ditampilkan dua desimal, jadi cocok dengan jumlah harganya. Kelompok bahan memakai nama biasa ("Semen & Agregat").
+- Bobot mingguan Kurva S menjadi rumus, jadi ikut berubah bila volume atau harga diubah di Excel.
+- Perbaikan: subtotal upah pada BOM tanpa tenaga kerja tidak lagi merujuk dirinya sendiri.
+- Baris "Konsultan Perencana" dan kolom tanda tangan di Rekapitulasi dihapus.
+- Perbandingan revisi dan Analisa Harga Satuan memakai gaya yang sama. Hasil ekspor tetap bisa diimpor balik.
+
+**Urutan rilis 4.38.0:** cukup deploy aplikasi. **Rollback:** deploy ulang `4be9a97` (4.37.0).
+
 ### 4.37.0 — 2026-12-24 · Pemeriksaan teknis MEP dan perbandingan revisi RAB
 
 - Denah listrik memberi peringatan bila titik per MCB terlalu banyak, MCB terlalu besar untuk kabelnya, atau susut tegangan lebih dari 4% (PUIL 2011).

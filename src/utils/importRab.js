@@ -28,6 +28,8 @@ const HEADERS = {
 };
 
 const SUMMARY_ROW = /^(sub\s*-?\s*total|subtotal|jumlah|total|ppn|pajak|grand\s*total|dibulatkan|pembulatan|terbilang|rekap)/i;
+// Baris komponen biaya hasil ekspor aplikasi (hanya bila tanpa volume & harga, karena bisa juga nama item sungguhan).
+const COST_ROW = /^(biaya umum & keuntungan|kontingensi|diskon|dasar pengenaan pajak)\b/i;
 const NUMBERING = /^(?:[ivxlcdm]+|\d+(?:\.\d+)*|[a-z])[.)]\s+/i;
 const ROMAN = /^[ivxlcdm]+\.?$/i;
 
@@ -114,6 +116,7 @@ export function parseRabRows(rows) {
     let harga = text(rawHarga) === '' ? null : parsePrice(rawHarga);
     const jumlah = text(rawJumlah) === '' ? null : parsePrice(rawJumlah);
 
+    if (volume === null && harga === null && COST_ROW.test(uraian)) continue;
     if (volume === null && harga === null && (jumlah === null || ROMAN.test(no))) {
       current = { name: tidyName(uraian) || `Kategori ${categories.length + 1}`, items: [] };
       categories.push(current);
